@@ -16,6 +16,33 @@ export default function Home() {
           [ sobre ]
         </h2>
       </Section>
+      <Section index={3}>
+        <h2 id="skills-heading" className="text-mono-tiny text-muted-foreground">
+          [ skills ]
+        </h2>
+      </Section>
+      <Section index={4}>
+        <h2 id="projetos-heading" className="text-mono-tiny text-muted-foreground">
+          [ projetos ]
+        </h2>
+      </Section>
+      <Section index={5}>
+        <h2 id="experiencia-heading" className="text-mono-tiny text-muted-on-cream">
+          [ experiencia ]
+        </h2>
+      </Section>
+      <Section index={6}>
+        <h2 id="contato-heading" className="text-mono-tiny text-muted-foreground">
+          [ contato ]
+        </h2>
+      </Section>
+      <Section index={7}>
+        <footer>
+          <p aria-hidden="true" className="text-mono-tiny text-muted-foreground">
+            [ footer ]
+          </p>
+        </footer>
+      </Section>
     </>
   )
 }
