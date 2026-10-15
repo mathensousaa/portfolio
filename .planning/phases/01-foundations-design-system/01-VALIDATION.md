@@ -54,7 +54,7 @@ Requirement → assertion map (from RESEARCH.md § Validation Architecture):
 | FOUND-02 | all 13 role classes emit as real utilities with resolved size/weight/tracking/leading | static (built CSS) | for each of the 13 names `grep -c "\.text-<role> {" <built css>` == 1 and the rule body references `var(--type-<role>-size)` |
 | FOUND-02 | no section/shell file writes typographic literals | static (grep) | `grep -rnE "text-\[|font-size:|font-weight:|letter-spacing:|line-height:" src/components/sections src/components/grain-overlay.tsx` → 0 hits |
 | FOUND-03 | 7 shells in order; non-first shells get `mt: var(--section-overlap)` + top-only radius `var(--radius-section-top)`; z-index 1..7 | static (grep) | `grep -c "<Section" src/app/[locale]/page.tsx` == 7 |
-| FOUND-04 | `GrainOverlay` mounted once; filter chain verbatim (`baseFrequency 0.8`); `z-60`; `pointer-events: none`; static | static (grep) | `grep -c "<GrainOverlay" src/app/[locale]/layout.tsx` == 1; `baseFrequency="0.6"` → 0 hits; `noiseFilter` → 0 hits |
+| FOUND-04 | `GrainOverlay` mounted once; filter chain verbatim (`baseFrequency 0.8`); `z-60`; `pointer-events: none`; static | static (grep) | `grep -c "<GrainOverlay" src/app/[locale]/layout.tsx` == 1; `baseFrequency="0.6"` → 0 hits; `grep -c "noiseFilter" src/components/ui/` == 0 |
 | FOUND-05 | `enableSystem={false}` + `defaultTheme="dark"` + server-rendered `html.dark`; no `setTheme`; no toggle | static (grep) | `grep -c "enableSystem={false}"` == 1; `setTheme\|ThemeToggle\|theme-toggle` → 0 hits |
 | QUALITY-01 | `components.json` valid; no new file under `src/components/ui/` | static (grep) | `git status --short src/components/ui` zero additions; `npx shadcn@latest info` resolves |
 | QUALITY-03 | `tsc --noEmit` green; `next lint` green; no `any`; no magic numbers | static | `npx tsc --noEmit && npx next lint`; `grep -rn ": any" src/` → 0 hits; `grep -rn "mt-\[-\|rounded-\[56\|z-\[9999" src/` → 0 hits |
@@ -65,6 +65,7 @@ Requirement → assertion map (from RESEARCH.md § Validation Architecture):
 
 - [ ] Built-CSS path discovery helper — the stylesheet filename under `.next/static/css/` is content-hashed, so the FOUND-02 grep must glob (`find .next -name "*.css"`) rather than hard-code a name
 - [ ] A single assertion script covering FOUND-01/02/03/04/05 + the QUALITY-03 literal checks (a `scripts/verify-phase-1.sh` or inline `<verify>` `grep`/`node -e` blocks are both acceptable)
+- [ ] **Pair every built-stylesheet assertion with a source-file assertion** — `.planning/**` is inside Tailwind's auto-detected source set (the default extension glob includes `md`), so the prose in these planning documents already compiles arbitrary-value utilities such as `mt-[var(--section-overlap)]` and `min-h-[max(var(--hero-min-height),100svh)]` into the built stylesheet. A built-CSS grep alone therefore cannot show that a class came from the file the plan mandates; assert the class token in that file too. (This does not affect the FOUND-02 role assertions: a candidate produces a rule only where a matching `@utility` is declared, so `text-<role>` still requires plan 01-02's work.)
 - [ ] **Do NOT install a test framework** — explicitly out of scope; it would breach the no-install posture that keeps the Package Legitimacy Audit trivially clean
 
 *No `tests/conftest.py` analogue, no shared fixtures, no framework install.*
