@@ -3,9 +3,12 @@ phase: "1"
 slug: "foundations-design-system"
 # status lifecycle: draft (seeded by plan-phase) → validated (set by validate-phase §6)
 # audit-milestone §5.5 distinguishes NOT-VALIDATED (draft) from PARTIAL (validated + nyquist_compliant: false)
-status: draft
+status: validated
+# PARTIAL: every requirement ID has a green automated (static/built-CSS) assertion, but 4
+# requirement behaviors are visual/interaction facts no grep can reach — see Manual-Only
+# Verifications. Per the template's lifecycle comment, validated + false == PARTIAL (#2117).
 nyquist_compliant: false
-wave_0_complete: false
+wave_0_complete: true
 created: "2026-10-15"
 ---
 
@@ -42,7 +45,16 @@ created: "2026-10-15"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| _populated by the planner — every Phase 1 task maps to FOUND-01..05 / QUALITY-01 / QUALITY-03_ | | | | | | | | | ⬜ pending |
+| 01-01-T1 | 01-01 | 1 | QUALITY-01, QUALITY-03 | — | N/A | static (probe + compile) | role+colour probe on the post-fix `cn` (prints `cn-ok`); `npx tsc --noEmit` | ✅ | ✅ green |
+| 01-01-T2 | 01-01 | 1 | QUALITY-01, QUALITY-03 | — | N/A | static (grep + compile) | `grep -rn "libs/classes-combine" src/` == 0; `npx tsc --noEmit && npx next lint` | ✅ | ✅ green |
+| 01-02-T1 | 01-02 | 1 | FOUND-01, FOUND-02 | — | N/A | static (built CSS) | built-CSS grep `.text-hero-display{` == 1 and body references `var(--type-hero-display-size)`; `--nav-pill-surface` 2× | ✅ | ✅ green |
+| 01-02-T2 | 01-02 | 1 | FOUND-02 | — | N/A | static (built CSS) | for each of the 13 roles `grep -c "\.text-<role>{" <built css>` == 1 | ✅ | ✅ green |
+| 01-02-T3 | 01-02 | 1 | FOUND-01, FOUND-02, QUALITY-03 | — | N/A | static (compile + build) | `npm run build && npx tsc --noEmit && npx next lint`; `--photo-placeholder` 0× | ✅ | ✅ green |
+| 01-03-T1 | 01-03 | 2 | FOUND-03, QUALITY-01 | — | N/A | static (built CSS + source pair) | `npm run build`; `margin-top:var(--section-overlap)` + `border-top-left-radius:var(--radius-section-top)` present in the built CSS **and** their class tokens asserted in `src/components/sections/section.tsx` | ✅ | ✅ green |
+| 01-03-T2 | 01-03 | 2 | FOUND-03, QUALITY-03 | — | N/A | static (grep) | `grep -c "<Section" "src/app/[locale]/page.tsx"` == 7; `grep -rnE "text-\[|font-size:\|font-weight:\|letter-spacing:\|line-height:"` on the two task files → 0 hits | ✅ | ✅ green |
+| 01-04-T1 | 01-04 | 3 | FOUND-04 | — | `pointer-events-none` on the fixed full-viewport overlay keeps every click/selection reachable beneath it | static (build + grep) | `npm run build`; `grep -c "<GrainOverlay" "src/app/[locale]/layout.tsx"` == 1; `baseFrequency="0.6"` → 0 hits; `grep -c "noiseFilter" src/components/ui/` == 0 | ✅ | ✅ green |
+| 01-04-T2 | 01-04 | 3 | FOUND-05 | — | N/A | static (grep) | `grep -c "enableSystem={false}"` == 1; `defaultTheme="dark"` == 1; `className="dark"` == 1; `setTheme\|ThemeToggle\|theme-toggle` → 0 hits | ✅ | ✅ green |
+| 01-04-T3 | 01-04 | 3 | FOUND-01, FOUND-02, FOUND-03, FOUND-04, FOUND-05, QUALITY-01, QUALITY-03 | — | N/A | static (phase gate) | `npm run build && npx tsc --noEmit && npx next lint`; role-contract-ok (13 `TYPE_ROLES` == 13 safelist names); `components.json` resolves; `grep -rn ": any" src/` → 0 | ✅ | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -63,10 +75,10 @@ Requirement → assertion map (from RESEARCH.md § Validation Architecture):
 
 ## Wave 0 Requirements
 
-- [ ] Built-CSS path discovery helper — the stylesheet filename under `.next/static/css/` is content-hashed, so the FOUND-02 grep must glob (`find .next -name "*.css"`) rather than hard-code a name
-- [ ] A single assertion script covering FOUND-01/02/03/04/05 + the QUALITY-03 literal checks (a `scripts/verify-phase-1.sh` or inline `<verify>` `grep`/`node -e` blocks are both acceptable)
-- [ ] **Pair every built-stylesheet assertion with a source-file assertion** — `.planning/**` is inside Tailwind's auto-detected source set (the default extension glob includes `md`), so the prose in these planning documents already compiles arbitrary-value utilities such as `mt-[var(--section-overlap)]` and `min-h-[max(var(--hero-min-height),100svh)]` into the built stylesheet. A built-CSS grep alone therefore cannot show that a class came from the file the plan mandates; assert the class token in that file too. (This does not affect the FOUND-02 role assertions: a candidate produces a rule only where a matching `@utility` is declared, so `text-<role>` still requires plan 01-02's work.)
-- [ ] **Do NOT install a test framework** — explicitly out of scope; it would breach the no-install posture that keeps the Package Legitimacy Audit trivially clean
+- [x] Built-CSS path discovery helper — the stylesheet filename under `.next/static/css/` is content-hashed, so the FOUND-02 grep must glob (`find .next -name "*.css"`) rather than hard-code a name
+- [x] A single assertion script covering FOUND-01/02/03/04/05 + the QUALITY-03 literal checks (a `scripts/verify-phase-1.sh` or inline `<verify>` `grep`/`node -e` blocks are both acceptable) — delivered as the inline `<verify><automated>` blocks on all 10 tasks; plan 01-04 task 3 additionally runs the cross-plan role-contract assertion
+- [x] **Pair every built-stylesheet assertion with a source-file assertion** — `.planning/**` is inside Tailwind's auto-detected source set (the default extension glob includes `md`), so the prose in these planning documents already compiles arbitrary-value utilities such as `mt-[var(--section-overlap)]` and `min-h-[max(var(--hero-min-height),100svh)]` into the built stylesheet. A built-CSS grep alone therefore cannot show that a class came from the file the plan mandates; assert the class token in that file too. (This does not affect the FOUND-02 role assertions: a candidate produces a rule only where a matching `@utility` is declared, so `text-<role>` still requires plan 01-02's work.)
+- [x] **Do NOT install a test framework** — explicitly out of scope; it would breach the no-install posture that keeps the Package Legitimacy Audit trivially clean
 
 *No `tests/conftest.py` analogue, no shared fixtures, no framework install.*
 
@@ -85,11 +97,48 @@ Requirement → assertion map (from RESEARCH.md § Validation Architecture):
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 60s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 60s
+- [ ] `nyquist_compliant: true` set in frontmatter — **not set: PARTIAL by design.** All 7
+      requirement IDs have a green automated assertion, but 4 requirement *behaviors* (the 6 visible
+      seams, overlay pointer/selection passthrough, dark under OS-light with a stale `theme`, and the
+      hook refusing a deliberate type error) are visual/interaction facts with no automated verdict.
+      They are listed under Manual-Only Verifications and are closed by `/gsd-verify-work 1`.
 
-**Approval:** pending
+**Approval:** validated 2026-10-15 (PARTIAL — automated coverage complete, 4 behaviors manual-only)
+
+---
+
+## Validation Audit
+
+<!-- appended by /gsd-validate-phase (verify:post step hook, cap: nyquist). The
+     `verification.append-audit` verb does not exist in gsd-tools 1.16.0 (only
+     `verification status`), so this block is written directly. -->
+
+| Metric | Count |
+|--------|-------|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
+| Manual-only | 4 |
+| Tasks audited | 10 |
+| Requirements with an automated assertion | 7 / 7 |
+
+**Audit trail:**
+
+- 2026-10-15 — State A (existing `VALIDATION.md`, `status: draft`). Audited all 10 tasks across
+  01-01…01-04 and all 7 requirement IDs (FOUND-01..05, QUALITY-01, QUALITY-03). Every task carries
+  an `<automated>` verify block and every one exited green on the committed tree.
+- No automatable gaps found → the nyquist auditor was **not** spawned (Step 3 "no gaps" rule).
+- The Per-Task Verification Map was populated from the four PLAN + four SUMMARY files; each
+  built-stylesheet assertion is paired with a source-file assertion per the Wave 0 rule (the
+  `.planning/**` prose is inside Tailwind's source set, so a built-CSS grep alone proves only that
+  *some* candidate emitted the class).
+- Independent orchestrator re-runs at each wave close (`npx tsc --noEmit`, `npm run lint`,
+  `npm run build`) all exited 0.
+- Residue: the 4 Manual-Only behaviors above have no automated verdict by construction (no test
+  framework in the repo — installing one is explicitly out of scope). They are closed by
+  `/gsd-verify-work 1`.
