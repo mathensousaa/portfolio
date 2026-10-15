@@ -11,7 +11,7 @@ import { NoiseFilter } from '@/components/ui/noise-filter'
 import { routing } from '@/i18n/routing'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Inter, Source_Serif_4, JetBrains_Mono } from 'next/font/google'
-import { cc } from '@/libs/classes-combine'
+import { cn } from '@/lib/utils'
 
 const sans = Inter({
   subsets: ['latin'],
@@ -79,7 +79,7 @@ export default async function RootLayout({
   return (
     <>
       <html lang={locale} suppressHydrationWarning>
-        <body className={cc(sans.variable, serif.variable, mono.variable)}>
+        <body className={cn(sans.variable, serif.variable, mono.variable)}>
           <ThemeProvider
             attribute="class"
             defaultTheme="dark"

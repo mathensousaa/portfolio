@@ -1,4 +1,4 @@
-import { cc } from '@/libs/classes-combine'
+import { cn } from '@/lib/utils'
 import gsap from 'gsap'
 import type React from 'react'
 import { useEffect, useRef } from 'react'
@@ -67,7 +67,7 @@ export const NumberTicker = ({
   return (
     <span
       ref={numberRef}
-      className={cc('inline-block tracking-wider tabular-nums', className)}
+      className={cn('inline-block tracking-wider tabular-nums', className)}
       {...props}
     >
       {startValue}

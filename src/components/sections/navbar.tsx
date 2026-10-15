@@ -1,6 +1,6 @@
 import { DownloadCvButton } from '@/components/download-cv-button'
 import { NavBarLink } from '@/components/sections/navbar-link'
-import { cc } from '@/libs/classes-combine'
+import { cn } from '@/lib/utils'
 import { useTranslations } from 'next-intl'
 import type { ComponentProps } from 'react'
 
@@ -21,7 +21,7 @@ export const NavBar = ({ className, ...props }: ComponentProps<'nav'>) => {
   return (
     <nav
       aria-label={t('ariaLabel')}
-      className={cc(
+      className={cn(
         'flex items-center justify-between gap-6 rounded-full bg-primary/80 py-1 pr-1 pl-3 text-xs font-bold text-primary-foreground/75 md:py-1 md:pr-1 md:pl-8 md:text-lg',
         className,
       )}

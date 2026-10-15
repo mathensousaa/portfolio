@@ -1,5 +1,5 @@
 'use client'
-import { cc } from '@/libs/classes-combine'
+import { cn } from '@/lib/utils'
 import gsap from 'gsap'
 import React from 'react'
 
@@ -28,7 +28,7 @@ export default function TextFill({
   }, [duration, onComplete])
 
   return (
-    <div className={cc('mx-auto w-full max-w-6xl', className)} {...props}>
+    <div className={cn('mx-auto w-full max-w-6xl', className)} {...props}>
       <svg viewBox="0 0 1000 150" className="h-full w-full" preserveAspectRatio="xMidYMid meet">
         <title>loader</title>
         <defs>

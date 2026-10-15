@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname } from '@/i18n/navigation'
-import { cc } from '@/libs/classes-combine'
+import { cn } from '@/lib/utils'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 
@@ -18,7 +18,7 @@ export const NavBarLink = ({ item }: NavBarLinkProps) => {
 
   return (
     <li
-      className={cc(
+      className={cn(
         'h-fit hover:cursor-pointer hover:text-primary-foreground',
         pathname === item.href && 'font-extrabold',
       )}
