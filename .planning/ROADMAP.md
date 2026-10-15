@@ -50,7 +50,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   5. The four mockup-only colours (nav pill surface, nav idle text, deep green, muted-on-cream) match the approved mockup without adding any new `--*` colour variable to the theme block.
   6. `next lint` and `tsc --noEmit` pass, and the husky pre-commit hook refuses a commit that breaks either.
   7. `npx shadcn@latest add <primitive>` still resolves cleanly against `components.json` after the new shared components land.
-**Plans**: TBD
+**Plans:** 4 plans
+Plans:
+- [ ] 01-01-PLAN.md — Class-merge foundation: `TYPE_ROLES` + `extendTailwindMerge`, migrate 7 `cc` call sites to `cn`, retire `classes-combine.ts`
+- [ ] 01-02-PLAN.md — Token layer in `globals.css`: 13-role type scale, 4 derived colours, radii/shadows/rhythm, self-referential font deletions
+- [ ] 01-03-PLAN.md — `section.tsx` shell primitive (`data-bg` union, −56px pull-up, 56px top radius, z 1..7) + the 7-shell page
+- [ ] 01-04-PLAN.md — Grain overlay, dark-only runtime, `docs/CONVENTIONS.md`, strict-TS/shadcn toolchain gate
 **UI hint**: yes
 **Engineering standards**: QUALITY-01 (shadcn convention + valid `components.json`) and QUALITY-03 (strict TS, no `any`, no magic numbers, lint + `tsc --noEmit` green) are delivered and verified here. QUALITY-02, QUALITY-04, QUALITY-05 and QUALITY-06 are binding on this phase too, but are closed in Phases 2 and 8.
 
@@ -203,7 +208,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundations & Design System | 0/? | Not started | - |
+| 1. Foundations & Design System | 0/4 | Not started | - |
 | 2. Typed Data Layer & API Contract | 0/? | Not started | - |
 | 3. Motion Scaffold & Reveal Primitives | 0/? | Not started | - |
 | 4. Hero v2 & Sobre | 0/? | Not started | - |
