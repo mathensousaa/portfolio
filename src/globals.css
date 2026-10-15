@@ -66,6 +66,9 @@
   --font-sans: Inter, sans-serif;
   --font-serif: Source Serif 4, serif;
   --font-mono: JetBrains Mono, monospace;
+
+  /* derived mockup colours (D-10…D-13) — exactly four, no fifth (D-12) */
+  --nav-pill-surface: oklch(0.86 0.03 102);
 }
 
 .dark {
@@ -116,6 +119,9 @@
   --font-sans: Inter, sans-serif;
   --font-serif: Source Serif 4, serif;
   --font-mono: JetBrains Mono, monospace;
+
+  /* derived mockup colours (D-10…D-13) — exactly four, no fifth (D-12) */
+  --nav-pill-surface: oklch(0.86 0.03 102);
 }
 
 @theme inline {
@@ -166,9 +172,19 @@
 
   --color-sidebar: var(--sidebar);
 
+  /* derived mockup colours (D-10…D-13) */
+  --color-nav-pill-surface: var(--nav-pill-surface);
+
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
+
+  /* ── type scale (FOUND-02) — the only place a spec literal is typed ── */
+  --type-mono-tiny-size: clamp(10px, 0.72vw, 12px);
+  --type-mono-tiny-weight: 500;
+  --type-mono-tiny-tracking: 0.04em;
+  --type-mono-tiny-leading: 1.4;
+  --type-mono-tiny-family: var(--font-mono);
 }
 
 @layer base {
@@ -201,3 +217,15 @@
     @apply font-sans;
   }
 }
+
+/* ── type-role utilities (FOUND-02) — top level, never nested inside a layer (P-6) ── */
+@utility text-mono-tiny {
+  font-family: var(--type-mono-tiny-family);
+  font-size: var(--type-mono-tiny-size);
+  font-weight: var(--type-mono-tiny-weight);
+  letter-spacing: var(--type-mono-tiny-tracking);
+  line-height: var(--type-mono-tiny-leading);
+}
+
+/* safelist — declare and safelist in the same edit (P-6) */
+@source inline("text-mono-tiny");
