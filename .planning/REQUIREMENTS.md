@@ -143,16 +143,72 @@ Deferred to a future release. Tracked but not in the current roadmap.
 
 ## Traceability
 
-Populated during roadmap creation.
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| _(pending roadmapper)_ | — | — |
+| FOUND-01 | Phase 1 | Pending |
+| FOUND-02 | Phase 1 | Pending |
+| FOUND-03 | Phase 1 | Pending |
+| FOUND-04 | Phase 1 | Pending |
+| FOUND-05 | Phase 1 | Pending |
+| DATA-01 | Phase 2 | Pending |
+| DATA-02 | Phase 2 | Pending |
+| DATA-03 | Phase 2 | Pending |
+| DATA-04 | Phase 2 | Pending |
+| DATA-05 | Phase 2 | Pending |
+| MOTION-01 | Phase 3 | Pending |
+| MOTION-02 | Phase 8 | Pending |
+| MOTION-03 | Phase 4 | Pending |
+| MOTION-04 | Phase 3 | Pending |
+| MOTION-05 | Phase 8 | Pending |
+| MOTION-06 | Phase 8 | Pending |
+| MOTION-07 | Phase 3 | Pending |
+| CURSOR-01 | Phase 8 | Pending |
+| CURSOR-02 | Phase 8 | Pending |
+| CURSOR-03 | Phase 8 | Pending |
+| HEADER-01 | Phase 7 | Pending |
+| HEADER-02 | Phase 7 | Pending |
+| HEADER-03 | Phase 7 | Pending |
+| HEADER-04 | Phase 7 | Pending |
+| HERO-01 | Phase 4 | Pending |
+| HERO-02 | Phase 4 | Pending |
+| HERO-03 | Phase 4 | Pending |
+| HERO-04 | Phase 4 | Pending |
+| ABOUT-01 | Phase 4 | Pending |
+| ABOUT-02 | Phase 4 | Pending |
+| ABOUT-03 | Phase 4 | Pending |
+| ABOUT-04 | Phase 4 | Pending |
+| SKILLS-01 | Phase 5 | Pending |
+| SKILLS-02 | Phase 5 | Pending |
+| SKILLS-03 | Phase 5 | Pending |
+| SKILLS-04 | Phase 5 | Pending |
+| SKILLS-05 | Phase 5 | Pending |
+| SKILLS-06 | Phase 5 | Pending |
+| SKILLS-07 | Phase 5 | Pending |
+| PROJ-01 | Phase 6 | Pending |
+| PROJ-02 | Phase 6 | Pending |
+| PROJ-03 | Phase 6 | Pending |
+| PROJ-04 | Phase 6 | Pending |
+| EXP-01 | Phase 6 | Pending |
+| EXP-02 | Phase 6 | Pending |
+| EXP-03 | Phase 6 | Pending |
+| CONTACT-01 | Phase 6 | Pending |
+| CONTACT-02 | Phase 6 | Pending |
+| CONTACT-03 | Phase 6 | Pending |
+| I18N-01 | Phase 7 | Pending |
+| I18N-02 | Phase 7 | Pending |
+| I18N-03 | Phase 7 | Pending |
+| QUALITY-01 | Phase 1 | Pending |
+| QUALITY-02 | Phase 2 | Pending |
+| QUALITY-03 | Phase 1 | Pending |
+| QUALITY-04 | Phase 8 | Pending |
+| QUALITY-05 | Phase 8 | Pending |
+| QUALITY-06 | Phase 8 | Pending |
+| SEO-01 | Phase 7 | Pending |
 
 **Coverage:**
 - v1 requirements: 59 total
-- Mapped to phases: 0
-- Unmapped: 59 ⚠️ (filled in by the roadmapper)
+- Mapped to phases: 59
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-10-15*

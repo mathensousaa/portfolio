@@ -1,0 +1,213 @@
+# Roadmap: portfolio-2
+
+## Overview
+
+Milestone **v1.0 — Portfolio build from MockupSpec** turns the approved `docs/mockup-spec.json` into a
+working editorial, scroll-driven portfolio on the existing Next.js 15 scaffold. The journey runs:
+foundations (tokens, type scale, stacked-section architecture, grain) → a typed mock data layer that
+mirrors the future `portfolio-api` contract → the motion scaffold (one Lenis/GSAP RAF loop, one ease
+library, one reveal primitive) → the seven sections built as vertical slices on top of those three
+layers → the global chrome that reads the page (header + docked pill, custom cursor, i18n, metadata)
+→ the cross-section choreography (6 handoffs, 16 micro-interactions) plus the accessibility,
+responsive and performance bar. Eight phases, 59 v1 requirements, every phase ends with a page you
+can scroll.
+
+## Milestones
+
+- 🚧 **v1.0 — Portfolio build from MockupSpec** - Phases 1-8 (in progress)
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Foundations & Design System** - Tokens, full type scale, the −56px stacked-section architecture, grain overlay, dark-only runtime
+- [ ] **Phase 2: Typed Data Layer & API Contract** - Contract types, CV-backed mock data, `NEXT_PUBLIC_USE_MOCK` client, react-query provider, typed hooks
+- [ ] **Phase 3: Motion Scaffold & Reveal Primitives** - Lenis + GSAP on one RAF loop, the 5-name ease registry, reusable reveal primitives, fallback matrix scaffold
+- [ ] **Phase 4: Hero v2 & Sobre** - The entrance sequence, the three-layer masked flashlight, cursor glow, and Sobre rising over the hero
+- [ ] **Phase 5: Skills Physics Section** - The green section with the dashed box, 27 tiles and a real matter-js drag/throw/stack pile
+- [ ] **Phase 6: Projetos, Experiência & Contato** - Stacked sticky project cards, the cream timeline with a scroll-linked rail, and the green closing section + footer
+- [ ] **Phase 7: Header, i18n & Metadata** - Top nav → Flip docked pill with active-section tracking, locale-complete copy, per-locale metadata
+- [ ] **Phase 8: Custom Cursor, Cross-section Motion & Hardening** - Global cursor, the 6 handoffs, the 16 micro-interactions, and the fallback / a11y / responsive / performance bar
+
+## Phase Details
+
+### Phase 1: Foundations & Design System
+**Goal**: The page renders as the editorial stacked-panel document — every design token mapped to an existing CSS variable, the full type scale available as reusable classes, grain over the top, dark-only at runtime.
+**Why**: Nothing else composes correctly until the seams are right. The −56px overlap, the 56px top radius and the per-section z-index are the one source of truth for layout that the scroll handoffs in Phase 8 depend on — and the type scale is what makes every later section read as editorial design instead of a template.
+**Depends on**: Nothing (first phase)
+**Requirements**: [FOUND-01, FOUND-02, FOUND-03, FOUND-04, FOUND-05, QUALITY-01, QUALITY-03]
+**Deliverable**: Updated `src/globals.css` (token mapping, type-scale utility classes), the app-root layout wrapping 7 stacked section shells with their backgrounds/z-indexes, a mounted-once grain overlay component, and the theme provider forced to dark. This is also where the shadcn conventions and the strict-TypeScript/no-magic-numbers discipline are established as the working standard for every later phase.
+**Spec keys**: `designSystem` (colors, typography.scale, radii, shadows, effects.grain, zIndex, layoutRhythm), `pageArchitecture`, `sections[].background | .layout`, `assets.grainFilter`, `implementation.sectionComponents`
+**Success Criteria** (what must be TRUE):
+  1. Loading the site shows 7 stacked panels — each pulling up −56px over the previous one, each with a 56px top-only radius, its own background and its own z-index — and the overlap is visible at every seam.
+  2. A display heading, a mono eyebrow, a serif italic accent line and a body paragraph each render at their spec size / weight / letter-spacing from shared reusable classes rather than one-off inline values.
+  3. A single grain overlay covers the whole viewport above every section, never intercepts a click or a text selection, and is mounted exactly once (it does not re-render per section).
+  4. There is no theme toggle anywhere in the UI and the site stays dark even when the OS prefers light.
+  5. The four mockup-only colours (nav pill surface, nav idle text, deep green, muted-on-cream) match the approved mockup without adding any new `--*` colour variable to the theme block.
+  6. `next lint` and `tsc --noEmit` pass, and the husky pre-commit hook refuses a commit that breaks either.
+  7. `npx shadcn@latest add <primitive>` still resolves cleanly against `components.json` after the new shared components land.
+**Plans**: TBD
+**UI hint**: yes
+**Engineering standards**: QUALITY-01 (shadcn convention + valid `components.json`) and QUALITY-03 (strict TS, no `any`, no magic numbers, lint + `tsc --noEmit` green) are delivered and verified here. QUALITY-02, QUALITY-04, QUALITY-05 and QUALITY-06 are binding on this phase too, but are closed in Phases 2 and 8.
+
+### Phase 2: Typed Data Layer & API Contract
+**Goal**: Every section reads its content through typed hooks that serve CV-backed mock data today and the live `portfolio-api` tomorrow, behind a single `NEXT_PUBLIC_USE_MOCK` switch.
+**Why**: The types are the contract the backend must honour, and they are what stops a section from ever fetching and rendering at the same time. Sections built in Phases 4-6 have nothing to render until this exists, so it lands before them.
+**Depends on**: Phase 1
+**Requirements**: [DATA-01, DATA-02, DATA-03, DATA-04, DATA-05, QUALITY-02]
+**Deliverable**: `src/types/` contract mirroring the backend entities (Profile, SocialLink, SkillCategory, Skill, Experience, ExperienceBullet, SideProject, ResumeResponse), a mock dataset populated from `../../career-ops/cv.md`, an API client honouring `NEXT_PUBLIC_USE_MOCK`, a react-query `QueryClientProvider`, and the typed hooks (`useProfile`, `useResume`, `useExperiences`, `useSkills`, `useProjects`). A UI-only presentation layer holds the tile x/y/rotation/fill fields so they never leak into the API type.
+**Spec keys**: `implementation.dataContract`, `data.nav`, `data.skillCategories`, `data.skillTiles`, `data.projectCards`, `data.experiences`, `data.socialLinks`, `data.resume`, `data.contact`
+**Success Criteria** (what must be TRUE):
+  1. With `NEXT_PUBLIC_USE_MOCK=true`, a scratch page resolves real content through the hooks — the profile, 6 skill categories, 27 tiles, 4 projects and 6 roles all arrive from the data layer, not from strings inside components.
+  2. Flipping `NEXT_PUBLIC_USE_MOCK` to false sends the same hooks at the live backend base URL with zero component edits: requests go out, and a failure surfaces as a loading/error state instead of a crash.
+  3. The mock content matches the CV — 6 roles including the ABDOU sub-role, 27 tiles at the spec's seeded positions, 4 projects with the spec's colour variants — spot-checked line by line against `career-ops/cv.md`.
+  4. React Query devtools show one cache entry per resource key and no duplicate request for the same resource on a single page load.
+  5. No component file imports the fetch layer: replacing the API client implementation changes zero component or section files (Dependency Inversion).
+  6. The mock payload the client returns contains API fields only — tile positions, rotations and fills are added by the UI layer, so the same response could feed a different layout.
+**Plans**: TBD
+**Engineering standards**: QUALITY-02 (one component per file; section components compose and never fetch — IO and data live in hooks) is delivered and verified here. QUALITY-01, QUALITY-03, QUALITY-04, QUALITY-05 and QUALITY-06 remain binding.
+
+### Phase 3: Motion Scaffold & Reveal Primitives
+**Goal**: One scroll engine, one RAF loop, one five-name ease library and one family of reveal primitives power the whole site — with reduced-motion honoured from the first tween.
+**Why**: Motion is a parallel system, not code sprinkled through sections. Building it once here (and reusing it in Phases 4-8) is what keeps eight sections feeling like one coherent site instead of a demo reel.
+**Depends on**: Phase 1
+**Requirements**: [MOTION-01, MOTION-04, MOTION-07]
+**Deliverable**: `src/providers/motion-provider.tsx` (Lenis instance + `gsap.ticker` wiring, plugin registration, reduced-motion context), `src/lib/motion/eases.ts` (exactly 5 named eases), `src/components/motion/reveal.tsx` and `src/components/motion/split-reveal.tsx`, plus the fallback-matrix declaration surface and the `?debug=1` instrumentation overlay.
+**Spec keys**: `interactionArchitecture.scrollEngine`, `interactionArchitecture.eases`, `interactionArchitecture.textSystem`, `interactionArchitecture.implementationFiles`, `interactionArchitecture.performanceBudget`, `interactionArchitecture.fallbackMatrix`
+**Success Criteria** (what must be TRUE):
+  1. Scrolling is smoothed by Lenis and a single shared RAF loop drives both Lenis and the GSAP ticker — a demo reveal animates in lockstep with scroll, with no jitter, double-tick or lag spike.
+  2. With `prefers-reduced-motion: reduce`, Lenis is destroyed (native scrolling takes over) and every reveal appears instantly with nothing left hidden — and toggling the OS setting applies without a reload.
+  3. The reveal primitives cover heading lines + chars, the serif italic accent, paragraph lines and eyebrow chars, and the hero title is deliberately never split.
+  4. The ease library exposes exactly 5 named eases, and every tween written in later phases references one of those names.
+  5. A `?debug=1` query flag overlays live fps, the count of active ScrollTriggers and the physics body count.
+  6. The motion layer stays within the ≤60KB gz budget, and no tween animates width, height, top or left (progress bars use `scaleX` on a fixed-width element).
+  7. ScrollTrigger refreshes after fonts and images load, and no trigger uses `invalidateOnRefresh: false`.
+**Plans**: TBD
+**Engineering standards**: QUALITY-03 (strict TS, no magic numbers — every duration, ease and threshold is a named constant) and QUALITY-06 (the performance budget's rules are structurally enforced by this layer) are the primary standards here. QUALITY-01, QUALITY-02, QUALITY-04 and QUALITY-05 remain binding.
+
+### Phase 4: Hero v2 & Sobre
+**Goal**: The first scroll reads as one continuous scene — an entrance that ignites the hero, then Sobre rising over it as the hero yields.
+**Why**: This is the first impression the whole portfolio is judged on, and it is also the first proof that the three foundation layers (architecture, data, motion) compose: the hero consumes the data hooks, the entrance consumes the motion primitives, and the hero→Sobre seam is the first real test of the stacked architecture.
+**Depends on**: Phases 1, 2, 3
+**Requirements**: [MOTION-03, HERO-01, HERO-02, HERO-03, HERO-04, ABOUT-01, ABOUT-02, ABOUT-03, ABOUT-04]
+**Deliverable**: Reworked `src/components/sections/hero.tsx` with the three masked flashlight layers, cursor glow + 28px ring and data-driven lead + socials; the restyled existing loading screen wired into the global entrance timeline; new `src/components/sections/about.tsx` with the portrait slot, scroll-driven reveals and the CTA.
+**Spec keys**: `sections[hero]`, `sections[sobre]`, `animations[hero.flashlight.idle | hero.flashlight.pointer | hero.flashlight.touch | hero.glowCursor | hero.cursorRing | sobre.reveal.scroll | global.entrance]`, `interactionArchitecture.entranceSequence`, `interactionArchitecture.sectionHandoff.transitions[1]`, `implementation.sectionComponents.hero | .sobre`
+**Success Criteria** (what must be TRUE):
+  1. Loading the page runs the full entrance in order — curtain wipes up → flashlight ignites → title unmasks → nav items stagger → lead + socials stagger — and it plays once per session, never replaying on scroll.
+  2. Moving the pointer over the hero moves the flashlight across three layers (green base/mid, cream core) with the 180/80 idle and 300/130 pointer radii, while the 520px glow at 22% and the 28px ring follow; after 4s of stillness the light breathes.
+  3. On a touch device the torch auto-drifts along its path instead of following a pointer, and no cursor ring is mounted.
+  4. Under reduced-motion the hero renders a static cream core at centre with no breathing and no ring.
+  5. The hero lead paragraph and the GitHub / LinkedIn socials render from the Phase 2 hooks — changing the mock payload changes the hero copy with no component edit.
+  6. Scrolling from the hero into Sobre makes the hero scale down, blur and darken while Sobre rises over the seam (lead + socials fade out first, the flashlight collapses, the scroll cue leaves); scrolling back up reverses cleanly with no snap.
+  7. Sobre shows eyebrow `01` and a display heading carrying the serif italic accent; the portrait renders through `next/image` and falls back to the dashed placeholder style while empty or loading.
+  8. Sobre's paragraphs and photo reveal on scroll, and the "Ver experiência" CTA jumps to `#experiencia`.
+  9. At 320px the hero title and the Sobre heading wrap without horizontal overflow.
+**Plans**: TBD
+**UI hint**: yes
+**Engineering standards**: QUALITY-02 (hero/section components compose, hooks fetch), QUALITY-03 (no `any`, no magic numbers in the flashlight radii / reveal timings), QUALITY-04 (decorative flashlight and glow layers `aria-hidden`, one real heading per section) and QUALITY-05 (320px) are all in play. QUALITY-01 and QUALITY-06 remain binding.
+
+### Phase 5: Skills Physics Section
+**Goal**: The green skills section renders a dashed box, 27 tiles and a real physics pile users can grab, throw and stack — with an honest static fallback everywhere physics cannot run.
+**Why**: The pile is the mockup's signature interaction and the only place that needs a physics engine, so it carries its own lifecycle, performance and accessibility obligations. It also proves the data layer renders something genuinely interactive.
+**Depends on**: Phases 2, 3, 4
+**Requirements**: [SKILLS-01, SKILLS-02, SKILLS-03, SKILLS-04, SKILLS-05, SKILLS-06, SKILLS-07]
+**Deliverable**: New `src/components/sections/skills.tsx`, `src/components/skills/gravity-box.tsx` and `src/lib/motion/pile-engine.ts` (matter-js bodies, bounds from the box inner rect, dynamic import, pause/resume/destroy lifecycle), the 6 category pills, 27 monochrome tile icons and a visually hidden skills list.
+**Spec keys**: `sections[skills]`, `animations[skills.pile.physics | skills.tile.fall | skills.hint.bounce]`, `interactionArchitecture.dragSystem`, `interactionArchitecture.sectionHandoff.transitions[2] | .transitions[3]`, `components.tile`, `components.pills`, `data.skillTiles`, `implementation.sectionComponents.skills`
+**Success Criteria** (what must be TRUE):
+  1. Scrolling to the green section draws the dashed box (DrawSVG, ~1.2s) at 40% visibility, then the 27 tiles drop in and fall, collide and settle into a stable pile.
+  2. Dragging a tile moves it and releasing throws it with inertia; tiles genuinely stack on one another and against the walls and floor derived from the box's inner rect.
+  3. Clicking a category pill highlights its matching tiles and dims the others to 40% — no tile is ever removed from the pile.
+  4. Leaving the section fires one upward impulse so the pile jiggles on the way out, once per session.
+  5. Below 768px, with `prefers-reduced-motion: reduce`, or with JS disabled, the section renders a static pile at the spec's deterministic rest positions with tap-to-highlight on mobile — and the engine is never loaded in those cases.
+  6. The engine is fetched lazily via dynamic import only when the section is near the viewport, pauses while off-screen or when the tab is hidden, and is destroyed on unmount and on resize below 768px.
+  7. A visually hidden text list exposes all 27 skills to screen readers while every tile is `aria-hidden`, so dragging is never the only way to read the content.
+  8. The pile holds ≥45fps with 27 bodies under a 4× CPU throttle, and tile SVG icons render in `currentColor` (no brand colours).
+**Plans**: TBD
+**UI hint**: yes
+**Engineering standards**: QUALITY-02 (`pile-engine.ts` is a pure non-React module; the section composes it), QUALITY-03 (body count, restitution, friction and timings as named constants, no `any`), QUALITY-04 (hidden text list, tiles `aria-hidden`, 44px targets) and QUALITY-06 (lazy load, pause off-screen, ≥45fps under throttle) are delivered and verified here. QUALITY-01 and QUALITY-05 remain binding.
+
+### Phase 6: Projetos, Experiência & Contato
+**Goal**: The dark project stack, the cream timeline with its scroll-linked rail, and the green closing section plus footer complete the page's editorial arc — the full seven-section document scrolls end to end.
+**Why**: These three sections are structurally simpler than the pile but carry the actual career payload (4 projects, 6 roles) and the conversion surface (email + actions). Building them together finishes the content spine, which is the last thing the global chrome in Phase 7 needs before it can read the page.
+**Depends on**: Phases 2, 3, 5
+**Requirements**: [PROJ-01, PROJ-02, PROJ-03, PROJ-04, EXP-01, EXP-02, EXP-03, CONTACT-01, CONTACT-02, CONTACT-03]
+**Deliverable**: New `src/components/sections/projects.tsx` (4 stacked sticky card variants), `src/components/sections/experience.tsx` (vertical timeline + rail fill + node states), `src/components/sections/contact.tsx` and `src/components/sections/footer.tsx`, all composed from shadcn primitives and fed by the Phase 2 hooks.
+**Spec keys**: `sections[projetos]`, `sections[experiencia]`, `sections[contato]`, `sections[footer]`, `animations[projects.cardStack | experience.timelineFill | contact.emailHover]`, `components.projectCard`, `components.timelineNode`, `components.buttons`, `data.projectCards`, `data.experiences`, `data.contact`, `interactionArchitecture.sectionHandoff.transitions[4] | .transitions[5] | .transitions[6]`
+**Success Criteria** (what must be TRUE):
+  1. Projetos shows eyebrow `03`, "Selected Projects" with the serif italic accent and the year range, and 4 sticky cards (560px tall, 32px radius) rising over one another in the 4 colour variants.
+  2. Each card shows its number, title, arrow circle, serif description, 3 tech pills and an image via `next/image`; hovering a card lifts it, fills the arrow, scales the image and staggers the pills.
+  3. Experiência (cream) shows eyebrow `04` with the serif italic heading and hint line, and a vertical timeline listing all 6 real roles with their tags and the ABDOU sub-role.
+  4. The timeline rail fills as you scroll (scrubbed, not stepped), nodes read active green while in view and past cream once passed, and entries reveal on enter — reversing cleanly on scroll-up.
+  5. Contato (green) shows eyebrow `05`, "vamos conversar?" with the serif italic accent, a large email link with the 3px underline and the 3 actions (GitHub, LinkedIn, Baixar CV), all rendered from the data layer.
+  6. The footer carries the copyright and domain, and back-to-top scrolls smoothly to the top through Lenis.
+  7. Scrolling the whole page top to bottom and back leaves all three sections legible — no stuck overlap, no unreadable text, and at 320px no heading collides with the timeline rail and nothing overflows horizontally.
+**Plans**: TBD
+**UI hint**: yes
+**Engineering standards**: QUALITY-02 (cards, timeline nodes and pills are separate single-purpose files; the sections compose them and never fetch), QUALITY-01 (project cards and buttons are shadcn primitives/variants, not forked copies), QUALITY-03 (card heights, radii and stagger timings as tokens/constants) and QUALITY-05 (320px, heading vs rail collision) are delivered and verified here. QUALITY-04 and QUALITY-06 remain binding.
+
+### Phase 7: Header, i18n & Metadata
+**Goal**: A header that reads the page — top nav that Flip-morphs into a docked pill with active-section tracking — plus locale-complete copy and correct per-locale metadata.
+**Why**: The header is the only element that spans all seven sections, so it can only be built once they exist: the dock's label, progress bar and theme inversion are all driven by which section is actually on screen. The same pass closes the i18n and metadata obligations, because nav, dock and cursor labels are shared vocabulary.
+**Depends on**: Phase 6
+**Requirements**: [HEADER-01, HEADER-02, HEADER-03, HEADER-04, I18N-01, I18N-02, I18N-03, SEO-01]
+**Deliverable**: Reworked `src/components/sections/header.tsx` + `navbar.tsx` + `navbar-link.tsx` (top state, sliding indicator, magnetic CV button), new `src/components/sections/dock.tsx`, the `use-active-section` and `use-scroll-progress` hooks, completed `messages/en.json` + `messages/pt-BR.json` for every string introduced in Phases 4-6, and per-locale metadata in the app layout.
+**Spec keys**: `components.header` (top, docked, cvButton, languageToggle), `interactionArchitecture.stateTransitions.dockMorph | .activeSection | .dockTheme | .anchorNavigation`, `interactionArchitecture.implementationFiles` (`use-active-section.ts`, `use-scroll-progress.ts`, `dock.tsx`), `implementation.i18n`, `data.nav`, `meta.defaultLocale | .locales`, `sections[].anchor | .index`
+**Success Criteria** (what must be TRUE):
+  1. At the top of the page the header shows the `ms` logo, a 4-item nav pill whose indicator slides to the hovered item in 350ms and returns to the first item on mouse-leave, the PT-BR / EN toggle, and a magnetic "Baixar CV" button that leans toward the cursor at 35%.
+  2. After 80px of scroll the nav morphs via Flip into the docked pill (ms badge, `02 · skills`-style mono label, progress bar, CV icon) in ~380ms; scrolling back above 80px morphs it back into the full nav.
+  3. The dock label, the progress bar and the dock's colours all track the section actually on screen — the pill reads `02 · skills` while Skills is active, the bar reflects scroll progress through that section, and the surface swaps between its dark / green / cream variants as the background changes.
+  4. Clicking a nav anchor scrolls smoothly with the −56px offset over ~1.2s and moves keyboard focus to the target section heading.
+  5. Switching to EN or PT-BR flips every label on the page — nav, dock, cursor labels, buttons, headings and body copy — with the Flip pill animation, and no English or Portuguese string is left hardcoded inside a component.
+  6. Each locale serves its own `<html lang>`, title, description and OG image for the AI Full-Stack positioning, verified through a share-preview render of both locales.
+**Plans**: TBD
+**UI hint**: yes
+**Engineering standards**: QUALITY-04 (nav items are real keyboard-reachable links, dock progress exposes an accessible value, 44px targets, visible focus) is the primary standard here alongside QUALITY-02 (the dock is its own file; the section-tracking hooks own the IO). QUALITY-01 (nav pill and button compose shadcn primitives), QUALITY-03, QUALITY-05 and QUALITY-06 remain binding. Note: `interactionArchitecture.microInteractions` entries `nav.item.hover`, `nav.indicator.slide` and `magnetic.button` are delivered here as part of HEADER-01; the unified 16-item sweep and its audit are Phase 8's MOTION-05.
+
+### Phase 8: Custom Cursor, Cross-section Motion & Hardening
+**Goal**: The cross-section layer — the global custom cursor, the 6 section handoffs and the 16 micro-interactions — plus the fallback, accessibility, responsive and performance bar the whole site must clear.
+**Why**: These are the effects that compose *across* sections, so they can only be built and tuned once every section, the chrome and the data are in place. The same phase is where the remaining engineering standards become verifiable, because a11y, 320px behaviour and Lighthouse numbers are only meaningful against the finished page.
+**Depends on**: Phase 7
+**Requirements**: [CURSOR-01, CURSOR-02, CURSOR-03, MOTION-02, MOTION-05, MOTION-06, QUALITY-04, QUALITY-05, QUALITY-06]
+**Deliverable**: `src/components/motion/custom-cursor.tsx` (dot + trailing ring, 7-state machine, blend inversion with an `elementFromPoint` fallback, i18n labels), `src/lib/motion/use-section-handoff.ts` (sticky + scrubbed ScrollTrigger per section), the 6 handoff choreographies and the remaining 16 micro-interactions across all targets, `src/components/motion/magnetic.tsx` applied site-wide, and the completed fallback matrix with the `?debug=1` performance verification.
+**Spec keys**: `interactionArchitecture.cursorSystem`, `interactionArchitecture.sectionHandoff` (all 6 transitions), `interactionArchitecture.microInteractions` (all 16), `interactionArchitecture.fallbackMatrix`, `interactionArchitecture.stateTransitions`, `interactionArchitecture.performanceBudget`, `interactionArchitecture.qaChecklist`, `animations[].fallback`
+**Success Criteria** (what must be TRUE):
+  1. On a desktop pointer the native cursor is replaced by a dot with a trailing ring that scales and labels itself per context — "arraste" over the pile, "ver projeto" over a project card, "abrir" over images, a smaller ring over the email link — and it mounts only on `(hover: hover) and (pointer: fine)`, never on touch, and is removed entirely under reduced-motion.
+  2. Scrolling through dark, green and cream the cursor stays visible and inverts correctly on all three backgrounds, with no unreadable moment at any seam.
+  3. All 6 section handoffs play — the outgoing panel scales to ~0.94, blurs and darkens while the next rises over it — and every one reverses perfectly on a fast scroll-up with no snap, no stuck pin and no lost blur; the projetos→experiência handoff reads as a clip-path unmask and the skills exit impulse fires once.
+  4. All 16 micro-interactions fire on their targets (nav underline, nav indicator, magnetic buttons, link underline reveal, image unmask, card hover, pill highlight, email hover, back-to-top, …).
+  5. With `prefers-reduced-motion: reduce`, the whole page is a clean static stacked document: no Lenis, no physics, no scrubbing, no custom cursor, nothing hidden, and the timeline rail fully filled — and every effect's declared fallback in the matrix matches what actually happens.
+  6. Keyboard tabbing runs nav → sections → project cards → contact with a visible focus ring and no trap, interactive targets are ≥44px, and every decorative layer (flashlight, glow, grain, cursor, tiles) is `aria-hidden` with one real heading per section.
+  7. At 320px there is no horizontal overflow on any section and no heading collides with the timeline rail.
+  8. On a throttled slow-4G / 4× CPU profile, Lighthouse reports LCP < 2.0s, CLS < 0.05 and INP < 200ms, the handoffs hold ~60fps and the physics stays ≥45fps.
+**Plans**: TBD
+**UI hint**: yes
+**Engineering standards**: QUALITY-04, QUALITY-05 and QUALITY-06 are delivered and verified in this phase; QUALITY-01, QUALITY-02 and QUALITY-03 remain binding (the cursor and handoff code is strict-typed, constant-driven and split into single-purpose files).
+
+## Deferred (v2 — not phased)
+
+Tracked in `REQUIREMENTS.md` under **v2 Requirements**; deliberately excluded from this roadmap.
+`EDUC-01` (education / languages / volunteering section — needs its own design pass), `GHMT-01`
+(GitHub metrics section — needs the backend `github_metrics` cache), `LIVE-01` (flip
+`NEXT_PUBLIC_USE_MOCK=false` against the shipped backend), and the optional polish items
+`POLISH-01` marquee band, `POLISH-02` footer motion toggle, `POLISH-03` footer live clock,
+`POLISH-04` email copy-to-clipboard, `POLISH-05` image parallax.
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundations & Design System | 0/? | Not started | - |
+| 2. Typed Data Layer & API Contract | 0/? | Not started | - |
+| 3. Motion Scaffold & Reveal Primitives | 0/? | Not started | - |
+| 4. Hero v2 & Sobre | 0/? | Not started | - |
+| 5. Skills Physics Section | 0/? | Not started | - |
+| 6. Projetos, Experiência & Contato | 0/? | Not started | - |
+| 7. Header, i18n & Metadata | 0/? | Not started | - |
+| 8. Custom Cursor, Cross-section Motion & Hardening | 0/? | Not started | - |
