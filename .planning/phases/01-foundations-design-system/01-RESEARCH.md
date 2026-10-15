@@ -824,28 +824,30 @@ export function GrainOverlay() {
 
 **If this table is empty:** not applicable — A1-A8 above need no user decision except **A5** (resolved typographic defaults), which the discuss-phase can confirm in one line.
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+All four questions below are resolved — each item's `RESOLVED:` line is the decision carried into the plans (Q-1 → 01-04 manual check 2; Q-2 → 01-02 task 2; Q-3 → 01-04 task 3; Q-4 → 01-02 task 3). No open question remains.
 
 1. **Should `forcedTheme="dark"` be applied, closing the stale-`localStorage` edge case?**
    - **What we know:** with `enableSystem={false}` + `defaultTheme="dark"` + a server-rendered `html.dark`, nothing in the UI can change the theme, so ROADMAP criterion 4 is met for every fresh visitor. One residual case: a visitor carrying `theme=light` under next-themes' default `storageKey` (`'theme'`) from an older build would be flipped to light after hydration, because a stored value outranks `defaultTheme`. The UI-SPEC records this and bounds the flash to one frame with the server-rendered class.
    - **What's unclear:** whether a one-frame light flash on a returning visitor is acceptable for a portfolio judged on first impression.
    - **Evidence for the escalation:** the next-themes README documents `forcedTheme` as *"Forced theme name for the current page (does not modify saved theme settings)"*, states the page is then *"always dark theme (regardless of user preference), and calling `setTheme` from `useTheme` is now a no-op"*, and documents that the pre-hydration script means the page *"will not flash under any circumstances, including forced themes"*. `[CITED: https://github.com/pacocoursey/next-themes]`
-   - **Recommendation:** ship the locked three settings (D-02) as the plan's default, and add a **verification step** rather than a change: in DevTools, set `localStorage.setItem('theme','light')`, hard-reload, and confirm the page stays dark through first paint. If it does not, apply `forcedTheme="dark"` — one prop, contradicting no locked decision (the UI-SPEC itself records it as the escalation).
+   - **RESOLVED:** ship the locked three settings (D-02) as the plan's default, and add a **verification step** rather than a change: in DevTools, set `localStorage.setItem('theme','light')`, hard-reload, and confirm the page stays dark through first paint. If it does not, apply `forcedTheme="dark"` — one prop, contradicting no locked decision (the UI-SPEC itself records it as the escalation).
 
 2. **Does `text-eyebrow` own `text-transform: uppercase`?**
    - **What we know:** the spec gives `eyebrow` `"transform": "uppercase"` (`docs/mockup-spec.json:308`); the UI-SPEC's 13-role table row 9 omits a transform column value, while its prose says a role class sets "family, size, weight, letter-spacing, line-height and transform **atomically**".
    - **What's unclear:** whether the omission is deliberate or a table-simplification.
-   - **Recommendation:** include `text-transform: uppercase` (assumption A4). No Phase-1 markup consumes the role, so the change is free now and prevents a Phase 4/5 correction. Also keep the placeholder string lowercase (`[ sobre ]`) — the transform handles the visual casing.
+   - **RESOLVED:** include `text-transform: uppercase` (assumption A4). No Phase-1 markup consumes the role, so the change is free now and prevents a Phase 4/5 correction. Also keep the placeholder string lowercase (`[ sobre ]`) — the transform handles the visual casing.
 
 3. **Should the convention note become `docs/CONVENTIONS.md`?**
    - **What we know:** no `AGENTS.md` or skills directory exists; QUALITY-01 is enforced structurally by an untouched `components.json` and QUALITY-03's `no-any` half is already an error under `eslint.config.mjs`.
    - **What's unclear:** whether the phase should produce a written artifact for later phases to read.
-   - **Recommendation:** a short `docs/CONVENTIONS.md` is cheap and harmless; new lint dependencies are not (they move the lockfile for no requirement). This is a documentation task, not a verification task.
+   - **RESOLVED:** a short `docs/CONVENTIONS.md` is cheap and harmless; new lint dependencies are not (they move the lockfile for no requirement). This is a documentation task, not a verification task.
 
 4. **What is the Phase-1 stance on the spec's unnamed 5th colour?**
    - **What we know:** `greenDeep.usage` in the spec reads `"company name on cream (oklch(0.4 0.09 157.6))"` — hue 157.6, chroma 0.09 — which is **not** `--muted-on-cream` (hue 56, chroma 0.01). The locked decision set covers exactly 4 derived variables. `[VERIFIED: docs/mockup-spec.json:137-140]`
    - **What's unclear:** nothing for Phase 1.
-   - **Recommendation:** declare only the 4 (D-12/D-13) and carry the note forward: **Phase 6 must resolve the company-name colour** by using `--tertiary` at eyebrow size or by raising a 5th derived variable through the same mechanism — never by inlining the literal. The UI-SPEC already records this; the planner should keep it visible in Phase 6's context rather than re-deriving it.
+   - **RESOLVED:** declare only the 4 (D-12/D-13) and carry the note forward: **Phase 6 must resolve the company-name colour** by using `--tertiary` at eyebrow size or by raising a 5th derived variable through the same mechanism — never by inlining the literal. The UI-SPEC already records this; the planner should keep it visible in Phase 6's context rather than re-deriving it.
 
 ## Environment Availability
 
