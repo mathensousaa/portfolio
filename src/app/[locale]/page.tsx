@@ -1,15 +1,21 @@
 import { LoadingScreen } from '@/components/sections/entrance-screen'
 import { Header } from '@/components/sections/header'
 import Hero from '@/components/sections/hero'
+import { Section } from '@/components/sections/section'
 
 export default function Home() {
   return (
     <>
       <LoadingScreen />
-      <div className="relative inset-x-0 mx-auto w-full max-w-[1920px]">
-        <Header className="max-w-[1920px]" />
+      <Header className="max-w-[1920px]" />
+      <Section index={1}>
         <Hero />
-      </div>
+      </Section>
+      <Section index={2}>
+        <h2 id="sobre-heading" className="text-mono-tiny text-muted-foreground">
+          [ sobre ]
+        </h2>
+      </Section>
     </>
   )
 }
