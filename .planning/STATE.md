@@ -5,15 +5,15 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 01
 current_phase_name: Foundations & Design System
 status: executing
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-10-15T21:38:45.038Z"
+stopped_at: Completed 01-02-PLAN.md
+last_updated: "2026-10-15T21:50:46.420Z"
 last_activity: 2026-10-15
 last_activity_desc: Milestone v1.0 roadmap created
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 4
-  completed_plans: 0
+  completed_plans: 2
 state_head: 5ca23afb88742de3ae180ea2cd5fd5cc1cadf0f8
 ---
 
@@ -22,7 +22,7 @@ state_head: 5ca23afb88742de3ae180ea2cd5fd5cc1cadf0f8
 ## Current Position
 
 Phase: 01 (Foundations & Design System) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-10-15 — Phase 01 execution started
 
@@ -33,8 +33,8 @@ Run `/gsd-plan-phase 1` to produce the Phase 1 plan from
 
 ## Session
 
-**Last session:** 2026-10-15T21:38:45.026Z
-**Stopped at:** Completed 01-01-PLAN.md
+**Last session:** 2026-10-15T21:50:31.395Z
+**Stopped at:** Completed 01-02-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -42,6 +42,7 @@ Run `/gsd-plan-phase 1` to produce the Phase 1 plan from
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 01 P01 | 3 min | 2 tasks | 10 files |
+| Phase 01 P02 | 9min | 3 tasks | 1 files |
 
 ## Decisions
 
@@ -49,3 +50,8 @@ Run `/gsd-plan-phase 1` to produce the Phase 1 plan from
 - [Phase 01]: Used the additive extend merge option (never override) so the 13 type-role names join the font-size class group without destroying Tailwind built-in size classes.
 - [Phase 01]: Authored TYPE_ROLES in src/lib/utils.ts as the TypeScript half of the 13-name cross-plan type-role contract; plan 01-02 owns the CSS half and plan 01-04 task 3 asserts no drift.
 - [Phase 01]: Migrated all 7 cc call sites before deleting src/libs/classes-combine.ts, because next lint does not resolve imports and a missed site would surface only at tsc.
+- [Phase 01]: Single-source spec literals: each role is a top-level @utility text-{role} reading --type-{role}-* variables, so the @theme inline token set is the only place a spec number is typed.
+- [Phase 01]: All 13 role names are enumerated in @source inline(...) so Tailwind's unused-name pruning cannot silently drop a role whose consumer lands in a later phase (FOUND-02).
+- [Phase 01]: Radii and shadows are authored as @theme inline values only, with no duplicate @utility rounded-*/shadow-* block, because Tailwind already generates those utilities from the theme namespace (CC-2).
+- [Phase 01]: D-20 is implemented as a deletion of the self-referential --font-* lines inside @theme inline (CC-3); the literal font stacks in :root/.dark remain, and the built stylesheet emits zero --font-sans:var(--font-sans).
+- [Phase 01]: Never declared the fifth colour variable (photo-placeholder, byte-identical to card); the derived colour set stays at exactly four (D-12).

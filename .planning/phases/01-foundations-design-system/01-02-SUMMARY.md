@@ -50,7 +50,7 @@ patterns-established:
   - "Order-independent cross-plan string contract: `TYPE_ROLES` (TS) and the `@utility text-{role}` suffixes (CSS) are authored independently and asserted equal by plan 01-04 task 3"
   - "Layout rhythm (`--section-overlap`, `--gutter*`, `--pad-*`, `--hero-min-height`, `--touch-target`) published as theme variables the shell primitives read through arbitrary-value brackets"
 
-requirements-completed: []  # FOUND-01 / FOUND-02 are unique to this plan; QUALITY-03 is shared with plans 01-01/01-03/01-04 — all held by the #2388 shared-ID gate until the last declaring plan (01-04) finishes
+requirements-completed: [FOUND-01, FOUND-02]  # QUALITY-03 is shared with plans 01-01/01-03/01-04 and stays Pending until the last declaring plan (01-04) finishes (#2388 shared-ID gate — `requirements.ready-ids` returned 2/3 ready)
 
 # Coverage metadata (#1602)
 coverage:
@@ -145,3 +145,10 @@ None - no external service configuration required.
 ---
 *Phase: 01-foundations-design-system*
 *Completed: 2026-10-15*
+
+## Self-Check: PASSED
+
+- `src/globals.css` — FOUND
+- `.planning/phases/01-foundations-design-system/01-02-SUMMARY.md` — FOUND
+- Task commits `bc1d161`, `e93b4ea`, `d963332` — FOUND (ancestors of HEAD)
+- Measured commits since ledger base `7dc6ceb` — 4 (3 task + 1 summary)
