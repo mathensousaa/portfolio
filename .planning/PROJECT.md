@@ -37,7 +37,7 @@ A visually distinctive, scroll-driven portfolio that makes a strong first impres
 **Locked decisions:**
 - Reference class: GSAP Showcase award-site patterns (Lenis + ScrollTrigger + SplitText + context-aware cursor)
 - Skills pile engine: `matter-js`
-- The 4 mockup-only colors (nav pill surface, nav idle text, deep green, muted-on-cream) are derived from existing tokens — no new color variables
+- The 4 mockup-only colors (nav pill surface, nav idle text, deep green, muted-on-cream) become named variables holding the spec's exact literals — no new *palette* colours are invented (amended Phase 1, D-10..D-13)
 - Domain research skipped for this milestone
 
 ## Requirements
@@ -90,7 +90,7 @@ A visually distinctive, scroll-driven portfolio that makes a strong first impres
 - Real GitHub API integration — mocked until backend caches it via `github_metrics` table
 - Admin UI — backend uses API key auth, no admin panel needed (manage data directly via API)
 - Light mode — design language is dark-only (lusion / dennissnellenberg aesthetic). Theme provider exists but will be forced to `dark`
-- New color variables — must use existing OkLCh tokens in `src/globals.css`; the 4 mockup-only values are derived from them
+- Inventing new *palette* colours — must use existing OkLCh tokens in `src/globals.css`; the 4 mockup-only values live as named variables holding the spec's exact literals
 - Education / Languages / Volunteering section — deferred to a later milestone; the mockup does not cover it and it needs its own design pass
 - GitHub Metrics section — deferred to a later milestone (depends on the backend `github_metrics` cache anyway)
 - ~~Paid GSAP plugins (SplitText, ScrollSmoother)~~ — **retired**: GSAP is 100% free, all plugins are permitted
@@ -118,7 +118,7 @@ A visually distinctive, scroll-driven portfolio that makes a strong first impres
 ## Constraints
 
 - **Tech stack**: Next.js 15 (App Router) + React 19 + TypeScript + Tailwind v4 — already chosen, do not swap
-- **Styling**: OkLCh CSS variables only (`--primary`, `--secondary`, `--tertiary`, `--muted`, `--accent`, etc.) — no new color tokens; mockup-only values are derived via `color-mix()` / oklch math
+- **Styling**: OkLCh CSS variables only (`--primary`, `--secondary`, `--tertiary`, `--muted`, `--accent`, etc.) — no new **palette** colours. Values the approved mockup needs but the palette lacks are added as named variables holding the spec's exact literals (4 as of Phase 1: nav pill surface, nav idle text, deep green, muted-on-cream)
 - **Components**: shadcn/ui is the standard — check `src/components/ui/` before building; new primitives follow the shadcn convention (Radix + `cva` + `cn`, `asChild`, `data-slot`) and keep `components.json` valid
 - **Code standards**: strict TypeScript (no `any`), single-responsibility components (one per file), IO/data logic in hooks (components never fetch and render), pure helpers extracted, no magic numbers, ESLint + Prettier clean via lint-staged
 - **Fonts**: Inter (sans), Source Serif 4 (serif), JetBrains Mono (mono) — already loaded, no new fonts
@@ -144,7 +144,7 @@ A visually distinctive, scroll-driven portfolio that makes a strong first impres
 | Mock data uses real CV content from `career-ops/cv.md` | Single source of truth for resume content across portfolio + CV PDF | — Pending |
 | shadcn/ui is the component standard | Consistency with the 60+ primitives already installed and the `components.json` CLI workflow; avoids a parallel hand-rolled component set | ✓ Good |
 | Skills pile uses `matter-js` rather than GSAP-only dragging | Real collisions and stable stacking are the point of the mockup's "empilhe"; lazy-loaded, desktop-only and paused off-screen to protect performance | ✓ Good |
-| The 4 mockup-only colors are derived from existing tokens | Preserves the no-new-token constraint while matching the approved mockup | ✓ Good |
+| The 4 mockup-only colors become named vars holding the spec's exact literals | Fidelity to the approved mockup beat palette derivation; the constraint was amended from "no new colour variables" to "no new palette colours" (Phase 1, D-10..D-13). `photoPlaceholder` was dropped from the list — it is exactly `--card` | ✓ Good |
 | GSAP plugins unlocked (all free) | Webflow made GSAP 100% free; SplitText/Draggable/Inertia/Flip remove hand-rolled split and drag code | ✓ Good |
 | Lenis as the smooth-scroll engine | One RAF loop shared with the GSAP ticker; native touch scrolling preserved for accessibility and battery | ✓ Good |
 | Section handoffs use sticky + scrubbed ScrollTrigger (not `pin`) | The existing −56px margin overlap and ScrollTrigger `pin` fight over spacing; sticky keeps one source of truth for layout | ✓ Good |

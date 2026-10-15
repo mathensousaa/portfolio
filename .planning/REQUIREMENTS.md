@@ -9,7 +9,7 @@
 
 ### Foundations
 
-- [ ] **FOUND-01**: Every design token in the spec maps to an existing CSS variable, or is derived via `color-mix()` / oklch math — zero new color tokens
+- [ ] **FOUND-01**: Every design token in the spec maps to a declared CSS variable — the spec's 8 base colours to the existing palette, and the 4 mockup-only values (nav pill surface, nav idle text, deep green, muted-on-cream) to named variables holding the spec's exact literals. No new *palette* colours are invented (amended in Phase 1, D-10..D-13)
 - [ ] **FOUND-02**: Full type scale implemented as reusable classes (display sizes, eyebrows, serif lead, body, mono)
 - [ ] **FOUND-03**: Page architecture is 7 stacked sections with −56px overlap, 56px top radius, and per-section z-index
 - [ ] **FOUND-04**: Grain overlay mounted once at the app root (feTurbulence, opacity 0.15, z-60, `pointer-events: none`)
