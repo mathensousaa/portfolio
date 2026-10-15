@@ -1,0 +1,159 @@
+# Requirements: portfolio-2
+
+**Defined:** 2026-10-15
+**Core Value:** A visually distinctive, scroll-driven portfolio that makes a strong first impression on senior/staff technical recruiters and clients — every section reads as intentional editorial design, not a template.
+
+**Source of truth:** `docs/mockup-spec.json` (design tokens, page architecture, per-section specs, animation + interaction architecture, data, implementation map).
+
+## v1 Requirements
+
+### Foundations
+
+- [ ] **FOUND-01**: Every design token in the spec maps to an existing CSS variable, or is derived via `color-mix()` / oklch math — zero new color tokens
+- [ ] **FOUND-02**: Full type scale implemented as reusable classes (display sizes, eyebrows, serif lead, body, mono)
+- [ ] **FOUND-03**: Page architecture is 7 stacked sections with −56px overlap, 56px top radius, and per-section z-index
+- [ ] **FOUND-04**: Grain overlay mounted once at the app root (feTurbulence, opacity 0.15, z-60, `pointer-events: none`)
+- [ ] **FOUND-05**: Dark-only at runtime — theme provider forced to dark, no theme toggle in the UI
+
+### Data layer
+
+- [ ] **DATA-01**: Typed contract for `Profile`, `SocialLink`, `SkillCategory`, `Skill`, `Experience`, `ExperienceBullet`, `SideProject`, `ResumeResponse` — mirroring the backend entities
+- [ ] **DATA-02**: Mock data populated with real CV content (6 roles, 27 skills, 4 projects) sourced from `career-ops/cv.md`
+- [ ] **DATA-03**: API client honoring `NEXT_PUBLIC_USE_MOCK` — the same components serve mock data or the live backend
+- [ ] **DATA-04**: react-query `QueryClientProvider` plus typed hooks (`useProfile`, `useResume`, `useExperiences`, `useSkills`, `useProjects`)
+- [ ] **DATA-05**: Components depend on contract types, never on the fetch implementation (Dependency Inversion)
+
+### Motion system
+
+- [ ] **MOTION-01**: Lenis and the GSAP ticker share a single RAF loop; reduced-motion destroys Lenis and falls back to native scroll
+- [ ] **MOTION-02**: 6 section handoffs (sticky + scrubbed ScrollTrigger, scale/blur/darken) that reverse cleanly on scroll-up
+- [ ] **MOTION-03**: Entrance sequence (curtain → flashlight ignite → title unmask → nav/lead stagger) plays once per session
+- [ ] **MOTION-04**: SplitText reveal primitives (heading lines+chars, serif accent, paragraph lines, eyebrow chars); the hero title is never split
+- [ ] **MOTION-05**: All 16 micro-interactions from the spec (nav underline, magnetic buttons, image unmask, card hover, pill highlight, …)
+- [ ] **MOTION-06**: Every effect declares its reduced-motion / mobile / low-end / no-JS behaviour and the fallback matrix is honored
+- [ ] **MOTION-07**: Performance budget enforced — 8ms frame target, ≤60KB motion JS, never animate width/height, blur effects desktop-only
+
+### Custom cursor
+
+- [ ] **CURSOR-01**: Custom cursor (dot + trailing ring) with the 7 context states and i18n labels
+- [ ] **CURSOR-02**: Cursor inverts correctly over dark, green and cream backgrounds (blend-mode difference with an `elementFromPoint` fallback)
+- [ ] **CURSOR-03**: Cursor mounts only on `(hover: hover) and (pointer: fine)`, never on touch devices, and is removed under reduced-motion
+
+### Header
+
+- [ ] **HEADER-01**: Top state — `ms` logo, nav pill with 350ms sliding indicator, 4 nav items, language toggle, magnetic CV button (35%)
+- [ ] **HEADER-02**: Docked pill appearing after 80px of scroll via Flip (ms badge, `02 · skills` label, progress bar, CV icon)
+- [ ] **HEADER-03**: Active-section tracking drives the dock label and progress bar; the dock theme inverts per section background
+- [ ] **HEADER-04**: Anchor clicks scroll through Lenis with the −56px offset and move focus to the target heading
+
+### Hero
+
+- [ ] **HERO-01**: Three masked flashlight layers (green base/mid, cream core) with 180/80 idle and 300/130 pointer radii
+- [ ] **HERO-02**: 4s idle breathing, rAF pointer tracking, and MotionPath auto-drift on touch devices
+- [ ] **HERO-03**: Cursor glow (520px at 22%) plus 28px ring; reduced-motion renders a static core with no breathing
+- [ ] **HERO-04**: Lead paragraph and socials (GitHub, LinkedIn) rendered from the data layer
+
+### About
+
+- [ ] **ABOUT-01**: Sobre section with eyebrow (01) and display heading featuring the serif italic accent
+- [ ] **ABOUT-02**: Portrait rendered via `next/image`, with the dashed placeholder style as its empty/loading state
+- [ ] **ABOUT-03**: Scroll-driven reveals for the paragraphs and the photo
+- [ ] **ABOUT-04**: "Ver experiência" CTA targeting `#experiencia`
+
+### Skills
+
+- [ ] **SKILLS-01**: Green section — eyebrow (02), 6 category pills, hint line, and the dashed physics box with a DrawSVG draw-in
+- [ ] **SKILLS-02**: 27 tiles rendered from the data layer with monochrome Simple Icons SVGs using `currentColor` (no brand colors)
+- [ ] **SKILLS-03**: matter-js pile — gravity, real collisions, drag and throw, with bounds derived from the box rect
+- [ ] **SKILLS-04**: Engine lifecycle — lazy-loaded, desktop-only, paused while off-screen or the tab is hidden, destroyed on unmount
+- [ ] **SKILLS-05**: Category pills highlight matching tiles and dim the others to 40% (bodies are never removed)
+- [ ] **SKILLS-06**: Static fallback uses the deterministic rest positions with tap-to-highlight
+- [ ] **SKILLS-07**: A visually hidden text list carries the same skills for screen readers (tiles are `aria-hidden`)
+
+### Projects
+
+- [ ] **PROJ-01**: Dark section — eyebrow (03), "Selected Projects" with serif italic, and the year range
+- [ ] **PROJ-02**: 4 stacked sticky cards (560px, 32px radius) rising over each other, using the 4 colour variants
+- [ ] **PROJ-03**: Card anatomy — number, title, arrow circle, serif description, 3 tech pills, image via `next/image`
+- [ ] **PROJ-04**: Hover details — card lift, arrow fill, image scale, and pill stagger
+
+### Experience
+
+- [ ] **EXP-01**: Cream section — eyebrow (04), serif italic heading, hint line
+- [ ] **EXP-02**: Vertical timeline with the 6 real roles (pt-BR + en), tags, and the ABDOU sub-role
+- [ ] **EXP-03**: Scroll-linked rail fill (scrubbed) plus node states (active green / past cream) and entry reveals
+
+### Contact
+
+- [ ] **CONTACT-01**: Green section — eyebrow (05), "vamos conversar?" with serif italic
+- [ ] **CONTACT-02**: Large email link (3px underline) plus 3 actions (GitHub, LinkedIn, Baixar CV)
+- [ ] **CONTACT-03**: Footer with copyright, domain, and back-to-top scrolling via Lenis
+
+### Internationalization
+
+- [ ] **I18N-01**: Every new string lives in `messages/en.json` and `messages/pt-BR.json` — no hardcoded copy
+- [ ] **I18N-02**: Nav labels, cursor labels, and dock labels are localized
+- [ ] **I18N-03**: The language toggle switches locale client-side with the Flip pill animation
+
+### Engineering standards
+
+- [ ] **QUALITY-01**: New primitives follow the shadcn convention (`src/components/ui/`, cva + `cn` + `asChild` + `data-slot`) and `components.json` stays valid for the CLI
+- [ ] **QUALITY-02**: Single responsibility — one component per file; section components compose and never fetch
+- [ ] **QUALITY-03**: Strict TypeScript, no `any`, no magic numbers; `next lint` and `tsc --noEmit` are green on every commit
+- [ ] **QUALITY-04**: Accessibility — semantic headings per section, decorative layers `aria-hidden`, 44px targets, keyboard-reachable nav and cards, visible focus
+- [ ] **QUALITY-05**: Responsive — no horizontal overflow at 320px and headings never collide with the timeline rail
+- [ ] **QUALITY-06**: Performance — LCP < 2.0s, CLS < 0.05, INP < 200ms; physics holds ≥45fps under 4× CPU throttle
+
+### SEO
+
+- [ ] **SEO-01**: Per-locale metadata (title, description, OG image) refreshed to the AI Full-Stack positioning
+
+## v2 Requirements
+
+Deferred to a future release. Tracked but not in the current roadmap.
+
+### Deferred sections
+
+- **EDUC-01**: Education, languages and volunteering section (not covered by the mockup — needs its own design pass)
+- **GHMT-01**: GitHub metrics section (contribution heatmap, top languages) — also depends on the backend `github_metrics` cache
+
+### Live data
+
+- **LIVE-01**: Switch `NEXT_PUBLIC_USE_MOCK=false` against the live `portfolio-api` once the backend ships
+
+### Optional polish (approved as ideas, deferred)
+
+- **POLISH-01**: Marquee band — thin scrolling mono strip between two sections
+- **POLISH-02**: Footer motion toggle — force/disable the whole motion layer, persisted in localStorage
+- **POLISH-03**: Footer live clock (America/São_Paulo, tabular numerals)
+- **POLISH-04**: Email copy-to-clipboard with a "copiado ✓" toast
+- **POLISH-05**: Image parallax — portrait and project images drift against the scroll
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Backend implementation (`portfolio-api` NestJS service) | Separate sibling repo; this milestone is frontend-only |
+| Real GitHub API integration | Mocked until the backend caches it via the `github_metrics` table |
+| Admin UI | Backend uses API-key auth; data is managed through the API directly |
+| Light mode | The design language is dark-only; the light CSS stays but is unreachable |
+| New colour variables | Must use the existing OkLCh tokens; mockup-only values are derived from them |
+| Paid GSAP licensing concerns | Retired — GSAP is 100% free, so SplitText/Draggable/Inertia/Flip are all permitted |
+| Infinite marquee strip for skills | Superseded by the physics pile in the approved spec |
+
+## Traceability
+
+Populated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| _(pending roadmapper)_ | — | — |
+
+**Coverage:**
+- v1 requirements: 59 total
+- Mapped to phases: 0
+- Unmapped: 59 ⚠️ (filled in by the roadmapper)
+
+---
+*Requirements defined: 2026-10-15*
+*Last updated: 2026-10-15 after initial definition*
