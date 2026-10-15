@@ -7,7 +7,7 @@ import { hasLocale } from 'next-intl'
 import '@/globals.css'
 import { GoogleAnalytics } from '@next/third-parties/google'
 import { GA_ID } from '@/config/environment'
-import { NoiseFilter } from '@/components/ui/noise-filter'
+import { GrainOverlay } from '@/components/grain-overlay'
 import { routing } from '@/i18n/routing'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Inter, Source_Serif_4, JetBrains_Mono } from 'next/font/google'
@@ -88,7 +88,7 @@ export default async function RootLayout({
           >
             <NextIntlClientProvider messages={messages}>
               {children}
-              <NoiseFilter />
+              <GrainOverlay />
             </NextIntlClientProvider>
           </ThemeProvider>
         </body>
