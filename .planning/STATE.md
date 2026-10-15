@@ -5,15 +5,15 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 01
 current_phase_name: Foundations & Design System
 status: executing
-stopped_at: Completed 01-02-PLAN.md
-last_updated: "2026-10-15T21:50:46.420Z"
+stopped_at: Completed 01-03-PLAN.md
+last_updated: "2026-10-15T21:59:43.679Z"
 last_activity: 2026-10-15
 last_activity_desc: Milestone v1.0 roadmap created
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 3
 state_head: 5ca23afb88742de3ae180ea2cd5fd5cc1cadf0f8
 ---
 
@@ -22,7 +22,7 @@ state_head: 5ca23afb88742de3ae180ea2cd5fd5cc1cadf0f8
 ## Current Position
 
 Phase: 01 (Foundations & Design System) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-10-15 — Phase 01 execution started
 
@@ -33,8 +33,8 @@ Run `/gsd-plan-phase 1` to produce the Phase 1 plan from
 
 ## Session
 
-**Last session:** 2026-10-15T21:50:31.395Z
-**Stopped at:** Completed 01-02-PLAN.md
+**Last session:** 2026-10-15T21:59:43.666Z
+**Stopped at:** Completed 01-03-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -43,6 +43,7 @@ Run `/gsd-plan-phase 1` to produce the Phase 1 plan from
 |------|----------|-------|-------|
 | Phase 01 P01 | 3 min | 2 tasks | 10 files |
 | Phase 01 P02 | 9min | 3 tasks | 1 files |
+| Phase 01 P03 | 3 min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -55,3 +56,9 @@ Run `/gsd-plan-phase 1` to produce the Phase 1 plan from
 - [Phase 01]: Radii and shadows are authored as @theme inline values only, with no duplicate @utility rounded-*/shadow-* block, because Tailwind already generates those utilities from the theme namespace (CC-2).
 - [Phase 01]: D-20 is implemented as a deletion of the self-referential --font-* lines inside @theme inline (CC-3); the literal font stacks in :root/.dark remain, and the built stylesheet emits zero --font-sans:var(--font-sans).
 - [Phase 01]: Never declared the fifth colour variable (photo-placeholder, byte-identical to card); the derived colour set stays at exactly four (D-12).
+- [Phase 01]: The hero shell uses min-h-[max(var(--hero-min-height),100svh)] (the variable, not the 900px literal) so the spec floor stays single-sourced in globals.css.
+- [Phase 01]: Shells use min-h-svh, never min-h-screen: min-h-screen compiles to 100vh and would feed the mobile address-bar resize jump into Phase 8's ScrollTrigger measurement (CC-1).
+- [Phase 01]: The -56px overlap is margin-top from --section-overlap, never a transform, so the sticky containing block Phases 6/8 depend on is preserved; the shell root never sets overflow-hidden.
+- [Phase 01]: The Section primitive lives in src/components/sections/, deliberately not src/components/ui/, so components.json stays pristine and npx shadcn@latest add keeps resolving (QUALITY-01).
+- [Phase 01]: data-bg is a closed union (dark|green|cream) mapped to a class string through a literal SURFACES[...] lookup - the attribute value is never interpolated into a class name (T-1-05).
+- [Phase 01]: The experiencia placeholder uses text-muted-on-cream while the other four use text-muted-foreground, because the dark-surface muted token is prohibited on cream and green.

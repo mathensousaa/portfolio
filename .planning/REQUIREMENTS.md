@@ -11,7 +11,7 @@
 
 - [x] **FOUND-01**: Every design token in the spec maps to a declared CSS variable — the spec's 8 base colours to the existing palette, and the 4 mockup-only values (nav pill surface, nav idle text, deep green, muted-on-cream) to named variables holding the spec's exact literals. No new *palette* colours are invented (amended in Phase 1, D-10..D-13)
 - [x] **FOUND-02**: Full type scale implemented as reusable classes (display sizes, eyebrows, serif lead, body, mono)
-- [ ] **FOUND-03**: Page architecture is 7 stacked sections with −56px overlap, 56px top radius, and per-section z-index
+- [x] **FOUND-03**: Page architecture is 7 stacked sections with −56px overlap, 56px top radius, and per-section z-index
 - [ ] **FOUND-04**: Grain overlay mounted once at the app root (feTurbulence, opacity 0.15, z-60, `pointer-events: none`)
 - [ ] **FOUND-05**: Dark-only at runtime — theme provider forced to dark, no theme toggle in the UI
 
@@ -147,7 +147,7 @@ Deferred to a future release. Tracked but not in the current roadmap.
 |-------------|-------|--------|
 | FOUND-01 | Phase 1 | Complete |
 | FOUND-02 | Phase 1 | Complete |
-| FOUND-03 | Phase 1 | Pending |
+| FOUND-03 | Phase 1 | Complete |
 | FOUND-04 | Phase 1 | Pending |
 | FOUND-05 | Phase 1 | Pending |
 | DATA-01 | Phase 2 | Pending |
