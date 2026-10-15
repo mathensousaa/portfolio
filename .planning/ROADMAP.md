@@ -19,6 +19,7 @@ can scroll.
 ## Phases
 
 **Phase Numbering:**
+
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
@@ -44,6 +45,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Deliverable**: Updated `src/globals.css` (token mapping, type-scale utility classes), the app-root layout wrapping 7 stacked section shells with their backgrounds/z-indexes, a mounted-once grain overlay component, and the theme provider forced to dark. This is also where the shadcn conventions and the strict-TypeScript/no-magic-numbers discipline are established as the working standard for every later phase.
 **Spec keys**: `designSystem` (colors, typography.scale, radii, shadows, effects.grain, zIndex, layoutRhythm), `pageArchitecture`, `sections[].background | .layout`, `assets.grainFilter`, `implementation.sectionComponents`
 **Success Criteria** (what must be TRUE):
+
   1. Loading the site shows 7 stacked panels — each pulling up −56px over the previous one, each with a 56px top-only radius, its own background and its own z-index — and the overlap is visible at every seam.
   2. A display heading, a mono eyebrow, a serif italic accent line and a body paragraph each render at their spec size / weight / letter-spacing from shared reusable classes rather than one-off inline values.
   3. A single grain overlay covers the whole viewport above every section, never intercepts a click or a text selection, and is mounted exactly once (it does not re-render per section).
@@ -52,16 +54,19 @@ Decimal phases appear between their surrounding integers in numeric order.
   6. `next lint` and `tsc --noEmit` pass, and the husky pre-commit hook refuses a commit that breaks either.
   7. `npx shadcn@latest add <primitive>` still resolves cleanly against `components.json` after the new shared components land.
 
-**Plans:** 4 plans
+**Plans:** 1/4 plans executed
 Plans:
 **Wave 1**
-- [ ] 01-01-PLAN.md — Class-merge foundation: `TYPE_ROLES` + `extendTailwindMerge`, migrate 7 `cc` call sites to `cn`, retire `classes-combine.ts`
+
+- [x] 01-01-PLAN.md — Class-merge foundation: `TYPE_ROLES` + `extendTailwindMerge`, migrate 7 `cc` call sites to `cn`, retire `classes-combine.ts`
 - [ ] 01-02-PLAN.md — Token layer in `globals.css`: 13-role type scale, 4 derived colours, radii/shadows/rhythm, self-referential font deletions
 
 **Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 01-03-PLAN.md — `section.tsx` shell primitive (`data-bg` union, −56px pull-up, 56px top radius, z 1..7) + the 7-shell page
 
 **Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 01-04-PLAN.md — Grain overlay, dark-only runtime, `docs/CONVENTIONS.md`, strict-TS/shadcn toolchain gate
 
 **UI hint**: yes
@@ -76,6 +81,7 @@ Plans:
 **Deliverable**: `src/types/` contract mirroring the backend entities (Profile, SocialLink, SkillCategory, Skill, Experience, ExperienceBullet, SideProject, ResumeResponse), a mock dataset populated from `../../career-ops/cv.md`, an API client honouring `NEXT_PUBLIC_USE_MOCK`, a react-query `QueryClientProvider`, and the typed hooks (`useProfile`, `useResume`, `useExperiences`, `useSkills`, `useProjects`). A UI-only presentation layer holds the tile x/y/rotation/fill fields so they never leak into the API type.
 **Spec keys**: `implementation.dataContract`, `data.nav`, `data.skillCategories`, `data.skillTiles`, `data.projectCards`, `data.experiences`, `data.socialLinks`, `data.resume`, `data.contact`
 **Success Criteria** (what must be TRUE):
+
   1. With `NEXT_PUBLIC_USE_MOCK=true`, a scratch page resolves real content through the hooks — the profile, 6 skill categories, 27 tiles, 4 projects and 6 roles all arrive from the data layer, not from strings inside components.
   2. Flipping `NEXT_PUBLIC_USE_MOCK` to false sends the same hooks at the live backend base URL with zero component edits: requests go out, and a failure surfaces as a loading/error state instead of a crash.
   3. The mock content matches the CV — 6 roles including the ABDOU sub-role, 27 tiles at the spec's seeded positions, 4 projects with the spec's colour variants — spot-checked line by line against `career-ops/cv.md`.
@@ -95,6 +101,7 @@ Plans:
 **Deliverable**: `src/providers/motion-provider.tsx` (Lenis instance + `gsap.ticker` wiring, plugin registration, reduced-motion context), `src/lib/motion/eases.ts` (exactly 5 named eases), `src/components/motion/reveal.tsx` and `src/components/motion/split-reveal.tsx`, plus the fallback-matrix declaration surface and the `?debug=1` instrumentation overlay.
 **Spec keys**: `interactionArchitecture.scrollEngine`, `interactionArchitecture.eases`, `interactionArchitecture.textSystem`, `interactionArchitecture.implementationFiles`, `interactionArchitecture.performanceBudget`, `interactionArchitecture.fallbackMatrix`
 **Success Criteria** (what must be TRUE):
+
   1. Scrolling is smoothed by Lenis and a single shared RAF loop drives both Lenis and the GSAP ticker — a demo reveal animates in lockstep with scroll, with no jitter, double-tick or lag spike.
   2. With `prefers-reduced-motion: reduce`, Lenis is destroyed (native scrolling takes over) and every reveal appears instantly with nothing left hidden — and toggling the OS setting applies without a reload.
   3. The reveal primitives cover heading lines + chars, the serif italic accent, paragraph lines and eyebrow chars, and the hero title is deliberately never split.
@@ -115,6 +122,7 @@ Plans:
 **Deliverable**: Reworked `src/components/sections/hero.tsx` with the three masked flashlight layers, cursor glow + 28px ring and data-driven lead + socials; the restyled existing loading screen wired into the global entrance timeline; new `src/components/sections/about.tsx` with the portrait slot, scroll-driven reveals and the CTA.
 **Spec keys**: `sections[hero]`, `sections[sobre]`, `animations[hero.flashlight.idle | hero.flashlight.pointer | hero.flashlight.touch | hero.glowCursor | hero.cursorRing | sobre.reveal.scroll | global.entrance]`, `interactionArchitecture.entranceSequence`, `interactionArchitecture.sectionHandoff.transitions[1]`, `implementation.sectionComponents.hero | .sobre`
 **Success Criteria** (what must be TRUE):
+
   1. Loading the page runs the full entrance in order — curtain wipes up → flashlight ignites → title unmasks → nav items stagger → lead + socials stagger — and it plays once per session, never replaying on scroll.
   2. Moving the pointer over the hero moves the flashlight across three layers (green base/mid, cream core) with the 180/80 idle and 300/130 pointer radii, while the 520px glow at 22% and the 28px ring follow; after 4s of stillness the light breathes.
   3. On a touch device the torch auto-drifts along its path instead of following a pointer, and no cursor ring is mounted.
@@ -138,6 +146,7 @@ Plans:
 **Deliverable**: New `src/components/sections/skills.tsx`, `src/components/skills/gravity-box.tsx` and `src/lib/motion/pile-engine.ts` (matter-js bodies, bounds from the box inner rect, dynamic import, pause/resume/destroy lifecycle), the 6 category pills, 27 monochrome tile icons and a visually hidden skills list.
 **Spec keys**: `sections[skills]`, `animations[skills.pile.physics | skills.tile.fall | skills.hint.bounce]`, `interactionArchitecture.dragSystem`, `interactionArchitecture.sectionHandoff.transitions[2] | .transitions[3]`, `components.tile`, `components.pills`, `data.skillTiles`, `implementation.sectionComponents.skills`
 **Success Criteria** (what must be TRUE):
+
   1. Scrolling to the green section draws the dashed box (DrawSVG, ~1.2s) at 40% visibility, then the 27 tiles drop in and fall, collide and settle into a stable pile.
   2. Dragging a tile moves it and releasing throws it with inertia; tiles genuinely stack on one another and against the walls and floor derived from the box's inner rect.
   3. Clicking a category pill highlights its matching tiles and dims the others to 40% — no tile is ever removed from the pile.
@@ -160,6 +169,7 @@ Plans:
 **Deliverable**: New `src/components/sections/projects.tsx` (4 stacked sticky card variants), `src/components/sections/experience.tsx` (vertical timeline + rail fill + node states), `src/components/sections/contact.tsx` and `src/components/sections/footer.tsx`, all composed from shadcn primitives and fed by the Phase 2 hooks.
 **Spec keys**: `sections[projetos]`, `sections[experiencia]`, `sections[contato]`, `sections[footer]`, `animations[projects.cardStack | experience.timelineFill | contact.emailHover]`, `components.projectCard`, `components.timelineNode`, `components.buttons`, `data.projectCards`, `data.experiences`, `data.contact`, `interactionArchitecture.sectionHandoff.transitions[4] | .transitions[5] | .transitions[6]`
 **Success Criteria** (what must be TRUE):
+
   1. Projetos shows eyebrow `03`, "Selected Projects" with the serif italic accent and the year range, and 4 sticky cards (560px tall, 32px radius) rising over one another in the 4 colour variants.
   2. Each card shows its number, title, arrow circle, serif description, 3 tech pills and an image via `next/image`; hovering a card lifts it, fills the arrow, scales the image and staggers the pills.
   3. Experiência (cream) shows eyebrow `04` with the serif italic heading and hint line, and a vertical timeline listing all 6 real roles with their tags and the ABDOU sub-role.
@@ -181,6 +191,7 @@ Plans:
 **Deliverable**: Reworked `src/components/sections/header.tsx` + `navbar.tsx` + `navbar-link.tsx` (top state, sliding indicator, magnetic CV button), new `src/components/sections/dock.tsx`, the `use-active-section` and `use-scroll-progress` hooks, completed `messages/en.json` + `messages/pt-BR.json` for every string introduced in Phases 4-6, and per-locale metadata in the app layout.
 **Spec keys**: `components.header` (top, docked, cvButton, languageToggle), `interactionArchitecture.stateTransitions.dockMorph | .activeSection | .dockTheme | .anchorNavigation`, `interactionArchitecture.implementationFiles` (`use-active-section.ts`, `use-scroll-progress.ts`, `dock.tsx`), `implementation.i18n`, `data.nav`, `meta.defaultLocale | .locales`, `sections[].anchor | .index`
 **Success Criteria** (what must be TRUE):
+
   1. At the top of the page the header shows the `ms` logo, a 4-item nav pill whose indicator slides to the hovered item in 350ms and returns to the first item on mouse-leave, the PT-BR / EN toggle, and a magnetic "Baixar CV" button that leans toward the cursor at 35%.
   2. After 80px of scroll the nav morphs via Flip into the docked pill (ms badge, `02 · skills`-style mono label, progress bar, CV icon) in ~380ms; scrolling back above 80px morphs it back into the full nav.
   3. The dock label, the progress bar and the dock's colours all track the section actually on screen — the pill reads `02 · skills` while Skills is active, the bar reflects scroll progress through that section, and the surface swaps between its dark / green / cream variants as the background changes.
@@ -201,6 +212,7 @@ Plans:
 **Deliverable**: `src/components/motion/custom-cursor.tsx` (dot + trailing ring, 7-state machine, blend inversion with an `elementFromPoint` fallback, i18n labels), `src/lib/motion/use-section-handoff.ts` (sticky + scrubbed ScrollTrigger per section), the 6 handoff choreographies and the remaining 16 micro-interactions across all targets, `src/components/motion/magnetic.tsx` applied site-wide, and the completed fallback matrix with the `?debug=1` performance verification.
 **Spec keys**: `interactionArchitecture.cursorSystem`, `interactionArchitecture.sectionHandoff` (all 6 transitions), `interactionArchitecture.microInteractions` (all 16), `interactionArchitecture.fallbackMatrix`, `interactionArchitecture.stateTransitions`, `interactionArchitecture.performanceBudget`, `interactionArchitecture.qaChecklist`, `animations[].fallback`
 **Success Criteria** (what must be TRUE):
+
   1. On a desktop pointer the native cursor is replaced by a dot with a trailing ring that scales and labels itself per context — "arraste" over the pile, "ver projeto" over a project card, "abrir" over images, a smaller ring over the email link — and it mounts only on `(hover: hover) and (pointer: fine)`, never on touch, and is removed entirely under reduced-motion.
   2. Scrolling through dark, green and cream the cursor stays visible and inverts correctly on all three backgrounds, with no unreadable moment at any seam.
   3. All 6 section handoffs play — the outgoing panel scales to ~0.94, blurs and darkens while the next rises over it — and every one reverses perfectly on a fast scroll-up with no snap, no stuck pin and no lost blur; the projetos→experiência handoff reads as a clip-path unmask and the skills exit impulse fires once.
@@ -230,7 +242,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundations & Design System | 0/4 | Not started | - |
+| 1. Foundations & Design System | 1/4 | In Progress|  |
 | 2. Typed Data Layer & API Contract | 0/? | Not started | - |
 | 3. Motion Scaffold & Reveal Primitives | 0/? | Not started | - |
 | 4. Hero v2 & Sobre | 0/? | Not started | - |

@@ -1,30 +1,30 @@
 ---
-gsd_state_version: "1.0"
+gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
-current_phase: 1
+current_phase: 01
 current_phase_name: Foundations & Design System
-status: planning
-stopped_at: Phase 1 UI-SPEC approved
-last_updated: "2026-10-15T21:11:04.562Z"
+status: executing
+stopped_at: Completed 01-01-PLAN.md
+last_updated: "2026-10-15T21:38:45.038Z"
 last_activity: 2026-10-15
 last_activity_desc: Milestone v1.0 roadmap created
-state_head: 5ca23afb88742de3ae180ea2cd5fd5cc1cadf0f8
 progress:
-  total_phases: 8
+  total_phases: 1
   completed_phases: 0
   total_plans: 4
   completed_plans: 0
+state_head: 5ca23afb88742de3ae180ea2cd5fd5cc1cadf0f8
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 1 (Foundations & Design System) — READY TO EXECUTE
-Plan: —
-Status: Phase 1 context gathered — ready for planning
-Last activity: 2026-10-15 — Phase 1 context gathered (4 areas: dark-only, grain, derived colours, shells)
+Phase: 01 (Foundations & Design System) — EXECUTING
+Plan: 2 of 4
+Status: Ready to execute
+Last activity: 2026-10-15 — Phase 01 execution started
 
 ## Next Action
 
@@ -33,6 +33,19 @@ Run `/gsd-plan-phase 1` to produce the Phase 1 plan from
 
 ## Session
 
-**Last session:** 2026-10-15T19:03:15.947Z
-**Stopped at:** Phase 1 UI-SPEC approved
-**Resume file:** C:/Users/mhenr/Documents/Workspace/Pessoais/Portfólio/portfolio-2/.planning/phases/01-foundations-design-system/01-UI-SPEC.md
+**Last session:** 2026-10-15T21:38:45.026Z
+**Stopped at:** Completed 01-01-PLAN.md
+**Resume file:** None
+
+## Performance Metrics
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 01 P01 | 3 min | 2 tasks | 10 files |
+
+## Decisions
+
+- [Phase 01]: Kept the cn export signature unchanged while swapping its internals to extendTailwindMerge, so the 58 shadcn primitives that import it are unaffected.
+- [Phase 01]: Used the additive extend merge option (never override) so the 13 type-role names join the font-size class group without destroying Tailwind built-in size classes.
+- [Phase 01]: Authored TYPE_ROLES in src/lib/utils.ts as the TypeScript half of the 13-name cross-plan type-role contract; plan 01-02 owns the CSS half and plan 01-04 task 3 asserts no drift.
+- [Phase 01]: Migrated all 7 cc call sites before deleting src/libs/classes-combine.ts, because next lint does not resolve imports and a missed site would surface only at tsc.
