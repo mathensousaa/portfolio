@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Keep GSD planning docs out of Tailwind's automatic source detection: prose in
+   .planning Markdown files quotes utility-class syntax as examples, which Tailwind
+   would otherwise treat as real candidates and emit as invalid CSS. */
+@source not "../.planning";
+
 @custom-variant dark (&:is(.dark *));
 
 :root {
