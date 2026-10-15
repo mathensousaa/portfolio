@@ -1,0 +1,2863 @@
+{
+  "$comment": "Single source of truth for the portfolio build. Extracted from the approved mockups (Portfólio — Matheus de Sousa Finished.html + Skills & Stack v2). Values marked \"derived\": true are mockup-only colors/numbers that must be mapped onto existing tokens in src/globals.css (repo rule: no new color variables) or promoted to a token by decision.",
+  "meta": {
+    "project": "portfolio-2",
+    "subject": "Matheus de Sousa",
+    "role": "AI Full-Stack Engineer",
+    "domain": "matheusousa.dev",
+    "defaultLocale": "pt-BR",
+    "locales": [
+      "pt-BR",
+      "en"
+    ],
+    "boardReference": {
+      "width": 1440,
+      "landingHeight": 6672,
+      "heroStatesHeight": 2520
+    },
+    "sourceMockups": [
+      "mockups/Portfólio — Matheus de Sousa Finished.html",
+      "mockups/Portfólio — Skills & Stack v2 (gravity pile).html"
+    ],
+    "generatedAt": "2026-10-15",
+    "stack": "Next.js 15 · React 19 · TypeScript · Tailwind v4 · next-intl · GSAP (+@gsap/react) · Framer Motion · shadcn/ui",
+    "theme": "dark-only (theme provider forced to dark)",
+    "motionReference": "GSAP Showcase class (Lenis + ScrollTrigger + SplitText + context-aware cursor)",
+    "motionDecisions": {
+      "reference": "GSAP Showcase class",
+      "sectionHandoff": "pinned stack + scale/blur/darken",
+      "scrollEngine": "Lenis",
+      "cursor": "context-aware, inverts on light sections"
+    }
+  },
+  "designSystem": {
+    "colors": [
+      {
+        "name": "background",
+        "cssVar": "--background",
+        "oklch": "oklch(0.147 0.004 49.25)",
+        "role": "dark section background",
+        "usage": [
+          "hero",
+          "sobre",
+          "projetos",
+          "footer",
+          "board"
+        ]
+      },
+      {
+        "name": "foreground",
+        "cssVar": "--foreground",
+        "oklch": "oklch(0.985 0.001 106.423)",
+        "role": "text on dark",
+        "usage": [
+          "body copy on dark sections"
+        ]
+      },
+      {
+        "name": "primary",
+        "cssVar": "--primary",
+        "oklch": "oklch(98.611% 0.03648 102.074)",
+        "role": "cream",
+        "usage": [
+          "headings on dark and green",
+          "cream surfaces",
+          "CV button text",
+          "tiles"
+        ]
+      },
+      {
+        "name": "primaryForeground",
+        "cssVar": "--primary-foreground",
+        "oklch": "oklch(11.492% 0.00001 271.152)",
+        "role": "ink",
+        "usage": [
+          "text on cream/green",
+          "nav indicator",
+          "tile ink"
+        ]
+      },
+      {
+        "name": "tertiary",
+        "cssVar": "--tertiary",
+        "oklch": "oklch(52.134% 0.08465 157.641)",
+        "role": "green accent",
+        "usage": [
+          "skills + contato sections",
+          "serif italic accents",
+          "CV button",
+          "timeline nodes",
+          "icon buttons"
+        ]
+      },
+      {
+        "name": "tertiaryForeground",
+        "cssVar": "--tertiary-foreground",
+        "oklch": "oklch(0.985 0.001 106.423)",
+        "role": "text on green"
+      },
+      {
+        "name": "card",
+        "cssVar": "--card",
+        "oklch": "oklch(0.216 0.006 56.043)",
+        "role": "raised dark surface",
+        "usage": [
+          "project card variant 3",
+          "photo placeholder"
+        ]
+      },
+      {
+        "name": "mutedForeground",
+        "cssVar": "--muted-foreground",
+        "oklch": "oklch(0.709 0.01 56.259)",
+        "role": "secondary text on dark",
+        "usage": [
+          "eyebrows on dark",
+          "hero subtitle",
+          "footer text",
+          "job meta"
+        ]
+      },
+      {
+        "name": "mutedOnCream",
+        "cssVar": null,
+        "oklch": "oklch(0.4 0.01 56)",
+        "derived": true,
+        "role": "secondary text on cream",
+        "usage": [
+          "experiência eyebrow + meta"
+        ]
+      },
+      {
+        "name": "greenDeep",
+        "cssVar": null,
+        "oklch": "oklch(36% 0.07 157.6)",
+        "derived": true,
+        "role": "dark green",
+        "usage": [
+          "tile fill variant",
+          "company name on cream (oklch(0.4 0.09 157.6))"
+        ]
+      },
+      {
+        "name": "navPillSurface",
+        "cssVar": null,
+        "oklch": "oklch(0.86 0.03 102)",
+        "derived": true,
+        "role": "nav pill background",
+        "usage": [
+          "header nav container"
+        ]
+      },
+      {
+        "name": "navIdleText",
+        "cssVar": null,
+        "oklch": "oklch(0.3 0.01 56)",
+        "derived": true,
+        "role": "inactive nav item",
+        "usage": [
+          "nav links"
+        ]
+      },
+      {
+        "name": "hairlineOnDark",
+        "cssVar": "--border",
+        "oklch": "oklch(1 0 0 / 10%)",
+        "role": "hairline borders",
+        "usage": [
+          "dividers",
+          "dashed outlines"
+        ]
+      },
+      {
+        "name": "photoPlaceholder",
+        "cssVar": null,
+        "oklch": "oklch(0.216 0.006 56.043)",
+        "derived": true,
+        "role": "aspect box fill",
+        "usage": [
+          "sobre photo slot",
+          "project image slot (with alpha overlays)"
+        ]
+      }
+    ],
+    "typography": {
+      "families": [
+        {
+          "name": "Inter",
+          "cssRole": "sans/UI",
+          "weights": [
+            400,
+            500,
+            600,
+            700,
+            800
+          ],
+          "source": "Google Fonts (already imported in globals.css)",
+          "usage": [
+            "headings 800",
+            "body",
+            "buttons",
+            "nav"
+          ]
+        },
+        {
+          "name": "JetBrains Mono",
+          "cssRole": "mono/meta",
+          "weights": [
+            400,
+            500,
+            700
+          ],
+          "usage": [
+            "section eyebrows (01)…(05)",
+            "tags/pills",
+            "tile labels",
+            "annotations",
+            "footer"
+          ]
+        },
+        {
+          "name": "Source Serif 4",
+          "cssRole": "serif accent",
+          "weights": [
+            400,
+            500
+          ],
+          "styles": [
+            "italic"
+          ],
+          "usage": [
+            "italic accent words inside headings",
+            "lead sentences",
+            "hint lines"
+          ]
+        }
+      ],
+      "scale": [
+        {
+          "id": "hero.display",
+          "size": "clamp(44px, 6.8vw, 140px)",
+          "weight": 800,
+          "letterSpacing": "-0.055em",
+          "lineHeight": 1
+        },
+        {
+          "id": "section.display.xl",
+          "size": "clamp(56px, 11.5vw, 188px)",
+          "weight": 800,
+          "letterSpacing": "-0.06em",
+          "lineHeight": 0.9,
+          "usedBy": [
+            "sobre",
+            "skills"
+          ]
+        },
+        {
+          "id": "section.display.lg",
+          "size": "clamp(48px, 9.5vw, 152px)",
+          "weight": 800,
+          "letterSpacing": "-0.06em",
+          "lineHeight": 0.92,
+          "usedBy": [
+            "projetos"
+          ]
+        },
+        {
+          "id": "section.display.md",
+          "size": "clamp(48px, 7.6vw, 120px)",
+          "weight": 800,
+          "letterSpacing": "-0.06em",
+          "lineHeight": 0.92,
+          "usedBy": [
+            "experiência"
+          ]
+        },
+        {
+          "id": "section.display.xxl",
+          "size": "clamp(56px, 12.5vw, 208px)",
+          "weight": 800,
+          "letterSpacing": "-0.065em",
+          "lineHeight": 0.88,
+          "usedBy": [
+            "contato"
+          ]
+        },
+        {
+          "id": "card.title.lg",
+          "size": "clamp(28px, 4.2vw, 64px)",
+          "weight": 800,
+          "letterSpacing": "-0.05em",
+          "usedBy": [
+            "project card title"
+          ]
+        },
+        {
+          "id": "card.title.md",
+          "size": "clamp(26px, 3vw, 40px)",
+          "weight": 800,
+          "letterSpacing": "-0.04em",
+          "usedBy": [
+            "job role"
+          ]
+        },
+        {
+          "id": "eyebrow",
+          "size": "13px",
+          "family": "JetBrains Mono",
+          "transform": "uppercase",
+          "letterSpacing": "0.08em"
+        },
+        {
+          "id": "serif.lead",
+          "size": "18-22px",
+          "family": "Source Serif 4",
+          "style": "italic",
+          "lineHeight": "1.4-1.5"
+        },
+        {
+          "id": "body",
+          "size": "17px",
+          "lineHeight": 2,
+          "usedBy": [
+            "sobre paragraphs"
+          ]
+        },
+        {
+          "id": "body.compact",
+          "size": "15-16px",
+          "lineHeight": "1.6-1.7",
+          "usedBy": [
+            "job description",
+            "sub-role"
+          ]
+        },
+        {
+          "id": "email.link",
+          "size": "clamp(24px, 3.6vw, 56px)",
+          "weight": 700,
+          "letterSpacing": "-0.04em",
+          "borderBottom": "3px solid currentColor"
+        },
+        {
+          "id": "mono.tiny",
+          "size": "10-12px",
+          "family": "JetBrains Mono"
+        }
+      ]
+    },
+    "radii": {
+      "section": "56px 56px 0 0",
+      "projectCard": "32px",
+      "tile": "16px",
+      "projectImage": "16px",
+      "photo": "4px",
+      "pill": "999px"
+    },
+    "shadows": {
+      "tile": "0 2px 0 rgb(0 0 0 / 25%), 0 14px 28px rgb(0 0 0 / 16%)",
+      "tileHardOnly": "0 2px 0 rgb(0 0 0 / 25%)",
+      "projectCard": "0 -12px 40px oklch(0 0 0 / 35%)"
+    },
+    "effects": {
+      "grain": {
+        "type": "svg feTurbulence overlay",
+        "params": {
+          "type": "fractalNoise",
+          "baseFrequency": 0.8,
+          "numOctaves": 3,
+          "stitchTiles": "stitch",
+          "feColorMatrix": "saturate 0"
+        },
+        "opacity": 0.15,
+        "zIndex": 60,
+        "pointerEvents": "none",
+        "scope": "global over the whole page (single instance, not per section)"
+      }
+    },
+    "zIndex": {
+      "hero": 1,
+      "sobre": 2,
+      "skills": 3,
+      "projetos": 4,
+      "experiencia": 5,
+      "contato": 6,
+      "footer": 7,
+      "grain": 60
+    },
+    "motion": {
+      "easings": {
+        "navIndicator": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "magnetic": "ease-out",
+        "standard": "cubic-bezier(0.33, 1, 0.68, 1)"
+      },
+      "durations": {
+        "navIndicator": "350ms",
+        "magnetic": "200ms",
+        "flashlightIdleBreath": "4s",
+        "dockTransition": "300ms"
+      }
+    },
+    "layoutRhythm": {
+      "sectionPadding": "112px clamp(20px, 5vw, 80px) 200px",
+      "skillsPadding": "96px 0 104px",
+      "heroPadding": "28px clamp(20px, 2.5vw, 36px) 220px",
+      "sectionOverlap": "-56px",
+      "heroMinHeight": "900px",
+      "touchTargetMin": "44px"
+    }
+  },
+  "pageArchitecture": {
+    "model": "stacked sections — each section after the hero pulls up -56px, carries its own background and z-index, and has a 56px top-only border radius, producing an editorial card-stack while scrolling",
+    "order": [
+      "hero",
+      "sobre",
+      "skills",
+      "projetos",
+      "experiencia",
+      "contato",
+      "footer"
+    ],
+    "backgroundSequence": [
+      "dark",
+      "dark",
+      "green",
+      "dark",
+      "cream",
+      "green",
+      "dark"
+    ]
+  },
+  "sections": [
+    {
+      "id": "hero",
+      "anchor": "#top",
+      "index": null,
+      "background": "dark",
+      "minHeight": "900px",
+      "content": {
+        "logo": "ms",
+        "displayName": "matheus de sousa",
+        "lead": {
+          "pt-BR": "Desenvolvo experiências digitais com foco no usuário, cuidado nos detalhes e alto padrão de qualidade.",
+          "en": "I develop digital experiences with user focus, attention to detail and high quality standards."
+        },
+        "socials": [
+          {
+            "id": "github",
+            "label": "Github",
+            "href": "https://github.com",
+            "icon": "github"
+          },
+          {
+            "id": "linkedin",
+            "label": "Linkedin",
+            "href": "https://linkedin.com",
+            "icon": "linkedin"
+          }
+        ]
+      },
+      "layout": {
+        "header": "space-between row: ms logo (36px, 800 italic, -0.06em) · nav pill + CV button · language toggle",
+        "titlePosition": "absolute, centered, top: calc(50% - 90px)",
+        "leadPosition": "centered, top: calc(50% + 50px), max-width 640px",
+        "socialsPosition": "centered row below lead, 15px/500, 12px 14px padding each"
+      },
+      "animations": [
+        "hero.flashlight.idle",
+        "hero.flashlight.pointer",
+        "hero.flashlight.touch",
+        "hero.glowCursor",
+        "hero.cursorRing"
+      ]
+    },
+    {
+      "id": "sobre",
+      "anchor": "#sobre",
+      "index": "01",
+      "eyebrow": "sobre",
+      "background": "dark",
+      "heading": {
+        "plain": "sobre",
+        "serifItalic": "mim",
+        "accent": "tertiary"
+      },
+      "content": {
+        "paragraph1": "[PARÁGRAFO SOBRE VOCÊ: quem você é, o que faz e onde atua hoje.] Atualmente na [EMPRESA].",
+        "paragraph2": "[SEGUNDO PARÁGRAFO OU CONVITE: [LINK EM DESTAQUE].]",
+        "cta": {
+          "label": "Ver experiência",
+          "href": "#experiencia",
+          "icon": "arrow-right"
+        },
+        "photo": {
+          "implementation": "real portrait",
+          "mockup": "aspect-ratio 16/10 slot with dashed 1px outline (stroke-dasharray 6 6, radius 4px) and mono label [SUA FOTO]"
+        }
+      },
+      "layout": {
+        "row": "photo (flex 1.5, min 480px) + text column (flex 1, min 320px), align-items flex-end, gap 64px, margin-top 96px",
+        "textColumnGap": "32px"
+      },
+      "animations": [
+        "sobre.reveal.scroll"
+      ]
+    },
+    {
+      "id": "skills",
+      "anchor": "#skills",
+      "index": "02",
+      "eyebrow": "skills & stack",
+      "background": "green",
+      "heading": {
+        "plain": "skills",
+        "serifItalic": "& stack"
+      },
+      "categories": [
+        "IA & LLMs",
+        "Linguagens",
+        "Backend & Dados",
+        "Bancos",
+        "Cloud & Infra",
+        "Frontend"
+      ],
+      "hint": "arraste, jogue e empilhe ↓",
+      "annotation": "// física: ligada — os logos caem e empilham aqui",
+      "physicsBox": {
+        "height": "520px",
+        "margin": "40px clamp(20px, 5vw, 80px) 0",
+        "border": "2px dashed rgb(0 0 0 / 38%), border-top: none",
+        "borderRadius": "0 0 32px 32px",
+        "floorInset": "2px",
+        "floorShadow": "ellipse 34px tall, radial rgb(0 0 0 / 22%) → transparent 70%, left/right inset 40px"
+      },
+      "tiles": "see data.skillTiles (27 tiles: 22 logo tiles + 5 concept text tiles)",
+      "animations": [
+        "skills.pile.physics",
+        "skills.tile.fall",
+        "skills.hint.bounce"
+      ]
+    },
+    {
+      "id": "projetos",
+      "anchor": "#projetos",
+      "index": "03",
+      "eyebrow": "projetos",
+      "background": "dark",
+      "heading": {
+        "plain": "Selected",
+        "serifItalic": "Projects",
+        "accent": "tertiary"
+      },
+      "meta": "[ANO] — [ANO]",
+      "cards": "see data.projectCards (4 stacked variants)",
+      "animations": [
+        "projects.cardStack"
+      ]
+    },
+    {
+      "id": "experiencia",
+      "anchor": "#experiencia",
+      "index": "04",
+      "eyebrow": "experiência",
+      "background": "cream",
+      "heading": {
+        "plain": "experi",
+        "serifItalic": "ência",
+        "accent": "tertiary"
+      },
+      "hint": "a linha se preenche conforme você rola",
+      "timeline": "see data.experiences (6 entries, most recent first)",
+      "animations": [
+        "experience.timelineFill"
+      ]
+    },
+    {
+      "id": "contato",
+      "anchor": "#contato",
+      "index": "05",
+      "eyebrow": "contato",
+      "background": "green",
+      "heading": {
+        "plain": "vamos",
+        "serifItalic": "conversar?"
+      },
+      "content": {
+        "email": "[seu@email.com]",
+        "actions": [
+          {
+            "label": "Github",
+            "href": "https://github.com",
+            "variant": "outline"
+          },
+          {
+            "label": "Linkedin",
+            "href": "https://linkedin.com",
+            "variant": "outline"
+          },
+          {
+            "label": "Baixar CV",
+            "href": "#top",
+            "variant": "solid"
+          }
+        ]
+      },
+      "animations": [
+        "contact.emailHover"
+      ]
+    },
+    {
+      "id": "footer",
+      "background": "dark",
+      "content": {
+        "copyright": "© 2026 matheus de sousa",
+        "domain": "matheusousa.dev",
+        "backToTop": "voltar ao topo ↑"
+      },
+      "layout": "space-between row, mono 13px, mutedForeground"
+    }
+  ],
+  "components": {
+    "header": {
+      "states": [
+        "top",
+        "docked"
+      ],
+      "top": {
+        "logo": {
+          "text": "ms",
+          "size": "36px",
+          "weight": 800,
+          "style": "italic",
+          "letterSpacing": "-0.06em",
+          "color": "primary"
+        },
+        "navPill": {
+          "surface": "navPillSurface oklch(0.86 0.03 102)",
+          "padding": "6px",
+          "borderRadius": "999px",
+          "itemHeight": "44px",
+          "itemFont": "15px / 700 / uppercase",
+          "items": [
+            {
+              "label": "Início",
+              "href": "#top",
+              "width": 92
+            },
+            {
+              "label": "Skills",
+              "href": "#skills",
+              "width": 88
+            },
+            {
+              "label": "Projetos",
+              "href": "#projetos",
+              "width": 108
+            },
+            {
+              "label": "Experiência",
+              "href": "#experiencia",
+              "width": 138
+            }
+          ],
+          "indicator": {
+            "height": "44px",
+            "background": "primaryForeground (ink)",
+            "borderRadius": "999px",
+            "transition": "transform + width 350ms cubic-bezier(0.2,0.8,0.2,1)"
+          },
+          "itemStates": {
+            "active": "primary (cream)",
+            "idle": "navIdleText oklch(0.3 0.01 56)"
+          },
+          "behaviour": "hover sets the indicator to the hovered item; mouseleave returns the indicator to item 0"
+        },
+        "cvButton": {
+          "label": "Baixar CV",
+          "height": "56px",
+          "padding": "0 22px",
+          "background": "tertiary",
+          "color": "primary",
+          "font": "14px / 600",
+          "magnet": {
+            "strength": 0.35,
+            "translate": "(cursor - center) * 0.35",
+            "transition": "transform 200ms ease-out",
+            "fieldVisual": "dashed 220px circle + 14px cream dot (spec board only)"
+          }
+        },
+        "languageToggle": {
+          "items": [
+            "PT-BR",
+            "EN"
+          ],
+          "font": "13px / 600",
+          "active": "foreground",
+          "idle": "mutedForeground",
+          "divider": "1px x 14px, oklch(1 0 0 / 25%)",
+          "routing": "next-intl locale switch (existing LanguageSwitcher)"
+        }
+      },
+      "docked": {
+        "trigger": "scrollY > 80px",
+        "transition": "300ms",
+        "pillContents": [
+          {
+            "part": "msBadge",
+            "size": "44px",
+            "radius": "999px",
+            "font": "20px / 800 / italic",
+            "background": "ink on cream surfaces, cream on ink surfaces"
+          },
+          {
+            "part": "sectionLabel",
+            "format": "{index} · {section}",
+            "font": "JetBrains Mono 13px uppercase, letter-spacing 0.06em",
+            "example": "02 · skills"
+          },
+          {
+            "part": "progressBar",
+            "size": "96px x 3px",
+            "radius": "999px",
+            "trackAlpha": "20-25%",
+            "fillNotes": "fill % = section scroll progress (mockup samples: 30% / 55% / 78%)"
+          },
+          {
+            "part": "cvIconButton",
+            "size": "44px",
+            "radius": "999px",
+            "background": "tertiary",
+            "icon": "download 18px"
+          }
+        ],
+        "variants": [
+          {
+            "surface": "dark",
+            "pillBackground": "navPillSurface oklch(0.86 0.03 102)",
+            "pillColor": "ink"
+          },
+          {
+            "surface": "green",
+            "pillBackground": "ink",
+            "pillColor": "primary"
+          },
+          {
+            "surface": "cream",
+            "pillBackground": "ink",
+            "pillColor": "primary"
+          }
+        ],
+        "behaviour": "marks the active section and inverts its palette against the section background; hides the full nav"
+      }
+    },
+    "pills": {
+      "radius": "999px",
+      "padding": "8px 14px",
+      "font": "JetBrains Mono 13px",
+      "border": "1px solid currentColor",
+      "usage": [
+        "skill categories",
+        "job tags",
+        "project tech tags"
+      ]
+    },
+    "tile": {
+      "size": "96px",
+      "radius": "16px",
+      "padding": "6px",
+      "layout": "column, centered, gap 7px",
+      "logo": "40px inline SVG, fill currentColor, from Simple Icons",
+      "label": "JetBrains Mono 10px / 500 / letter-spacing 0.04em / opacity 0.72",
+      "conceptLabel": "JetBrains Mono 15px / 700 / -0.02em (no logo)",
+      "fills": {
+        "cream": {
+          "background": "primary",
+          "color": "primaryForeground"
+        },
+        "ink": {
+          "background": "primaryForeground",
+          "color": "primary"
+        },
+        "deep": {
+          "background": "greenDeep oklch(36% 0.07 157.6)",
+          "color": "primary"
+        }
+      },
+      "shadow": "designSystem.shadows.tile"
+    },
+    "projectCard": {
+      "height": "560px",
+      "radius": "32px",
+      "padding": "36px clamp(20px, 3vw, 48px)",
+      "gap": "28px",
+      "header": "number (mono 14px) + title + 48px circle arrow button (1.5px border)",
+      "body": "serif italic description (22px) + 3 tech pills | image area (flex 2, radius 16px)",
+      "variants": [
+        {
+          "background": "primary (cream)",
+          "color": "ink",
+          "title": "ink",
+          "imageSlot": "dark @10%"
+        },
+        {
+          "background": "tertiary (green)",
+          "color": "ink",
+          "title": "primary",
+          "imageSlot": "dark @18%"
+        },
+        {
+          "background": "card",
+          "color": "foreground",
+          "title": "primary",
+          "imageSlot": "white @8%"
+        },
+        {
+          "background": "primary (cream)",
+          "color": "ink",
+          "title": "tertiary",
+          "imageSlot": "dark @10%"
+        }
+      ]
+    },
+    "timelineNode": {
+      "size": "16px",
+      "radius": "999px",
+      "border": "2px solid tertiary",
+      "fillActive": "tertiary",
+      "fillPast": "primary (cream)",
+      "rail": "2px wide at left 19px, track dark @18%, fill tertiary"
+    },
+    "buttons": {
+      "outline": "border 1.5px currentColor, radius 999px, min-height 44px, padding 0 22px",
+      "solid": "background ink (on green), color primary",
+      "text": "link style with bottom border 3px (email)"
+    }
+  },
+  "animations": [
+    {
+      "id": "hero.flashlight.idle",
+      "description": "Title renders in three layers: base (green @50%), mid (green, masked), core (cream, masked). Idle state sits centered and 'breathes'.",
+      "targets": [
+        "h1.base",
+        "h1.midMasked",
+        "h1.coreMasked"
+      ],
+      "params": {
+        "idleCenter": "viewport center",
+        "midRadius": "180px",
+        "coreRadius": "80px",
+        "breathDuration": "4s",
+        "breath": "radius/opacity oscillation"
+      },
+      "fallback": {
+        "reducedMotion": "static cream core at center; no breath"
+      }
+    },
+    {
+      "id": "hero.flashlight.pointer",
+      "description": "Masked layers follow the cursor, revealing green then cream.",
+      "trigger": "mousemove on hero",
+      "params": {
+        "midMask": "radial-gradient(circle 300px at X Y, #000 0%, #000 35%, transparent 100%)",
+        "coreMask": "radial-gradient(circle 130px at X Y, #000 0%, transparent 100%)",
+        "implementation": "style updates via rAF; no transition on mask (raw tracking)"
+      },
+      "fallback": {
+        "reducedMotion": "hero.flashlight.idle static",
+        "touch": "hero.flashlight.touch"
+      }
+    },
+    {
+      "id": "hero.flashlight.touch",
+      "description": "On touch devices the light drifts on its own.",
+      "trigger": "touch device",
+      "params": {
+        "pattern": "auto drift path (looping)",
+        "specMockupText": "no toque, deriva sozinha"
+      }
+    },
+    {
+      "id": "hero.glowCursor",
+      "description": "520px radial green glow (alpha 0.22) tracking the cursor, offset -260px.",
+      "params": {
+        "size": "520px",
+        "background": "radial-gradient(circle, tertiary/0.22, transparent 70%)"
+      }
+    },
+    {
+      "id": "hero.cursorRing",
+      "description": "28px ring with 1.5px cream border centered on the cursor.",
+      "params": {
+        "size": "28px",
+        "border": "1.5px solid primary",
+        "offset": "-14px"
+      }
+    },
+    {
+      "id": "header.navIndicator",
+      "trigger": "mouseenter on nav item",
+      "params": {
+        "property": "transform: translateX + width",
+        "duration": "350ms",
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "reset": "mouseleave → item 0"
+      }
+    },
+    {
+      "id": "header.magneticCV",
+      "trigger": "mousemove within padded hit area (14px)",
+      "params": {
+        "strength": 0.35,
+        "duration": "200ms",
+        "easing": "ease-out",
+        "release": "mouseleave → translate(0,0)"
+      },
+      "fallback": {
+        "reducedMotion": "no magnet"
+      }
+    },
+    {
+      "id": "header.dock",
+      "trigger": "scrollY > 80px (header becomes compact pill and sticks)",
+      "params": {
+        "duration": "300ms",
+        "content": "msBadge + active section label + progress bar + CV icon",
+        "colorInversion": "per section background (dark/green/cream variants)"
+      }
+    },
+    {
+      "id": "skills.pile.physics",
+      "description": "Logo tiles fall inside the dashed box and settle into a pile; the user can drag and throw them. The mockup shows the resting state.",
+      "engine": "matter-js (NOT installed yet) or a custom lightweight rigid-body solver",
+      "params": {
+        "bounds": "left wall, right wall, floor = dashed physicsBox",
+        "bodies": "27 tiles, 96x96",
+        "suggested": {
+          "restitution": 0.15,
+          "friction": 0.6,
+          "frictionAir": 0.02,
+          "sleepThreshold": 60
+        },
+        "interaction": "pointer drag = grab, release = throw with velocity",
+        "restState": "exactly data.skillTiles positions (deterministic) — used as the static/SSR render",
+        "performance": "cap DPR, pause the engine when the section is off-screen; disable physics under 768px"
+      },
+      "fallback": {
+        "reducedMotion": "static pile (this mockup's resting state) — no engine loaded",
+        "mobile": "static pile with tap-to-highlight",
+        "noJs": "static pile via inline styles"
+      }
+    },
+    {
+      "id": "skills.tile.fall",
+      "description": "One text tile ('LLMs') is caught mid-air above the pile.",
+      "params": {
+        "tile": "LLMs",
+        "position": {
+          "x": 330,
+          "y": 372
+        },
+        "rotation": -14
+      },
+      "fallback": {
+        "reducedMotion": "tile rests at pile top"
+      }
+    },
+    {
+      "id": "skills.hint.bounce",
+      "description": "The 'arraste, jogue e empilhe ↓' hint nudges downward on a slow loop.",
+      "params": {
+        "property": "translateY 0 → 6px",
+        "duration": "1.8s",
+        "easing": "ease-in-out",
+        "iteration": "infinite alternate"
+      },
+      "fallback": {
+        "reducedMotion": "static"
+      }
+    },
+    {
+      "id": "projects.cardStack",
+      "description": "4 project cards stack, each rising to cover the previous one on scroll.",
+      "params": {
+        "containerHeight": "960px",
+        "cardHeight": "560px",
+        "offsets": [
+          "0px",
+          "130px",
+          "260px",
+          "390px"
+        ],
+        "zIndex": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "shadow": "0 -12px 40px oklch(0 0 0 / 35%)",
+        "implementation": "CSS sticky per card + GSAP ScrollTrigger progress (no paid plugins)"
+      },
+      "fallback": {
+        "reducedMotion": "cards in a simple vertical stack"
+      }
+    },
+    {
+      "id": "experience.timelineFill",
+      "description": "The timeline rail fills as the user scrolls through the section.",
+      "params": {
+        "rail": "2px at left 19px, top 10px",
+        "fill": "tertiary, height animated 0% → 100%",
+        "mockupSample": "62%",
+        "nodes": "fill when passed"
+      },
+      "implementation": "GSAP ScrollTrigger scrub, animate height",
+      "fallback": {
+        "reducedMotion": "rail fully filled"
+      }
+    },
+    {
+      "id": "sobre.reveal.scroll",
+      "description": "About paragraphs and photo reveal on scroll (fade/translate).",
+      "params": {
+        "offset": "12-24px",
+        "duration": "600ms",
+        "stagger": "80ms"
+      },
+      "fallback": {
+        "reducedMotion": "visible immediately"
+      }
+    },
+    {
+      "id": "contact.emailHover",
+      "description": "Email link hover: underline thickens / shifts.",
+      "params": {
+        "borderBottom": "3px → 5px",
+        "duration": "150ms"
+      }
+    },
+    {
+      "id": "global.entrance",
+      "description": "GSAP loading screen (already implemented) hands off to hero entrance.",
+      "params": {
+        "existing": "LoadingScreen + entrance-screen.tsx",
+        "note": "keep, restyle to the new type scale"
+      }
+    },
+    {
+      "id": "global.grain",
+      "description": "Static grain overlay, opacity 0.15, z-index 60, pointer-events none.",
+      "params": {
+        "animate": false
+      },
+      "performance": {
+        "note": "keep a single SVG instance mounted at the app root; do not repaint per section"
+      }
+    }
+  ],
+  "interactionArchitecture": {
+    "$comment": "The motion system. This chapter is the counterpart to 'animations': 'animations' documents the effects the static mockup SHOWS (rest states). This chapter documents how the site MOVES — scroll engine, section-to-section choreography, text reveal system, cursor system, drag/inertia, micro-interactions, state transitions, and the fallback matrix. Reference class: GSAP Showcase award-site patterns (Lenis + ScrollTrigger + SplitText + context cursor).",
+    "lockedDecisions": {
+      "reference": "GSAP Showcase class",
+      "sectionHandoff": "pinned stack + scale/blur/darken",
+      "scrollEngine": "Lenis",
+      "cursor": "context-aware, inverts on light sections"
+    },
+    "principles": [
+      "Motion is a system, not a pile of effects: one scroll engine, one ease library, one cursor, one reveal primitive reused everywhere.",
+      "Every effect is reversible and interruptible — scroll back mid-transition and nothing snaps.",
+      "Animate transform / opacity / filter only. Never width, height, top or left.",
+      "Depth by scale + blur + darken, never by cheap drop shadows.",
+      "Every single effect declares its reduced-motion and mobile fallback in fallbackMatrix. A missing fallback is a bug.",
+      "The identity stays calm: motion is confident and slow-ish (0.8-1.2s reveals), never bouncy or cartoonish."
+    ],
+    "eases": {
+      "$comment": "Register as CustomEase/GSAP eases once in src/lib/motion/eases.ts. Keep the library to 5 names — variety of easings is what makes a site feel incoherent.",
+      "entrance": {
+        "gsap": "expo.out",
+        "css": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "use": "reveals, image unmask, dock morph"
+      },
+      "ui": {
+        "gsap": "power3.out",
+        "css": "cubic-bezier(0.33, 1, 0.68, 1)",
+        "use": "hovers, pill fills, nav indicator"
+      },
+      "handoff": {
+        "gsap": "power2.inOut",
+        "use": "section pushes and scroll-scrubbed transforms"
+      },
+      "magnetic": {
+        "gsap": "power3.out",
+        "use": "magnetic buttons, cursor follow"
+      },
+      "soft": {
+        "gsap": "power1.out",
+        "use": "fades, color swaps, theme transitions"
+      }
+    },
+    "scrollEngine": {
+      "lib": "lenis",
+      "config": {
+        "lerp": 0.09,
+        "wheelMultiplier": 1,
+        "touchMultiplier": 1.5,
+        "smoothWheel": true,
+        "syncTouch": false,
+        "anchors": true,
+        "autoRaf": false
+      },
+      "integration": {
+        "reason": "one RAF loop for everything — Lenis drives ScrollTrigger, ScrollTrigger does not drive Lenis",
+        "wiring": [
+          "gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin, Flip, ScrollToPlugin, DrawSVGPlugin, MotionPathPlugin)",
+          "const lenis = new Lenis({...}); lenis.on('scroll', ScrollTrigger.update)",
+          "gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0)",
+          "ScrollTrigger.scrollerProxy not needed (Lenis scrolls window)"
+        ]
+      },
+      "notes": {
+        "touch": "syncTouch false — native touch scrolling on mobile (accessibility + battery). The smoothing is a desktop luxury.",
+        "anchors": "intercept section links and use lenis.scrollTo with offset -56 and duration 1.2",
+        "refresh": "ScrollTrigger.refresh() after document.fonts.ready and after images load; use invalidateOnRefresh on every trigger"
+      },
+      "fallback": {
+        "reducedMotion": "lenis.destroy(), native scroll, ScrollTrigger still works"
+      }
+    },
+    "sectionHandoff": {
+      "$comment": "The thing the static mockup cannot show: one section overtaking the other. Recommended implementation is CSS sticky + a scrubbed ScrollTrigger, NOT ScrollTrigger pin — see mechanics.implementationChoice.",
+      "model": "Each section is a full-bleed rounded panel (56px top radius, own background, own z-index). As you scroll, the next panel rises over the current one while the current one scales down, blurs and darkens. When you scroll back it runs perfectly in reverse.",
+      "mechanics": {
+        "outgoing": {
+          "scale": "1 -> 0.94",
+          "y": "0 -> -48px",
+          "blur": "0 -> 6px (desktop only)",
+          "darkenOverlay": "0 -> 0.35 (a ::after child, cheaper than filter)",
+          "origin": "center top"
+        },
+        "incoming": {
+          "from": "y: 45-60vh",
+          "to": "y: 0",
+          "ease": "handoff",
+          "duration": "scrubbed, 1 viewport of scroll per handoff"
+        },
+        "scrub": 0.6,
+        "implementationChoice": {
+          "recommended": "position: sticky; top: 0 per section + ScrollTrigger scrub: 0.6 driving only the transforms. Zero pin-spacing bugs, works with the existing -56px overlap CSS, cheapest to run.",
+          "alternative": "ScrollTrigger pin: true, pinSpacing: true, anticipatePin: 1",
+          "reason": "the CSS overlap (margin-top: -56px + z-index) and ScrollTrigger pin fight each other over spacing; sticky + transform keeps ONE source of truth for layout"
+        },
+        "transitionBudget": "one ScrollTrigger per section, created once, invalidateOnRefresh: true"
+      },
+      "transitions": [
+        {
+          "n": 1,
+          "from": "hero",
+          "to": "sobre",
+          "outgoing": {
+            "containerScale": "1 -> 0.96",
+            "blur": "0 -> 8px",
+            "y": "-40px",
+            "layersFirst": "lead + socials fade out with stagger 0.04 BEFORE the scale starts"
+          },
+          "incoming": {
+            "from": "60vh"
+          },
+          "extra": [
+            "flashlight radius collapses toward the center as the hero yields",
+            "scroll cue fades out first"
+          ]
+        },
+        {
+          "n": 2,
+          "from": "sobre",
+          "to": "skills",
+          "outgoing": {
+            "containerScale": "1 -> 0.94",
+            "blur": "0 -> 5px",
+            "darken": 0.4
+          },
+          "incoming": {
+            "from": "55vh"
+          },
+          "extra": [
+            "the dashed physics box draws itself with DrawSVG (1.2s) when the green section is 40% visible",
+            "tiles drop in once (stagger 30ms, spawned above the box with seeded x + rotation), then the engine owns them"
+          ]
+        },
+        {
+          "n": 3,
+          "from": "skills",
+          "to": "projetos",
+          "outgoing": {
+            "containerScale": "1 -> 0.94",
+            "blur": "0 -> 6px",
+            "darken": 0.35
+          },
+          "incoming": {
+            "from": "45vh"
+          },
+          "extra": [
+            "signature detail: on handoff start the pile takes one upward impulse so the tiles jiggle as you leave (fires once per session)"
+          ]
+        },
+        {
+          "n": 4,
+          "from": "projetos",
+          "to": "experiencia",
+          "outgoing": {
+            "containerScale": "1 -> 0.94",
+            "blur": "0 -> 6px",
+            "darken": 0.6,
+            "note": "dark -> cream is the strongest contrast shift: prep it with a heavier darken"
+          },
+          "incoming": {
+            "reveal": "clip-path inset(100% 0 0 0) -> inset(0% 0 0 0) instead of translate",
+            "reason": "variation — one handoff uses an unmask, the rest use translate"
+          },
+          "extra": [
+            "the last project card holds pinned one extra beat (pin length +15%) before the section yields"
+          ]
+        },
+        {
+          "n": 5,
+          "from": "experiencia",
+          "to": "contato",
+          "outgoing": {
+            "containerScale": "1 -> 0.94",
+            "blur": "0 -> 5px",
+            "darken": 0.3,
+            "darkenColor": "ink (warm dark, not black)"
+          },
+          "incoming": {
+            "from": "50vh"
+          },
+          "extra": [
+            "the timeline rail completes 62% -> 100% during the handoff (scrubbed)",
+            "the last timeline node pulses once (scale 1 -> 1.3 -> 1, 600ms)"
+          ]
+        },
+        {
+          "n": 6,
+          "from": "contato",
+          "to": "footer",
+          "outgoing": {
+            "containerScale": "1 -> 0.96",
+            "blur": "0 -> 4px",
+            "darken": 0.25
+          },
+          "incoming": {
+            "from": "40vh"
+          },
+          "extra": [
+            "footer lines stagger in as mono text (stagger 0.06)"
+          ]
+        }
+      ]
+    },
+    "entranceSequence": {
+      "$comment": "One global timeline, ~2.4s total. Existing GSAP preloader (entrance-screen.tsx) is kept and restyled to the new type scale.",
+      "steps": [
+        {
+          "at": "0.0s",
+          "what": "preloader holds (existing GSAP loading screen), then curtain wipes up: clip-path inset(0 0 0% 0) -> inset(0 0 100% 0), 700ms expo.out"
+        },
+        {
+          "at": "0.5s",
+          "what": "hero flashlight ignites: radius 0 -> idle radii (180/80), 900ms power3.out"
+        },
+        {
+          "at": "0.7s",
+          "what": "hero title unmasked (clip-path curtain on the 3-layer wrapper), 900ms expo.out"
+        },
+        {
+          "at": "1.1s",
+          "what": "nav items stagger in (y 12 -> 0, opacity, stagger 0.06)"
+        },
+        {
+          "at": "1.3s",
+          "what": "hero lead + socials stagger in (stagger 0.08)"
+        },
+        {
+          "at": "1.6s",
+          "what": "scroll cue appears; ScrollTrigger.refresh() runs"
+        }
+      ],
+      "rules": [
+        "the entrance plays once per session (sessionStorage flag) — repeat visits skip to the end state",
+        "if prefers-reduced-motion: replace the whole timeline with a 200ms fade of the page",
+        "nothing below the fold animates until it is scrolled into view"
+      ]
+    },
+    "textSystem": {
+      "$comment": "SplitText (free now). One reusable <SplitReveal> primitive used by every heading and paragraph.",
+      "primitives": [
+        {
+          "id": "heading.reveal",
+          "split": "lines + chars",
+          "mask": "lines (overflow hidden wrapper per line)",
+          "from": {
+            "yPercent": 100,
+            "rotation": 5
+          },
+          "to": {
+            "yPercent": 0,
+            "rotation": 0
+          },
+          "timing": {
+            "duration": 1.0,
+            "ease": "entrance",
+            "stagger": {
+              "chars": 0.02,
+              "lines": 0.08
+            }
+          },
+          "trigger": "top 82%, once"
+        },
+        {
+          "id": "heading.serifAccent",
+          "note": "the italic accent word (mim / & stack / Projects / ência / conversar?) gets its own tween",
+          "from": {
+            "yPercent": 100,
+            "skewY": 4,
+            "opacity": 0
+          },
+          "timing": {
+            "duration": 1.1,
+            "ease": "entrance",
+            "stagger": 0.035,
+            "delay": "+0.15s after heading.reveal"
+          }
+        },
+        {
+          "id": "hero.display",
+          "split": "NONE — do not SplitText the hero title",
+          "reason": "the title renders as 3 pixel-aligned masked layers (base / mid / core). Splitting one layer desynchronizes the others.",
+          "instead": "unmask the whole 3-layer wrapper with clip-path: inset(0 0 100% 0) -> inset(0 0 0% 0), 900ms expo.out"
+        },
+        {
+          "id": "paragraph.reveal",
+          "split": "lines",
+          "from": {
+            "yPercent": 120,
+            "opacity": 0
+          },
+          "timing": {
+            "duration": 0.9,
+            "ease": "entrance",
+            "stagger": 0.06
+          }
+        },
+        {
+          "id": "eyebrow.reveal",
+          "split": "chars",
+          "from": {
+            "y": 6,
+            "opacity": 0
+          },
+          "timing": {
+            "duration": 0.5,
+            "ease": "ui",
+            "stagger": 0.02
+          }
+        },
+        {
+          "id": "timeline.entry.reveal",
+          "from": {
+            "y": 24,
+            "opacity": 0
+          },
+          "timing": {
+            "duration": 0.7,
+            "ease": "entrance",
+            "stagger": 0.08
+          },
+          "trigger": "each job row, tied to the rail fill"
+        },
+        {
+          "id": "counter.scramble",
+          "targets": [
+            "project card numbers",
+            "footer year",
+            "dock progress %"
+          ],
+          "tool": "ScrambleTextPlugin or the existing number-ticker.tsx",
+          "timing": {
+            "duration": 0.8
+          }
+        }
+      ],
+      "rules": [
+        "SplitText.create(el, { type: 'lines,chars', mask: 'lines', autoSplit: true, onSplit: (self) => gsap.from(...) })",
+        "wait for document.fonts.ready before splitting (avoids mis-measured lines)",
+        "revert splits on route change / unmount; never split the same node twice",
+        "set will-change: transform only during the tween, then clear it",
+        "never split text inside the physics box or inside masked/flashlight layers"
+      ],
+      "fallback": {
+        "reducedMotion": "no split; single 200ms opacity fade or instant visibility"
+      }
+    },
+    "cursorSystem": {
+      "$comment": "One global cursor replacing the hero-only ring from the mockup.",
+      "elements": [
+        {
+          "id": "dot",
+          "size": "8px",
+          "radius": "999px",
+          "background": "primary",
+          "follow": "instant (lerp 1)"
+        },
+        {
+          "id": "ring",
+          "size": "28px",
+          "radius": "999px",
+          "border": "1.5px solid currentColor",
+          "follow": "gsap.quickTo with lerp 0.14"
+        }
+      ],
+      "inversion": {
+        "primary": "mix-blend-mode: difference on the cursor layer — automatic inversion over dark, green and cream",
+        "fallback": "elementFromPoint + closest('[data-bg]') toggles currentColor per section (for browsers/profiles without blend support)",
+        "why": "the identity has exactly 3 backgrounds; difference blend makes all three work with zero per-section CSS"
+      },
+      "states": [
+        {
+          "name": "default",
+          "ringScale": 1,
+          "dot": 1
+        },
+        {
+          "name": "link",
+          "trigger": "a, button, [data-cursor='link']",
+          "ringScale": 1.7,
+          "dot": 0,
+          "duration": "300ms",
+          "ease": "magnetic"
+        },
+        {
+          "name": "nav",
+          "trigger": "nav items",
+          "ringScale": 1.3,
+          "dot": 0
+        },
+        {
+          "name": "drag",
+          "trigger": "skills pile",
+          "ringScale": 2.4,
+          "label": {
+            "pt-BR": "arraste",
+            "en": "drag"
+          }
+        },
+        {
+          "name": "view",
+          "trigger": "project card",
+          "ringScale": 3.2,
+          "label": {
+            "pt-BR": "ver projeto",
+            "en": "view project"
+          },
+          "background": "primary @ 92%",
+          "color": "ink"
+        },
+        {
+          "name": "media",
+          "trigger": "portrait / project image",
+          "ringScale": 2.0,
+          "label": {
+            "pt-BR": "abrir",
+            "en": "open"
+          }
+        },
+        {
+          "name": "text",
+          "trigger": "email link, inputs, textarea",
+          "ringScale": 0.6,
+          "dot": 1
+        }
+      ],
+      "labels": {
+        "font": "JetBrains Mono 11px / 500 / uppercase / letter-spacing 0.06em",
+        "reveal": "160ms ease soft",
+        "i18nKeys": [
+          "cursor.drag",
+          "cursor.view",
+          "cursor.open"
+        ]
+      },
+      "activation": "only when (hover: hover) and (pointer: fine); cursor: none applied to the app root inside that media query",
+      "performance": "position fixed, pointer-events none, transform translate3d, one quickTo loop on gsap.ticker; never setState on mousemove",
+      "fallback": {
+        "reducedMotion": "custom cursor removed, native cursor restored",
+        "touch": "custom cursor never mounts"
+      }
+    },
+    "dragSystem": {
+      "$comment": "The pile: dragging, throwing, and stacking. Engine decision is the one open item here.",
+      "engine": {
+        "recommended": "matter-js",
+        "why": "the mockup says 'empilhe' — real collisions and stable stacking are the whole point, and only a 2D solver gives that",
+        "alternative": "GSAP Draggable + InertiaPlugin, static stacking, no collisions",
+        "alternativeBenefits": "zero extra deps, already free, tiny, and gives the grab/throw/inertia feel — but tiles never truly stack"
+      },
+      "matter": {
+        "bodies": 27,
+        "bodySize": 96,
+        "restitution": 0.15,
+        "friction": 0.6,
+        "frictionAir": 0.02,
+        "sleepThreshold": 60,
+        "gravityY": 1,
+        "bounds": "left wall, right wall, floor derived from the dashed box inner rect (2px inset)",
+        "firstDrop": {
+          "spawn": "above the box, x = seeded layout x, rot = seeded rotation",
+          "stagger": "30ms",
+          "then": "engine takes over; the mockup rest state is used for SSR / static render"
+        }
+      },
+      "gsap": {
+        "draggable": {
+          "type": "x,y",
+          "bounds": "box inner rect",
+          "edgeResistance": 0.65
+        },
+        "inertia": true,
+        "throwVelocityCap": "1200px/s",
+        "allowNativeTouchScrolling": true,
+        "cursor": "inherit (the custom cursor handles the look)"
+      },
+      "gsapPresentation": [
+        "DrawSVG the dashed box on first view (1.2s)",
+        "handoff impulse (one upward applyForce when leaving the section)",
+        "hover lift: 2px + shadow deepen on tiles that are not being dragged",
+        "mobile tap-to-highlight: ring pulse + label, no physics"
+      ],
+      "lifecycle": [
+        "dynamic import the engine when the section is 200px from the viewport",
+        "engine.pause() when the section is off-screen or the tab is hidden",
+        "destroy the engine below 768px and on unmount",
+        "on resize: recompute bounds, do NOT re-drop the tiles"
+      ],
+      "a11y": "tiles are aria-hidden; a visually-hidden plain list carries the same skills; dragging is never the only way to read the content",
+      "fallback": {
+        "reducedMotion": "static pile (mockup rest state), engine never loaded",
+        "mobile": "static pile + tap-to-highlight + horizontal swipe to scatter",
+        "noJs": "static pile via inline styles"
+      }
+    },
+    "microInteractions": [
+      {
+        "id": "nav.item.hover",
+        "trigger": "nav link hover",
+        "properties": {
+          "underline": "scaleX 0 -> 1 from left, 1px",
+          "label": "y 0 -> -1px"
+        },
+        "timing": {
+          "duration": 0.22,
+          "ease": "ui"
+        }
+      },
+      {
+        "id": "nav.indicator.slide",
+        "trigger": "nav hover / active section change",
+        "properties": {
+          "transform": "translateX + width"
+        },
+        "timing": {
+          "duration": 0.35,
+          "ease": "ui",
+          "css": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+        }
+      },
+      {
+        "id": "magnetic.button",
+        "targets": [
+          "Baixar CV",
+          "contact buttons",
+          "project arrow",
+          "back to top"
+        ],
+        "properties": {
+          "translate": "(cursor - center) * 0.35",
+          "scale": "1 -> 1.03"
+        },
+        "timing": {
+          "duration": 0.2,
+          "ease": "magnetic"
+        },
+        "release": "power3.out back to 0",
+        "fallback": {
+          "reducedMotion": "no magnet"
+        }
+      },
+      {
+        "id": "link.underline.reveal",
+        "trigger": "text link hover",
+        "properties": {
+          "backgroundSize": "0% 1.5px -> 100% 1.5px",
+          "offset": "4px"
+        },
+        "timing": {
+          "duration": 0.3,
+          "ease": "entrance"
+        }
+      },
+      {
+        "id": "image.unmask",
+        "trigger": "in view once",
+        "properties": {
+          "wrapper": "clip-path inset(0 0 100% 0) -> inset(0)",
+          "inner": "scale 1.15 -> 1"
+        },
+        "timing": {
+          "duration": "0.9 / 1.2",
+          "ease": "entrance"
+        }
+      },
+      {
+        "id": "image.hover",
+        "trigger": "project image hover",
+        "properties": {
+          "inner": "scale 1 -> 1.04"
+        },
+        "timing": {
+          "duration": 0.6,
+          "ease": "ui"
+        }
+      },
+      {
+        "id": "card.hover",
+        "trigger": "project card hover",
+        "properties": {
+          "card": "y 0 -> -6px",
+          "shadow": "deepen",
+          "arrowCircle": "background ink, icon cream",
+          "arrowIcon": "translate 4px x"
+        },
+        "timing": {
+          "duration": 0.25,
+          "ease": "ui"
+        }
+      },
+      {
+        "id": "pills.stagger",
+        "trigger": "card / job in view",
+        "properties": {
+          "y": "10 -> 0",
+          "opacity": "0 -> 1"
+        },
+        "timing": {
+          "duration": 0.5,
+          "ease": "ui",
+          "stagger": 0.05
+        }
+      },
+      {
+        "id": "skillPill.highlight",
+        "trigger": "category pill click",
+        "properties": {
+          "matching tiles": "ring 2px cream + lift 4px, scale 1.06",
+          "others": "opacity 0.4, desaturate not needed (mono already)"
+        },
+        "timing": {
+          "duration": 0.35,
+          "ease": "ui"
+        },
+        "answer": "this resolves the 'do pills filter the pile?' question — they HIGHLIGHT, they never remove physics bodies"
+      },
+      {
+        "id": "tile.hover",
+        "trigger": "tile hover (not dragging)",
+        "properties": {
+          "lift": "2px",
+          "label opacity": "0.72 -> 1"
+        },
+        "timing": {
+          "duration": 0.2
+        }
+      },
+      {
+        "id": "timeline.node.focus",
+        "trigger": "job entry centered in viewport",
+        "properties": {
+          "node": "scale 1 -> 1.35",
+          "company": "x 0 -> 4px"
+        },
+        "timing": {
+          "duration": 0.4,
+          "ease": "ui"
+        }
+      },
+      {
+        "id": "email.hover",
+        "trigger": "email link hover",
+        "properties": {
+          "borderBottom": "3px -> 5px",
+          "letterSpacing": "+0.01em"
+        },
+        "timing": {
+          "duration": 0.2,
+          "ease": "ui"
+        }
+      },
+      {
+        "id": "email.copy",
+        "trigger": "email click (with modifier or a small copy button)",
+        "properties": {
+          "toast": "mono 'copiado ✓' fades in/out"
+        },
+        "timing": {
+          "duration": "0.2 in / 1.4 hold / 0.3 out"
+        }
+      },
+      {
+        "id": "backToTop",
+        "trigger": "footer 'voltar ao topo ↑'",
+        "properties": {
+          "scroll": "lenis.scrollTo(0, duration 1.6)",
+          "signature": "the section stack un-blurs in reverse as you pass back through it"
+        },
+        "timing": {
+          "duration": 1.6,
+          "ease": "handoff"
+        }
+      },
+      {
+        "id": "language.switch",
+        "trigger": "PT-BR / EN toggle",
+        "properties": {
+          "activePill": "Flip 250ms",
+          "content": "140ms cross-fade"
+        },
+        "note": "client-side switch via next-intl, no reload"
+      },
+      {
+        "id": "dock.theme.swap",
+        "trigger": "active section background change",
+        "properties": {
+          "surface": "background-color, color"
+        },
+        "timing": {
+          "duration": 0.3,
+          "ease": "soft"
+        }
+      }
+    ],
+    "stateTransitions": {
+      "dockMorph": {
+        "trigger": "scrollY > 80",
+        "mechanism": "Flip.shared element between the full nav and the dock pill (same DOM node preferred over two nodes)",
+        "duration": 0.38,
+        "ease": "entrance",
+        "steps": [
+          "nav items fade + collapse (0.12s)",
+          "pill morphs to the dock width via Flip (0.38s)",
+          "dock contents stagger in 60ms apart (ms badge, label, progress, CV icon)"
+        ],
+        "return": "scrollY < 80 morphs back into the full nav"
+      },
+      "activeSection": {
+        "detector": "IntersectionObserver on each section root, rootMargin '-45% 0px -45%'",
+        "writes": [
+          "data-active on the header/section",
+          "data-bg (dark|green|cream) on the header",
+          "--p progress var"
+        ],
+        "progress": "gsap.quickSetter on a FIXED-WIDTH 96px bar using scaleX(var(--p)) — never animate width",
+        "label": "mono '{index} · {section}', e.g. '02 · skills'",
+        "i18n": "section names come from data.nav labels per locale"
+      },
+      "dockTheme": {
+        "input": "data-bg of the active section",
+        "output": "data-dock-theme attribute on the header",
+        "variants": [
+          {
+            "surface": "dark",
+            "pillBackground": "navPillSurface oklch(0.86 0.03 102)",
+            "pillColor": "ink"
+          },
+          {
+            "surface": "green",
+            "pillBackground": "ink",
+            "pillColor": "primary"
+          },
+          {
+            "surface": "cream",
+            "pillBackground": "ink",
+            "pillColor": "primary"
+          }
+        ]
+      },
+      "anchorNavigation": {
+        "behaviour": "lenis.scrollTo(target, { offset: -56, duration: 1.2, easing: handoff })",
+        "a11y": "after the scroll settles, focus moves to the target section heading (tabindex -1)",
+        "fallback": "reducedMotion: instant jump (no duration)"
+      }
+    },
+    "optionalDetails": {
+      "$comment": "Cheap details that make the site feel authored. All optional, all skippable.",
+      "items": [
+        {
+          "id": "marquee.band",
+          "what": "thin mono band between two sections: 'AI FULL-STACK ENGINEER · SÃO PAULO · [ANO]' scrolling at 40s linear, pause on hover",
+          "note": "this is the marquee from PROJECT.md, repositioned as a connective detail rather than the skills section"
+        },
+        {
+          "id": "footer.clock",
+          "what": "live mono clock in the footer, America/Sao_Paulo, updates every second (no layout shift: tabular numerals)",
+          "why": "signals craft; zero cost"
+        },
+        {
+          "id": "photo.parallax",
+          "what": "portrait and project images drift 12-20px against the scroll (data-speed style)",
+          "note": "desktop only, small range"
+        },
+        {
+          "id": "scroll.cue",
+          "what": "hero bottom cue: a 1px vertical line that draws and withdraws on a 2.4s loop, mono label 'role'"
+        },
+        {
+          "id": "motion.toggle",
+          "what": "footer link to force/disable motion, persisted in localStorage and used as the source of truth for the whole motion layer",
+          "why": "accessibility AND a demo feature — it proves the fallback matrix works"
+        }
+      ]
+    },
+    "fallbackMatrix": [
+      {
+        "system": "scrollEngine",
+        "reducedMotion": "destroy Lenis, native scroll",
+        "mobile": "Lenis active but syncTouch false",
+        "lowEnd": "same as mobile",
+        "noJs": "native scroll, fully readable"
+      },
+      {
+        "system": "sectionHandoff",
+        "reducedMotion": "plain stacked document (keep the -56px overlap, drop scale/blur/darken)",
+        "mobile": "keep it, but drop blur (darken overlay only)",
+        "lowEnd": "translate + darken only",
+        "noJs": "static stack"
+      },
+      {
+        "system": "entranceSequence",
+        "reducedMotion": "200ms page fade",
+        "mobile": "same steps, curtain shortened to 400ms",
+        "lowEnd": "skip curtain",
+        "noJs": "content visible immediately"
+      },
+      {
+        "system": "textSystem",
+        "reducedMotion": "no split, instant visibility",
+        "mobile": "lines only (no per-char)",
+        "lowEnd": "opacity fade",
+        "noJs": "plain text"
+      },
+      {
+        "system": "cursorSystem",
+        "reducedMotion": "native cursor",
+        "mobile": "never mounts",
+        "lowEnd": "never mounts if frames < 50fps for 1s",
+        "noJs": "native cursor"
+      },
+      {
+        "system": "dragSystem",
+        "reducedMotion": "static pile",
+        "mobile": "static pile + tap-to-highlight",
+        "lowEnd": "static pile",
+        "noJs": "static pile via inline styles"
+      },
+      {
+        "system": "microInteractions",
+        "reducedMotion": "hover color/underline changes only, 120ms",
+        "mobile": "no hover states (tap = active)",
+        "lowEnd": "same",
+        "noJs": "CSS :hover only"
+      },
+      {
+        "system": "dockMorph",
+        "reducedMotion": "appear/disappear instantly",
+        "mobile": "dock shown, morph simplified",
+        "lowEnd": "same",
+        "noJs": "static header"
+      }
+    ],
+    "performanceBudget": {
+      "frameBudget": "8ms main-thread per frame; target 60fps on a mid-tier Android",
+      "jsBudget": "motion layer <= 60KB gz total (Lenis 3KB + GSAP core + tree-shaken plugins)",
+      "rules": [
+        "only transform / opacity / filter are animated",
+        "progress bars animate scaleX on a fixed-width element, never width",
+        "blur is desktop-only (>=1024px) and capped at 6px; mobile uses the darken overlay",
+        "will-change applied only during the active tween, then removed",
+        "one ScrollTrigger per section; invalidateOnRefresh: true; ScrollTrigger.refresh() after fonts + images",
+        "physics: 27 bodies max, DPR capped at 2, engine paused off-screen and when the tab is hidden",
+        "physics engine loaded via dynamic import, only >=768px, only when 200px from the viewport",
+        "grain: single fixed SVG overlay, never re-rendered per section",
+        "images: next/image, AVIF/WebP, priority only on the hero portrait",
+        "avoid content-visibility: auto on sections — it interferes with ScrollTrigger measurement"
+      ],
+      "instrumentation": [
+        "a ?debug=1 flag that overlays fps + active ScrollTriggers + physics body count",
+        "Lighthouse targets: LCP < 2.0s, CLS < 0.05, INP < 200ms",
+        "verify on a throttled 4x CPU / slow 4G profile before shipping"
+      ]
+    },
+    "pluginMap": {
+      "$comment": "GSAP is 100% free (Webflow) — every plugin below is available at no cost. PROJECT.md's 'no paid GSAP plugins' note is obsolete.",
+      "used": [
+        {
+          "plugin": "ScrollTrigger",
+          "for": [
+            "section handoff scrub",
+            "reveals",
+            "timeline rail fill",
+            "dock state",
+            "card stack"
+          ]
+        },
+        {
+          "plugin": "SplitText",
+          "for": [
+            "headings",
+            "paragraphs",
+            "eyebrows"
+          ]
+        },
+        {
+          "plugin": "Draggable + InertiaPlugin",
+          "for": [
+            "pile drag + throw (or the alt engine)"
+          ]
+        },
+        {
+          "plugin": "Flip",
+          "for": [
+            "dock morph",
+            "language pill"
+          ]
+        },
+        {
+          "plugin": "ScrollToPlugin",
+          "for": [
+            "anchor + back-to-top (paired with Lenis)"
+          ]
+        },
+        {
+          "plugin": "DrawSVGPlugin",
+          "for": [
+            "dashed physics box draw-in",
+            "timeline rail"
+          ]
+        },
+        {
+          "plugin": "MotionPathPlugin",
+          "for": [
+            "hero torch auto-drift on touch devices"
+          ]
+        },
+        {
+          "plugin": "ScrambleTextPlugin",
+          "for": [
+            "counters, numbers"
+          ]
+        },
+        {
+          "plugin": "CustomEase",
+          "for": [
+            "the 5-name ease library"
+          ]
+        }
+      ],
+      "notNeeded": [
+        "ScrollSmoother (Lenis is the chosen engine)",
+        "Physics2DPlugin (no collision detection — Matter.js handles the pile)",
+        "Observer (ScrollTrigger + native listeners are enough)"
+      ]
+    },
+    "implementationFiles": [
+      {
+        "path": "src/providers/motion-provider.tsx",
+        "what": "Lenis instance + gsap.ticker wiring, registerPlugin, ease registry, reduced-motion + motion-toggle context"
+      },
+      {
+        "path": "src/lib/motion/eases.ts",
+        "what": "custom eases, exported constants"
+      },
+      {
+        "path": "src/lib/motion/use-section-handoff.ts",
+        "what": "sticky + ScrollTrigger scrub per section (scale/blur/darken)"
+      },
+      {
+        "path": "src/lib/motion/use-active-section.ts",
+        "what": "IntersectionObserver, writes data-active/data-bg/--p"
+      },
+      {
+        "path": "src/lib/motion/use-scroll-progress.ts",
+        "what": "quickSetter progress for the dock bar"
+      },
+      {
+        "path": "src/components/motion/split-reveal.tsx",
+        "what": "the reusable SplitText primitive (headings, paragraphs, eyebrows)"
+      },
+      {
+        "path": "src/components/motion/reveal.tsx",
+        "what": "generic opacity/translate reveal wrapper"
+      },
+      {
+        "path": "src/components/motion/magnetic.tsx",
+        "what": "magnetic hover wrapper (strength prop)"
+      },
+      {
+        "path": "src/components/motion/custom-cursor.tsx",
+        "what": "dot + ring, state machine, blend inversion, labels"
+      },
+      {
+        "path": "src/components/sections/dock.tsx",
+        "what": "docked header pill (Flip target, theme variants, progress)"
+      },
+      {
+        "path": "src/components/skills/gravity-box.tsx",
+        "what": "dashed box + tiles"
+      },
+      {
+        "path": "src/lib/motion/pile-engine.ts",
+        "what": "Matter.js setup, bodies, bounds, lifecycle (or the Draggable fallback)"
+      }
+    ],
+    "qaChecklist": [
+      "scroll the whole page down and back up at speed — no snap, no stuck pin, no lost blur",
+      "every reveal plays once and never re-plays on scroll-back",
+      "the dock label, progress bar and theme match the section you are actually in",
+      "custom cursor inverts correctly on all three backgrounds (dark / green / cream)",
+      "cursor states fire on the pile, project cards, links and the email",
+      "dragging a tile never scrolls the page on desktop, and never blocks vertical scroll on mobile",
+      "physics pauses when the section leaves the viewport and when the tab is hidden",
+      "prefers-reduced-motion: page is a clean static stacked document, nothing animates, nothing is hidden",
+      "keyboard: tab through nav -> sections -> project cards -> contact; focus is never trapped and the highlight is visible",
+      "320px wide: no horizontal overflow, headings do not collide with the timeline rail",
+      "assets: fonts ready before any split (no re-flow jumps), images have intrinsic sizes (CLS < 0.05)",
+      "throttled 4x CPU: handoffs still hold ~60fps, physics does not drop below ~45fps"
+    ]
+  },
+  "data": {
+    "nav": [
+      {
+        "id": "home",
+        "label": {
+          "pt-BR": "Início",
+          "en": "Home"
+        },
+        "href": "#top",
+        "width": 92
+      },
+      {
+        "id": "skills",
+        "label": {
+          "pt-BR": "Skills",
+          "en": "Skills"
+        },
+        "href": "#skills",
+        "width": 88
+      },
+      {
+        "id": "projects",
+        "label": {
+          "pt-BR": "Projetos",
+          "en": "Projects"
+        },
+        "href": "#projetos",
+        "width": 108
+      },
+      {
+        "id": "experience",
+        "label": {
+          "pt-BR": "Experiência",
+          "en": "Experience"
+        },
+        "href": "#experiencia",
+        "width": 138
+      }
+    ],
+    "skillCategories": [
+      {
+        "id": "ai",
+        "label": {
+          "pt-BR": "IA & LLMs",
+          "en": "AI & LLMs"
+        }
+      },
+      {
+        "id": "languages",
+        "label": {
+          "pt-BR": "Linguagens",
+          "en": "Languages"
+        }
+      },
+      {
+        "id": "backend",
+        "label": {
+          "pt-BR": "Backend & Dados",
+          "en": "Backend & Data"
+        }
+      },
+      {
+        "id": "databases",
+        "label": {
+          "pt-BR": "Bancos",
+          "en": "Databases"
+        }
+      },
+      {
+        "id": "cloud",
+        "label": {
+          "pt-BR": "Cloud & Infra",
+          "en": "Cloud & Infra"
+        }
+      },
+      {
+        "id": "frontend",
+        "label": {
+          "pt-BR": "Frontend",
+          "en": "Frontend"
+        }
+      }
+    ],
+    "skillTiles": {
+      "$comment": "Rendered state. x/y are px inside the 1280px-wide physics box (board 1440 minus 80px side padding); y is measured from the box floor. Panels must keep the same box aspect for exact fidelity. 'slug' = Simple Icons slug (https://cdn.jsdelivr.net/npm/simple-icons@15/icons/{slug}.svg). slug null = concept text tile.",
+      "boxWidth": 1280,
+      "tileSize": 96,
+      "tiles": [
+        {
+          "slug": "typescript",
+          "label": "TypeScript",
+          "fill": "cream",
+          "x": 65.8,
+          "y": -1.0,
+          "rotation": -0.2
+        },
+        {
+          "slug": "python",
+          "label": "Python",
+          "fill": "ink",
+          "x": 164.5,
+          "y": -2.6,
+          "rotation": 1.1
+        },
+        {
+          "slug": "postgresql",
+          "label": "PostgreSQL",
+          "fill": "cream",
+          "x": 260.4,
+          "y": 1.2,
+          "rotation": -1.0
+        },
+        {
+          "slug": "react",
+          "label": "React",
+          "fill": "deep",
+          "x": 362.1,
+          "y": 6.8,
+          "rotation": 1.3
+        },
+        {
+          "slug": "nodedotjs",
+          "label": "Node.js",
+          "fill": "cream",
+          "x": 462.1,
+          "y": 7.0,
+          "rotation": 3.3
+        },
+        {
+          "slug": "docker",
+          "label": "Docker",
+          "fill": "ink",
+          "x": 564.1,
+          "y": 2.0,
+          "rotation": 3.5
+        },
+        {
+          "slug": "nextdotjs",
+          "label": "Next.js",
+          "fill": "cream",
+          "x": 653.8,
+          "y": -0.7,
+          "rotation": -3.2
+        },
+        {
+          "slug": "mongodb",
+          "label": "MongoDB",
+          "fill": "cream",
+          "x": 766.9,
+          "y": -0.3,
+          "rotation": -1.5
+        },
+        {
+          "slug": "nestjs",
+          "label": "NestJS",
+          "fill": "ink",
+          "x": 866.0,
+          "y": -0.3,
+          "rotation": -1.1
+        },
+        {
+          "slug": "terraform",
+          "label": "Terraform",
+          "fill": "deep",
+          "x": 964.9,
+          "y": -2.5,
+          "rotation": 3.1
+        },
+        {
+          "slug": "graphql",
+          "label": "GraphQL",
+          "fill": "cream",
+          "x": 1065.9,
+          "y": 5.0,
+          "rotation": 0.4
+        },
+        {
+          "slug": "fastapi",
+          "label": "FastAPI",
+          "fill": "deep",
+          "x": 116.2,
+          "y": 93.0,
+          "rotation": 3.5
+        },
+        {
+          "slug": "django",
+          "label": "Django",
+          "fill": "cream",
+          "x": 229.8,
+          "y": 85.9,
+          "rotation": -9.3
+        },
+        {
+          "slug": "redis",
+          "label": "Redis",
+          "fill": "ink",
+          "x": 323.7,
+          "y": 80.4,
+          "rotation": -11.1
+        },
+        {
+          "slug": "supabase",
+          "label": "Supabase",
+          "fill": "cream",
+          "x": 440.6,
+          "y": 92.8,
+          "rotation": -7.1
+        },
+        {
+          "slug": null,
+          "label": "AWS",
+          "fill": "ink",
+          "x": 538.4,
+          "y": 94.0,
+          "rotation": 1.5
+        },
+        {
+          "slug": "tailwindcss",
+          "label": "Tailwind",
+          "fill": "cream",
+          "x": 660.0,
+          "y": 89.8,
+          "rotation": 11.5
+        },
+        {
+          "slug": "express",
+          "label": "Express",
+          "fill": "deep",
+          "x": 777.9,
+          "y": 83.8,
+          "rotation": 10.3
+        },
+        {
+          "slug": "langchain",
+          "label": "LangChain",
+          "fill": "ink",
+          "x": 879.2,
+          "y": 79.4,
+          "rotation": -4.7
+        },
+        {
+          "slug": "rabbitmq",
+          "label": "RabbitMQ",
+          "fill": "cream",
+          "x": 970.8,
+          "y": 86.3,
+          "rotation": -3.5
+        },
+        {
+          "slug": "javascript",
+          "label": "JavaScript",
+          "fill": "cream",
+          "x": 321.7,
+          "y": 176.7,
+          "rotation": -1.7
+        },
+        {
+          "slug": "vuedotjs",
+          "label": "Vue.js",
+          "fill": "ink",
+          "x": 449.2,
+          "y": 169.1,
+          "rotation": -17.5
+        },
+        {
+          "slug": null,
+          "label": "RAG",
+          "fill": "deep",
+          "x": 561.0,
+          "y": 169.2,
+          "rotation": -9.7
+        },
+        {
+          "slug": "n8n",
+          "label": "n8n",
+          "fill": "cream",
+          "x": 670.1,
+          "y": 172.6,
+          "rotation": 13.0
+        },
+        {
+          "slug": null,
+          "label": "Agents",
+          "fill": "ink",
+          "x": 770.5,
+          "y": 180.2,
+          "rotation": 9.4
+        },
+        {
+          "slug": null,
+          "label": "CI/CD",
+          "fill": "cream",
+          "x": 901.9,
+          "y": 175.8,
+          "rotation": 15.1
+        },
+        {
+          "slug": null,
+          "label": "LLMs",
+          "fill": "cream",
+          "x": 330.0,
+          "y": 372.0,
+          "rotation": -14.0,
+          "note": "the mid-air tile"
+        }
+      ],
+      "pool": {
+        "$comment": "Additional skills from the CV that can be swapped in or added on larger screens.",
+        "withLogos": [
+          "mysql",
+          "prisma",
+          "flask",
+          "shopify",
+          "vtex",
+          "vercel",
+          "openai",
+          "ollama",
+          "kubernetes",
+          "githubactions"
+        ],
+        "conceptOnly": [
+          "SQL",
+          "ETL",
+          "Semantic Search",
+          "Embeddings",
+          "Prompt Eng.",
+          "Knowledge Graphs",
+          "Vector DBs",
+          "Memgraph",
+          "Micro-services",
+          "Event-driven"
+        ]
+      }
+    },
+    "projectCards": [
+      {
+        "n": "01",
+        "name": "[NOME DO PROJETO]",
+        "variant": 0,
+        "description": "[DESCRIÇÃO DO PROJETO EM UMA OU DUAS LINHAS]",
+        "tags": [
+          "[TECH]",
+          "[TECH]",
+          "[TECH]"
+        ],
+        "image": "[PRINT DO PROJETO]"
+      },
+      {
+        "n": "02",
+        "name": "[NOME DO PROJETO]",
+        "variant": 1,
+        "description": "[DESCRIÇÃO DO PROJETO EM UMA OU DUAS LINHAS]",
+        "tags": [
+          "[TECH]",
+          "[TECH]",
+          "[TECH]"
+        ],
+        "image": "[PRINT DO PROJETO]"
+      },
+      {
+        "n": "03",
+        "name": "[NOME DO PROJETO]",
+        "variant": 2,
+        "description": "[DESCRIÇÃO DO PROJETO EM UMA OU DUAS LINHAS]",
+        "tags": [
+          "[TECH]",
+          "[TECH]",
+          "[TECH]"
+        ],
+        "image": "[PRINT DO PROJETO]"
+      },
+      {
+        "n": "04",
+        "name": "[NOME DO PROJETO]",
+        "variant": 3,
+        "description": "[DESCRIÇÃO DO PROJETO EM UMA OU DUAS LINHAS]",
+        "tags": [
+          "[TECH]",
+          "[TECH]",
+          "[TECH]"
+        ],
+        "image": "[PRINT DO PROJETO]"
+      }
+    ],
+    "experiences": {
+      "$comment": "Real LinkedIn content. Maps to the backend contract entities Experience + ExperienceBullet (most recent first). node: 'active' = tertiary fill, 'past' = cream fill.",
+      "items": [
+        {
+          "period": {
+            "pt-BR": "jun 2026 – atual",
+            "en": "Jun 2026 – Present"
+          },
+          "role": "Senior AI Engineer",
+          "company": "CI&T",
+          "meta": {
+            "pt-BR": "Tempo integral · Remoto",
+            "en": "Full-time · Remote"
+          },
+          "text": {
+            "pt-BR": "AI Evangelist no programa Acelera AI: levo práticas estruturadas de desenvolvimento com IA (AI-DLC) a times de engenharia de uma das maiores instituições financeiras da América Latina, com automações que elevam produtividade e qualidade em ambientes regulados.",
+            "en": "AI Evangelist in the Acelera AI program: I bring structured AI-driven development practices (AI-DLC) to engineering teams at one of Latin America's largest financial institutions, with automations that raise productivity and quality in regulated environments."
+          },
+          "tags": [
+            "AI-DLC",
+            "Distributed Systems",
+            "AI Governance",
+            "Agentic Workflows"
+          ],
+          "node": "active"
+        },
+        {
+          "period": {
+            "pt-BR": "out 2025 – jun 2026",
+            "en": "Oct 2025 – Jun 2026"
+          },
+          "role": "AI Engineer",
+          "company": "8 Figure Agency",
+          "meta": {
+            "pt-BR": "Tempo integral · Santa Mónica, Califórnia · Remoto",
+            "en": "Full-time · Santa Monica, California · Remote"
+          },
+          "text": {
+            "pt-BR": "Automações, agentes de IA e sistemas com LLMs para agências de marketing com mais de US$500M em receita: relatórios gerados automaticamente, pipelines com n8n, RabbitMQ, PostgreSQL e Supabase, além de RAG, embeddings e busca semântica.",
+            "en": "Automations, AI agents and LLM systems for marketing agencies with over US$500M in revenue: auto-generated reports, pipelines with n8n, RabbitMQ, PostgreSQL and Supabase, plus RAG, embeddings and semantic search."
+          },
+          "tags": [
+            "LLMs",
+            "RAG",
+            "n8n",
+            "NestJS",
+            "Next.js",
+            "Supabase"
+          ],
+          "node": "active"
+        },
+        {
+          "period": {
+            "pt-BR": "set 2025 – out 2025",
+            "en": "Sep 2025 – Oct 2025"
+          },
+          "role": "Full-stack Software Engineer",
+          "company": "Vello Aceleradora de E-commerces",
+          "meta": {
+            "pt-BR": "Contrato · São José dos Campos, SP · Presencial",
+            "en": "Contract · São José dos Campos, SP · On-site"
+          },
+          "text": {
+            "pt-BR": "Liderei o desenho e a implementação de uma API unificada integrando e-commerce (Shopify, VTEX) e analytics (Google Ads, Google Analytics), definindo a arquitetura para facilitar onboarding e entregas.",
+            "en": "Led the design and implementation of a unified API integrating e-commerce (Shopify, VTEX) and analytics (Google Ads, Google Analytics), defining the architecture to ease onboarding and delivery."
+          },
+          "tags": [
+            "Shopify",
+            "VTEX",
+            "Google Ads",
+            "Arquitetura"
+          ],
+          "node": "active"
+        },
+        {
+          "period": {
+            "pt-BR": "jul 2023 – set 2025",
+            "en": "Jul 2023 – Sep 2025"
+          },
+          "role": "Full-stack Software Engineer",
+          "company": "ABDOU | Retail Design",
+          "meta": {
+            "pt-BR": "2 anos 3 meses · Jacareí, SP · Presencial",
+            "en": "2 yrs 3 mos · Jacareí, SP · On-site"
+          },
+          "text": {
+            "pt-BR": "Aplicações web e sistemas interativos de ponta a ponta, com Vue, React, Next.js, Flask e Django. Chatbot de atendimento com n8n e EvolutionAPI e sistemas IoT em tempo real com Raspberry Pi e ESP32.",
+            "en": "End-to-end web applications and interactive systems with Vue, React, Next.js, Flask and Django. Support chatbot with n8n and EvolutionAPI, and real-time IoT systems with Raspberry Pi and ESP32."
+          },
+          "sub": {
+            "role": "Front-end Software Development Intern",
+            "period": {
+              "pt-BR": "jul 2023 – set 2024",
+              "en": "Jul 2023 – Sep 2024"
+            },
+            "text": {
+              "pt-BR": "Reescrita e otimização de aplicações em React, Next.js e Vue, dashboards personalizáveis e totens IoT com WebSocket.",
+              "en": "Rewrote and optimized React, Next.js and Vue applications, customizable dashboards and IoT kiosks with WebSocket."
+            }
+          },
+          "tags": [
+            "Next.js",
+            "Vue",
+            "Flask",
+            "Django",
+            "IoT",
+            "WebSocket"
+          ],
+          "node": "active"
+        },
+        {
+          "period": {
+            "pt-BR": "abr 2023 – dez 2023",
+            "en": "Apr 2023 – Dec 2023"
+          },
+          "role": "Bolsista de Projeto de Ensino",
+          "company": "IFSP · Instituto Federal de São Paulo",
+          "meta": {
+            "pt-BR": "Aprendizagem · Jacareí, SP · Remoto",
+            "en": "Apprenticeship · Jacareí, SP · Remote"
+          },
+          "text": {
+            "pt-BR": "Projeto SIRE.EDU: sistema de recomendação de produtos educacionais e metodologias de ensino, com desenvolvimento de software de meta-análise.",
+            "en": "SIRE.EDU project: recommendation system for educational products and teaching methodologies, with meta-analysis software development."
+          },
+          "tags": [
+            "Vercel",
+            "Amazon RDS"
+          ],
+          "node": "past"
+        },
+        {
+          "period": {
+            "pt-BR": "fev 2023 – mar 2023",
+            "en": "Feb 2023 – Mar 2023"
+          },
+          "role": "Web Developer",
+          "company": "Industrial Service",
+          "meta": {
+            "pt-BR": "Freelance · Jacareí, SP · Remoto",
+            "en": "Freelance · Jacareí, SP · Remote"
+          },
+          "text": {
+            "pt-BR": "Desenvolvimento da landing page da Industrial Service.",
+            "en": "Developed the Industrial Service landing page."
+          },
+          "tags": [
+            "Next.js",
+            "Figma"
+          ],
+          "node": "past"
+        }
+      ]
+    },
+    "socialLinks": [
+      {
+        "id": "github",
+        "label": "Github",
+        "href": "https://github.com"
+      },
+      {
+        "id": "linkedin",
+        "label": "Linkedin",
+        "href": "https://linkedin.com"
+      }
+    ],
+    "resume": {
+      "label": "Baixar CV",
+      "href": "TODO",
+      "note": "wire to ResumeResponse / static PDF in /public"
+    },
+    "contact": {
+      "email": "TODO",
+      "note": "replace [seu@email.com]"
+    }
+  },
+  "assets": {
+    "fonts": [
+      {
+        "family": "Inter",
+        "source": "Google Fonts",
+        "alreadyImported": true
+      },
+      {
+        "family": "JetBrains Mono",
+        "source": "Google Fonts",
+        "alreadyImported": true
+      },
+      {
+        "family": "Source Serif 4",
+        "source": "Google Fonts",
+        "alreadyImported": true
+      }
+    ],
+    "logoTiles": {
+      "source": "Simple Icons v15 (monochrome, single path, MIT)",
+      "cdnPattern": "https://cdn.jsdelivr.net/npm/simple-icons@15/icons/{slug}.svg",
+      "slugs": [
+        "typescript",
+        "python",
+        "postgresql",
+        "react",
+        "nodedotjs",
+        "docker",
+        "nextdotjs",
+        "mongodb",
+        "nestjs",
+        "terraform",
+        "graphql",
+        "fastapi",
+        "django",
+        "redis",
+        "supabase",
+        "tailwindcss",
+        "express",
+        "langchain",
+        "rabbitmq",
+        "javascript",
+        "vuedotjs",
+        "n8n"
+      ],
+      "missing": [
+        {
+          "label": "AWS",
+          "reason": "not available in Simple Icons (trademark request)",
+          "fallback": "concept text tile"
+        }
+      ],
+      "colorRule": "monochrome, fill = currentColor from the identity palette (see components.tile.fills). Brand colors are intentionally NOT used — they would break the 3-color identity on the green section."
+    },
+    "icons": {
+      "library": "lucide-react",
+      "used": [
+        "arrow-right",
+        "download",
+        "github",
+        "linkedin",
+        "arrow-up-right"
+      ]
+    },
+    "grainFilter": {
+      "id": "noiseFilter",
+      "markup": "<filter id=\"noiseFilter\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"0.8\" numOctaves=\"3\" stitchTiles=\"stitch\"/><feColorMatrix type=\"saturate\" values=\"0\"/></filter>",
+      "existing": "src/components/ui/noise-filter.tsx"
+    }
+  },
+  "implementation": {
+    "sectionComponents": {
+      "hero": "src/components/sections/hero.tsx (rework; add flashlight layers + cursor ring)",
+      "header": "src/components/sections/header.tsx + navbar.tsx (add docked state, sliding indicator, magnetic CV)",
+      "sobre": "src/components/sections/about.tsx (new)",
+      "skills": "src/components/sections/skills.tsx + components/skills/gravity-box.tsx (new)",
+      "projetos": "src/components/sections/projects.tsx (new; card stack)",
+      "experiencia": "src/components/sections/experience.tsx (new; timeline)",
+      "contato": "src/components/sections/contact.tsx (new)",
+      "footer": "src/components/sections/footer.tsx (new)"
+    },
+    "dependencies": {
+      "present": [
+        "gsap",
+        "@gsap/react",
+        "framer-motion",
+        "next-intl",
+        "lucide-react"
+      ],
+      "missing": [
+        {
+          "pkg": "matter-js",
+          "plusTypes": "@types/matter-js",
+          "for": "skills.pile.physics",
+          "alternative": "custom solver (~150 LOC) to avoid the dependency",
+          "alternativeDetailed": "GSAP Draggable + InertiaPlugin (free, zero deps) with static stacking — no true collisions"
+        }
+      ],
+      "gsapPlugins": {
+        "status": "GSAP is 100% free (Webflow) — all plugins including SplitText, ScrollSmoother, Draggable, InertiaPlugin, Flip, DrawSVG, MotionPath, ScrambleText, CustomEase",
+        "note": "PROJECT.md constraint \"no paid GSAP plugins (SplitText, ScrollSmoother)\" is OBSOLETE — remove it"
+      }
+    },
+    "dataContract": {
+      "$comment": "Map mockup data onto the existing typed contract; mock first, backend later.",
+      "types": [
+        "Profile",
+        "SocialLink",
+        "SkillCategory",
+        "Skill",
+        "Experience",
+        "ExperienceBullet",
+        "SideProject",
+        "Education",
+        "Language",
+        "Volunteering",
+        "GitHubMetric",
+        "ResumeResponse"
+      ],
+      "mapping": {
+        "data.skillCategories": "SkillCategory[] (order defines the pill row)",
+        "data.skillTiles.tiles": "Skill[] + presentation-only fields (fill, x, y, rotation) — keep presentation fields in a UI layer, not the API type",
+        "data.experiences.items": "Experience[] with tags → ExperienceBullet[]",
+        "data.projectCards": "SideProject[]",
+        "data.socialLinks": "SocialLink[]",
+        "resume": "ResumeResponse"
+      }
+    },
+    "i18n": {
+      "framework": "next-intl (messages/en.json, messages/pt-BR.json)",
+      "existingKeys": [
+        "metadata",
+        "hero",
+        "header",
+        "common",
+        "navigation",
+        "navbar"
+      ],
+      "keysToAdd": [
+        "about.eyebrow",
+        "about.heading",
+        "about.paragraphs",
+        "about.cta",
+        "skills.eyebrow",
+        "skills.heading",
+        "skills.hint",
+        "skills.annotation",
+        "skills.categories.*",
+        "skills.tiles.*",
+        "projects.eyebrow",
+        "projects.heading",
+        "projects.range",
+        "experience.eyebrow",
+        "experience.heading",
+        "experience.hint",
+        "experience.items.*",
+        "contact.eyebrow",
+        "contact.heading",
+        "contact.email",
+        "contact.actions.*",
+        "footer.copyright",
+        "footer.domain",
+        "footer.backToTop",
+        "a11y.*",
+        "cursor.drag",
+        "cursor.view",
+        "cursor.open",
+        "dock.progress",
+        "misc.marquee",
+        "contact.copied",
+        "footer.motionToggle"
+      ],
+      "note": "content is authored in pt-BR first; en follows"
+    },
+    "accessibility": {
+      "decorative": "flashlight layers, glow, cursor ring, grain, pile tiles get aria-hidden; keep one accessible h1/heading per section",
+      "tiles": "each tile exposes title/aria-label with the technology name",
+      "keyboard": "nav items are real links; tiles are focusable only for the tap-to-highlight behaviour",
+      "targets": "min 44px",
+      "reducedMotion": "every animation in this spec declares a fallback; honour prefers-reduced-motion globally (no physics, no scrub, static pile)"
+    },
+    "performance": {
+      "physics": "load matter-js lazily (dynamic import) only when the skills section enters the viewport and only ≥768px",
+      "scrollAnimations": "GSAP ScrollTrigger with scrub; avoid layout thrash (transform/opacity only)",
+      "grain": "single fixed overlay, no animation",
+      "images": "next/image for portrait and project shots"
+    },
+    "motionLayer": "see interactionArchitecture.implementationFiles — motion is a parallel layer, not code buried inside each section component"
+  },
+  "divergences": [
+    {
+      "topic": "Motion scope",
+      "detail": "the first version of this spec documented only the effects a STATIC mockup can show (rest states). The full motion system — scroll engine, section-to-section handoff, text reveals, cursor, drag/inertia, micro-interactions — is now in interactionArchitecture.",
+      "action": "build against interactionArchitecture, not just animations"
+    },
+    {
+      "topic": "GSAP licensing",
+      "projectMd": "no paid GSAP plugins (SplitText, ScrollSmoother)",
+      "reality": "GSAP became 100% free (Webflow acquisition) — every plugin is available",
+      "action": "delete the constraint from PROJECT.md; SplitText/Draggable/Inertia/Flip/DrawSVG are cleared for use"
+    },
+    {
+      "topic": "Skills section",
+      "mockup": "gravity pile (Matter.js drag & throw) inside a dashed physics box",
+      "projectMd": "'Technical Skills section with infinite marquee strip'",
+      "action": "decide — the mockup is the newer, approved direction; update PROJECT.md if the pile wins"
+    },
+    {
+      "topic": "Sections not in the mockup",
+      "missing": [
+        "Education + Languages + Volunteering (compact editorial section)",
+        "GitHub Metrics (heatmap, top languages, stats)"
+      ],
+      "action": "mockup covers 7 sections only; these two exist in PROJECT.md and need their own design pass before build"
+    },
+    {
+      "topic": "Experience layout",
+      "mockup": "vertical timeline with scroll-linked fill",
+      "projectMd": "'horizontal pinned scroll (ScrollTrigger)'",
+      "action": "decide before building the section"
+    },
+    {
+      "topic": "Derived colors",
+      "detail": [
+        "navPillSurface oklch(0.86 0.03 102)",
+        "navIdleText oklch(0.3 0.01 56)",
+        "greenDeep oklch(36% 0.07 157.6)",
+        "mutedOnCream oklch(0.4 0.01 56)"
+      ],
+      "action": "PROJECT.md forbids new color variables — either derive these with color-mix() from existing tokens or promote them deliberately"
+    },
+    {
+      "topic": "Hero copy",
+      "mockup": "PT-BR lead + 'Desenvolvo experiências digitais…'",
+      "en.json": "current en copy is 'frontend developer' flavoured",
+      "action": "refresh metadata + hero copy to the AI Full-Stack positioning"
+    },
+    {
+      "topic": "Pile engine",
+      "mockup": "tiles settle into a real pile (implies collisions)",
+      "options": [
+        "matter-js (true stacking, +1 dep)",
+        "GSAP Draggable + Inertia (no collisions, 0 deps)"
+      ],
+      "action": "pick one before building skills; recommendation is matter-js"
+    }
+  ],
+  "openQuestions": [
+    "RESOLVED — skill pills: they HIGHLIGHT matching tiles (ring + lift, others dim to 40%); they never remove physics bodies",
+    "RESOLVED — reference / handoff / scroll engine / cursor: locked in interactionArchitecture.lockedDecisions",
+    "OPEN — pile engine: matter-js (recommended) vs GSAP Draggable + Inertia",
+    "OPEN — real content: photo, project names/descriptions/links/screenshots, email, social URLs, CV file",
+    "OPEN — does the dock appear on mobile, or does the mobile header stay as-is?",
+    "OPEN — marquee band: yes/no (it is the only piece of PROJECT.md marquee that survives)",
+    "OPEN — projects: exactly 4 cards, or N from the API with the stack revealing more?",
+    "OPEN — the mid-air LLMs tile: permanent detail, or drops on first view?",
+    "OPEN — motion toggle in the footer: ship it (it doubles as an accessibility escape hatch)?",
+    "OPEN — do we run one orchestrated entrance per visit, or once per session?"
+  ]
+}
