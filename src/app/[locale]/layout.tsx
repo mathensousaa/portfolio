@@ -78,12 +78,12 @@ export default async function RootLayout({
 
   return (
     <>
-      <html lang={locale} suppressHydrationWarning>
+      <html lang={locale} className="dark" suppressHydrationWarning>
         <body className={cn(sans.variable, serif.variable, mono.variable)}>
           <ThemeProvider
             attribute="class"
             defaultTheme="dark"
-            enableSystem
+            enableSystem={false}
             disableTransitionOnChange
           >
             <NextIntlClientProvider messages={messages}>
