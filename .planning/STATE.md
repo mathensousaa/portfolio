@@ -4,16 +4,16 @@ milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
 current_phase: 01
 current_phase_name: Foundations & Design System
-status: executing
-stopped_at: Completed 01-03-PLAN.md
-last_updated: "2026-10-15T21:59:43.679Z"
+status: verifying
+stopped_at: Completed 01-04-PLAN.md
+last_updated: "2026-10-15T22:12:29.100Z"
 last_activity: 2026-10-15
 last_activity_desc: Milestone v1.0 roadmap created
 progress:
   total_phases: 1
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
 state_head: 5ca23afb88742de3ae180ea2cd5fd5cc1cadf0f8
 ---
 
@@ -23,7 +23,7 @@ state_head: 5ca23afb88742de3ae180ea2cd5fd5cc1cadf0f8
 
 Phase: 01 (Foundations & Design System) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-10-15 — Phase 01 execution started
 
 ## Next Action
@@ -33,8 +33,8 @@ Run `/gsd-plan-phase 1` to produce the Phase 1 plan from
 
 ## Session
 
-**Last session:** 2026-10-15T21:59:43.666Z
-**Stopped at:** Completed 01-03-PLAN.md
+**Last session:** 2026-10-15T22:12:29.086Z
+**Stopped at:** Completed 01-04-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -44,6 +44,7 @@ Run `/gsd-plan-phase 1` to produce the Phase 1 plan from
 | Phase 01 P01 | 3 min | 2 tasks | 10 files |
 | Phase 01 P02 | 9min | 3 tasks | 1 files |
 | Phase 01 P03 | 3 min | 2 tasks | 2 files |
+| Phase 01 P04 | 9min | 3 tasks | 4 files |
 
 ## Decisions
 
@@ -62,3 +63,8 @@ Run `/gsd-plan-phase 1` to produce the Phase 1 plan from
 - [Phase 01]: The Section primitive lives in src/components/sections/, deliberately not src/components/ui/, so components.json stays pristine and npx shadcn@latest add keeps resolving (QUALITY-01).
 - [Phase 01]: data-bg is a closed union (dark|green|cream) mapped to a class string through a literal SURFACES[...] lookup - the attribute value is never interpolated into a class name (T-1-05).
 - [Phase 01]: The experiencia placeholder uses text-muted-on-cream while the other four use text-muted-foreground, because the dark-surface muted token is prohibited on cream and green.
+- [Phase 01]: One server component owns both halves of the grain effect (the SVG filter definition and the applied rect) and is mounted exactly once at the app root, so it renders once per document rather than once per section.
+- [Phase 01]: Dark is pinned with both halves: a server-rendered dark class on <html> gives a flash-free first paint, and enableSystem={false} with defaultTheme='dark' removes every runtime path back to the light token set.
+- [Phase 01]: The retired src/components/ui/noise-filter.tsx was deleted rather than patched; its filter chain named a result nothing produced and its frequency was the retired value.
+- [Phase 01]: pointer-events-none on the full-viewport overlay is a security property, not a style: without it a fixed layer above all content would swallow every click.
+- [Phase 01]: docs/CONVENTIONS.md records the verification-integrity pairing rule (a built-output assertion must travel with a source-file assertion) because .planning/** is inside Tailwind's auto-detected scan set.
