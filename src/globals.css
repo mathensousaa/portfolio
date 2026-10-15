@@ -180,6 +180,68 @@
   --font-serif: var(--font-serif);
 
   /* ── type scale (FOUND-02) — the only place a spec literal is typed ── */
+  --type-hero-display-size: clamp(44px, 6.8vw, 140px);
+  --type-hero-display-weight: 800;
+  --type-hero-display-tracking: -0.055em;
+  --type-hero-display-leading: 1;
+
+  --type-section-display-xxl-size: clamp(56px, 12.5vw, 208px);
+  --type-section-display-xxl-weight: 800;
+  --type-section-display-xxl-tracking: -0.065em;
+  --type-section-display-xxl-leading: 0.88;
+
+  --type-section-display-xl-size: clamp(56px, 11.5vw, 188px);
+  --type-section-display-xl-weight: 800;
+  --type-section-display-xl-tracking: -0.06em;
+  --type-section-display-xl-leading: 0.9;
+
+  --type-section-display-lg-size: clamp(48px, 9.5vw, 152px);
+  --type-section-display-lg-weight: 800;
+  --type-section-display-lg-tracking: -0.06em;
+  --type-section-display-lg-leading: 0.92;
+
+  --type-section-display-md-size: clamp(48px, 7.6vw, 120px);
+  --type-section-display-md-weight: 800;
+  --type-section-display-md-tracking: -0.06em;
+  --type-section-display-md-leading: 0.92;
+
+  --type-card-title-lg-size: clamp(28px, 4.2vw, 64px);
+  --type-card-title-lg-weight: 800;
+  --type-card-title-lg-tracking: -0.05em;
+  --type-card-title-lg-leading: 1;
+
+  --type-card-title-md-size: clamp(26px, 3vw, 40px);
+  --type-card-title-md-weight: 800;
+  --type-card-title-md-tracking: -0.04em;
+  --type-card-title-md-leading: 1.05;
+
+  --type-email-link-size: clamp(24px, 3.6vw, 56px);
+  --type-email-link-weight: 700;
+  --type-email-link-tracking: -0.04em;
+  --type-email-link-leading: 1.1;
+
+  --type-eyebrow-size: 13px;
+  --type-eyebrow-weight: 500;
+  --type-eyebrow-tracking: 0.08em;
+  --type-eyebrow-leading: 1.4;
+  --type-eyebrow-family: var(--font-mono);
+
+  --type-serif-lead-size: clamp(18px, 1.5vw, 22px);
+  --type-serif-lead-weight: 400;
+  --type-serif-lead-tracking: -0.01em;
+  --type-serif-lead-leading: 1.45;
+  --type-serif-lead-family: var(--font-serif);
+
+  --type-body-size: 17px;
+  --type-body-weight: 400;
+  --type-body-tracking: 0;
+  --type-body-leading: 2;
+
+  --type-body-compact-size: clamp(15px, 1vw, 16px);
+  --type-body-compact-weight: 400;
+  --type-body-compact-tracking: 0;
+  --type-body-compact-leading: 1.65;
+
   --type-mono-tiny-size: clamp(10px, 0.72vw, 12px);
   --type-mono-tiny-weight: 500;
   --type-mono-tiny-tracking: 0.04em;
@@ -219,6 +281,105 @@
 }
 
 /* ── type-role utilities (FOUND-02) — top level, never nested inside a layer (P-6) ── */
+@utility text-hero-display {
+  font-family: var(--font-sans);
+  font-size: var(--type-hero-display-size);
+  font-weight: var(--type-hero-display-weight);
+  letter-spacing: var(--type-hero-display-tracking);
+  line-height: var(--type-hero-display-leading);
+}
+
+@utility text-section-display-xxl {
+  font-family: var(--font-sans);
+  font-size: var(--type-section-display-xxl-size);
+  font-weight: var(--type-section-display-xxl-weight);
+  letter-spacing: var(--type-section-display-xxl-tracking);
+  line-height: var(--type-section-display-xxl-leading);
+}
+
+@utility text-section-display-xl {
+  font-family: var(--font-sans);
+  font-size: var(--type-section-display-xl-size);
+  font-weight: var(--type-section-display-xl-weight);
+  letter-spacing: var(--type-section-display-xl-tracking);
+  line-height: var(--type-section-display-xl-leading);
+}
+
+@utility text-section-display-lg {
+  font-family: var(--font-sans);
+  font-size: var(--type-section-display-lg-size);
+  font-weight: var(--type-section-display-lg-weight);
+  letter-spacing: var(--type-section-display-lg-tracking);
+  line-height: var(--type-section-display-lg-leading);
+}
+
+@utility text-section-display-md {
+  font-family: var(--font-sans);
+  font-size: var(--type-section-display-md-size);
+  font-weight: var(--type-section-display-md-weight);
+  letter-spacing: var(--type-section-display-md-tracking);
+  line-height: var(--type-section-display-md-leading);
+}
+
+@utility text-card-title-lg {
+  font-family: var(--font-sans);
+  font-size: var(--type-card-title-lg-size);
+  font-weight: var(--type-card-title-lg-weight);
+  letter-spacing: var(--type-card-title-lg-tracking);
+  line-height: var(--type-card-title-lg-leading);
+}
+
+@utility text-card-title-md {
+  font-family: var(--font-sans);
+  font-size: var(--type-card-title-md-size);
+  font-weight: var(--type-card-title-md-weight);
+  letter-spacing: var(--type-card-title-md-tracking);
+  line-height: var(--type-card-title-md-leading);
+}
+
+@utility text-email-link {
+  font-family: var(--font-sans);
+  font-size: var(--type-email-link-size);
+  font-weight: var(--type-email-link-weight);
+  letter-spacing: var(--type-email-link-tracking);
+  line-height: var(--type-email-link-leading);
+  border-bottom: 3px solid currentColor;
+}
+
+@utility text-eyebrow {
+  font-family: var(--type-eyebrow-family);
+  font-size: var(--type-eyebrow-size);
+  font-weight: var(--type-eyebrow-weight);
+  letter-spacing: var(--type-eyebrow-tracking);
+  line-height: var(--type-eyebrow-leading);
+  text-transform: uppercase;
+}
+
+@utility text-serif-lead {
+  font-family: var(--type-serif-lead-family);
+  font-size: var(--type-serif-lead-size);
+  font-weight: var(--type-serif-lead-weight);
+  letter-spacing: var(--type-serif-lead-tracking);
+  line-height: var(--type-serif-lead-leading);
+  font-style: italic;
+}
+
+@utility text-body {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  letter-spacing: var(--type-body-tracking);
+  line-height: var(--type-body-leading);
+}
+
+@utility text-body-compact {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-compact-size);
+  font-weight: var(--type-body-compact-weight);
+  letter-spacing: var(--type-body-compact-tracking);
+  line-height: var(--type-body-compact-leading);
+}
+
 @utility text-mono-tiny {
   font-family: var(--type-mono-tiny-family);
   font-size: var(--type-mono-tiny-size);
@@ -228,4 +389,4 @@
 }
 
 /* safelist — declare and safelist in the same edit (P-6) */
-@source inline("text-mono-tiny");
+@source inline("text-hero-display text-section-display-xxl text-section-display-xl text-section-display-lg text-section-display-md text-card-title-lg text-card-title-md text-email-link text-eyebrow text-serif-lead text-body text-body-compact text-mono-tiny");
