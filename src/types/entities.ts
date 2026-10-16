@@ -66,6 +66,16 @@ export interface Skill {
 }
 
 /**
+ * The closed set of employment types the spec's own `meta` lines state.
+ *
+ * The backend column is a `varchar`, and its task doc lists `full-time`, `contract` and `intern`
+ * as examples in a Notes column rather than a closed enum — while the spec states `Apprenticeship`
+ * and `Freelance` for two past roles. The union therefore follows the spec's wording instead of
+ * forcing those two roles into a category the spec does not use.
+ */
+export type EmploymentType = 'full-time' | 'contract' | 'intern' | 'apprenticeship' | 'freelance'
+
+/**
  * A single work row: a top-level role, or — through `parentId` — a nested one.
  *
  * The bilingual fields and the `node` union are not backend columns; they come from
@@ -80,8 +90,8 @@ export interface Experience {
   companyLogoUrl: string | null
   role: string
   location: string | null
-  /** The backend's `employment_type` varchar. Plan 02-02 narrows this to its closed union. */
-  employmentType: string
+  /** The backend's `employment_type` column, closed to the values the spec states. */
+  employmentType: EmploymentType
   /** An ISO date string. */
   startDate: string
   /** An ISO date string, or `null` while the role is current. */
