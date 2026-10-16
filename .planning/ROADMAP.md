@@ -54,7 +54,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   6. `next lint` and `tsc --noEmit` pass, and the husky pre-commit hook refuses a commit that breaks either.
   7. `npx shadcn@latest add <primitive>` still resolves cleanly against `components.json` after the new shared components land.
 
-**Plans:** 4/4 plans executed
+**Plans:** 5 plans (4 executed; 1 gap-closure pending)
 Plans:
 **Wave 1**
 
@@ -68,6 +68,10 @@ Plans:
 **Wave 3** *(blocked on Wave 2 completion)*
 
 - [x] 01-04-PLAN.md — Grain overlay, dark-only runtime, `docs/CONVENTIONS.md`, strict-TS/shadcn toolchain gate
+
+**Wave 4** *(gap closure — blocked on Wave 3 completion)*
+
+- [ ] 01-05-PLAN.md — Gap closure: chrome lifted above the grain (CR-02), green-shell contrast (CR-01) + `CONVENTIONS` (b) rule (WR-01), locale-aware nav links (CR-03), placeholder-bound reconciliation record (gap 2)
 
 **UI hint**: yes
 **Engineering standards**: QUALITY-01 (shadcn convention + valid `components.json`) and QUALITY-03 (strict TS, no `any`, no magic numbers, lint + `tsc --noEmit` green) are delivered and verified here. QUALITY-02, QUALITY-04, QUALITY-05 and QUALITY-06 are binding on this phase too, but are closed in Phases 2 and 8.
