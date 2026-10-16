@@ -1,0 +1,218 @@
+/**
+ * The UI-side seams of the data layer, asserted in process with no browser and no server.
+ *
+ * The presentation half imports `@/lib/presentation/tiles` and compares every seeded value to
+ * `docs/mockup-spec.json` itself rather than to a transcription, so a coordinate that drifts from
+ * the approved spec is caught here. Nothing in this file imports a component: the merge and the
+ * resolver are pure functions, which is exactly what lets a CommonJS process exercise them.
+ *
+ * It runs through the retained probe harness (`tsconfig.probe.json` + the `@/` shim).
+ */
+import {
+  BOX_WIDTH,
+  TILE_ORDER,
+  TILE_PRESENTATION,
+  TILE_SIZE,
+  mergeSkillsWithPresentation,
+} from '@/lib/presentation/tiles'
+import type { Skill } from '@/types/entities'
+
+import spec from '../../docs/mockup-spec.json'
+
+const SPEC_TILES = spec.data.skillTiles.tiles
+const TILE_COUNT = 27
+const FIRST_INDEX = 0
+const SECOND_INDEX = 1
+const UNKNOWN_KEY = 'not-a-real-tile'
+
+/** The map key for one spec tile: its `slug` when it has one, its `label` otherwise. */
+function specKey(tile: (typeof SPEC_TILES)[number]): string {
+  return tile.slug ?? tile.label
+}
+
+function assertPresentation(
+  label: string,
+  actual: { fill: string; x: number; y: number; rotation: number },
+  expected: { fill: string; x: number; y: number; rotation: number },
+): void {
+  if (actual.fill !== expected.fill) {
+    throw new Error(`${label}.fill: expected "${expected.fill}", received "${actual.fill}"`)
+  }
+
+  if (actual.x !== expected.x) {
+    throw new Error(`${label}.x: expected ${expected.x}, received ${actual.x}`)
+  }
+
+  if (actual.y !== expected.y) {
+    throw new Error(`${label}.y: expected ${expected.y}, received ${actual.y}`)
+  }
+
+  if (actual.rotation !== expected.rotation) {
+    throw new Error(`${label}.rotation: expected ${expected.rotation}, received ${actual.rotation}`)
+  }
+}
+
+/** A fixture skill. The probe builds these as plain objects so it never depends on plan 02-04. */
+function fixtureSkill(overrides: Partial<Skill> & Pick<Skill, 'name'>): Skill {
+  return {
+    id: 0,
+    categoryId: 0,
+    icon: null,
+    proficiencyLevel: null,
+    isVisible: true,
+    displayOrder: 0,
+    ...overrides,
+  }
+}
+
+function assertSpecTilesCovered(): void {
+  if (SPEC_TILES.length !== TILE_COUNT) {
+    throw new Error(
+      `docs/mockup-spec.json data.skillTiles.tiles: expected ${TILE_COUNT} tiles, received ${SPEC_TILES.length}`,
+    )
+  }
+
+  const mapKeys = Object.keys(TILE_PRESENTATION)
+
+  if (mapKeys.length !== TILE_COUNT) {
+    throw new Error(
+      `TILE_PRESENTATION: expected ${TILE_COUNT} entries, received ${mapKeys.length} (${mapKeys.join(', ')})`,
+    )
+  }
+
+  SPEC_TILES.forEach((tile, index) => {
+    const key = specKey(tile)
+
+    if (!(key in TILE_PRESENTATION)) {
+      throw new Error(
+        `TILE_PRESENTATION[${index}]: no entry for spec key "${key}" (slug ${JSON.stringify(tile.slug)}, label "${tile.label}")`,
+      )
+    }
+
+    assertPresentation(`TILE_PRESENTATION["${key}"]`, TILE_PRESENTATION[key], {
+      fill: tile.fill,
+      x: tile.x,
+      y: tile.y,
+      rotation: tile.rotation,
+    })
+  })
+}
+
+function assertTileOrder(): void {
+  if (TILE_ORDER.length !== TILE_COUNT) {
+    throw new Error(`TILE_ORDER.length: expected ${TILE_COUNT}, received ${TILE_ORDER.length}`)
+  }
+
+  TILE_ORDER.forEach((key, index) => {
+    if (!(key in TILE_PRESENTATION)) {
+      throw new Error(`TILE_ORDER[${index}]: "${key}" is not a key of TILE_PRESENTATION`)
+    }
+
+    if (key !== specKey(SPEC_TILES[index])) {
+      throw new Error(
+        `TILE_ORDER[${index}]: expected "${specKey(SPEC_TILES[index])}" (the spec's order), received "${key}"`,
+      )
+    }
+  })
+}
+
+function assertBoxConstants(): void {
+  if (BOX_WIDTH !== spec.data.skillTiles.boxWidth) {
+    throw new Error(
+      `BOX_WIDTH: expected the spec's ${spec.data.skillTiles.boxWidth}, received ${BOX_WIDTH}`,
+    )
+  }
+
+  if (TILE_SIZE !== spec.data.skillTiles.tileSize) {
+    throw new Error(
+      `TILE_SIZE: expected the spec's ${spec.data.skillTiles.tileSize}, received ${TILE_SIZE}`,
+    )
+  }
+}
+
+function assertMerge(): void {
+  const slugKeyed = fixtureSkill({
+    id: 1001,
+    name: 'A name that is deliberately not a presentation key',
+    icon: 'typescript',
+  })
+  const labelKeyed = fixtureSkill({ id: 1002, name: 'AWS', icon: null })
+  const unknownKeyed = fixtureSkill({ id: 1003, name: UNKNOWN_KEY, icon: null })
+
+  const input = [slugKeyed, labelKeyed]
+  const viewModels = mergeSkillsWithPresentation(input)
+
+  if (viewModels.length !== input.length) {
+    throw new Error(
+      `mergeSkillsWithPresentation: expected one view model per skill (${input.length}), received ${viewModels.length}`,
+    )
+  }
+
+  if ((viewModels as unknown) === (input as unknown)) {
+    throw new Error('mergeSkillsWithPresentation: expected a fresh array, received the input array')
+  }
+
+  if (
+    input.length !== 2 ||
+    input[FIRST_INDEX] !== slugKeyed ||
+    input[SECOND_INDEX] !== labelKeyed
+  ) {
+    throw new Error('mergeSkillsWithPresentation: the input array was mutated')
+  }
+
+  if (viewModels[FIRST_INDEX].key !== 'typescript') {
+    throw new Error(
+      `viewModels[${FIRST_INDEX}].key: expected the icon to win ("typescript"), received "${viewModels[FIRST_INDEX].key}"`,
+    )
+  }
+
+  if (viewModels[SECOND_INDEX].key !== 'AWS') {
+    throw new Error(
+      `viewModels[${SECOND_INDEX}].key: expected the label fallback ("AWS"), received "${viewModels[SECOND_INDEX].key}"`,
+    )
+  }
+
+  assertPresentation(
+    `viewModels[${FIRST_INDEX}].presentation`,
+    viewModels[FIRST_INDEX].presentation,
+    TILE_PRESENTATION.typescript,
+  )
+  assertPresentation(
+    `viewModels[${SECOND_INDEX}].presentation`,
+    viewModels[SECOND_INDEX].presentation,
+    TILE_PRESENTATION.AWS,
+  )
+
+  if (viewModels[FIRST_INDEX].skill !== slugKeyed) {
+    throw new Error(
+      `viewModels[${FIRST_INDEX}].skill: expected the untouched input skill, received another object`,
+    )
+  }
+
+  let threw = false
+
+  try {
+    mergeSkillsWithPresentation([unknownKeyed])
+  } catch (error) {
+    threw = true
+
+    if (!(error instanceof Error) || !error.message.includes(UNKNOWN_KEY)) {
+      throw new Error(
+        `mergeSkillsWithPresentation: expected an Error naming "${UNKNOWN_KEY}", received ${String(error)}`,
+      )
+    }
+  }
+
+  if (!threw) {
+    throw new Error(
+      `mergeSkillsWithPresentation: expected a throw for the unknown key "${UNKNOWN_KEY}"`,
+    )
+  }
+}
+
+export async function run(): Promise<void> {
+  assertSpecTilesCovered()
+  assertTileOrder()
+  assertBoxConstants()
+  assertMerge()
+}
