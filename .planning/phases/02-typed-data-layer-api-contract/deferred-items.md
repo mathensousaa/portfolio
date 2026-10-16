@@ -65,3 +65,28 @@ it.
   a missing file and a future executor treats it as a blocker.
 - **Suggested fix:** correct the path in the late plans' `<read_first>` lists (and in the CONTEXT's
   canonical-references section) to `../../../career-ops/cv.md`.
+
+---
+
+## 3. Correction to item 2 — the path in the plans is already correct
+
+- **Found during:** plan 02-02, task 1 (read_first resolution), then re-verified directly
+- **Owner:** every phase-2 plan — this SUPERSEDES item 2 above
+- **What item 2 claims:** `../../career-ops/cv.md` resolves to nothing and the real file is
+  `../../../career-ops/cv.md`.
+- **What is actually true:** the opposite. Run from the repo root
+  (`Workspace/Pessoais/Portfólio/portfolio-2`):
+
+  ```
+  ../../../career-ops/cv.md -> MISSING
+  ../../career-ops/cv.md    -> EXISTS   (= Workspace/Pessoais/career-ops/cv.md)
+  ../career-ops/cv.md       -> MISSING
+  ```
+
+  `..` is `Portfólio`, so `../..` is `Pessoais` — one directory *higher* than `Portfólio`, which is
+  exactly where `career-ops/` lives. The plan and CONTEXT path is therefore correct, and
+  plan 02-02 read the CV from it and used the real Summary text verbatim.
+- **Why the correction matters:** acting on item 2 would break a working path. Do NOT change
+  `../../career-ops/cv.md` to `../../../career-ops/cv.md` in any later plan. Item 2 was presumably
+  recorded from a different working directory than the repo root.
+- **Status:** resolved — no code or plan change is required; item 2's suggestion should be ignored.

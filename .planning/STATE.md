@@ -5,8 +5,8 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 02
 current_phase_name: typed-data-layer-api-contract
 status: executing
-stopped_at: Completed 02-01-PLAN.md (tracer + full contract)
-last_updated: "2026-10-16T19:27:15.957Z"
+stopped_at: Completed 02-02-PLAN.md (career half of the mock dataset)
+last_updated: "2026-10-16T19:39:42.228Z"
 last_activity: 2026-10-16
 last_activity_desc: Phase 2 re-plan queued (server-first data layer)
 progress:
@@ -22,7 +22,7 @@ state_head: 91b28e61ea6eecaea3f19706d277bb74041e3189
 ## Current Position
 
 Phase: 02 (typed-data-layer-api-contract) — EXECUTING
-Plan: 2 of 6
+Plan: 3 of 6
 are archived under `superseded-2026-10-16-react-query/` and are not counted)
 Status: Ready to execute
 Last activity: 2026-10-16 — Phase 02 execution started
@@ -47,8 +47,8 @@ Still outstanding from Phase 1: the end-of-phase human check via
 
 ## Session
 
-**Last session:** 2026-10-16T19:27:15.941Z
-**Stopped at:** Completed 02-01-PLAN.md (tracer + full contract)
+**Last session:** 2026-10-16T19:39:42.209Z
+**Stopped at:** Completed 02-02-PLAN.md (career half of the mock dataset)
 **Resume file:** None
 
 ## Performance Metrics
@@ -61,6 +61,7 @@ Still outstanding from Phase 1: the end-of-phase human check via
 | Phase 01 P04 | 9min | 3 tasks | 4 files |
 | Phase 01 P05 | 6 min | 3 tasks | 5 files |
 | Phase 02 P01 | 5 min | 2 tasks | 9 files |
+| Phase 02 P02 | 7 min | 3 tasks | 7 files |
 
 ## Decisions
 
@@ -94,3 +95,8 @@ Still outstanding from Phase 1: the end-of-phase human check via
 - [Phase 02]: Plan 02-01 ordered the probe compile after `npm run build` in every verify command: next build wipes .next/, and .next/gsd-probe lives inside it, so a compile run before the build is silently discarded.
 - [Phase 02]: Plan 02-01 confirmed the one-aggregate-request shape structurally: getResume is a single React cache()-wrapped call and every accessor is a zero-argument projection of that result, so no selector can fetch on its own. React.cache does not deduplicate outside a React request context, so the request count is asserted as structure, not by an in-process probe.
 - [Phase 02]: Plan 02-01 disproved the plan's own prerendering premise: after adding src/app/[locale]/scratch/page.tsx, `next build` prerenders /[locale]/scratch and writes .next/server/app/{en,pt-BR}/scratch.html containing the resolved CV name, title, location and email. The rendered half of criterion 1 is carried as a `backstop` truth here and is not promoted in this plan; the finding and its exact commands are recorded in the phase's deferred-items.md for plans 02-05 and 02-06.
+- [Phase 02]: Plan 02-02 supplied the required startDate/endDate ISO columns the plan's task action omitted: Experience.startDate is required by the D-02 contract but task 2 enumerated every other backend column without naming it, so each pair is the month-precision reading of that row's own period.en (“Jun 2026 – Present” -> 2026-06-01, end null) rather than a new fact.
+- [Phase 02]: Plan 02-02 declared socialLinks as an explicitly SocialLink[]-typed literal instead of the plan's “as const satisfies SocialLink[]”: `as const` makes an array readonly, and readonly SocialLink[] is not assignable to ResumeResponse.socialLinks, so the plan's own phrasing would not compile. profile.ts keeps `as const satisfies Profile` verbatim because a single object has no readonly-array problem.
+- [Phase 02]: Plan 02-02 shipped project card 04's tagline as null, not a spec placeholder string: docs/mockup-spec.json data.projectCards[] carries no tagline field for any card, and coining a [TAGLINE] sentinel would be invention. The probe therefore compares only the fields the spec actually carries (name, description, tags) and still proves card 04 is the only row with a bracketed placeholder.
+- [Phase 02]: Plan 02-02 derived every experience's bullets from the same hoisted tags array through one shared tags -> ExperienceBullet[] mapper, so the six rows cannot drift and the module has exactly one bullet construction site (grep -c 'category: ' == 1).
+- [Phase 02]: Plan 02-02 read the CV from ../../career-ops/cv.md, which resolves; deferred-items.md item 2 (claiming the path is one level higher) is itself mistaken and is corrected there so no later plan rewrites a correct path into a broken one.
