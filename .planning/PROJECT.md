@@ -64,8 +64,8 @@ A visually distinctive, scroll-driven portfolio that makes a strong first impres
 - [ ] Typed API contract mirroring backend entities (Profile, SocialLink, SkillCategory+Skill, Experience+ExperienceBullet, SideProject, Education, Language, Volunteering, GitHubMetric, ResumeResponse)
 - [ ] Mock data layer populated with real CV content from `career-ops/cv.md`
 - [ ] API client with `NEXT_PUBLIC_USE_MOCK` flag (mock now, real backend later)
-- [ ] `@tanstack/react-query` integration with QueryClientProvider
-- [ ] Typed hooks (`useResume`, `useProfile`, `useExperiences`, etc.)
+- [ ] Server-first data layer with typed accessors consumed by Server Components
+- [ ] Typed accessors (`getResume`, `getProfile`, `getExperiences`, etc.)
 - [ ] Motion layer scaffold: Lenis provider, ease registry, reusable reveal primitives
 
 **Sections + interaction:**
@@ -123,7 +123,7 @@ A visually distinctive, scroll-driven portfolio that makes a strong first impres
 - **Code standards**: strict TypeScript (no `any`), single-responsibility components (one per file), IO/data logic in hooks (components never fetch and render), pure helpers extracted, no magic numbers, ESLint + Prettier clean via lint-staged
 - **Fonts**: Inter (sans), Source Serif 4 (serif), JetBrains Mono (mono) — already loaded, no new fonts
 - **Animations**: GSAP with **all plugins free** (ScrollTrigger, SplitText, Draggable, Inertia, Flip, DrawSVG, MotionPath, ScrambleText, CustomEase) + Framer Motion; Lenis is the smooth-scroll engine; `matter-js` for the skills pile. Every effect ships with a reduced-motion and mobile fallback
-- **Data fetching**: `@tanstack/react-query` chosen over SWR or raw `use()` for cache control and devtools
+- **Data fetching**: **Server-first** — Server Components fetch the aggregate and pass data down as props. No client cache library (supersedes the `@tanstack/react-query` decision on 2026-10-16: static CV content needs no client cache, and server fetching keeps data out of the client bundle)
 - **i18n**: Every user-facing string in en + pt-BR — no hardcoded copy
 - **Theme**: Dark-only at runtime — light mode CSS stays in `globals.css` but is unreachable via UI
 - **Mock-first**: All content via API client with `NEXT_PUBLIC_USE_MOCK=true` until backend exists; types are the contract
@@ -135,7 +135,7 @@ A visually distinctive, scroll-driven portfolio that makes a strong first impres
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Build frontend-first with typed mock layer mirroring backend response shape | Faster iteration on the visual differentiator; types become the contract the backend must honor | — Pending |
-| `@tanstack/react-query` for data fetching | Cache control + devtools + SSR-friendly; familiar pattern | — Pending |
+| Server-first data fetching (RSC + pass-down props) | One request per page render; zero client cache code; keeps data out of the client bundle | — Pending (superseded the `@tanstack/react-query` decision, 2026-10-16) |
 | `NEXT_PUBLIC_USE_MOCK` env flag to toggle mock vs real API | Single switch, zero refactor when backend ships | — Pending |
 | Dark mode forced (no toggle in UI) | Coherent with lusion / dennissnellenberg aesthetic; reduces design surface | — Pending |
 | Hybrid editorial + GSAP scroll-driven style (not pure-Sierra minimalism, not pure-awwwards showcase) | Reads as senior/staff portfolio without veering into either "designer" or "demo-reel" extremes | ✓ Good |

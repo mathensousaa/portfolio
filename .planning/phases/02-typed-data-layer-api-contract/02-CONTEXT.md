@@ -7,15 +7,18 @@
 ## Phase Boundary
 
 The data spine every section in Phases 4–6 reads from: the TypeScript contract that mirrors the
-backend entities, a CV-backed mock dataset, an API client honouring `NEXT_PUBLIC_USE_MOCK`, the
-react-query `QueryClientProvider`, and the typed hooks (`useProfile`, `useResume`, `useExperiences`,
-`useSkills`, `useProjects`) — plus the UI-only presentation layer that keeps tile
+backend entities, a CV-backed mock dataset, a **server-first** API client honouring
+`NEXT_PUBLIC_USE_MOCK`, and the typed accessors (`getProfile`, `getResume`, `getExperiences`,
+`getSkills`, `getProjects`) — plus the UI-only presentation layer that keeps tile
 `fill`/`x`/`y`/`rotation` out of the API type.
 
 Delivers: `src/types/` contract, `src/lib/api/` client (mock + live branches), `src/lib/mock/`
-dataset, `src/lib/presentation/` tile presentation layer, `src/hooks/use-*.ts` typed hooks,
-`src/providers/query-provider.tsx`, a documented `.env.example`, and a temporary `/scratch`
-verification route.
+dataset, `src/lib/presentation/` tile presentation layer, `src/lib/api/accessors.ts` typed
+accessors, a documented `.env.example`, and a temporary `/scratch` verification route.
+
+**Superseded 2026-10-16 (author decision, before any plan executed):** the react-query decisions
+(old D-16/D-17/D-18/D-20/D-21) were replaced by D-16/D-17/D-18/D-20/D-21 as rewritten below —
+the data layer is **server-first**. Nothing was built under the old decisions (0/5 plans executed).
 
 Not in this phase: any section content, any animation, the custom cursor, the header/dock, i18n
 copy for chrome, or per-locale metadata. Those belong to Phases 3–8. **No backend code**: the
@@ -72,9 +75,10 @@ copy for chrome, or per-locale metadata. Those belong to Phases 3–8. **No back
   profile summary. *Chrome* stays in `messages/en.json` + `messages/pt-BR.json` via next-intl —
   section headings, eyebrows, CTAs, hint lines, a11y labels, cursor and dock labels. `I18N-01` is
   therefore binding on chrome only; content locale is a data concern, not a message-key concern.
-- **D-07:** The locale is selected for content by a single pure helper reading `useLocale()` — one
-  function, so every section resolves a `Localized<T>` the same way. No component indexes
-  `value['pt-BR']` inline.
+- **D-07:** The locale is selected for content by a single pure helper — one function, so every
+  section resolves a `Localized<T>` the same way. No component indexes `value['pt-BR']` inline. The
+  server path reads the request locale via next-intl's `getLocale()`; a `useLocale()`-backed variant
+  exists only for client leaves that genuinely resolve content in the browser (D-06, D-21).
 
 ### Mock content sourcing
 - **D-08:** Use the **spec's approved content verbatim** where the spec has it: the 6 experience
@@ -104,32 +108,35 @@ copy for chrome, or per-locale metadata. Those belong to Phases 3–8. **No back
   merges `Skill[]` with the presentation map; no component performs the merge. Directly satisfies
   success criterion 6 — the same API response could feed a different layout.
 
-### Client, switch, and hooks (Option A)
+### Client, switch, and accessors (server-first — rewritten 2026-10-16)
 - **D-14:** **Both branches ship.** `NEXT_PUBLIC_USE_MOCK=true` (default) resolves to the mock
   implementation; `false` issues a real HTTP GET against the API base URL. The live branch is wired
-  and proven to *fail safely* (loading/error state, never a crash) — it is explicitly **not** proven
+  and proven to *fail safely* (error state via the error boundary, never a crash) — it is explicitly **not** proven
   against real data; `LIVE-01` covers that in v2. This is the roadmap's success criterion 2.
 - **D-15:** Env vars: `NEXT_PUBLIC_USE_MOCK` (the switch) and `NEXT_PUBLIC_API_URL` (the API base
   URL, default `http://localhost:3001`, path prefix `/api/v1`). Both documented in a **new**
   `.env.example` — the repo currently has none. The existing `src/config/environment.ts`
   (`NEXT_PUBLIC_BASE_URL` = the site's own origin) is a *different* concern and is left alone.
-- **D-16:** The **aggregate `GET /resume` is the single fetch**. `useResume` owns the query; the
-  other four hooks (`useProfile`, `useExperiences`, `useSkills`, `useProjects`) are `select`-derived
-  from the same query key. Rationale: the backend's own
+- **D-16:** The **aggregate `GET /resume` is the single fetch**. `getResume()` is the only request;
+  the other four accessors (`getProfile`, `getExperiences`, `getSkills`, `getProjects`) are pure
+  selectors over that one result, not separate requests. Rationale: the backend's own
   `../portfolio-api/docs/tasks/phase-4-resume-and-seed.md` defines `/resume` as *"a single endpoint
   that returns all portfolio data in one call"*, and all 5 resources are needed on every page load —
-  so one round trip and one cache entry beat five. This also makes success criterion 4 (one cache
-  entry per resource key, no duplicate request on a single page load) trivially true, and keeps
-  `QUALITY-06` happy. Per-resource endpoints (`/profile`, `/skills`, …) exist on the backend and can
-  be adopted later with zero component edits (Dependency Inversion).
-- **D-17:** Every hook returns a discriminated shape — `{ data, isLoading, isError, error }` —
-  never `undefined`-in-`data`. Components never see an unhandled error state; success criterion 2's
-  "failure surfaces as a loading/error state instead of a crash" is satisfied by construction.
+  so one round trip and one render-time request beat five. This also makes success criterion 4 (one
+  aggregate request per page load, no duplicate request) trivially true, and keeps `QUALITY-06`
+  happy. Per-resource endpoints (`/profile`, `/skills`, …) exist on the backend and can be adopted
+  later with zero component edits (Dependency Inversion).
+- **D-17:** Every accessor resolves on the server and returns its typed payload, or throws a typed
+  error that the Server Component surfaces through Next.js's error boundary. There is no
+  `undefined`-in-data state and no client-side `isLoading`: the data is resolved before render.
+  Criterion 2's "failure surfaces as a state instead of a crash" is satisfied by the error boundary.
 
 ### Verification surface
 - **D-18:** A **temporary scratch route** is the verification surface for criteria 1, 4, 5 and 6. It
-  renders every hook's payload plus the react-query cache keys, so the phase is provable without any
-  section existing. It is **deleted in the phase's final task**, after the evidence is captured in
+  is a **Server Component** that calls every accessor and renders its payload, so the phase is
+  provable without any section existing. Criterion 4 is proven by the server issuing exactly one
+  aggregate request per render — the assertion travels with the page, not with devtools. It is
+  **deleted in the phase's final task**, after the evidence is captured in
   the plan SUMMARY — the shipped app stays clean. If the plan needs a persistent smoke surface it
   must be guarded by a non-production check, never left as a public route.
 - **D-19:** The failure half of criterion 2 is proven by running the scratch route with
@@ -137,14 +144,17 @@ copy for chrome, or per-locale metadata. Those belong to Phases 3–8. **No back
   not a log line.
 
 ### Dependencies
-- **D-20:** `@tanstack/react-query` is **not installed** (verified — absent from `package.json`
-  despite `PROJECT.md` naming it as chosen). This phase installs it, plus
-  `@tanstack/react-query-devtools` as a dev dependency for criterion 4's observable evidence.
-- **D-21:** The provider is a **client component** (`'use client'`) mounted inside the existing
-  `src/app/[locale]/layout.tsx` tree (alongside `ThemeProvider`, `NextIntlClientProvider` and
-  `GrainOverlay`). Consequence to record for Phases 4–6: **any component that calls a data hook
-  becomes a client component** — sections must keep the hook call in a leaf or a small client
-  wrapper, never hoist the whole section into the client bundle.
+- **D-20:** **No client cache library is installed.** `@tanstack/react-query` and
+  `@tanstack/react-query-devtools` are explicitly **not** added (this supersedes the earlier D-20,
+  which would have installed both). A static, read-only CV payload has no mutations, no real-time
+  updates and no cross-route client cache to manage, so the library would add ~13 KB gzipped and a
+  client provider for no benefit. Consequence: this phase no longer needs the package-legitimacy
+  checkpoint that guarded those installs — the only remaining dependency work is nothing at all.
+- **D-21:** There is **no provider to mount**, and `src/app/[locale]/layout.tsx` is **not modified**
+  by this phase. Data is fetched in Server Components and passed down as props. Consequence to
+  record for Phases 4–6: **sections stay Server Components** — only interactive leaves (filters,
+  carousels, the skills pile) are client components, and they receive their data as props rather
+  than fetching it themselves.
 
 ### the agent's Discretion
 - **Query defaults** — `staleTime`, `retry`, `refetchOnWindowFocus` as named TypeScript constants
@@ -207,7 +217,9 @@ copy for chrome, or per-locale metadata. Those belong to Phases 3–8. **No back
 - `src/app/[locale]/layout.tsx` — the provider mount point (D-21).
 - `src/hooks/use-cv-download.ts` — the existing locale→CV-PDF mapping `ResumeResponse` feeds (D-12).
 - `src/hooks/use-*.ts` — the filename/export convention the new data hooks match.
-- `package.json` — `@tanstack/react-query` is absent and must be added (D-20).
+- `package.json` — **no data-fetching runtime dependency is added by this phase** (D-20); the only
+  file this phase may still touch there is the app's own scripts. `src/config/environment.ts` is the
+  env-constant shape the new API constants follow.
 - `src/lib/utils.ts` — canonical `cn`; `src/types/` is the new sibling contract home.
 - `.env` — currently only `GA_ID`; the two new public vars are documented in a new `.env.example`.
 
@@ -228,7 +240,7 @@ copy for chrome, or per-locale metadata. Those belong to Phases 3–8. **No back
   `components.json` stays pristine).
 
 ### Established Patterns
-- **Thin, pure data boundary.** `PROJECT.md`: *"Data lives in hooks (`useResume`, `useProfile`, …),
+- **Thin, pure data boundary.** `PROJECT.md`: *"Data lives in accessors (`getResume`, `getProfile`, …),
   types live in the contract, presentation lives in components."* Sections compose, they never fetch.
 - **Dependency Inversion is the acceptance test.** Success criterion 5: replacing the API client
   implementation must change **zero** component or section files.
@@ -238,15 +250,16 @@ copy for chrome, or per-locale metadata. Those belong to Phases 3–8. **No back
 - **Route structure** is `src/app/[locale]/…` with `hasLocale` + `setRequestLocale` in the layout.
 
 ### Integration Points
-- `src/app/[locale]/layout.tsx` — where `QueryClientProvider` mounts, inside/around
-  `NextIntlClientProvider` (D-21).
+- `src/app/[locale]/layout.tsx` — **not modified by this phase**; there is no provider to mount
+  (D-21).
 - `src/app/[locale]/page.tsx` — currently 7 placeholder shells; it is **not** wired in this phase
   (sections land in Phases 4–6). The scratch route is the proof surface instead (D-18).
 - `src/types/` — presently empty; becomes the contract home.
-- **The client/server boundary** — the single riskiest integration point: hooks are client-only, so
-  Phases 4–6 must call them from leaves, not from server-rendered section roots (D-21).
-- **Locale resolution** — `useLocale()` from next-intl is already available app-wide; the content
-  helper (D-07) builds on it.
+- **The client/server boundary** — the single riskiest integration point: data resolves on the
+  server, so sections stay Server Components and only interactive leaves are client components
+  (D-21).
+- **Locale resolution** — next-intl provides `getLocale()` server-side and `useLocale()` for client
+  leaves; the content helper (D-07) builds on both.
 
 </code_context>
 

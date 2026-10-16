@@ -26,7 +26,7 @@ can scroll.
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundations & Design System** - Tokens, full type scale, the −56px stacked-section architecture, grain overlay, dark-only runtime (completed 2026-10-16)
-- [ ] **Phase 2: Typed Data Layer & API Contract** - Contract types, CV-backed mock data, `NEXT_PUBLIC_USE_MOCK` client, react-query provider, typed hooks
+- [ ] **Phase 2: Typed Data Layer & API Contract** - Contract types, CV-backed mock data, `NEXT_PUBLIC_USE_MOCK` client, server-first data layer, typed accessors
 - [ ] **Phase 3: Motion Scaffold & Reveal Primitives** - Lenis + GSAP on one RAF loop, the 5-name ease registry, reusable reveal primitives, fallback matrix scaffold
 - [ ] **Phase 4: Hero v2 & Sobre** - The entrance sequence, the three-layer masked flashlight, cursor glow, and Sobre rising over the hero
 - [ ] **Phase 5: Skills Physics Section** - The green section with the dashed box, 27 tiles and a real matter-js drag/throw/stack pile
@@ -78,18 +78,18 @@ Plans:
 
 ### Phase 2: Typed Data Layer & API Contract
 
-**Goal**: Every section reads its content through typed hooks that serve CV-backed mock data today and the live `portfolio-api` tomorrow, behind a single `NEXT_PUBLIC_USE_MOCK` switch.
+**Goal**: Every section reads its content through typed accessors that serve CV-backed mock data today and the live `portfolio-api` tomorrow, behind a single `NEXT_PUBLIC_USE_MOCK` switch, resolved on the server.
 **Why**: The types are the contract the backend must honour, and they are what stops a section from ever fetching and rendering at the same time. Sections built in Phases 4-6 have nothing to render until this exists, so it lands before them.
 **Depends on**: Phase 1
 **Requirements**: [DATA-01, DATA-02, DATA-03, DATA-04, DATA-05, QUALITY-02]
-**Deliverable**: `src/types/` contract mirroring the backend entities (Profile, SocialLink, SkillCategory, Skill, Experience, ExperienceBullet, SideProject, ResumeResponse), a mock dataset populated from `../../career-ops/cv.md`, an API client honouring `NEXT_PUBLIC_USE_MOCK`, a react-query `QueryClientProvider`, and the typed hooks (`useProfile`, `useResume`, `useExperiences`, `useSkills`, `useProjects`). A UI-only presentation layer holds the tile x/y/rotation/fill fields so they never leak into the API type.
+**Deliverable**: `src/types/` contract mirroring the backend entities (Profile, SocialLink, SkillCategory, Skill, Experience, ExperienceBullet, SideProject, ResumeResponse), a mock dataset populated from `../../career-ops/cv.md`, a **server-first** API client honouring `NEXT_PUBLIC_USE_MOCK`, and the typed accessors (`getProfile`, `getResume`, `getExperiences`, `getSkills`, `getProjects`) — async functions that run in Server Components and pass their result down as props. No client cache library. A UI-only presentation layer holds the tile x/y/rotation/fill fields so they never leak into the API type.
 **Spec keys**: `implementation.dataContract`, `data.nav`, `data.skillCategories`, `data.skillTiles`, `data.projectCards`, `data.experiences`, `data.socialLinks`, `data.resume`, `data.contact`
 **Success Criteria** (what must be TRUE):
 
-  1. With `NEXT_PUBLIC_USE_MOCK=true`, a scratch page resolves real content through the hooks — the profile, 6 skill categories, 27 tiles, 4 projects and 6 roles all arrive from the data layer, not from strings inside components.
-  2. Flipping `NEXT_PUBLIC_USE_MOCK` to false sends the same hooks at the live backend base URL with zero component edits: requests go out, and a failure surfaces as a loading/error state instead of a crash.
+  1. With `NEXT_PUBLIC_USE_MOCK=true`, a scratch page resolves real content through the data layer's typed accessors — the profile, 6 skill categories, 27 tiles, 4 projects and 6 roles all arrive from the data layer, not from strings inside components.
+  2. Flipping `NEXT_PUBLIC_USE_MOCK` to false sends the same accessors at the live backend base URL with zero component edits: requests go out, and a failure surfaces as an error state (Next.js error boundary) instead of a crash.
   3. The mock content matches the CV — 6 roles including the ABDOU sub-role, 27 tiles at the spec's seeded positions, 4 projects with the spec's colour variants — spot-checked line by line against `career-ops/cv.md`.
-  4. React Query devtools show one cache entry per resource key and no duplicate request for the same resource on a single page load.
+  4. A single page load issues exactly one aggregate data request: every section on the scratch page is served by one server-side `getResume()` call, and no client component fetches data on its own.
   5. No component file imports the fetch layer: replacing the API client implementation changes zero component or section files (Dependency Inversion).
   6. The mock payload the client returns contains API fields only — tile positions, rotations and fills are added by the UI layer, so the same response could feed a different layout.
 

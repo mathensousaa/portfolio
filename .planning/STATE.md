@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
-current_phase: 2
+current_phase: 02
 current_phase_name: Typed Data Layer & API Contract
-status: executing
-stopped_at: Phase 2 context gathered
-last_updated: "2026-10-16T17:01:28.254Z"
+status: planning
+stopped_at: Phase 2 re-plan queued (server-first data layer)
+last_updated: "2026-10-16T17:46:04.762Z"
 last_activity: 2026-10-16
-last_activity_desc: Phase 01 plan 01-05 gap closure complete
-state_head: d4d2d9605c26e859e47525f4ed5b73c87255c74b
+last_activity_desc: Phase 2 re-plan queued (server-first data layer)
+state_head: 6d24c6afc23d0c538fe0a6ee462ad98fdced93fc
 progress:
   total_phases: 8
   completed_phases: 1
-  total_plans: 10
+  total_plans: 5
   completed_plans: 5
 ---
 
@@ -21,21 +21,27 @@ progress:
 
 ## Current Position
 
-Phase: 2 (Typed Data Layer & API Contract) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-10-16 — Phase 01 complete, transitioned to Phase 2
+Phase: 02 (Typed Data Layer & API Contract) — PLANNING (re-plan)
+Plan: 0 of 5 — the five react-query plans were invalidated on 2026-10-16 and are
+archived under `superseded-2026-10-16-react-query/`
+Status: planning
+Last activity: 2026-10-16 — Phase 2 re-plan queued (server-first data layer)
 
 ## Next Action
 
-Run `/gsd-verify-work 01` to verify the phase (including the end-of-phase human
-check: chrome crispness on `/en`, locale-preserving nav click on `/pt-BR`), then
-`/gsd-plan-phase 2` for Phase 2.
+Run `/gsd-plan-phase 2 --research` to regenerate Phase 2 research and plans against
+the server-first data layer (Next.js RSC fetch + pass-down props; TanStack Query
+dropped). `02-RESEARCH.md` moved into `superseded-2026-10-16-react-query/` with the
+old plans, so research must be re-run. Then `/gsd-execute-phase 2`.
+
+Still outstanding from Phase 1: the end-of-phase human check via
+`/gsd-verify-work 01` (chrome crispness on `/en`, locale-preserving nav click on
+`/pt-BR`).
 
 ## Session
 
-**Last session:** 2026-10-16T15:09:46.819Z
-**Stopped at:** Phase 2 context gathered
+**Last session:** 2026-10-16T17:45:50.641Z
+**Stopped at:** Phase 2 re-plan queued (server-first data layer)
 **Resume file:** .planning/phases/02-typed-data-layer-api-contract/02-CONTEXT.md
 
 ## Performance Metrics
@@ -73,3 +79,4 @@ check: chrome crispness on `/en`, locale-preserving nav click on `/pt-BR`), then
 - [Phase 01]: The retired src/components/ui/noise-filter.tsx was deleted rather than patched; its filter chain named a result nothing produced and its frequency was the retired value.
 - [Phase 01]: pointer-events-none on the full-viewport overlay is a security property, not a style: without it a fixed layer above all content would swallow every click.
 - [Phase 01]: docs/CONVENTIONS.md records the verification-integrity pairing rule (a built-output assertion must travel with a source-file assertion) because .planning/** is inside Tailwind's auto-detected scan set.
+- [Phase 02]: Phase 2 was re-planned server-first: the typed data layer is Next.js Server Components fetching the single aggregate GET /resume and passing it down as props, so @tanstack/react-query and react-query-devtools are dropped and the data API is a set of accessors (getProfile, getResume, getExperiences, getSkills, getProjects) rather than hooks. — The user rejected the client cache library in favour of the framework native path; the app already renders in RSC, so one server fetch removes the provider mount, the client bundle cost, and the hydration boundary that the react-query plans required.

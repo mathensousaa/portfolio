@@ -20,7 +20,7 @@
 - [ ] **DATA-01**: Typed contract for `Profile`, `SocialLink`, `SkillCategory`, `Skill`, `Experience`, `ExperienceBullet`, `SideProject`, `ResumeResponse` — mirroring the backend entities
 - [ ] **DATA-02**: Mock data populated with real CV content (6 roles, 27 skills, 4 projects) sourced from `career-ops/cv.md`
 - [ ] **DATA-03**: API client honoring `NEXT_PUBLIC_USE_MOCK` — the same components serve mock data or the live backend
-- [ ] **DATA-04**: react-query `QueryClientProvider` plus typed hooks (`useProfile`, `useResume`, `useExperiences`, `useSkills`, `useProjects`)
+- [ ] **DATA-04**: A server-first data layer plus typed accessors (`getProfile`, `getResume`, `getExperiences`, `getSkills`, `getProjects`) consumed by Server Components
 - [ ] **DATA-05**: Components depend on contract types, never on the fetch implementation (Dependency Inversion)
 
 ### Motion system
