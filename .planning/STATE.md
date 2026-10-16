@@ -5,15 +5,15 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 02
 current_phase_name: typed-data-layer-api-contract
 status: executing
-stopped_at: Completed 02-02-PLAN.md (career half of the mock dataset)
-last_updated: "2026-10-16T19:39:42.228Z"
+stopped_at: Completed 02-03-PLAN.md
+last_updated: "2026-10-16T19:53:50.499Z"
 last_activity: 2026-10-16
 last_activity_desc: Phase 2 re-plan queued (server-first data layer)
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 11
-  completed_plans: 6
+  completed_plans: 8
 state_head: 91b28e61ea6eecaea3f19706d277bb74041e3189
 ---
 
@@ -22,7 +22,7 @@ state_head: 91b28e61ea6eecaea3f19706d277bb74041e3189
 ## Current Position
 
 Phase: 02 (typed-data-layer-api-contract) — EXECUTING
-Plan: 3 of 6
+Plan: 4 of 6
 are archived under `superseded-2026-10-16-react-query/` and are not counted)
 Status: Ready to execute
 Last activity: 2026-10-16 — Phase 02 execution started
@@ -47,8 +47,8 @@ Still outstanding from Phase 1: the end-of-phase human check via
 
 ## Session
 
-**Last session:** 2026-10-16T19:39:42.209Z
-**Stopped at:** Completed 02-02-PLAN.md (career half of the mock dataset)
+**Last session:** 2026-10-16T19:53:50.481Z
+**Stopped at:** Completed 02-03-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -62,6 +62,7 @@ Still outstanding from Phase 1: the end-of-phase human check via
 | Phase 01 P05 | 6 min | 3 tasks | 5 files |
 | Phase 02 P01 | 5 min | 2 tasks | 9 files |
 | Phase 02 P02 | 7 min | 3 tasks | 7 files |
+| Phase 02 P03 | 6 min | 2 tasks | 4 files |
 
 ## Decisions
 
@@ -100,3 +101,6 @@ Still outstanding from Phase 1: the end-of-phase human check via
 - [Phase 02]: Plan 02-02 shipped project card 04's tagline as null, not a spec placeholder string: docs/mockup-spec.json data.projectCards[] carries no tagline field for any card, and coining a [TAGLINE] sentinel would be invention. The probe therefore compares only the fields the spec actually carries (name, description, tags) and still proves card 04 is the only row with a bracketed placeholder.
 - [Phase 02]: Plan 02-02 derived every experience's bullets from the same hoisted tags array through one shared tags -> ExperienceBullet[] mapper, so the six rows cannot drift and the module has exactly one bullet construction site (grep -c 'category: ' == 1).
 - [Phase 02]: Plan 02-02 read the CV from ../../career-ops/cv.md, which resolves; deferred-items.md item 2 (claiming the path is one level higher) is itself mistaken and is corrected there so no later plan rewrites a correct path into a broken one.
+- [Phase 02]: Plan 02-03 implemented D-13's join key as `skill.icon ?? skill.name`, not the literal `slug`: the contract's field is `icon`, and the spec's `slug` is null for the five concept tiles (AWS, RAG, Agents, CI/CD, LLMs), so TILE_PRESENTATION keys by the spec's slug where one exists and by its label where it does not. D-13's intent (one pure helper, no component merge, layout out of the API type) is preserved rather than its spelling, and the deviation is recorded in the module header and the plan's must_haves.assumptions.
+- [Phase 02]: Plan 02-03 shipped resolveLocalized with no runtime locale fallback: Localized<T> is Record<Locale, T>, so both keys are present at compile time and a fallback would only ever hide a missing translation and serve a visitor the wrong language. The server path reads the request locale from next-intl and passes it in, and no useLocale-backed variant was created because this phase has no client leaf that resolves content in the browser (D-07).
+- [Phase 02]: Plan 02-03 proved success criterion 6 structurally rather than by a rendered read: every fill/x/y/rotation lives in src/lib/presentation/tiles.ts and the negative grep across src/lib/mock/ and src/types/ returns zero, so the same Skill[] payload can feed a different layout by swapping one table. The rendered half is carried as a backstop truth and is assembled in plan 02-05.

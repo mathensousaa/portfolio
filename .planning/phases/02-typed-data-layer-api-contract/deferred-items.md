@@ -90,3 +90,42 @@ it.
   `../../career-ops/cv.md` to `../../../career-ops/cv.md` in any later plan. Item 2 was presumably
   recorded from a different working directory than the repo root.
 - **Status:** resolved — no code or plan change is required; item 2's suggestion should be ignored.
+
+---
+
+## 4. `messages/*.json` already carries `Início` / `Projetos` as chrome keys — a nav-label grep will false-positive
+
+- **Found during:** plan 02-03, task 2 (checking the "nav labels are not moved into next-intl"
+  prohibition)
+- **Owner:** plan 02-06 and Phase 7 (`I18N-01`)
+- **What was checked:** the plan prohibits moving the nav `label` values into
+  `messages/en.json` / `messages/pt-BR.json`, because D-06 keeps *chrome* there while D-05
+  classifies nav `label` as `Localized<T>` *content*.
+- **What is actually true:** the scaffold's existing chrome already contains those words.
+  `grep -rn 'Início\|Projetos' messages/` matches `messages/pt-BR.json:22` (`nav.home`), `:24`
+  (`nav.projects`) and `:29` (a second `home` key). A naive assertion of the form "no nav label
+  appears in the message files" therefore fails on a correct tree. Plan 02-03 touched no message
+  file at all (`git status --short messages/` is empty), which is the property that actually
+  needed proving.
+- **Suggested form for a future assertion:** assert on the plan's own diff or on the message
+  file's contents excluding the pre-existing `nav.*` keys — not on the string alone.
+- **Status:** open (a documentation trap, not a defect in shipped code)
+
+---
+
+## 5. The spec's `Skills` nav label is identical in both locales — a "both locales differ" assertion fails on correct data
+
+- **Found during:** plan 02-03, task 2 (the resolver assertion in the probe)
+- **Owner:** any later plan or phase writing a bilingual completeness assertion (Phase 7's
+  `I18N-02`, and the Phase 4/6 section work)
+- **What was believed:** that a bilingual field carrying "both languages" implies the two strings
+  differ — a first draft of the probe asserted exactly that for every fixture.
+- **What is actually true:** `docs/mockup-spec.json` `data.nav[1].label` is
+  `{ 'pt-BR': 'Skills', en: 'Skills' }` — the same word in both languages, deliberately. The
+  probe's `presentation-probe-ok` run failed with
+  `NAV_ITEMS["skills"].label: expected two distinct locale strings, both locales returned "Skills"`
+  until the assertion was re-anchored to the spec's `home` label (`Início` / `Home`), which is
+  genuinely locale-sensitive.
+- **Impact on the shipped probe:** none — the resolver's anti-fallback property is still proven,
+  just against a fixture where the property is meaningful.
+- **Status:** open (a trap for a future assertion, not a defect in shipped code)
