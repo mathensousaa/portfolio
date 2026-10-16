@@ -1463,7 +1463,10 @@ existing concern D-15 explicitly leaves alone.
 particular need a human answer, and A7 should be raised as a checkpoint rather than resolved by the
 planner.
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+**All five are resolved below.** Each carries an inline `RESOLVED` marker naming the mechanism and
+where it lands in the plan set. None silently narrows a criterion or a locked decision.
 
 1. **Criterion 3's re-scope (blocks a clean "phase complete" claim).**
    - What we know: the spec has 6 experiences and says they are real LinkedIn content; `cv.md` has
@@ -1474,6 +1477,9 @@ planner.
    - Recommendation: raise a `checkpoint:human-verify` before that verification task; do **not**
      silently narrow the criterion. Both resolutions are cheap; picking the wrong one silently is
      not.
+   - **RESOLVED:** a `checkpoint:decision` gate in plan `02-05` (Task 1) surfaces both routes to
+     the user *before* the criterion-3 evidence task runs; nothing is narrowed silently, and the
+     chosen route is recorded in the phase SUMMARY.
 
 2. **Does the phase add a test runner in Wave 0?**
    - What we know: no runner exists; `playwright@1.64.1` is a library with no config; four of six
@@ -1483,6 +1489,9 @@ planner.
      legitimacy checkpoint).
    - Recommendation: default to the zero-new-dependency shape (lint + `tsc` + greps + `/scratch`
      observation), and treat a runner as an explicit opt-in the plan surfaces to the user.
+   - **RESOLVED:** the zero-new-dependency shape is adopted — every plan's `<verify>` is `lint` +
+     `tsc --noEmit` + grep/source assertions + `/scratch` observation, and a runner stays an
+     explicit user opt-in surfaced at the `02-01` package checkpoint (never installed by default).
 
 3. **The tiles→category mapping the spec does not carry.**
    - What we know: `data.skillCategories` has 6 categories (`ai`, `languages`, `backend`,
@@ -1498,6 +1507,9 @@ planner.
      anyway. `data.skillTiles.tiles` is a flat 27, but `dataContract.mapping` says it maps to
      `` `Skill[]` `` — and `Skill` carries `categoryId`. Resolving this also removes any need for a
      separate tile→category lookup later.
+   - **RESOLVED:** derived in Phase 2 as a mock-side `Skill.categoryId` (mirroring the backend FK) in
+     plan `02-03`; every one of the 27 mock skills carries one of the 6 category ids and the
+     comparator asserts 27 `categoryId` fields are present and only the 6 known ids are used.
 
 4. **`Skill.name` vs `Skill.label` as the tile identity.**
    - What we know: the 27 tiles have `label`, not `name`; all 27 labels are unique; the `Skill` entity
@@ -1506,8 +1518,16 @@ planner.
    - Recommendation: `Skill.name` = the tile label (e.g. `"TypeScript"`), because the backend has no
      `label`; the presentation map keys on `skill.name`. This also satisfies D-09/D-11's "no
      placeholder reaches the mock" for the tiles.
+   - **RESOLVED:** `Skill.name` is the tile identity and the mock sets it to the tile's label. The
+     join key is confirmed at the `02-04` `checkpoint:decision` (bounded to `join-on-name` and
+     `join-on-icon-with-name-fallback`); the `02-04` Task 3 verify is key-agnostic and passes under
+     either, so the checkpoint cannot strand the criterion.
 
 5. **`api_coverage_gate` — see the dedicated section below.**
+   - **RESOLVED:** the one-row frontier is written into the phase artifacts — plan `02-05` appends
+     the "one operation consumed / eight reachable with zero component edits / seam lives in
+     `src/lib/api/client.ts`" note to the SUMMARY, and `COVERAGE.md` is written only if the user's
+     gate policy requires a file (the row marked `UNTESTED — backend unbuilt`).
 
 ## External API Surface (api_coverage_gate)
 

@@ -93,7 +93,30 @@ Plans:
   5. No component file imports the fetch layer: replacing the API client implementation changes zero component or section files (Dependency Inversion).
   6. The mock payload the client returns contains API fields only — tile positions, rotations and fills are added by the UI layer, so the same response could feed a different layout.
 
-**Plans**: TBD
+**Plans:** 5 plans
+
+Plans:
+
+**Wave 1**
+
+- [ ] 02-01-PLAN.md — Package legitimacy checkpoint + env/install + the 12-entity typed data contract
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 02-02-PLAN.md — Tracer: one mock profile value end-to-end through every layer
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 02-03-PLAN.md — The CV/spec-backed mock dataset and its executed comparator
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 02-04-PLAN.md — Four `select`-derived hooks, the UI-only presentation layer, the locale helper
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 02-05-PLAN.md — Criterion-3 re-scope, evidence capture, cleanup, coverage matrix, phase gate
+
 **Engineering standards**: QUALITY-02 (one component per file; section components compose and never fetch — IO and data live in hooks) is delivered and verified here. QUALITY-01, QUALITY-03, QUALITY-04, QUALITY-05 and QUALITY-06 remain binding.
 
 ### Phase 3: Motion Scaffold & Reveal Primitives
