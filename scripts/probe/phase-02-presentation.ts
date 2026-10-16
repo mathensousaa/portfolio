@@ -8,6 +8,9 @@
  *
  * It runs through the retained probe harness (`tsconfig.probe.json` + the `@/` shim).
  */
+import { LOCALES } from '@/i18n/locales'
+import { resolveLocalized } from '@/lib/i18n/localized'
+import { NAV_ITEMS } from '@/lib/presentation/nav'
 import {
   BOX_WIDTH,
   TILE_ORDER,
@@ -16,6 +19,7 @@ import {
   mergeSkillsWithPresentation,
 } from '@/lib/presentation/tiles'
 import type { Skill } from '@/types/entities'
+import type { Localized } from '@/types/localized'
 
 import spec from '../../docs/mockup-spec.json'
 
@@ -24,6 +28,11 @@ const TILE_COUNT = 27
 const FIRST_INDEX = 0
 const SECOND_INDEX = 1
 const UNKNOWN_KEY = 'not-a-real-tile'
+
+const SPEC_NAV = spec.data.nav
+const NAV_COUNT = 4
+const EXPECTED_NAV_IDS = ['home', 'skills', 'projects', 'experience']
+const HOME_INDEX = 0
 
 /** The map key for one spec tile: its `slug` when it has one, its `label` otherwise. */
 function specKey(tile: (typeof SPEC_TILES)[number]): string {
@@ -210,9 +219,105 @@ function assertMerge(): void {
   }
 }
 
+function assertResolveLocalized(): void {
+  // Two bilingual fixtures: the nav labels this phase ships, and the spec's own `data.nav`
+  // labels read from the JSON rather than transcribed.
+  const fixtures: { label: string; value: Localized<string> }[] = [
+    ...NAV_ITEMS.map((item) => ({ label: `NAV_ITEMS["${item.id}"].label`, value: item.label })),
+    ...SPEC_NAV.map((item) => ({
+      label: `docs/mockup-spec.json data.nav["${item.id}"].label`,
+      value: item.label,
+    })),
+  ]
+
+  fixtures.forEach((fixture) => {
+    LOCALES.forEach((locale) => {
+      const resolved = resolveLocalized(fixture.value, locale)
+      const expected = fixture.value[locale]
+
+      if (resolved !== expected) {
+        throw new Error(
+          `resolveLocalized(${fixture.label}, "${locale}"): expected "${expected}", received "${resolved}"`,
+        )
+      }
+    })
+  })
+
+  // The resolver must be locale-sensitive rather than falling back to one language. The spec's
+  // `home` label carries two different strings (`Início` / `Home`), so reading each locale must
+  // return that locale's own text — a fallback would return the same string twice.
+  const specHome = SPEC_NAV[HOME_INDEX]
+
+  if (specHome.label.en === specHome.label['pt-BR']) {
+    throw new Error(
+      `docs/mockup-spec.json data.nav[${HOME_INDEX}].label: expected two distinct locale strings, received "${specHome.label.en}" for both`,
+    )
+  }
+
+  if (
+    resolveLocalized(specHome.label, 'en') !== specHome.label.en ||
+    resolveLocalized(specHome.label, 'pt-BR') !== specHome.label['pt-BR']
+  ) {
+    throw new Error(
+      `resolveLocalized: expected each locale to return its own string for data.nav[${HOME_INDEX}].label — the resolver must not fall back`,
+    )
+  }
+}
+
+function assertNavItems(): void {
+  if (SPEC_NAV.length !== NAV_COUNT) {
+    throw new Error(
+      `docs/mockup-spec.json data.nav: expected ${NAV_COUNT} items, received ${SPEC_NAV.length}`,
+    )
+  }
+
+  if (NAV_ITEMS.length !== NAV_COUNT) {
+    throw new Error(`NAV_ITEMS.length: expected ${NAV_COUNT}, received ${NAV_ITEMS.length}`)
+  }
+
+  NAV_ITEMS.forEach((item, index) => {
+    const specItem = SPEC_NAV[index]
+    const label = `NAV_ITEMS[${index}]`
+
+    if (item.id !== EXPECTED_NAV_IDS[index]) {
+      throw new Error(
+        `${label}.id: expected "${EXPECTED_NAV_IDS[index]}" (the spec's order), received "${item.id}"`,
+      )
+    }
+
+    if (item.id !== specItem.id) {
+      throw new Error(`${label}.id: expected the spec's "${specItem.id}", received "${item.id}"`)
+    }
+
+    LOCALES.forEach((locale) => {
+      const text = item.label[locale]
+
+      if (typeof text !== 'string' || text.length === 0) {
+        throw new Error(
+          `${label}.label.${locale}: expected a non-empty string, received ${JSON.stringify(text)}`,
+        )
+      }
+    })
+
+    if (item.href !== specItem.href) {
+      throw new Error(
+        `${label}.href: expected the spec's "${specItem.href}", received "${item.href}"`,
+      )
+    }
+
+    if (item.width !== specItem.width) {
+      throw new Error(
+        `${label}.width: expected the spec's ${specItem.width}, received ${item.width}`,
+      )
+    }
+  })
+}
+
 export async function run(): Promise<void> {
   assertSpecTilesCovered()
   assertTileOrder()
   assertBoxConstants()
   assertMerge()
+  assertResolveLocalized()
+  assertNavItems()
 }
