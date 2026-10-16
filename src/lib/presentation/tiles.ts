@@ -134,14 +134,19 @@ export const TILE_ORDER: readonly string[] = [
 export function mergeSkillsWithPresentation(skills: Skill[]): TileViewModel[] {
   return skills.map((skill) => {
     const key = skill.icon ?? skill.name
-    const presentation: TilePresentation | undefined = TILE_PRESENTATION[key]
 
-    if (presentation === undefined) {
+    // `Object.hasOwn`, never `TILE_PRESENTATION[key] === undefined`: an object literal inherits
+    // `Object.prototype`, so a key naming a prototype member (`toString`, `constructor`,
+    // `hasOwnProperty`, `valueOf`) resolves to a *function* rather than to `undefined`. The
+    // existence test then passes, `presentation` is a function, every layout value reads
+    // `undefined`, and the tile renders at the origin — the exact silent failure this throw
+    // exists to prevent (WR-01, T-2-28).
+    if (!Object.hasOwn(TILE_PRESENTATION, key)) {
       throw new Error(
         `mergeSkillsWithPresentation: no presentation entry for key "${key}" (skill "${skill.name}")`,
       )
     }
 
-    return { key, skill, presentation }
+    return { key, skill, presentation: TILE_PRESENTATION[key] }
   })
 }

@@ -92,7 +92,7 @@ function assertSpecTilesCovered(): void {
   SPEC_TILES.forEach((tile, index) => {
     const key = specKey(tile)
 
-    if (!(key in TILE_PRESENTATION)) {
+    if (!Object.hasOwn(TILE_PRESENTATION, key)) {
       throw new Error(
         `TILE_PRESENTATION[${index}]: no entry for spec key "${key}" (slug ${JSON.stringify(tile.slug)}, label "${tile.label}")`,
       )
@@ -113,7 +113,7 @@ function assertTileOrder(): void {
   }
 
   TILE_ORDER.forEach((key, index) => {
-    if (!(key in TILE_PRESENTATION)) {
+    if (!Object.hasOwn(TILE_PRESENTATION, key)) {
       throw new Error(`TILE_ORDER[${index}]: "${key}" is not a key of TILE_PRESENTATION`)
     }
 
@@ -216,6 +216,32 @@ function assertMerge(): void {
     throw new Error(
       `mergeSkillsWithPresentation: expected a throw for the unknown key "${UNKNOWN_KEY}"`,
     )
+  }
+
+  // WR-01: a key naming an `Object.prototype` member must throw too. The existence test used to be
+  // `TILE_PRESENTATION[key] === undefined`, which such a key never satisfies — the bracket lookup
+  // fell through to the prototype, `presentation` resolved to a *function*, and every layout value
+  // read `undefined`, so the tile silently rendered at the origin with nothing thrown.
+  for (const prototypeKey of ['toString', 'constructor', 'hasOwnProperty', 'valueOf']) {
+    let prototypeThrew = false
+
+    try {
+      mergeSkillsWithPresentation([fixtureSkill({ id: 1004, name: prototypeKey, icon: null })])
+    } catch (error) {
+      prototypeThrew = true
+
+      if (!(error instanceof Error) || !error.message.includes(prototypeKey)) {
+        throw new Error(
+          `mergeSkillsWithPresentation: expected an Error naming "${prototypeKey}", received ${String(error)}`,
+        )
+      }
+    }
+
+    if (!prototypeThrew) {
+      throw new Error(
+        `mergeSkillsWithPresentation: expected a throw for the prototype-member key "${prototypeKey}" — a tile must never silently render at the origin`,
+      )
+    }
   }
 }
 
