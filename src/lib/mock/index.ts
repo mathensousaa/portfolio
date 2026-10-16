@@ -1,8 +1,8 @@
 import type { Profile, ResumeResponse } from '@/types/entities'
 
 // The CV-backed mock dataset (D-09): real CV values only — nothing from the spec's unresolved
-// sentinels reaches this module. Task 2 widens the returned aggregate to the backend's nine keys;
-// the tracer path only needs `profile`.
+// sentinels reaches this module. The eight resource arrays are the honest intermediate state:
+// each later plan supplies the resource it owns without changing this function's shape.
 const PROFILE: Profile = {
   id: 1,
   name: 'Matheus de Sousa',
@@ -18,6 +18,17 @@ const PROFILE: Profile = {
   updatedAt: '2026-10-16T00:00:00.000Z',
 }
 
+/** The aggregate the mock branch resolves, in the backend's own key order (D-16). */
 export function getMockResume(): ResumeResponse {
-  return { profile: PROFILE }
+  return {
+    profile: PROFILE,
+    socialLinks: [],
+    skills: [],
+    experiences: [],
+    projects: [],
+    education: [],
+    languages: [],
+    volunteering: [],
+    githubMetrics: [],
+  }
 }
