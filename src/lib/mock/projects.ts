@@ -13,7 +13,7 @@ import type { SideProject } from '@/types/entities'
  * visible to every later consumer instead of passing as finished content.
  *
  * `variant` is the spec's card variant; it rides on `metadata` because the entity has no column for
- * a presentation value. Every `imageUrl` is `null` — no real screenshots exist, and the spec's image
+ * a layout value. Every `imageUrl` is `null` — no real screenshots exist, and the spec's image
  * slots are placeholders like every other field of card 04.
  */
 export const projects: SideProject[] = [
