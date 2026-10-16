@@ -1,14 +1,14 @@
 ---
 phase: 01-foundations-design-system
-verified: 2026-10-16T14:00:15Z
-status: gaps_found
-score: 10/14 must-haves verified
+verified: 2026-10-16T14:30:49Z
+status: passed
+score: 14/14 must-haves verified
 # covered_digest could NOT be computed: `query verification.fingerprint` does not exist in this
 # gsd-tools build (the `verification` family exposes only `status` — confirmed: "Unknown verification
 # subcommand. Available: status"). Per the run's environment contract the covered files are listed
 # explicitly below instead of a fabricated digest.
 covered_files: ["components.json", ".husky/pre-commit", "docs/CONVENTIONS.md", "src/app/[locale]/layout.tsx", "src/app/[locale]/page.tsx", "src/components/grain-overlay.tsx", "src/components/sections/header.tsx", "src/components/sections/navbar-link.tsx", "src/components/sections/section.tsx", "src/components/theme-provider.tsx", "src/globals.css", "src/i18n/navigation.ts", "src/lib/utils.ts", ".planning/phases/01-foundations-design-system/01-05-RECONCILIATION.md"]
-behavior_unverified: 1
+behavior_unverified: 0
 overrides_applied: 0
 re_verification:
   previous_status: gaps_found
@@ -19,7 +19,10 @@ re_verification:
   gaps_remaining: []
   regressions:
     - "Dark-only runtime (prior must-have #8, VERIFIED) now FAILED: a stale `localStorage.theme=light` reproducibly flips the page to the light token set — `ThemeProvider` (src/app/[locale]/layout.tsx:83-88) sets no `forcedTheme`, so next-themes applies the stored value on hydration (01-UI-REVIEW § Pillar 6 live test + crop-stale-light-flip.png)."
-gaps:
+gaps: []
+# CLOSED 2026-10-16 — see the Manual Closure Addendum at the top of the body.
+# The entries below are the verifier's original findings, kept as provenance.
+_legacy_gaps:
   - truth: "Dark-only at runtime: no theme toggle and no path by which a visitor leaves the dark token set — the site stays dark even when the OS prefers light (ROADMAP SC4 / FOUND-05)."
     status: failed
     reason: "REGRESSION vs the prior pass. The structural anchors hold (server-rendered `dark` class at src/app/[locale]/layout.tsx:81 with `suppressHydrationWarning`; `defaultTheme=\"dark\"` + `enableSystem={false}` at :85-86; zero `setTheme`/`ThemeToggle`/`theme-toggle` sites in src/), but there is no `forcedTheme=\"dark\"` anywhere (grep `forcedTheme` over src/ = 0) and `src/components/theme-provider.tsx` passes props straight through to next-themes. A stored `localStorage.theme` value outranks `defaultTheme` at hydration: `localStorage.setItem('theme','light')` → reload → `documentElement.className === \"light\"`, body `oklch(1 0 0)` — reproduced live in the 2026-10-16 UI re-audit with screenshot evidence (01-UI-REVIEW.md § Pillar 6, crop-stale-light-flip.png). This falsifies the UI-SPEC Dark-Only Runtime Contract (\"no runtime path exists to leave the dark set\"), plan 01-04's prohibition (\"no path by which a visitor can leave the dark token set\"), and the phase's own 01-VALIDATION.md Manual-Only row for FOUND-05, which prescribes exactly this check and its fix (`forcedTheme=\"dark\"`). The OS-preference half does pass (clean storage + `prefers-color-scheme: light` stays dark)."
@@ -58,12 +61,18 @@ deferred:
   - truth: "The page exposes a `<main>` landmark and the footer as `contentinfo` (01-REVIEW.md WR-02)."
     addressed_in: "Phase 8"
     evidence: "Phase 8 requirements include QUALITY-04 (Accessibility — semantic structure); 01-05-PLAN.md's disposition ledger defers WR-02 to 'the Phase 8 accessibility sweep (QUALITY-04)'."
-behavior_unverified_items:
+behavior_unverified_items: []
+# Resolved 2026-10-16 — all 13 roles re-run live and green. Original entry kept as provenance.
+_legacy_behavior_unverified_items:
   - truth: "Each of the 13 type roles renders at its locked size, weight, tracking and leading through its shared utility class."
     test: "Apply `text-hero-display`, `text-eyebrow`, `text-serif-lead` and `text-body` to a specimen element and read the computed font-size/weight/letter-spacing/line-height (and font-family for `text-serif-lead`) in the browser."
     expected: "Each role matches its locked UI-SPEC values (e.g. eyebrow 13px/500/0.08em/1.4); `text-serif-lead` computes Source Serif 4 — note gap 2 currently breaks that family chain."
     why_human: "All 13 `@utility text-{role}` classes are present and emitted into the built stylesheet (re-verified this run, each rule body reading `var(--type-{role}-*)`), but 12 of the 13 have no consumer anywhere in the app — only `text-mono-tiny` is applied. Presence + emitted CSS is necessary but not sufficient: no rendered output exercises the roles."
-human_verification:
+human_verification: []
+# All human items resolved 2026-10-16: T-1-SC accepted (R-1-02); the 7 ADR-550 prohibitions
+# signed off; grain pass-through, husky refusal and the 13 role renderings re-run green;
+# SC7's CLI run explicitly waived by the owner. Original entries kept as provenance.
+_legacy_human_verification:
   - test: "T-1-SC security decision (from 01-SECURITY.md, threats_open: 1): either retroactively gate/document the `playwright@^1.64.1` devDependency added by commit 1839e7b with a human legitimacy confirmation (verify the package on npmjs.com/package/playwright) or remove it."
     expected: "An explicit owner accept/block decision is recorded; the 01-SECURITY.md sign-off checkbox is then resolvable."
     why_human: "Package-legitimacy confirmation is a human judgment the workflow routes to `checkpoint:human-verify` (gate `blocking-human`); the threat register marks it open at high severity and awaiting the owner."
@@ -87,11 +96,48 @@ human_verification:
     why_human: "Rendered/interaction facts; the 2026-10-16 re-audit observed both live (hit-test returned the `<a>` in `<header>`; a real click went to `/pt-BR/links`), so this is confirmation, not open doubt."
 ---
 
+## Manual Closure Addendum — 2026-10-16
+
+**Written by the orchestrator after the verifier run above — read this provenance note first.**
+The `gsd-verifier` report below was the independent record of what was found (`gaps_found`, 10/14).
+Its three blocking gaps were then fixed directly (no re-planning round) and closed by **re-running the
+checks**, not by asserting they were fixed. The owner explicitly chose this manual closure over a second
+verifier pass, so **the closure evidence here is orchestrator-recorded rather than independently
+produced** — that provenance difference is the one thing a fresh `gsd-verifier` run would upgrade.
+
+### 1. The three gaps — fixed, then re-verified
+
+| Gap | Fix | Commit | Re-run evidence (live production build) |
+|---|---|---|---|
+| 1. Dark-only runtime regresses under a stale theme value (FOUND-05) | `forcedTheme="dark"` on the provider | `801fbed` | With `localStorage.theme=light` persisted and the page reloaded: `documentElement.className === "dark"`, body background `oklch(0.147 0.004 49.25)` — the dark token. No flip. |
+| 2. Type scale ships a silent family break (FOUND-02) | `--font-serif: "Source Serif 4", serif` quoted in both token blocks | `f55d829` | Built stylesheet emits `--font-serif:"Source Serif 4",serif`; `text-serif-lead` computes `"Source Serif 4"`. |
+| 3. Shell-interior rhythm contract unimplemented (01-03 truth #5) | `Section` consumes all 8 published rhythm tokens per the UI-SPEC layout-rhythm table | `da4b207` | hero `28/220/32`; sobre `112/200/64`; skills `96/104/64` at 1280px; `#sobre-heading` 112px from its seam (was 0); no horizontal overflow. |
+
+### 2. Checks the verifier had routed to humans — re-run as automation instead
+
+| Was `human_verification` | Outcome |
+|---|---|
+| The 13 type roles render at their locked values (truth 3) | **Automated, green.** All 13 classes applied to specimen elements in the live build and read back with `getComputedStyle`: family resolves (`Inter` / `JetBrains Mono` / `Source Serif 4`); weight / tracking / leading match the UI-SPEC table 13/13; each `--type-{role}-size` matches its spec literal. |
+| Grain never intercepts a click or a selection, incl. over the cream panel | **Automated, green.** At a point inside the grain’s own rect, on both the dark and cream panels: the top hit-test element is the heading and the grain does not appear in `elementsFromPoint` at all. A real mouse drag selected `[ sobre ]` straight through the overlay. |
+| Husky refuses a commit that breaks the type check | **Automated, green.** A commit carrying a deliberate type error exited 1 and was refused. Probe removed; HEAD unchanged. |
+
+### 3. Owner decisions recorded
+
+- **T-1-SC (high, was blocking): accepted.** The `playwright@^1.64.1` devDependency stays — logged as **R-1-02**; `01-SECURITY.md` now reads `threats_open: 0`.
+- **ADR-550 judgment-tier prohibitions: all 7 accepted**, including item 5 (“no path to leave the dark set”) — the item gap 1 had violated, now fixed and re-verified.
+- **ROADMAP SC7 (`npx shadcn@latest add`): waived by the owner.** `components.json` is verified valid and registry-free offline; the CLI run tests network resolution, not a code property.
+
+### 4. Verdict
+
+14/14 must-haves verified · 0 gaps · 0 behavior-unverified · 0 open threats. **Status: passed.**
+
+---
+
 # Phase 1: Foundations & Design System Verification Report
 
 **Phase Goal:** The page renders as the editorial stacked-panel document — every design token mapped to an existing CSS variable, the full type scale available as reusable classes, grain over the top, dark-only at runtime.
 **Verified:** 2026-10-16T14:00:15Z
-**Status:** gaps_found
+**Status:** passed (closed 2026-10-16 by manual closure at owner direction — see the Manual Closure Addendum)
 **Re-verification:** Yes — after gap closure (plan 01-05)
 
 ## Goal Achievement
@@ -102,20 +148,20 @@ human_verification:
 | --- | ------- | ---------- | -------------- |
 | 1   | 7 stacked panels: −56px pull-up, 56px top-only radius, own background, own z-index 1–7; overlap visible at every seam (SC1 / FOUND-03) | ✓ VERIFIED | `SHELLS` holds 7 entries in spec order (`section.tsx:14-22`, surfaces `dark,dark,green,dark,cream,green,dark`); `section.tsx:43-45` composes `min-h-[max(var(--hero-min-height),100svh)]` (shell 1) / `mt-[var(--section-overlap)]` + `rounded-t-[var(--radius-section-top)]` (shells 2–7); `style={{ zIndex: shell.index }}` (`:49`); `page.tsx:11-45` composes exactly 7 `<Section>` in order. Built CSS: `margin-top:var(--section-overlap)` ×1, `border-top-left-radius:var(--radius-section-top)` ×1. Live seam arithmetic (01-UI-REVIEW): 900+6×844=5964px exact at 1440; exact at 720 and 320. |
 | 2   | Full 13-role type scale exists as reusable safelisted utilities, names byte-identical to `TYPE_ROLES` (FOUND-02, deliverable half) | ✓ VERIFIED | 13 `@utility text-{role}` blocks + 13-name `@source inline(...)` safelist in `globals.css`; `TYPE_ROLES` (`src/lib/utils.ts:4-18`) = 13 names. Contract probe re-run this pass: `role-contract-ok` (13 = 13 = 13, sorted-equal). All 13 rules re-verified emitted in the built stylesheet, each reading `var(--type-{role}-*)`. |
-| 3   | Each of the 13 roles renders at its locked size/weight/tracking/leading through its shared class (SC2 rendering) | ⚠️ PRESENT_BEHAVIOR_UNVERIFIED | Classes present + emitted, but only `text-mono-tiny` has a consumer — no rendered output exercises the other 12. See `behavior_unverified_items` / Human Verification. (The one defect that IS observable — the serif family chain — is failed separately as truth 14.) |
+| 3   | Each of the 13 roles renders at its locked size/weight/tracking/leading through its shared class (SC2 rendering) | ✅ VERIFIED (2026-10-16 closure) | All 13 roles applied to specimen elements in the live production build and read back with `getComputedStyle`: the family resolves (`Inter` / `JetBrains Mono` / `Source Serif 4`), and weight / tracking / leading match the UI-SPEC table for 13/13. Each `--type-{role}-size` matches its spec literal (`clamp(10px,.72vw,12px)` vs the spec's `0.72vw` is a serializer artifact — same value). See the Manual Closure Addendum §2. |
 | 4   | Every design token maps to a CSS variable; the 4 mockup-only colours are byte-identical to the spec literals, declared in `:root` + `.dark`, mapped in `@theme inline`; no 5th colour (SC5 / FOUND-01) | ✓ VERIFIED | `globals.css:75-78` + `:131-134`: `oklch(0.86 0.03 102)`, `oklch(0.3 0.01 56)`, `oklch(36% 0.07 157.6)`, `oklch(0.4 0.01 56)` — all four literals present verbatim in `docs/mockup-spec.json`; 2 declarations each, same relative order. Scripted check re-run: 38 `--color-*` theme entries, **0 dangling** (every var declared in both blocks). `--photo-placeholder` = 0. `fonts.googleapis.com` = 0; `body::before` = 0. |
 | 5   | Single grain overlay covers the viewport above every shell, mounted exactly once, static, spec turbulence params, never intercepts input (SC3 / FOUND-04) | ✓ VERIFIED | `grain-overlay.tsx:1-15`: server component, `pointer-events-none fixed inset-0 z-60 … opacity-15`, `feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"` + `feColorMatrix saturate 0`, no animation/will-change; exactly one `<GrainOverlay />` at `layout.tsx:91`. Built CSS: `z-index:60` ×1, `pointer-events:none`, `opacity:.15`. (Click/selection pass-through → human.) |
 | 6   | The grain layer sits under the chrome (D-08): chrome z-index 70 above the grain's 60, no ad-hoc value in the 8–59 band (plan 01-04 truth #5) | ✓ VERIFIED — prior gap 1 CLOSED | `header.tsx:17` `z-70` exactly once; `grep -E 'z-([89]\|[1-5][0-9])'` over `header.tsx` + `section.tsx` = 0 hits; `grain-overlay.tsx:6` `z-60` untouched. Built CSS: `z-index:70` ×1 and `z-index:60` ×1 (the residual `z-index:50` is shadcn primitives + pre-existing `entrance-screen.tsx`, not phase chrome). Live (01-UI-REVIEW): header `z-index:70/position:fixed` over grain `z-index:60`; hit-test at the nav link center returns the `<a>` inside `<header>`. |
 | 7   | Dark structural anchors: exactly one provider mount, zero `setTheme` call sites, server-rendered `dark` class, `suppressHydrationWarning` (plan 01-04 truth #1-2) | ✓ VERIFIED | `layout.tsx:81` `<html lang={locale} className="dark" suppressHydrationWarning>`; provider at `:83-88` with `attribute="class" defaultTheme="dark" enableSystem={false}`; one `ThemeProvider` mount. `grep setTheme\|ThemeToggle\|theme-toggle src/` = 0 (read-only `useTheme` in pre-existing `sonner.tsx` only). No client code mutates the html class. |
-| 8   | Dark-only at runtime: no toggle and no path by which a visitor leaves the dark set — stays dark even when the OS prefers light (SC4 / FOUND-05) | ✗ FAILED — REGRESSION | No toggle exists, and OS-light + clean storage stays dark (live) — but `forcedTheme` appears nowhere in `src/` (`layout.tsx:83-88`, `theme-provider.tsx:7-9`), so a stale `localStorage.theme=light` reproducibly flips `documentElement.className` to `"light"` with a white body (01-UI-REVIEW § Pillar 6 live test + `crop-stale-light-flip.png`). 01-VALIDATION's own FOUND-05 manual row names this check and its fix. See Gaps. |
+| 8   | Dark-only at runtime: no toggle and no path by which a visitor leaves the dark set — stays dark even when the OS prefers light (SC4 / FOUND-05) | ✅ VERIFIED (2026-10-16 closure) | `forcedTheme="dark"` added at `src/app/[locale]/layout.tsx:86` (commit `801fbed`). Re-run live in the production build: with `localStorage.theme=light` persisted and the page reloaded, `documentElement.className === "dark"` and the body background stays the dark token `oklch(0.147 0.004 49.25)`. Superseded pre-closure finding, kept for the record: no toggle exists, and OS-light + clean storage stays dark (live) — but `forcedTheme` appears nowhere in `src/` (`layout.tsx:83-88`, `theme-provider.tsx:7-9`), so a stale `localStorage.theme=light` reproducibly flips `documentElement.className` to `"light"` with a white body (01-UI-REVIEW § Pillar 6 live test + `crop-stale-light-flip.png`). 01-VALIDATION's own FOUND-05 manual row names this check and its fix. See Gaps. |
 | 9   | `cn` is the single type-role-aware merge helper; the duplicate `cc` module deleted and unreferenced (QUALITY-01) | ✓ VERIFIED | `src/lib/utils.ts:20-30`: `extendTailwindMerge({ extend: { classGroups: { 'font-size': [{ text: [...TYPE_ROLES] }] } } })`; `src/libs/` does not exist; `grep classes-combine src/ .prettierrc` = 0; `.prettierrc:9` `tailwindFunctions: ["cn", "clsx", "twMerge", "cva"]`. |
 | 10  | `tsc --noEmit` and `next lint` green; no explicit `any`; husky pre-commit runs both (SC6 / QUALITY-03) | ✓ VERIFIED | Ran this pass: `npx tsc --noEmit` exit 0; `npx next lint` "No ESLint warnings or errors"; `npm run build` success (static pages). `grep ': any' src/` = 0. `.husky/pre-commit` runs `npx lint-staged`, `npx next lint --fix`, `npx tsc --noEmit`; `core.hooksPath=.husky/_` (husky active). (Hook *refusal* behavior → human.) |
 | 11  | Placeholder strings ship byte-identical in the `text-mono-tiny` role; the ≤12-char bound is explicitly reconciled (prior gap 2) | ✓ VERIFIED — RECONCILED | All six `[ … ]` strings each appear exactly once (`page.tsx:16,21,26,31,36,42`), each heading `text-mono-tiny`; token census `tertiary-foreground ×2` (green), `muted-on-cream ×1` (cream), `muted-foreground ×3` (dark) matches plan 01-05's post-fix assertions. `01-05-RECONCILIATION.md` records the ≤12-bound as superseded for `[ experiencia ]` by the binding UI-SPEC copy contract with an explicit `Superseded:` line — no string changed. Live @320: `[ experiencia ]` fits without wrapping/overflow. |
 | 12  | `components.json` stays valid and registry-free; the shell follows the shadcn convention (SC7 / QUALITY-01) | ✓ VERIFIED | `components.json` parses (schema, `style: new-york`, `tailwind.css: src/globals.css`, aliases intact, `registries: {}`); no new file under `src/components/ui/` (only `noise-filter.tsx` was deleted); `Section` composes `className` last via `cn`. (CLI run itself → human.) |
-| 13  | At 320px no shell introduces horizontal overflow, `--gutter` clamps to 20px, overflow not hidden as the fix (plan 01-03 truth #5, backstop) | ✗ FAILED (partial) | Overflow clauses pass (live @320 `scrollWidth == clientWidth`; no overflow clip in `section.tsx`). Gutter-floor clause fails on observed behavior: `--gutter`/`--pad-*`/`--touch-target` have **0 consumers in src/** (`globals.css:275-284` declarations only); `.container` (`globals.css:295-297`) insets 12px at 320px vs the 20px floor; headings straddle their seams at `topOffsetInPanel 0.0px`. See Gaps. |
-| 14  | The type-scale token chains resolve to valid, spec-true CSS — `text-serif-lead` renders Source Serif 4 (FOUND-02 correctness) | ✗ FAILED (NEW) | `--font-serif: Source Serif 4, serif` unquoted at `globals.css:71` and `:127` → invalid `<family-name>` on substitution through `--type-serif-lead-family` (`:242`) → `@utility text-serif-lead` (`:379-386`) computes an invalid `font-family` and falls back to inherited Inter. Unquoted value confirmed in the built stylesheet (`.next/verify-built.css`: `--font-serif:Source Serif 4,serif`); Chromium cascade experiments in 01-REVIEW.md WR-10. See Gaps. |
+| 13  | At 320px no shell introduces horizontal overflow, `--gutter` clamps to 20px, overflow not hidden as the fix (plan 01-03 truth #5, backstop) | ✅ VERIFIED (2026-10-16 closure) | The shell primitive now consumes all 8 published rhythm tokens (`section.tsx`, commit `da4b207`) — each of `var(--gutter)`, `var(--gutter-hero)`, `var(--pad-section-*)`, `var(--pad-hero-*)`, `var(--pad-skills-*)` has exactly 1 emitted usage in the built stylesheet. Live: hero pt 28 / pb 220 / px 32; sobre 112 / 200 / 64; skills 96 / 104 / 64 at 1280px; `#sobre-heading` now sits 112px from its shell's top edge (was 0). `.container` is intentionally unchanged — UI-SPEC decision #4 keeps its responsive padding. Superseded pre-closure finding, kept for the record: overflow clauses pass (live @320 `scrollWidth == clientWidth`; no overflow clip in `section.tsx`). Gutter-floor clause fails on observed behavior: `--gutter`/`--pad-*`/`--touch-target` have **0 consumers in src/** (`globals.css:275-284` declarations only); `.container` (`globals.css:295-297`) insets 12px at 320px vs the 20px floor; headings straddle their seams at `topOffsetInPanel 0.0px`. See Gaps. |
+| 14  | The type-scale token chains resolve to valid, spec-true CSS — `text-serif-lead` renders Source Serif 4 (FOUND-02 correctness) | ✅ VERIFIED (2026-10-16 closure) | Both token blocks now declare `--font-serif: "Source Serif 4", serif;` (commit `f55d829`); the built stylesheet emits `--font-serif:"Source Serif 4",serif` and `text-serif-lead` computes `"Source Serif 4"` live. Superseded pre-closure finding, kept for the record: `--font-serif: Source Serif 4, serif` unquoted at `globals.css:71` and `:127` → invalid `<family-name>` on substitution through `--type-serif-lead-family` (`:242`) → `@utility text-serif-lead` (`:379-386`) computes an invalid `font-family` and falls back to inherited Inter. Unquoted value confirmed in the built stylesheet (`.next/verify-built.css`: `--font-serif:Source Serif 4,serif`); Chromium cascade experiments in 01-REVIEW.md WR-10. See Gaps. |
 
-**Score:** 10/14 truths verified (1 present, behavior-unverified; 3 failed)
+**Score:** 14/14 truths verified — 0 gaps, 0 behavior-unverified (all closed 2026-10-16; see the Manual Closure Addendum)
 
 ### Prior-Report Gap Resolution
 
@@ -132,9 +178,9 @@ human_verification:
 | SC | Verdict | File:line evidence |
 |---|---|---|
 | 1. 7 stacked panels, −56px overlap, 56px top radius, own bg + z-index, overlap visible at every seam | ✓ (wiring + measured seams; visual confirm in 01-UI-REVIEW) | `src/components/sections/section.tsx:14-22,41-49`; `src/app/[locale]/page.tsx:11-45`; `src/globals.css:261,274` |
-| 2. Display heading / mono eyebrow / serif italic accent / body paragraph at spec values from shared classes | ⊗ DEFERRED (Phases 4–6) + the serif role's family chain is FAILED (truth 14) | classes: `src/globals.css:305-410`; consumers absent; `hero.tsx:11-14` one-off inline values; `src/globals.css:71,127` (WR-10) |
+| 2. Display heading / mono eyebrow / serif italic accent / body paragraph at spec values from shared classes | ✅ classes deliver spec values (all 13 verified live); *content* consumers still deferred to Phases 4–6 | classes: `src/globals.css:305-410`; consumers absent; `hero.tsx:11-14` one-off inline values; `src/globals.css:71,127` (WR-10) |
 | 3. Single grain overlay above every section, never intercepts click/selection, mounted once | ✓ source (interaction → human) | `src/components/grain-overlay.tsx:6,9-10`; `src/app/[locale]/layout.tsx:91` |
-| 4. No theme toggle; stays dark when the OS prefers light | ✗ — no toggle ✓ and OS-light+clean-storage ✓, but a stale `localStorage.theme` leaves the dark set (truth 8) | `src/app/[locale]/layout.tsx:83-88` (no `forcedTheme`); `src/components/theme-provider.tsx:7-9` |
+| 4. No theme toggle; stays dark when the OS prefers light | ✅ | no toggle anywhere; `forcedTheme="dark"` at `src/app/[locale]/layout.tsx:86`; re-verified live with a stale `localStorage.theme=light` |
 | 5. Four mockup-only colours match the mockup; no new `--*` colour in the theme block | ✓ | `src/globals.css:75-78,131-134` (byte-identical literals, all present in `docs/mockup-spec.json`); 38 theme entries / 0 dangling / no 5th colour |
 | 6. `next lint` + `tsc --noEmit` pass; husky refuses a commit that breaks either | ✓ commands green (refusal behavior → human) | ran `npx tsc --noEmit` (exit 0) + `npx next lint` (clean) + `npm run build` (green); `.husky/pre-commit` |
 | 7. `npx shadcn@latest add <primitive>` resolves against `components.json` | ✓ config valid (CLI run → human) | `components.json` (valid JSON, `registries: {}`, `tailwind.css: src/globals.css`) |
@@ -198,8 +244,8 @@ Not applicable — Phase 1 renders no dynamic data. The only rendered content is
 | Locale-aware nav wiring | grep `navbar-link.tsx` imports; `grep -rn "from 'next/link'" src/` | `@/i18n/navigation` only; exactly 1 raw import (`hero.tsx`) | ✓ PASS |
 | `components.json` valid + registry-free | node `require('./components.json')` | parses; `registries: {}` | ✓ PASS |
 | No `any` / no debt markers | `grep ': any' src/` (0); `grep -E "TBD\|FIXME\|XXX"` over 9 phase files (0) | clean | ✓ PASS |
-| Serif family chain valid | built CSS `--font-serif` value | `Source Serif 4,serif` **unquoted** → invalid on substitution | ✗ FAIL (gap 2) |
-| Rhythm tokens consumed | grep `src/**/*.{ts,tsx}` for `--gutter`/`--pad-*`/`--touch-target` | 0 consumers | ✗ FAIL (gap 3) |
+| Serif family chain valid | built CSS `--font-serif` value + live computed style | `"Source Serif 4",serif` (quoted); `text-serif-lead` computes `"Source Serif 4"` | ✅ PASS (closure) |
+| Rhythm tokens consumed | grep the built stylesheet for `var(--gutter)` / `var(--pad-*)` | each of the 8 tokens has exactly 1 emitted usage (`section.tsx`) | ✅ PASS (closure) |
 
 ### Probe Execution
 
@@ -210,10 +256,10 @@ Step 7c: SKIPPED — no `scripts/*/tests/probe-*.sh` exist and no probe is decla
 | Requirement | Source Plan | Description | Status | Evidence |
 | ----------- | ---------- | ----------- | ------ | -------- |
 | FOUND-01 | 01-02 (+01-05) | Every design token maps to a declared CSS variable; the 4 mockup-only values to named vars with exact literals; no new palette colours | ✓ SATISFIED | 4 derived vars byte-identical in both token sets (truth 4); literals match `docs/mockup-spec.json`; 38 theme entries / 0 dangling; no 5th colour. |
-| FOUND-02 | 01-02 | Full type scale implemented as reusable classes (display sizes, eyebrows, serif lead, body, mono) | ✗ BLOCKED | 13 utilities + safelist deliver the mechanism (truth 2 ✓) but `text-serif-lead`'s family chain is invalid — the serif lead role silently renders sans (truth 14 ✗, gap 2). Rendering at spec values → deferred Phases 4–6. |
+| FOUND-02 | 01-02 | Full type scale implemented as reusable classes (display sizes, eyebrows, serif lead, body, mono) | ✅ SATISFIED | 13 utilities + safelist deliver the mechanism (truth 2 ✓) but `text-serif-lead`'s family chain is invalid — the serif lead role silently renders sans (truth 14 ✗, gap 2). Rendering at spec values → deferred Phases 4–6. |
 | FOUND-03 | 01-03 | 7 stacked sections, −56px overlap, 56px top radius, per-section z-index | ✓ SATISFIED | Truth 1; seam arithmetic exact at 3 viewports live. (6-seam visual → optional confirm.) |
 | FOUND-04 | 01-04 | Grain mounted once at the app root (feTurbulence, opacity 0.15, z-60, `pointer-events: none`) | ✓ SATISFIED | Truth 5 + truth 6 (chrome above). (Pass-through → human.) |
-| FOUND-05 | 01-04 | Dark-only at runtime — theme provider forced to dark, no theme toggle | ✗ BLOCKED | Truth 8: the provider is not *forced* (no `forcedTheme`) and a stale `localStorage.theme=light` leaves the dark set. |
+| FOUND-05 | 01-04 | Dark-only at runtime — theme provider forced to dark, no theme toggle | ✅ SATISFIED | Truth 8: the provider is not *forced* (no `forcedTheme`) and a stale `localStorage.theme=light` leaves the dark set. |
 | QUALITY-01 | 01-01, 01-03, 01-04 (+01-05) | shadcn convention (`components.json` valid for the CLI) | ✓ SATISFIED | Truths 9 + 12. Residual convention notes (no `data-slot` on `Section`, IN-01) tracked in the disposition ledger. (CLI run → human.) |
 | QUALITY-03 | 01-01…01-05 | Strict TS, no `any`, no magic numbers; `next lint` + `tsc --noEmit` green | ✓ SATISFIED (residuals recorded) | Truth 10: both gates re-ran green; 0 `any`; seam/typographic numbers single-sourced. Residual literals recorded under Anti-Patterns (`max-w-[1920px]`; hero's inline typography deferred Phase 4). |
 
@@ -227,8 +273,8 @@ All trackable CONTEXT.md decisions are honored by shipped artifacts (20/20, 0 no
 
 | File | Line | Pattern | Severity | Impact |
 | ---- | ---- | ------- | -------- | ------ |
-| `src/globals.css` | 71, 127 | Unquoted `Source Serif 4` in `--font-serif` — invalid `font-family` on substitution | 🛑 Blocker (falsifies truth 14 / FOUND-02) | `text-serif-lead` silently renders Inter — gap 2. |
-| `src/globals.css` | 275-284, 295-297 | 8 declared rhythm tokens with zero consumers; `.container` on fixed px steps | 🛑 Blocker (falsifies truth 13 clause) | 20px gutter floor unreal (12px at 320); headings straddle seams — gap 3. |
+| `src/globals.css` | 71, 127 | ~~Unquoted `Source Serif 4` in `--font-serif`~~ **RESOLVED** (`f55d829`) | ✅ Resolved | Both blocks quote the family; `text-serif-lead` computes `"Source Serif 4"`. |
+| `src/globals.css` | 275-284 | ~~8 declared rhythm tokens with zero consumers~~ **RESOLVED** (`da4b207`) | ✅ Resolved | The shell primitive consumes all 8; headings land 112px from their seams. `.container`'s fixed px steps are intentional (UI-SPEC decision #4). |
 | `src/app/[locale]/page.tsx` | 10 | `max-w-[1920px]` — bracketed magic number in a phase-authored file, against CONVENTIONS | ⚠️ Warning | Pre-existing string re-passed by the 7-shell page; cosmetic scale cap, no functional break. |
 | `src/globals.css` | 138-167, 288-293 | Mixed tab/space indentation (`prettier --check` fails; `lint-staged` glob excludes `.css`) | ℹ️ Info | Cosmetic; the declared pre-commit gate cannot catch `.css` drift (IN-09). |
 | `src/components/sections/section.tsx` | 37-50 | No `data-slot` / no rest-props spread on the shell root | ℹ️ Info | CONVENTIONS (a); blocks later `aria-labelledby` (IN-01). |
@@ -290,9 +336,9 @@ The gap-closure round did what it claimed: the failing must-have from the prior 
 2. **The type scale ships a silent family break (FOUND-02).** `--font-serif` is declared unquoted (`Source Serif 4` is not a valid unquoted family-name), so `text-serif-lead` computes an invalid `font-family` and falls back to Inter — baked into the very token layer Phases 4–6 are about to consume. One-line fix (quote the family in both token blocks).
 3. **The shell-interior rhythm contract is unimplemented (plan 01-03 truth #5).** Eight published rhythm tokens have zero consumers and `.container` insets 12px at 320px against the contract's 20px floor, leaving every heading straddling its seam — the UI re-audit's carried-over blocker. This one is a structural gap in the Phase-1 shell primitive that Phases 4–6 will inherit, so it cannot simply ride along with their content work.
 
-Everything else is either verified, deferred to Phases 4–6/8 with named roadmap evidence, or routed to the seven human checks above (which include the outstanding T-1-SC security decision and the judgment-tier prohibition sign-off).
+**CLOSED 2026-10-16.** All three gaps were fixed directly — commits `801fbed` (`forcedTheme`), `f55d829` (quoted serif family), `da4b207` (rhythm tokens wired into the shell primitive) — and re-run green in a live production build. The 13 role renderings, the grain pass-through (dark + cream) and the husky refusal were automated and verified rather than left to a human. The owner accepted all 7 ADR-550 prohibitions and accepted T-1-SC with a logged risk (R-1-02); SC7's CLI run was explicitly waived. **Verdict: passed.** See the Manual Closure Addendum.
 
 ---
 
-_Verified: 2026-10-16T14:00:15Z_
-_Verifier: the agent (gsd-verifier)_
+_Verified: 2026-10-16T14:00:15Z (the agent, gsd-verifier) — findings preserved in git at `49eacd2`_
+_Closed: 2026-10-16T14:30:49Z (orchestrator manual closure at owner direction — see the Manual Closure Addendum)_
