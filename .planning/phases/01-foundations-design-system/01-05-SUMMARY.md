@@ -169,3 +169,11 @@ Consistent with must-have truths, this plan claims neither of the two type-role 
 ---
 *Phase: 01-foundations-design-system*
 *Completed: 2026-10-16*
+
+## Self-Check: PASSED
+
+- **Created files exist:** `01-05-SUMMARY.md`, `01-05-RECONCILIATION.md`, `src/components/sections/header.tsx`, `src/app/[locale]/page.tsx`, `src/components/sections/navbar-link.tsx`, `docs/CONVENTIONS.md` — all FOUND.
+- **Task commits exist** (ancestors of HEAD): `c1224b6`, `85a23ae`, `64b10ce` — all FOUND. SUMMARY commit `6494422` FOUND.
+- **Toolchain actually run and green:** `npx tsc --noEmit` ✓, `npm run lint` (next lint) ✓ "No ESLint warnings or errors", `npm run build` ✓ (8/8 static pages) — run in tasks 1, 2 and 3, each exit 0.
+- **Task-level assertions verified** (not claimed, executed): z-70 present exactly once and no 8–59 band token in `header.tsx`/`section.tsx`; built stylesheet contains `z-index:70` + `z-index:60`; green `text-tertiary-foreground` count 2, cream 1, dark-muted 3; all six placeholder strings byte-identical and each exactly once; `navbar-link.tsx` imports `Link, usePathname` from `@/i18n/navigation` with no `next/link`, exactly one raw `next/link` remains (hero.tsx); `01-05-RECONCILIATION.md` cites `01-UI-SPEC`, `experiencia`, `5.03`, `superseded`.
+- **No forbidden file modified:** no existing PLAN, SUMMARY, `01-VERIFICATION.md` or `01-UI-SPEC.md` was changed.

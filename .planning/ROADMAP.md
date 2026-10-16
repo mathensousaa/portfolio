@@ -54,7 +54,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   6. `next lint` and `tsc --noEmit` pass, and the husky pre-commit hook refuses a commit that breaks either.
   7. `npx shadcn@latest add <primitive>` still resolves cleanly against `components.json` after the new shared components land.
 
-**Plans:** 5 plans (4 executed; 1 gap-closure pending)
+**Plans:** 5 plans (all executed — gap closure complete)
 Plans:
 **Wave 1**
 
@@ -71,7 +71,7 @@ Plans:
 
 **Wave 4** *(gap closure — blocked on Wave 3 completion)*
 
-- [ ] 01-05-PLAN.md — Gap closure: chrome lifted above the grain (CR-02), green-shell contrast (CR-01) + `CONVENTIONS` (b) rule (WR-01), locale-aware nav links (CR-03), placeholder-bound reconciliation record (gap 2)
+- [x] 01-05-PLAN.md — Gap closure: chrome lifted above the grain (CR-02), green-shell contrast (CR-01) + `CONVENTIONS` (b) rule (WR-01), locale-aware nav links (CR-03), placeholder-bound reconciliation record (gap 2)
 
 **UI hint**: yes
 **Engineering standards**: QUALITY-01 (shadcn convention + valid `components.json`) and QUALITY-03 (strict TS, no `any`, no magic numbers, lint + `tsc --noEmit` green) are delivered and verified here. QUALITY-02, QUALITY-04, QUALITY-05 and QUALITY-06 are binding on this phase too, but are closed in Phases 2 and 8.
@@ -246,7 +246,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundations & Design System | 4/4 | In Progress|  |
+| 1. Foundations & Design System | 5/5 | Complete | 2026-10-16 |
 | 2. Typed Data Layer & API Contract | 0/? | Not started | - |
 | 3. Motion Scaffold & Reveal Primitives | 0/? | Not started | - |
 | 4. Hero v2 & Sobre | 0/? | Not started | - |

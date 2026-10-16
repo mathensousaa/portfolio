@@ -1,40 +1,41 @@
 ---
-gsd_state_version: "1.0"
+gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
 current_phase: 01
 current_phase_name: foundations-design-system
 status: executing
-stopped_at: Completed 01-04-PLAN.md
-last_updated: "2026-10-16T11:16:34.133Z"
-last_activity: 2026-10-15
-last_activity_desc: Milestone v1.0 roadmap created
-state_head: 2ee8fe8eb45a3600e2829073378c1968d2d17a18
+stopped_at: Completed 01-05-PLAN.md
+last_updated: "2026-10-16T11:48:06Z"
+last_activity: 2026-10-16
+last_activity_desc: Phase 01 plan 01-05 gap closure complete
 progress:
-  total_phases: 8
-  completed_phases: 1
+  total_phases: 1
+  completed_phases: 0
   total_plans: 5
-  completed_plans: 4
+  completed_plans: 5
+state_head: 64b10ce8d01435a42fd4a1eed85363f44bbaa94b
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 01 (foundations-design-system) — READY TO EXECUTE
-Plan: 4 of 4
-Status: Ready to execute
-Last activity: 2026-10-15 — Phase 01 execution started
+Phase: 01 (foundations-design-system) — EXECUTING
+Plan: 5 of 5 (all executed)
+Status: Phase 01 plans complete
+Last activity: 2026-10-16 — Phase 01 plan 01-05 gap closure complete
 
 ## Next Action
 
-Run `/gsd-plan-phase 1` to produce the Phase 1 plan from
-`.planning/phases/01-foundations-design-system/01-CONTEXT.md`.
+Run `/gsd-verify-work 01` to verify the phase (including the end-of-phase human
+check: chrome crispness on `/en`, locale-preserving nav click on `/pt-BR`), then
+`/gsd-plan-phase 2` for Phase 2.
 
 ## Session
 
-**Last session:** 2026-10-15T22:12:29.086Z
-**Stopped at:** Completed 01-04-PLAN.md
+**Last session:** 2026-10-16T11:48:06Z
+**Stopped at:** Completed 01-05-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -45,9 +46,13 @@ Run `/gsd-plan-phase 1` to produce the Phase 1 plan from
 | Phase 01 P02 | 9min | 3 tasks | 1 files |
 | Phase 01 P03 | 3 min | 2 tasks | 2 files |
 | Phase 01 P04 | 9min | 3 tasks | 4 files |
+| Phase 01 P05 | 6 min | 3 tasks | 5 files |
 
 ## Decisions
 
+- [Phase 01]: Plan 01-05 resolved the UI-SPEC copy-table vs locked-contrast conflict in favour of the measured locked rule — the two green shells render text-tertiary-foreground (5.03:1) and the conflict is recorded in 01-05-RECONCILIATION.md, not silently chosen.
+- [Phase 01]: Plan 01-05 scoped the locale-aware Link fix to the nav only, keeping hero.tsx's raw Next.js Link for absolute external URLs; the assertion that exactly one raw next/link import remains in src/ proves the surgical scope.
+- [Phase 01]: Plan 01-05 used a bare-number z-70 Tailwind utility (same mechanism as the grain's z-60) for the chrome, asserting the emitted z-index:70 declaration in the built stylesheet rather than assuming it (CONVENTIONS (f)).
 - [Phase 01]: Kept the cn export signature unchanged while swapping its internals to extendTailwindMerge, so the 58 shadcn primitives that import it are unaffected.
 - [Phase 01]: Used the additive extend merge option (never override) so the 13 type-role names join the font-size class group without destroying Tailwind built-in size classes.
 - [Phase 01]: Authored TYPE_ROLES in src/lib/utils.ts as the TypeScript half of the 13-name cross-plan type-role contract; plan 01-02 owns the CSS half and plan 01-04 task 3 asserts no drift.
