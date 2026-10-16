@@ -177,3 +177,31 @@ it.
   `skill_categories` on the backend and mirror it (then the spec id can be carried as data), or
   accept the numeric projection and state it in the plan.
 - **Status:** open (a plan/contract mismatch, resolved in favour of the contract)
+
+---
+
+## 8. `next build` and `npx tsc --noEmit` are not deterministic against a stale `.next`
+
+- **Found during:** plan 02-05, task 2 (the verify chain re-runs `npm run build` after `npm run lint`)
+- **Owner:** every later plan that runs the phase gate, and `.husky/pre-commit` / the phase-gate script
+- **What happened, twice, on an unchanged tree:**
+  1. A second `next build` in the same session aborted in `Collecting page data` with
+     `[Error [PageNotFoundError]: Cannot find module for page: /robots.txt]` and
+     `[Error: Failed to collect page data for /robots.txt]`. Nothing in the source touched `robots.ts`;
+     the previous build had been green.
+  2. After plan 02-05 deleted `src/app/[locale]/scratch/page.tsx`, `npx tsc --noEmit` failed with
+     `error TS2307: Cannot find module '../../../../../src/app/[locale]/scratch/page.js'` — because
+     `tsconfig.json` includes `.next/types/**/*.ts`, and the stale build still carried the generated route
+     types for the deleted page.
+- **Fix (invocation, in place today):** `rm -rf .next` before each `npm run build` **and** before the first
+  `npx tsc --noEmit` after a route deletion. `.next` is gitignored build output, so the clean is neither a
+  source change nor a worktree operation. Both plans-02-05 gate runs then completed end to end.
+- **Why it matters:** a future executor that does not know this will read a red `tsc` or a failed `next build`
+  as a defect in their own change and start "fixing" correct code. Expected first symptom after any route
+  addition or deletion: a type error naming a path under `.next/types/` that no longer exists in `src/`.
+- **Suggested permanent fix:** fold the clean into the shared gate (the pre-commit hook's type step, or the
+  phase-gate script) rather than leaving it to each executor's memory, or drop `.next/types/**/*.ts` from
+  `tsconfig.json`'s `include` and rely on `next build` for the route-type check.
+- **Recorded for the phase:** `.planning/WINDOWS.md` entry for plan 02-05's deviation 1 (waived with a written
+  reason and handed off).
+- **Status:** open (an environment/toolchain trap, not a defect in shipped code)

@@ -19,9 +19,9 @@
 
 - [x] **DATA-01**: Typed contract for `Profile`, `SocialLink`, `SkillCategory`, `Skill`, `Experience`, `ExperienceBullet`, `SideProject`, `ResumeResponse` — mirroring the backend entities
 - [x] **DATA-02**: Mock data populated with real CV content (6 roles, 27 skills, 4 projects) sourced from `career-ops/cv.md`
-- [ ] **DATA-03**: API client honoring `NEXT_PUBLIC_USE_MOCK` — the same components serve mock data or the live backend
-- [ ] **DATA-04**: A server-first data layer plus typed accessors (`getProfile`, `getResume`, `getExperiences`, `getSkills`, `getProjects`) consumed by Server Components
-- [ ] **DATA-05**: Components depend on contract types, never on the fetch implementation (Dependency Inversion)
+- [x] **DATA-03**: API client honoring `NEXT_PUBLIC_USE_MOCK` — the same components serve mock data or the live backend
+- [x] **DATA-04**: A server-first data layer plus typed accessors (`getProfile`, `getResume`, `getExperiences`, `getSkills`, `getProjects`) consumed by Server Components
+- [x] **DATA-05**: Components depend on contract types, never on the fetch implementation (Dependency Inversion)
 
 ### Motion system
 
@@ -98,7 +98,7 @@
 ### Engineering standards
 
 - [x] **QUALITY-01**: New primitives follow the shadcn convention (`src/components/ui/`, cva + `cn` + `asChild` + `data-slot`) and `components.json` stays valid for the CLI
-- [ ] **QUALITY-02**: Single responsibility — one component per file; section components compose and never fetch
+- [x] **QUALITY-02**: Single responsibility — one component per file; section components compose and never fetch
 - [x] **QUALITY-03**: Strict TypeScript, no `any`, no magic numbers; `next lint` and `tsc --noEmit` are green on every commit
 - [ ] **QUALITY-04**: Accessibility — semantic headings per section, decorative layers `aria-hidden`, 44px targets, keyboard-reachable nav and cards, visible focus
 - [ ] **QUALITY-05**: Responsive — no horizontal overflow at 320px and headings never collide with the timeline rail
@@ -152,9 +152,9 @@ Deferred to a future release. Tracked but not in the current roadmap.
 | FOUND-05 | Phase 1 | Complete |
 | DATA-01 | Phase 2 | Complete |
 | DATA-02 | Phase 2 | Complete |
-| DATA-03 | Phase 2 | Pending |
-| DATA-04 | Phase 2 | Pending |
-| DATA-05 | Phase 2 | Pending |
+| DATA-03 | Phase 2 | Complete |
+| DATA-04 | Phase 2 | Complete |
+| DATA-05 | Phase 2 | Complete |
 | MOTION-01 | Phase 3 | Pending |
 | MOTION-02 | Phase 8 | Pending |
 | MOTION-03 | Phase 4 | Pending |
@@ -198,7 +198,7 @@ Deferred to a future release. Tracked but not in the current roadmap.
 | I18N-02 | Phase 7 | Pending |
 | I18N-03 | Phase 7 | Pending |
 | QUALITY-01 | Phase 1 | Complete |
-| QUALITY-02 | Phase 2 | Pending |
+| QUALITY-02 | Phase 2 | Complete |
 | QUALITY-03 | Phase 1 | Complete |
 | QUALITY-04 | Phase 8 | Pending |
 | QUALITY-05 | Phase 8 | Pending |

@@ -93,7 +93,7 @@ Plans:
   5. No component file imports the fetch layer: replacing the API client implementation changes zero component or section files (Dependency Inversion).
   6. The mock payload the client returns contains API fields only — tile positions, rotations and fills are added by the UI layer, so the same response could feed a different layout.
 
-**Plans:** 5/6 plans executed
+**Plans:** 6/6 plans executed
 
 Plans:
 
@@ -113,7 +113,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 02-05-PLAN.md — The full-coverage scratch surface, the six success criteria proven and the evidence captured, then the scratch route deleted so the shipped tree is clean
+- [x] 02-05-PLAN.md — The full-coverage scratch surface, the six success criteria proven and the evidence captured, then the scratch route deleted so the shipped tree is clean
 
 **Engineering standards**: QUALITY-02 (one component per file; section components compose and never fetch) is delivered and verified here. QUALITY-01, QUALITY-03, QUALITY-04, QUALITY-05 and QUALITY-06 remain binding.
 
@@ -268,7 +268,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundations & Design System | 5/5 | Complete    | 2026-10-16 |
-| 2. Typed Data Layer & API Contract | 5/6 | In Progress|  |
+| 2. Typed Data Layer & API Contract | 6/6 | In Progress|  |
 | 3. Motion Scaffold & Reveal Primitives | 0/? | Not started | - |
 | 4. Hero v2 & Sobre | 0/? | Not started | - |
 | 5. Skills Physics Section | 0/? | Not started | - |

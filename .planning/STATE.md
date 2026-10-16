@@ -4,17 +4,17 @@ milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
 current_phase: 02
 current_phase_name: typed-data-layer-api-contract
-status: executing
-stopped_at: Completed 02-06-PLAN.md
-last_updated: "2026-10-16T20:22:05.180Z"
+status: verifying
+stopped_at: Completed 02-05-PLAN.md
+last_updated: "2026-10-16T20:39:35.991Z"
 last_activity: 2026-10-16
 last_activity_desc: Phase 2 re-plan queued (server-first data layer)
-state_head: aed03e54c629cfccc7d51fcd0d30c3ab4dfc8f94
+state_head: cc65e873ceba864af3544a69ef310a3443b79ccb
 progress:
   total_phases: 8
   completed_phases: 1
   total_plans: 11
-  completed_plans: 10
+  completed_plans: 11
 ---
 
 # Project State
@@ -24,7 +24,7 @@ progress:
 Phase: 02 (typed-data-layer-api-contract) — EXECUTING
 Plan: 6 of 6
 are archived under `superseded-2026-10-16-react-query/` and are not counted)
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-10-16 — Phase 02 execution started
 
 ## Next Action
@@ -47,8 +47,8 @@ Still outstanding from Phase 1: the end-of-phase human check via
 
 ## Session
 
-**Last session:** 2026-10-16T20:21:36.159Z
-**Stopped at:** Completed 02-06-PLAN.md
+**Last session:** 2026-10-16T20:39:35.939Z
+**Stopped at:** Completed 02-05-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -65,6 +65,7 @@ Still outstanding from Phase 1: the end-of-phase human check via
 | Phase 02 P03 | 6 min | 2 tasks | 4 files |
 | Phase 02 P04 | 10 min | 3 tasks | 8 files |
 | Phase 02 P06 | 6 min | 2 tasks | 6 files |
+| Phase 02 P05 | 18 min | 3 tasks | 3 files |
 
 ## Decisions
 
@@ -113,3 +114,11 @@ Still outstanding from Phase 1: the end-of-phase human check via
 - [Phase 02]: Plan 02-06 shipped the locale segment error boundary with zero import statements, not even a type-only import of DataLayerError: the boundary probe renders it in a CommonJS process running without the react-server condition, where every import must resolve and the server-only marker is deliberately unavailable.
 - [Phase 02]: Plan 02-06 derives the typed-error probe expected URL from API_URL via @/config/environment rather than the fetch module RESUME_URL, because the plan requires the probe to call the accessor layer and never the client module, while still asserting the URL the runner actually configured.
 - [Phase 02]: Plan 02-06 corrected the verify expression in its own plan: a grep against ^.env.example cannot match the required !.env.example negation (measured NOMATCH on the negation, MATCH on the bare line), so the assertion ran against ^!.env.example while the shipped artefact stayed the correct single-line negation.
+- [Phase 02]: Plan 02-05 completed the accessor surface as four zero-argument projections of the single cache()-wrapped getResume(), and made that shape greppable: 4x await getResume(), 1x fetchResume(, 1x cache( in src/lib/api/accessors.ts. Criterion 4 is now a property of the module shape rather than a convention.
+- [Phase 02]: Plan 02-05 asserted the projection property by deep-equality against the aggregate slice, not by reference identity: outside a React request context each getResume() call resolves a fresh object, so an identity assertion would have failed on correct code and proven nothing.
+- [Phase 02]: Plan 02-05 did not assert a request count anywhere. React.cache only deduplicates inside a React request context (measured: three sequential calls produced three resolutions), so an in-process count would measure the harness. Criterion 4 is proven by structure, and the boundary is stated in the plan, the probe header and the criterion ledger.
+- [Phase 02]: Plan 02-05 performed the rendered read it owned rather than carrying it as an unverified backstop: headless-browser reads of /en/scratch and /pt-BR/scratch against npm run dev, plus a second dev server with NEXT_PUBLIC_USE_MOCK=false against a dead port showing the locale segment boundary rendering the typed message and a working reset control. The read belongs to a route this plan then deleted, so the durable evidence is the phase-02-criteria probe.
+- [Phase 02]: Plan 02-05 deleted src/app/[locale]/scratch/ entirely and retained src/app/[locale]/error.tsx, because the boundary is the locale segment permanent failure surface and the file phase-02-boundary renders — removing it with the route would have taken criterion 2 rendered proof with it.
+- [Phase 02]: Plan 02-05 reworded two comment lines in src/app/[locale]/error.tsx that named the deleted route in prose, because the plan gate greps the bare word scratch across src/ — the same false-positive grep family as deferred-items.md items 4 and 6. Comment-only; the boundary probe passes unchanged.
+- [Phase 02]: Plan 02-05 found next build and npx tsc --noEmit non-deterministic against a stale .next in this environment (a stale cache failed page-data collection for /robots.txt on an unchanged tree; after the route deletion it carried generated route types for the deleted page, TS2307). Its gate now clears .next before the build and before the first typecheck; the hazard is waived with a written reason in WINDOWS.md and handed off to the standard gate chain.
+- [Phase 02]: Plan 02-05 kept the dataset two declared gaps visible on the rendered surface — card 04 own [NOME DO PROJETO] placeholder and the deliberately empty githubMetrics — rather than hiding them, because an honest visible gap beats a fabricated value (D-04, D-10).
