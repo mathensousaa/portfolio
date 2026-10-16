@@ -1,31 +1,31 @@
 ---
-gsd_state_version: "1.0"
+gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
 current_phase: 02
-current_phase_name: Typed Data Layer & API Contract
+current_phase_name: typed-data-layer-api-contract
 status: executing
-stopped_at: Phase 2 re-plan queued (server-first data layer)
-last_updated: "2026-10-16T19:06:47.147Z"
+stopped_at: Completed 02-01-PLAN.md (tracer + full contract)
+last_updated: "2026-10-16T19:27:15.957Z"
 last_activity: 2026-10-16
 last_activity_desc: Phase 2 re-plan queued (server-first data layer)
-state_head: 91b28e61ea6eecaea3f19706d277bb74041e3189
 progress:
-  total_phases: 8
+  total_phases: 2
   completed_phases: 1
   total_plans: 11
-  completed_plans: 5
+  completed_plans: 6
+state_head: 91b28e61ea6eecaea3f19706d277bb74041e3189
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 02 (Typed Data Layer & API Contract) — READY TO EXECUTE
-Plan: 0 of 6 (planned 2026-10-16, server-first; the five superseded react-query plans
+Phase: 02 (typed-data-layer-api-contract) — EXECUTING
+Plan: 2 of 6
 are archived under `superseded-2026-10-16-react-query/` and are not counted)
 Status: Ready to execute
-Last activity: 2026-10-16 — Phase 2 planned (6 plans, 4 waves)
+Last activity: 2026-10-16 — Phase 02 execution started
 
 ## Next Action
 
@@ -47,9 +47,9 @@ Still outstanding from Phase 1: the end-of-phase human check via
 
 ## Session
 
-**Last session:** 2026-10-16T17:45:50.641Z
-**Stopped at:** Phase 2 re-plan queued (server-first data layer)
-**Resume file:** .planning/phases/02-typed-data-layer-api-contract/02-CONTEXT.md
+**Last session:** 2026-10-16T19:27:15.941Z
+**Stopped at:** Completed 02-01-PLAN.md (tracer + full contract)
+**Resume file:** None
 
 ## Performance Metrics
 
@@ -60,6 +60,7 @@ Still outstanding from Phase 1: the end-of-phase human check via
 | Phase 01 P03 | 3 min | 2 tasks | 2 files |
 | Phase 01 P04 | 9min | 3 tasks | 4 files |
 | Phase 01 P05 | 6 min | 3 tasks | 5 files |
+| Phase 02 P01 | 5 min | 2 tasks | 9 files |
 
 ## Decisions
 
@@ -87,3 +88,9 @@ Still outstanding from Phase 1: the end-of-phase human check via
 - [Phase 01]: pointer-events-none on the full-viewport overlay is a security property, not a style: without it a fixed layer above all content would swallow every click.
 - [Phase 01]: docs/CONVENTIONS.md records the verification-integrity pairing rule (a built-output assertion must travel with a source-file assertion) because .planning/** is inside Tailwind's auto-detected scan set.
 - [Phase 02]: Phase 2 was re-planned server-first: the typed data layer is Next.js Server Components fetching the single aggregate GET /resume and passing it down as props, so @tanstack/react-query and react-query-devtools are dropped and the data API is a set of accessors (getProfile, getResume, getExperiences, getSkills, getProjects) rather than hooks. — The user rejected the client cache library in favour of the framework native path; the app already renders in RSC, so one server fetch removes the provider mount, the client bundle cost, and the hydration boundary that the react-query plans required.
+- [Phase 02]: Plan 02-01 shipped the tracer path first and completed the contract in the same plan: types are compile-time only, so the only way to learn the data layer is wrong is to push one real CV value through every layer it touches (switch constant -> contract type -> mock aggregate -> server-only client -> cached accessor -> rendered Server Component).
+- [Phase 02]: Plan 02-01 left Experience.employmentType declared as string and handed the closed union to plan 02-02: the backend column is a varchar with example values in a Notes column rather than a closed enum, so `string` is the faithful reading of the column table and the spec wording (apprenticeship, freelance) belongs to the plan that owns the spec.
+- [Phase 02]: Plan 02-01 added a narrow live-branch payload guard (isResumePayload) inside CONTEXT's delegated discretion: `res.ok` alone cannot enforce the plan's own prohibition against an empty-data success, because a 200 carrying an unresolved body would otherwise resolve as typed ResumeResponse data and hand a page an absent profile. Hand-written, so D-20's no-install posture is intact.
+- [Phase 02]: Plan 02-01 ordered the probe compile after `npm run build` in every verify command: next build wipes .next/, and .next/gsd-probe lives inside it, so a compile run before the build is silently discarded.
+- [Phase 02]: Plan 02-01 confirmed the one-aggregate-request shape structurally: getResume is a single React cache()-wrapped call and every accessor is a zero-argument projection of that result, so no selector can fetch on its own. React.cache does not deduplicate outside a React request context, so the request count is asserted as structure, not by an in-process probe.
+- [Phase 02]: Plan 02-01 disproved the plan's own prerendering premise: after adding src/app/[locale]/scratch/page.tsx, `next build` prerenders /[locale]/scratch and writes .next/server/app/{en,pt-BR}/scratch.html containing the resolved CV name, title, location and email. The rendered half of criterion 1 is carried as a `backstop` truth here and is not promoted in this plan; the finding and its exact commands are recorded in the phase's deferred-items.md for plans 02-05 and 02-06.
