@@ -17,7 +17,7 @@ export default function Home() {
         </h2>
       </Section>
       <Section index={3}>
-        <h2 id="skills-heading" className="text-mono-tiny text-muted-foreground">
+        <h2 id="skills-heading" className="text-mono-tiny text-tertiary-foreground">
           [ skills ]
         </h2>
       </Section>
@@ -32,7 +32,7 @@ export default function Home() {
         </h2>
       </Section>
       <Section index={6}>
-        <h2 id="contato-heading" className="text-mono-tiny text-muted-foreground">
+        <h2 id="contato-heading" className="text-mono-tiny text-tertiary-foreground">
           [ contato ]
         </h2>
       </Section>

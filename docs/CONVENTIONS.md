@@ -14,7 +14,9 @@ The working standard Phase 01 establishes and every later phase inherits. Short,
 - Section code writes semantic theme tokens only: `bg-background`, `text-foreground`, `text-muted-foreground`, `bg-tertiary`, `text-tertiary-foreground`, `bg-primary`, `text-primary-foreground`, `text-muted-on-cream`.
 - Never write a hex or oklch literal in a component.
 - Never write a `dark:`-prefixed override — the token set already resolves the active theme.
-- The dark-surface muted token (`--muted-foreground`) is prohibited on the cream and green panels; use `text-muted-on-cream` there.
+- The dark-surface muted token (`--muted-foreground`) is prohibited on the cream and the green panels alike.
+- On the cream panel (shell 5) use `text-muted-on-cream` (8.91:1); on the green panels (shells 3 and 6) use `text-tertiary-foreground` (5.03:1) or simply inherit the surface token.
+- `text-muted-on-cream` on green measures 1.76:1 and is therefore prohibited there too.
 
 ## (c) No magic numbers
 
