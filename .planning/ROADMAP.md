@@ -25,7 +25,7 @@ can scroll.
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundations & Design System** - Tokens, full type scale, the −56px stacked-section architecture, grain overlay, dark-only runtime
+- [x] **Phase 1: Foundations & Design System** - Tokens, full type scale, the −56px stacked-section architecture, grain overlay, dark-only runtime (completed 2026-10-16)
 - [ ] **Phase 2: Typed Data Layer & API Contract** - Contract types, CV-backed mock data, `NEXT_PUBLIC_USE_MOCK` client, react-query provider, typed hooks
 - [ ] **Phase 3: Motion Scaffold & Reveal Primitives** - Lenis + GSAP on one RAF loop, the 5-name ease registry, reusable reveal primitives, fallback matrix scaffold
 - [ ] **Phase 4: Hero v2 & Sobre** - The entrance sequence, the three-layer masked flashlight, cursor glow, and Sobre rising over the hero
@@ -54,7 +54,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   6. `next lint` and `tsc --noEmit` pass, and the husky pre-commit hook refuses a commit that breaks either.
   7. `npx shadcn@latest add <primitive>` still resolves cleanly against `components.json` after the new shared components land.
 
-**Plans:** 5 plans (all executed — gap closure complete)
+**Plans:** 5/5 plans complete
 Plans:
 **Wave 1**
 
@@ -246,7 +246,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundations & Design System | 5/5 | Complete | 2026-10-16 |
+| 1. Foundations & Design System | 5/5 | Complete    | 2026-10-16 |
 | 2. Typed Data Layer & API Contract | 0/? | Not started | - |
 | 3. Motion Scaffold & Reveal Primitives | 0/? | Not started | - |
 | 4. Hero v2 & Sobre | 0/? | Not started | - |
