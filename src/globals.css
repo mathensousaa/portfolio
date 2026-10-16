@@ -68,7 +68,7 @@
   --foreground: oklch(0.147 0.004 49.25);
 
   --font-sans: Inter, sans-serif;
-  --font-serif: Source Serif 4, serif;
+  --font-serif: "Source Serif 4", serif;
   --font-mono: JetBrains Mono, monospace;
 
   /* derived mockup colours (D-10…D-13) — exactly four, no fifth (D-12) */
@@ -124,7 +124,7 @@
   --sidebar-ring: hsl(217.2 91.2% 59.8%);
 
   --font-sans: Inter, sans-serif;
-  --font-serif: Source Serif 4, serif;
+  --font-serif: "Source Serif 4", serif;
   --font-mono: JetBrains Mono, monospace;
 
   /* derived mockup colours (D-10…D-13) — exactly four, no fifth (D-12) */
