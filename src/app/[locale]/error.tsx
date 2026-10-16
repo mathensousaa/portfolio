@@ -8,9 +8,9 @@
  * inside `[locale]` lands in this component, which receives the error and a zero-argument `reset`
  * that re-renders the segment.
  *
- * It sits on the locale segment rather than inside the temporary scratch route (D-18) so the failure
- * proof outlives that route's deletion, and so the whole segment — not only the scratch page — has a
- * visible failure state.
+ * It sits on the locale segment rather than inside the temporary verification route (D-18) so the
+ * failure proof outlives that route's deletion, and so the whole segment — not only that route's
+ * page — has a visible failure state.
  *
  * The element tree is deliberately plain: no shadcn primitive, no icon package, no animation library
  * and no dependency on the data layer. `scripts/probe/phase-02-boundary.ts` loads this module into a
