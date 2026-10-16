@@ -1,12 +1,53 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v1.0",
-  "phases": [],
+  "milestone": "v1.0 — Portfolio build from MockupSpec",
+  "phases": [
+    {
+      "number": "1",
+      "name": "Foundations & Design System",
+      "status": "complete"
+    },
+    {
+      "number": "2",
+      "name": "Typed Data Layer & API Contract",
+      "status": "in_progress"
+    },
+    {
+      "number": "3",
+      "name": "Motion Scaffold & Reveal Primitives",
+      "status": "pending"
+    },
+    {
+      "number": "4",
+      "name": "Hero v2 & Sobre",
+      "status": "pending"
+    },
+    {
+      "number": "5",
+      "name": "Skills Physics Section",
+      "status": "pending"
+    },
+    {
+      "number": "6",
+      "name": "Projetos, Experiência & Contato",
+      "status": "pending"
+    },
+    {
+      "number": "7",
+      "name": "Header, i18n & Metadata",
+      "status": "pending"
+    },
+    {
+      "number": "8",
+      "name": "Custom Cursor, Cross-section Motion & Hardening",
+      "status": "pending"
+    }
+  ],
   "next": {
-    "command": "/gsd:discuss-phase 1",
-    "label": "Discuss Phase 1 — Foundations & Design System",
-    "reason": "Roadmap complete — 8 phases, 59/59 requirements mapped"
+    "command": "/gsd:progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 02 of 8 · planning"
   },
-  "updated_at": "2026-10-15T18:05:00.000Z"
+  "updated_at": "2026-10-16T14:37:56.017Z"
 }
