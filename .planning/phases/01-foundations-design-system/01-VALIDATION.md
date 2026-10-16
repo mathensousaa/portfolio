@@ -55,6 +55,9 @@ created: "2026-10-15"
 | 01-04-T1 | 01-04 | 3 | FOUND-04 | — | `pointer-events-none` on the fixed full-viewport overlay keeps every click/selection reachable beneath it | static (build + grep) | `npm run build`; `grep -c "<GrainOverlay" "src/app/[locale]/layout.tsx"` == 1; `baseFrequency="0.6"` → 0 hits; `grep -c "noiseFilter" src/components/ui/` == 0 | ✅ | ✅ green |
 | 01-04-T2 | 01-04 | 3 | FOUND-05 | — | N/A | static (grep) | `grep -c "enableSystem={false}"` == 1; `defaultTheme="dark"` == 1; `className="dark"` == 1; `setTheme\|ThemeToggle\|theme-toggle` → 0 hits | ✅ | ✅ green |
 | 01-04-T3 | 01-04 | 3 | FOUND-01, FOUND-02, FOUND-03, FOUND-04, FOUND-05, QUALITY-01, QUALITY-03 | — | N/A | static (phase gate) | `npm run build && npx tsc --noEmit && npx next lint`; role-contract-ok (13 `TYPE_ROLES` == 13 safelist names); `components.json` resolves; `grep -rn ": any" src/` → 0 | ✅ | ✅ green |
+| 01-05-T1 | 01-05 | 4 | FOUND-04, QUALITY-03 | — | chrome stays above the grain: header at locked `z-70`, grain overlay at `z-60`, nothing between the shell range (1–7) and 60 | static (source + built CSS) | `grep -c "z-70" src/components/sections/header.tsx` == 1; built CSS `z-index:70` == 1 AND `z-index:60` == 1 (verified 2026-10-16) | ✅ | ✅ green |
+| 01-05-T2 | 01-05 | 4 | FOUND-01, QUALITY-03 | — | green-shell placeholders resolve on the green surface's own text token (5.03:1), never the prohibited dark-only muted token (2.03:1) | static (grep) | `skills`/`contato` headings in `src/app/[locale]/page.tsx` carry `text-mono-tiny text-tertiary-foreground` == 2; 5 placeholder strings byte-identical; `text-muted-foreground` on green shells → 0 | ✅ | ✅ green |
+| 01-05-T3 | 01-05 | 4 | FOUND-03, QUALITY-03 | — | N/A | static (grep) | `NavBarLink` imports `Link` from `@/i18n/navigation` == 1; raw `next/link` imports in `src/` == 1 (`hero.tsx`, external URLs only); `01-05-RECONCILIATION.md` exists | ✅ | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -142,3 +145,13 @@ Requirement → assertion map (from RESEARCH.md § Validation Architecture):
 - Residue: the 4 Manual-Only behaviors above have no automated verdict by construction (no test
   framework in the repo — installing one is explicitly out of scope). They are closed by
   `/gsd-verify-work 1`.
+- 2026-10-16 — Gap-closure plan **01-05** (3 tasks) mapped. | Gaps found: 3 | Resolved: 3 |
+  Escalated: 0 |. Each task's static assertion was re-run green on the committed tree
+  (`z-70`/`z-index:70`/`z-index:60` source+built-CSS pair; `text-tertiary-foreground` green-shell
+  pair with byte-identical placeholders; `@/i18n/navigation` locale-aware `Link` with exactly one
+  raw `next/link` left for external URLs) before the rows were recorded — same convention as the
+  2026-10-15 pass, so the nyquist auditor was again not spawned (no automatable gap needs test
+  generation in a framework-less repo). `nyquist_compliant` remains `false`: the same 4
+  Manual-Only behaviors stand, and 01-05's must-have truth #5 deliberately records the
+  `[ experiencia ]` bound reconciliation as an artifact rather than asserting rendered
+  single-line behavior at Phase 1 scale.
