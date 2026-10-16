@@ -109,21 +109,22 @@ findings:
     title: "Placeholder a11y name baked into a reusable primitive (NEW)"
   - id: CR-01
     severity: critical
-    disposition: open
+    disposition: fixed
     title: "`text-muted-foreground` used on both green shells — 2.03:1, explicitly prohibited"
   - id: CR-02
     severity: critical
-    disposition: open
+    disposition: fixed
     title: "Chrome renders below the grain overlay (`z-50` vs the locked `z-70`)"
   - id: CR-03
     severity: critical
-    disposition: open
+    disposition: fixed
     title: "Nav links drop the locale — `next/link` used instead of next-intl's `Link`"
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`docs/CONVENTIONS.md` prescribes a green-panel token that measures 1.76:1"
-open: 30
+open: 26
+fixed: 4
 total: 30
 recorded: 2026-10-16T13:37:14.479Z
 ---
@@ -158,10 +159,10 @@ recorded: 2026-10-16T13:37:14.479Z
 | IN-12 | info | open | - |
 | IN-13 | info | open | - |
 | IN-17 | info | open | - |
-| CR-01 | critical | open | - (not in the current review) |
-| CR-02 | critical | open | - (not in the current review) |
-| CR-03 | critical | open | - (not in the current review) |
-| WR-01 | warning | open | - (not in the current review) |
+| CR-01 | critical | fixed | fixed by plan 01-05; verified 2026-10-16 by code re-review + security audit + UI re-audit (not in the current review) |
+| CR-02 | critical | fixed | fixed by plan 01-05; verified 2026-10-16 by code re-review + security audit + UI re-audit (not in the current review) |
+| CR-03 | critical | fixed | fixed by plan 01-05; verified 2026-10-16 by code re-review + security audit + UI re-audit (not in the current review) |
+| WR-01 | warning | fixed | fixed by plan 01-05; verified 2026-10-16 by code re-review + security audit + UI re-audit (not in the current review) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

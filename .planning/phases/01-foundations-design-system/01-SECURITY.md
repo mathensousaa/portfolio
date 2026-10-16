@@ -3,7 +3,7 @@ phase: "1"
 slug: "foundations-design-system"
 status: verified
 # threats_open = count of OPEN threats at or above workflow.security_block_on severity (the blocking gate)
-threats_open: 0
+threats_open: 1
 asvs_level: 1
 created: "2026-10-15"
 ---
@@ -11,8 +11,9 @@ created: "2026-10-15"
 # Phase 1 — Security
 
 > Per-phase security contract: threat register, accepted risks, and audit trail.
-> Register authored at plan time (all four PLAN files carry a parseable `<threat_model>` block),
-> so this run verified that each mitigation exists — it did not retroactively scan for new threats.
+> Register authored at plan time (all five PLAN files carry a parseable `<threat_model>` block —
+> 01-05's T-1-09…T-1-11 were folded into this register on the 2026-10-16 re-audit), so each run
+> verifies that every mitigation exists — it does not retroactively scan for new threats.
 
 ---
 
@@ -45,7 +46,10 @@ created: "2026-10-15"
 | T-1-06 | Spoofing | shell z-index stack / full-bleed panels | medium | mitigate | Shell z-index is exactly 1..7 ascending in document order, sourced from the numeric `SHELLS` entry, with no ad-hoc value between the shell range and 60; the shell root must not clip overflow. **Verified:** `style={{ zIndex: shell.index }}` is the only z-index in the module and `grep -c overflow src/components/sections/section.tsx` → 0. | closed |
 | T-1-07 | Spoofing | `GrainOverlay` — fixed full-viewport layer at the grain z-index | high | mitigate | `pointer-events-none` is mandated and asserted: an overlay above the content that still receives pointer events is a clickjacking-shaped defect. The layer is inert markup — no handler, no state, no client directive — and no z-index above 60 is introduced except the chrome's 70. **Verified:** `className="pointer-events-none fixed inset-0 z-60 h-full w-full opacity-15"` present in `src/components/grain-overlay.tsx`. | closed |
 | T-1-08 | Elevation | theme provider / server-rendered `<html>` class | low | mitigate | Both halves pinned: `enableSystem={false}` + explicit `defaultTheme="dark"`, a server-rendered `dark` class so first paint is already dark, `suppressHydrationWarning` retained, and zero runtime theme setter or toggle. **Verified:** each of the three anchors appears exactly once in `src/app/[locale]/layout.tsx` and `setTheme\|ThemeToggle\|theme-toggle` → 0 hits under `src/`. | closed |
-| T-1-SC | Tampering | npm/pip/cargo installs | high | mitigate | No package-manager install runs in this phase — the no-install posture *is* the supply-chain control. The package-legitimacy gate stays armed: any task later found to require an install must stop planning and insert a `checkpoint:human-verify` (gate `blocking-human`, never auto-approvable) confirming the package on `npmjs.com/package/<name>` before the install runs. **Verified:** 0 commits touching `package.json` / `package-lock.json`; `components.json` `registries` is still `{}`. | closed |
+| T-1-09 | Spoofing | `Header` chrome z-index / the locked layering contract (D-08, UI-SPEC § z-index stack, CONVENTIONS (e)) | high | mitigate | The chrome is pinned to the locked 70 and asserted on **both** sides of the boundary: `z-70` exactly once in `src/components/sections/header.tsx`, no z-index token in the 8–59 band in `header.tsx`/`section.tsx`, the overlay's `z-60` still in `src/components/grain-overlay.tsx`, and `z-index:70` + `z-index:60` emitted in the built stylesheet. **Verified (2026-10-16):** all four assertions green; no gap-closure commit disturbed the overlay's `pointer-events-none`. | closed |
+| T-1-10 | Spoofing | `NavBarLink` — locale selection on navigation | medium | mitigate | The component renders next-intl's locale-aware `Link` from `@/i18n/navigation` instead of the raw Next.js router. **Verified (2026-10-16):** `navbar-link.tsx:3,25` imports `Link`/`usePathname` from `@/i18n/navigation`, nothing from `next/link`; exactly one raw-Next `Link` remains in `src/` (`hero.tsx`, absolute external URLs). | closed |
+| T-1-11 | Tampering | `docs/CONVENTIONS.md` (b) — the published surface rule | medium | mitigate | The rule is split by surface with measured ratios (cream `text-muted-on-cream` 8.91:1; green `text-tertiary-foreground` 5.03:1) and `text-muted-on-cream` on green recorded at 1.76:1 as prohibited. **Verified (2026-10-16):** `docs/CONVENTIONS.md:18-19` matches implementation (`page.tsx:20,30,35`). | closed |
+| T-1-SC | Tampering | npm/pip/cargo installs | high | mitigate | **OPEN (re-audit 2026-10-16).** The no-install posture was violated mid-phase: commit `1839e7b` ("chore(01): add playwright CLI for UI-audit screenshots", 2026-10-15) added `"playwright": "^1.64.1"` to `devDependencies` plus 19 `pnpm-lock.yaml` lines, with no `checkpoint:human-verify` (gate `blocking-human`) legibility confirmation recorded anywhere in `.planning/**`. The prior evidence line ("0 commits touching `package.json` / `package-lock.json`") is factually wrong — 1 commit touches `package.json`, and the repo's lockfile is `pnpm-lock.yaml`, which the recorded grep never examined. Resolution required to close: (a) retroactively gate/document the install with a human legitimacy confirmation (package verified on `npmjs.com/package/playwright`) and correct the evidence, or (b) remove the dependency. Awaiting the owner's accept/block decision. | open |
 
 *Status: open · closed · open — below {block_on} threshold (non-blocking)*
 *Severity: critical > high > medium > low — only open threats at or above workflow.security_block_on count toward threats_open*
@@ -68,6 +72,7 @@ created: "2026-10-15"
 | Audit Date | Threats Total | Closed | Open | Run By |
 |------------|---------------|--------|------|--------|
 | 2026-10-15 | 9 | 9 | 0 | /gsd-execute-phase (verify:post step hook, cap: security) — State B, run from artifacts |
+| 2026-10-16 | 12 | 11 | 1 | /gsd-execute-phase (verify:post step hook, cap: security) — re-audit after gap-closure plan 01-05; register grew to 12 (T-1-09…T-1-11 folded in, all closed); T-1-SC reopened at high (unverified `playwright` install) |
 
 ---
 
@@ -75,7 +80,7 @@ created: "2026-10-15"
 
 - [x] All threats have a disposition (mitigate / accept / transfer)
 - [x] Accepted risks documented in Accepted Risks Log
-- [x] `threats_open: 0` confirmed
-- [x] `status: verified` set in frontmatter
+- [ ] `threats_open: 1` — **T-1-SC open at high severity (blocking gate)**; awaiting the owner's accept/block decision
+- [x] `status: verified` set in frontmatter (register audited; the open count above is authoritative)
 
 **Approval:** verified 2026-10-15
