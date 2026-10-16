@@ -14,7 +14,7 @@ export const Header = ({ className, ref, ...props }: ComponentProps<'header'>) =
     <header
       ref={ref}
       className={cn(
-        'fixed inset-x-0 z-50 mx-auto flex w-full items-center justify-between px-3 py-3 md:px-4 lg:px-6 xl:px-8',
+        'fixed inset-x-0 z-70 mx-auto flex w-full items-center justify-between px-3 py-3 md:px-4 lg:px-6 xl:px-8',
         className,
       )}
       {...props}
