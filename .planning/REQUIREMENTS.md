@@ -9,11 +9,11 @@
 
 ### Foundations
 
-- [x] **FOUND-01**: Every design token in the spec maps to a declared CSS variable — the spec's 8 base colours to the existing palette, and the 4 mockup-only values (nav pill surface, nav idle text, deep green, muted-on-cream) to named variables holding the spec's exact literals. No new *palette* colours are invented (amended in Phase 1, D-10..D-13)
-- [x] **FOUND-02**: Full type scale implemented as reusable classes (display sizes, eyebrows, serif lead, body, mono)
-- [x] **FOUND-03**: Page architecture is 7 stacked sections with −56px overlap, 56px top radius, and per-section z-index
-- [x] **FOUND-04**: Grain overlay mounted once at the app root (feTurbulence, opacity 0.15, z-60, `pointer-events: none`)
-- [x] **FOUND-05**: Dark-only at runtime — theme provider forced to dark, no theme toggle in the UI
+- [ ] **FOUND-01**: Every design token in the spec maps to a declared CSS variable — the spec's 8 base colours to the existing palette, and the 4 mockup-only values (nav pill surface, nav idle text, deep green, muted-on-cream) to named variables holding the spec's exact literals. No new *palette* colours are invented (amended in Phase 1, D-10..D-13)
+- [ ] **FOUND-02**: Full type scale implemented as reusable classes (display sizes, eyebrows, serif lead, body, mono)
+- [ ] **FOUND-03**: Page architecture is 7 stacked sections with −56px overlap, 56px top radius, and per-section z-index
+- [ ] **FOUND-04**: Grain overlay mounted once at the app root (feTurbulence, opacity 0.15, z-60, `pointer-events: none`)
+- [ ] **FOUND-05**: Dark-only at runtime — theme provider forced to dark, no theme toggle in the UI
 
 ### Data layer
 
@@ -97,9 +97,9 @@
 
 ### Engineering standards
 
-- [x] **QUALITY-01**: New primitives follow the shadcn convention (`src/components/ui/`, cva + `cn` + `asChild` + `data-slot`) and `components.json` stays valid for the CLI
+- [ ] **QUALITY-01**: New primitives follow the shadcn convention (`src/components/ui/`, cva + `cn` + `asChild` + `data-slot`) and `components.json` stays valid for the CLI
 - [ ] **QUALITY-02**: Single responsibility — one component per file; section components compose and never fetch
-- [x] **QUALITY-03**: Strict TypeScript, no `any`, no magic numbers; `next lint` and `tsc --noEmit` are green on every commit
+- [ ] **QUALITY-03**: Strict TypeScript, no `any`, no magic numbers; `next lint` and `tsc --noEmit` are green on every commit
 - [ ] **QUALITY-04**: Accessibility — semantic headings per section, decorative layers `aria-hidden`, 44px targets, keyboard-reachable nav and cards, visible focus
 - [ ] **QUALITY-05**: Responsive — no horizontal overflow at 320px and headings never collide with the timeline rail
 - [ ] **QUALITY-06**: Performance — LCP < 2.0s, CLS < 0.05, INP < 200ms; physics holds ≥45fps under 4× CPU throttle
@@ -145,11 +145,11 @@ Deferred to a future release. Tracked but not in the current roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOUND-01 | Phase 1 | Complete |
-| FOUND-02 | Phase 1 | Complete |
-| FOUND-03 | Phase 1 | Complete |
-| FOUND-04 | Phase 1 | Complete |
-| FOUND-05 | Phase 1 | Complete |
+| FOUND-01 | Phase 1 | Gaps Found |
+| FOUND-02 | Phase 1 | Gaps Found |
+| FOUND-03 | Phase 1 | Gaps Found |
+| FOUND-04 | Phase 1 | Gaps Found |
+| FOUND-05 | Phase 1 | Gaps Found |
 | DATA-01 | Phase 2 | Pending |
 | DATA-02 | Phase 2 | Pending |
 | DATA-03 | Phase 2 | Pending |
@@ -197,9 +197,9 @@ Deferred to a future release. Tracked but not in the current roadmap.
 | I18N-01 | Phase 7 | Pending |
 | I18N-02 | Phase 7 | Pending |
 | I18N-03 | Phase 7 | Pending |
-| QUALITY-01 | Phase 1 | Complete |
+| QUALITY-01 | Phase 1 | Gaps Found |
 | QUALITY-02 | Phase 2 | Pending |
-| QUALITY-03 | Phase 1 | Complete |
+| QUALITY-03 | Phase 1 | Gaps Found |
 | QUALITY-04 | Phase 8 | Pending |
 | QUALITY-05 | Phase 8 | Pending |
 | QUALITY-06 | Phase 8 | Pending |
