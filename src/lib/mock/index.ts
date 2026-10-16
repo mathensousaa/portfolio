@@ -1,0 +1,23 @@
+import type { Profile, ResumeResponse } from '@/types/entities'
+
+// The CV-backed mock dataset (D-09): real CV values only — nothing from the spec's unresolved
+// sentinels reaches this module. Task 2 widens the returned aggregate to the backend's nine keys;
+// the tracer path only needs `profile`.
+const PROFILE: Profile = {
+  id: 1,
+  name: 'Matheus de Sousa',
+  title: 'AI Full-Stack Engineer',
+  subtitle: 'SaaS, Backend, LLMs, Scalable Systems',
+  location: 'São Paulo, Brazil',
+  email: 'mhenrique.sousa43@gmail.com',
+  phone: '+55 (12) 98144-3446',
+  avatarUrl: null,
+  summary:
+    'AI engineer with 4+ years building production LLM solutions, data pipelines, and scalable web platforms. Shipped AI-powered systems that replaced manual workflows and saved 70+ hours/month for enterprise clients. Strong Python and TypeScript foundation with hands-on experience in RAG pipelines, semantic search, AI agents, and cloud infrastructure. Passionate about using technology for climate action and open-source impact.',
+  metadata: {},
+  updatedAt: '2026-10-16T00:00:00.000Z',
+}
+
+export function getMockResume(): ResumeResponse {
+  return { profile: PROFILE }
+}
