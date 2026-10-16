@@ -4,16 +4,16 @@ milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
 current_phase: 02
 current_phase_name: Typed Data Layer & API Contract
-status: planning
+status: executing
 stopped_at: Phase 2 re-plan queued (server-first data layer)
-last_updated: "2026-10-16T17:46:04.762Z"
+last_updated: "2026-10-16T19:06:47.147Z"
 last_activity: 2026-10-16
 last_activity_desc: Phase 2 re-plan queued (server-first data layer)
-state_head: 6d24c6afc23d0c538fe0a6ee462ad98fdced93fc
+state_head: 91b28e61ea6eecaea3f19706d277bb74041e3189
 progress:
   total_phases: 8
   completed_phases: 1
-  total_plans: 5
+  total_plans: 11
   completed_plans: 5
 ---
 
@@ -21,18 +21,25 @@ progress:
 
 ## Current Position
 
-Phase: 02 (Typed Data Layer & API Contract) — PLANNING (re-plan)
-Plan: 0 of 5 — the five react-query plans were invalidated on 2026-10-16 and are
-archived under `superseded-2026-10-16-react-query/`
-Status: planning
-Last activity: 2026-10-16 — Phase 2 re-plan queued (server-first data layer)
+Phase: 02 (Typed Data Layer & API Contract) — READY TO EXECUTE
+Plan: 0 of 6 (planned 2026-10-16, server-first; the five superseded react-query plans
+are archived under `superseded-2026-10-16-react-query/` and are not counted)
+Status: Ready to execute
+Last activity: 2026-10-16 — Phase 2 planned (6 plans, 4 waves)
 
 ## Next Action
 
-Run `/gsd-plan-phase 2 --research` to regenerate Phase 2 research and plans against
-the server-first data layer (Next.js RSC fetch + pass-down props; TanStack Query
-dropped). `02-RESEARCH.md` moved into `superseded-2026-10-16-react-query/` with the
-old plans, so research must be re-run. Then `/gsd-execute-phase 2`.
+Run `/gsd-execute-phase 2` to execute all 6 plans in 4 waves (1 / 2,2 / 3,3 / 4).
+
+Carried into execution: the plan-checker's iteration-2 pass was interrupted by the user,
+so the plans carry an accepted override on the verification gate rather than a clean pass.
+Iteration 1 found 2 blockers + 4 warnings; all 6 were revised (including a third instance
+of the same `grep -c` bug class the checker had missed) and the phase grew from 5 to 6
+plans. The deterministic probes pass 15/15 on the revised set.
+
+Still outstanding from Phase 1: the end-of-phase human check via
+`/gsd-verify-work 01` (chrome crispness on `/en`, locale-preserving nav click on
+`/pt-BR`).
 
 Still outstanding from Phase 1: the end-of-phase human check via
 `/gsd-verify-work 01` (chrome crispness on `/en`, locale-preserving nav click on
