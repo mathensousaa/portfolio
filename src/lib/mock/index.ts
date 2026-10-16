@@ -1,28 +1,22 @@
-import type { Profile, ResumeResponse } from '@/types/entities'
+import { profile } from '@/lib/mock/profile'
+import { socialLinks } from '@/lib/mock/social-links'
+import type { ResumeResponse } from '@/types/entities'
 
-// The CV-backed mock dataset (D-09): real CV values only — nothing from the spec's unresolved
-// sentinels reaches this module. The eight resource arrays are the honest intermediate state:
-// each later plan supplies the resource it owns without changing this function's shape.
-const PROFILE: Profile = {
-  id: 1,
-  name: 'Matheus de Sousa',
-  title: 'AI Full-Stack Engineer',
-  subtitle: 'SaaS, Backend, LLMs, Scalable Systems',
-  location: 'São Paulo, Brazil',
-  email: 'mhenrique.sousa43@gmail.com',
-  phone: '+55 (12) 98144-3446',
-  avatarUrl: null,
-  summary:
-    'AI engineer with 4+ years building production LLM solutions, data pipelines, and scalable web platforms. Shipped AI-powered systems that replaced manual workflows and saved 70+ hours/month for enterprise clients. Strong Python and TypeScript foundation with hands-on experience in RAG pipelines, semantic search, AI agents, and cloud infrastructure. Passionate about using technology for climate action and open-source impact.',
-  metadata: {},
-  updatedAt: '2026-10-16T00:00:00.000Z',
-}
-
-/** The aggregate the mock branch resolves, in the backend's own key order (D-16). */
+/**
+ * The aggregate the mock branch resolves, in the backend's own key order (D-16).
+ *
+ * Each resource is owned by its own module and wired in here as that module ships. The four
+ * still-empty arrays are the honest intermediate state rather than a placeholder value: every one
+ * of them is landed by a plan in this phase — `experiences` and `projects` by plan 02-02, the rest
+ * by plan 02-04 — and each arrives as a widening of this function's shape, never a rewrite.
+ *
+ * The mock is pure data: no environment read, no fetch, and no tile presentation field — those
+ * belong to the UI-only layer (D-13).
+ */
 export function getMockResume(): ResumeResponse {
   return {
-    profile: PROFILE,
-    socialLinks: [],
+    profile,
+    socialLinks,
     skills: [],
     experiences: [],
     projects: [],
