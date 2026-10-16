@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 02
 current_phase_name: typed-data-layer-api-contract
 status: executing
-stopped_at: Completed 02-04-PLAN.md
-last_updated: "2026-10-16T20:09:31.813Z"
+stopped_at: Completed 02-06-PLAN.md
+last_updated: "2026-10-16T20:22:05.180Z"
 last_activity: 2026-10-16
 last_activity_desc: Phase 2 re-plan queued (server-first data layer)
-state_head: 01f2e3e9fceabe2831acef5298c667611f21bbd6
+state_head: aed03e54c629cfccc7d51fcd0d30c3ab4dfc8f94
 progress:
   total_phases: 8
   completed_phases: 1
   total_plans: 11
-  completed_plans: 9
+  completed_plans: 10
 ---
 
 # Project State
@@ -22,7 +22,7 @@ progress:
 ## Current Position
 
 Phase: 02 (typed-data-layer-api-contract) — EXECUTING
-Plan: 5 of 6
+Plan: 6 of 6
 are archived under `superseded-2026-10-16-react-query/` and are not counted)
 Status: Ready to execute
 Last activity: 2026-10-16 — Phase 02 execution started
@@ -47,8 +47,8 @@ Still outstanding from Phase 1: the end-of-phase human check via
 
 ## Session
 
-**Last session:** 2026-10-16T20:09:31.760Z
-**Stopped at:** Completed 02-04-PLAN.md
+**Last session:** 2026-10-16T20:21:36.159Z
+**Stopped at:** Completed 02-06-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -64,6 +64,7 @@ Still outstanding from Phase 1: the end-of-phase human check via
 | Phase 02 P02 | 7 min | 3 tasks | 7 files |
 | Phase 02 P03 | 6 min | 2 tasks | 4 files |
 | Phase 02 P04 | 10 min | 3 tasks | 8 files |
+| Phase 02 P06 | 6 min | 2 tasks | 6 files |
 
 ## Decisions
 
@@ -109,3 +110,6 @@ Still outstanding from Phase 1: the end-of-phase human check via
 - [Phase 02]: Plan 02-04 dropped the planned isVisible:true from the SkillCategory literals: the backend's skill_categories table has no is_visible column, so the contract has no such member and satisfies SkillCategory[] rejects it as an excess property. The acceptance criterion is unsatisfiable as written and is recorded as a deviation rather than met by widening the contract, which D-03 and the plan's own src/types/ boundary forbid.
 - [Phase 02]: Plan 02-04 shipped githubMetrics empty with the reason recorded above it: neither the CV nor the approved spec states a metric and the backend's github_metrics table is a fetch-time cache, so any number would present a fabricated figure to a visitor as fact. The resource is typed and wired so ResumeResponse is complete and GHMT-01 can populate it without a contract change.
 - [Phase 02]: Plan 02-04 reworded one pre-existing comment in src/lib/mock/projects.ts (a presentation value -> a layout value) because the plan's negative gate greps for the bare English word under src/lib/mock/ and the occurrence predates the plan; the gate's stated intent (no layout field, no src/lib/presentation import) was already satisfied and is verified separately.
+- [Phase 02]: Plan 02-06 shipped the locale segment error boundary with zero import statements, not even a type-only import of DataLayerError: the boundary probe renders it in a CommonJS process running without the react-server condition, where every import must resolve and the server-only marker is deliberately unavailable.
+- [Phase 02]: Plan 02-06 derives the typed-error probe expected URL from API_URL via @/config/environment rather than the fetch module RESUME_URL, because the plan requires the probe to call the accessor layer and never the client module, while still asserting the URL the runner actually configured.
+- [Phase 02]: Plan 02-06 corrected the verify expression in its own plan: a grep against ^.env.example cannot match the required !.env.example negation (measured NOMATCH on the negation, MATCH on the bare line), so the assertion ran against ^!.env.example while the shipped artefact stayed the correct single-line negation.

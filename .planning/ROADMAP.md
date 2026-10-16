@@ -93,7 +93,7 @@ Plans:
   5. No component file imports the fetch layer: replacing the API client implementation changes zero component or section files (Dependency Inversion).
   6. The mock payload the client returns contains API fields only — tile positions, rotations and fills are added by the UI layer, so the same response could feed a different layout.
 
-**Plans:** 4/6 plans executed
+**Plans:** 5/6 plans executed
 
 Plans:
 
@@ -109,7 +109,7 @@ Plans:
 **Wave 3** *(blocked on Wave 2 completion)*
 
 - [x] 02-04-PLAN.md — The spec's six skill categories with all 27 tiles nested, the four remaining CV resources, and the executed comparator that proves the dataset against both sources
-- [ ] 02-06-PLAN.md — Criterion 2's failure path: the locale-segment error boundary, the typed-error and rendered-boundary probes, the contract barrel, and the tracked `.env.example`
+- [x] 02-06-PLAN.md — Criterion 2's failure path: the locale-segment error boundary, the typed-error and rendered-boundary probes, the contract barrel, and the tracked `.env.example`
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -268,7 +268,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundations & Design System | 5/5 | Complete    | 2026-10-16 |
-| 2. Typed Data Layer & API Contract | 4/6 | In Progress|  |
+| 2. Typed Data Layer & API Contract | 5/6 | In Progress|  |
 | 3. Motion Scaffold & Reveal Primitives | 0/? | Not started | - |
 | 4. Hero v2 & Sobre | 0/? | Not started | - |
 | 5. Skills Physics Section | 0/? | Not started | - |
