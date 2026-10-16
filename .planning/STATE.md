@@ -1,20 +1,20 @@
 ---
-gsd_state_version: 1.0
+gsd_state_version: "1.0"
 milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
 current_phase: 02
 current_phase_name: typed-data-layer-api-contract
 status: executing
-stopped_at: Completed 02-03-PLAN.md
-last_updated: "2026-10-16T19:53:50.499Z"
+stopped_at: Completed 02-04-PLAN.md
+last_updated: "2026-10-16T20:09:31.813Z"
 last_activity: 2026-10-16
 last_activity_desc: Phase 2 re-plan queued (server-first data layer)
+state_head: 01f2e3e9fceabe2831acef5298c667611f21bbd6
 progress:
-  total_phases: 2
+  total_phases: 8
   completed_phases: 1
   total_plans: 11
-  completed_plans: 8
-state_head: 91b28e61ea6eecaea3f19706d277bb74041e3189
+  completed_plans: 9
 ---
 
 # Project State
@@ -22,7 +22,7 @@ state_head: 91b28e61ea6eecaea3f19706d277bb74041e3189
 ## Current Position
 
 Phase: 02 (typed-data-layer-api-contract) — EXECUTING
-Plan: 4 of 6
+Plan: 5 of 6
 are archived under `superseded-2026-10-16-react-query/` and are not counted)
 Status: Ready to execute
 Last activity: 2026-10-16 — Phase 02 execution started
@@ -47,8 +47,8 @@ Still outstanding from Phase 1: the end-of-phase human check via
 
 ## Session
 
-**Last session:** 2026-10-16T19:53:50.481Z
-**Stopped at:** Completed 02-03-PLAN.md
+**Last session:** 2026-10-16T20:09:31.760Z
+**Stopped at:** Completed 02-04-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -63,6 +63,7 @@ Still outstanding from Phase 1: the end-of-phase human check via
 | Phase 02 P01 | 5 min | 2 tasks | 9 files |
 | Phase 02 P02 | 7 min | 3 tasks | 7 files |
 | Phase 02 P03 | 6 min | 2 tasks | 4 files |
+| Phase 02 P04 | 10 min | 3 tasks | 8 files |
 
 ## Decisions
 
@@ -104,3 +105,7 @@ Still outstanding from Phase 1: the end-of-phase human check via
 - [Phase 02]: Plan 02-03 implemented D-13's join key as `skill.icon ?? skill.name`, not the literal `slug`: the contract's field is `icon`, and the spec's `slug` is null for the five concept tiles (AWS, RAG, Agents, CI/CD, LLMs), so TILE_PRESENTATION keys by the spec's slug where one exists and by its label where it does not. D-13's intent (one pure helper, no component merge, layout out of the API type) is preserved rather than its spelling, and the deviation is recorded in the module header and the plan's must_haves.assumptions.
 - [Phase 02]: Plan 02-03 shipped resolveLocalized with no runtime locale fallback: Localized<T> is Record<Locale, T>, so both keys are present at compile time and a fallback would only ever hide a missing translation and serve a visitor the wrong language. The server path reads the request locale from next-intl and passes it in, and no useLocale-backed variant was created because this phase has no client leaf that resolves content in the browser (D-07).
 - [Phase 02]: Plan 02-03 proved success criterion 6 structurally rather than by a rendered read: every fill/x/y/rotation lives in src/lib/presentation/tiles.ts and the negative grep across src/lib/mock/ and src/types/ returns zero, so the same Skill[] payload can feed a different layout by swapping one table. The rendered half is carried as a backstop truth and is assembled in plan 02-05.
+- [Phase 02]: Plan 02-04 shipped numeric SkillCategory ids (spec index + 1, 1-6) with the spec's string slug recorded per entry in a comment: the contract's SkillCategory.id and Skill.categoryId are numeric (the backend column is an int PK) while the spec identifies a category by a string slug, so the plan's 'the spec's id verbatim' could not compile; the probe correlates the shipped order to the spec by index, name and bilingual label instead.
+- [Phase 02]: Plan 02-04 dropped the planned isVisible:true from the SkillCategory literals: the backend's skill_categories table has no is_visible column, so the contract has no such member and satisfies SkillCategory[] rejects it as an excess property. The acceptance criterion is unsatisfiable as written and is recorded as a deviation rather than met by widening the contract, which D-03 and the plan's own src/types/ boundary forbid.
+- [Phase 02]: Plan 02-04 shipped githubMetrics empty with the reason recorded above it: neither the CV nor the approved spec states a metric and the backend's github_metrics table is a fetch-time cache, so any number would present a fabricated figure to a visitor as fact. The resource is typed and wired so ResumeResponse is complete and GHMT-01 can populate it without a contract change.
+- [Phase 02]: Plan 02-04 reworded one pre-existing comment in src/lib/mock/projects.ts (a presentation value -> a layout value) because the plan's negative gate greps for the bare English word under src/lib/mock/ and the occurrence predates the plan; the gate's stated intent (no layout field, no src/lib/presentation import) was already satisfied and is verified separately.

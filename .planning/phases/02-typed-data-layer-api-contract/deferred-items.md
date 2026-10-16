@@ -129,3 +129,51 @@ it.
 - **Impact on the shipped probe:** none — the resolver's anti-fallback property is still proven,
   just against a fixture where the property is meaningful.
 - **Status:** open (a trap for a future assertion, not a defect in shipped code)
+
+---
+
+## 6. The plan's `presentation` negative grep was already tripped by pre-existing prose
+
+- **Found during:** plan 02-04, task 1 (the mock-directory negative gates)
+- **Owner:** any later plan or phase writing a "no layout field" assertion (02-05's scratch route,
+  Phase 5's skills pile)
+- **What the plan asserts:** `test "$(grep -rn 'presentation' src/lib/mock/ | wc -l)" -eq 0` —
+  intended as "no mock module imports `src/lib/presentation/` and no layout field lives in the
+  dataset".
+- **What is actually true:** the word alone is prose, and it appeared **twice** on the tree as
+  plan 02-04 received it (verified against `HEAD` before any 02-04 edit):
+  `src/lib/mock/index.ts` ("no tile presentation field") and `src/lib/mock/projects.ts`
+  ("a presentation value"). The gate therefore could not pass without editing a file the plan had
+  declared unchanged by design. 02-04 reworded the `projects.ts` comment ("a layout value") and
+  removed the `index.ts` occurrence as a side effect of rewriting that module; both are
+  comment-only changes with no behavioural effect.
+- **Suggested form for a future assertion:** grep for the module path
+  (`grep -rn 'lib/presentation' src/lib/mock/`) or for the four field names, never for the bare
+  English word — the same false-positive class as deferred item 4 (a word that also occurs in
+  legitimate prose).
+- **Status:** open (a documentation trap, not a defect in shipped code)
+
+---
+
+## 7. The plan's category `id` / `isVisible` instructions cannot both hold with the contract
+
+- **Found during:** plan 02-04, task 1 (`src/lib/mock/skills.ts`)
+- **Owner:** plan 02-06 (the plan-checker's iteration-2 pass over this phase was interrupted, per
+  `STATE.md`) and any later phase mirroring these instructions
+- **What the plan asserts:** for each of the six `SkillCategory` literals, "`id` is the spec's id
+  verbatim" (`ai`, `languages`, …) and the acceptance criteria add "`isVisible` true".
+- **What is actually true:** `SkillCategory.id` and `Skill.categoryId` are `number`
+  (`src/types/entities.ts`; the backend's `skill_categories.id` is an `int PK`), and the spec
+  identifies a category by a **string** slug — so `id: 'ai'` cannot compile. Separately,
+  `SkillCategory` has no `isVisible` member at all: the backend's `skill_categories` table carries
+  no `is_visible` column, so a `satisfies SkillCategory[]` literal that adds one is rejected as an
+  excess property (verified with `tsc` before the module was written).
+- **Not acted on here:** widening the contract was the alternative, and 02-04 is forbidden from
+  touching `src/types/` ("unchanged by design" — the contract is complete after 02-01). Adding
+  `isVisible` to `SkillCategory` would also make the frontend contract diverge from the backend,
+  which D-03 forbids. The numeric id (spec index + 1) and the omitted `isVisible` are recorded as
+  deviations in `02-04-SUMMARY.md`, and the spec's slug is recorded per-entry in a comment.
+- **Suggested fix if the semantics are ever needed:** either add an explicit `slug` column to
+  `skill_categories` on the backend and mirror it (then the spec id can be carried as data), or
+  accept the numeric projection and state it in the plan.
+- **Status:** open (a plan/contract mismatch, resolved in favour of the contract)
