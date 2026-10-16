@@ -1,0 +1,152 @@
+/**
+ * The committed probe runner (WR-03).
+ *
+ * Phase 2's durable evidence lives in `scripts/probe/phase-02-*.ts`. They are compiled to CommonJS
+ * by `tsc -p tsconfig.probe.json` and executed by Node, directly against the real data layer — no
+ * browser and no Next.js server, because the temporary scratch route that used to carry that
+ * evidence was deleted (D-18).
+ *
+ * Two facts make a runner necessary rather than a convention:
+ *
+ *   1. `tsc` has no output-side `paths` support, so the compiled program still requires `@/...`
+ *      specifiers. CommonJS has no notion of that alias, so the child process installs a
+ *      `Module._resolveFilename` hook mapping `@/x` to `<out>/src/x`.
+ *   2. `--conditions=react-server` is a *startup* flag — under it the `server-only` marker loads
+ *      and every `react-dom/server` subpath throws, and without it the reverse holds — so each
+ *      probe needs its own process.
+ *
+ * Before this file existed, both mechanisms were reconstructed by hand inside every plan's
+ * `<verify>` block as an inline `node -e` string. That worked, but it meant the phase's evidence
+ * could not be re-run from a clean clone (WR-03). Run it with `npm run probe`.
+ *
+ * The probe list below encodes the phase's measured split: every probe except the rendered-boundary
+ * one runs under `--conditions=react-server`, and the failure probe supplies the switch and a dead
+ * base URL as environment. Do not merge the boundary and failure probes into one file — each
+ * process may only carry one of the two resolution modes.
+ */
+'use strict'
+
+const { spawnSync } = require('node:child_process')
+const fs = require('node:fs')
+const Module = require('node:module')
+const path = require('node:path')
+
+const ROOT = path.resolve(__dirname, '..', '..')
+const OUT_DIR = path.join(ROOT, '.next', 'gsd-probe')
+const PROBE_SRC = path.join(OUT_DIR, 'src')
+const PROBE_DIR = path.join(OUT_DIR, 'scripts', 'probe')
+const TSC = path.join(ROOT, 'node_modules', 'typescript', 'bin', 'tsc')
+
+/** Sentinel argv marker: present only in the child that actually loads one probe. */
+const CHILD_FLAG = '--run-probe'
+
+/** A port nothing listens on — the connection-refused half of criterion 2. */
+const DEAD_API_URL = 'http://127.0.0.1:9'
+
+/**
+ * `conditions` are passed to the child as `--conditions=` flags; `env` is merged over the parent
+ * environment. Order is the phase's own narrative order, not alphabetical.
+ */
+const PROBES = [
+  { file: 'phase-02-tracer.ts', label: 'tracer', conditions: ['react-server'] },
+  { file: 'phase-02-career.ts', label: 'career', conditions: ['react-server'] },
+  { file: 'phase-02-presentation.ts', label: 'presentation', conditions: ['react-server'] },
+  { file: 'phase-02-content.ts', label: 'content', conditions: ['react-server'] },
+  { file: 'phase-02-criteria.ts', label: 'criteria', conditions: ['react-server'] },
+  {
+    file: 'phase-02-failure.ts',
+    label: 'failure',
+    conditions: ['react-server'],
+    env: { NEXT_PUBLIC_USE_MOCK: 'false', NEXT_PUBLIC_API_URL: DEAD_API_URL },
+  },
+  { file: 'phase-02-boundary.ts', label: 'boundary', conditions: [] },
+]
+
+/**
+ * Resolves `@/x` to the compiled output, not to `src/`: the TypeScript sources are not loadable by
+ * Node, and the whole point of `tsconfig.probe.json` is to emit a CommonJS program under `.next`.
+ */
+function installAliasHook() {
+  const original = Module._resolveFilename
+
+  Module._resolveFilename = function (request, ...rest) {
+    const specifier =
+      typeof request === 'string' && request.startsWith('@/')
+        ? path.join(PROBE_SRC, request.slice(2))
+        : request
+
+    return original.call(this, specifier, ...rest)
+  }
+}
+
+/** Compiles the probe program. Returns true when `tsc` exited 0. */
+function compile() {
+  if (!fs.existsSync(TSC)) {
+    console.error(`✗ typescript not installed — expected ${TSC}`)
+    return false
+  }
+
+  const result = spawnSync(process.execPath, [TSC, '-p', 'tsconfig.probe.json'], {
+    cwd: ROOT,
+    stdio: 'inherit',
+  })
+
+  if (result.status !== 0) {
+    console.error('✗ probe compile failed — fix the type errors above first')
+    return false
+  }
+
+  return true
+}
+
+function main() {
+  if (!compile()) {
+    process.exit(1)
+  }
+
+  const failed = []
+
+  for (const probe of PROBES) {
+    const target = path.join(PROBE_DIR, probe.file.replace(/\.ts$/, '.js'))
+
+    if (!fs.existsSync(target)) {
+      console.error(`✗ ${probe.label}: not compiled — expected ${target}`)
+      failed.push(probe.label)
+      continue
+    }
+
+    const result = spawnSync(
+      process.execPath,
+      [...probe.conditions.map((c) => `--conditions=${c}`), __filename, CHILD_FLAG, target, probe.label],
+      { cwd: ROOT, env: { ...process.env, ...(probe.env || {}) }, stdio: 'inherit' },
+    )
+
+    if (result.status !== 0) {
+      failed.push(probe.label)
+    }
+  }
+
+  if (failed.length > 0) {
+    console.error(`✗ ${failed.length}/${PROBES.length} probe(s) failed: ${failed.join(', ')}`)
+    process.exit(1)
+  }
+
+  console.log(`✓ all ${PROBES.length} probes passed`)
+}
+
+if (process.argv[2] === CHILD_FLAG) {
+  const target = process.argv[3]
+  const label = process.argv[4] || 'probe'
+
+  installAliasHook()
+
+  Promise.resolve()
+    .then(() => require(target).run())
+    .then(() => console.log(`${label}-ok`))
+    .catch((error) => {
+      console.error(`${label.toUpperCase()}-FAIL`, error && error.message)
+      process.exitCode = 1
+    })
+} else {
+  main()
+}

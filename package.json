@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "probe": "node scripts/probe/run.cjs",
     "prepare": "husky"
   },
   "lint-staged": {
