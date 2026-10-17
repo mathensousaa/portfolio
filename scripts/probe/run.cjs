@@ -74,6 +74,7 @@ const PROBES = [
   { file: 'phase-04-data.ts', label: 'data', conditions: ['react-server'] },
   { file: 'phase-04-hero.ts', label: 'hero', conditions: ['react-server'] },
   { file: 'phase-04-entrance.ts', label: 'entrance', conditions: ['react-server'] },
+  { file: 'phase-04-about.ts', label: 'about', conditions: ['react-server'] },
 ]
 
 /**

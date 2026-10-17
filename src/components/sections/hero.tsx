@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
 import { HeroFlashlight } from '@/components/sections/hero-flashlight'
+import { HeroSeam } from '@/components/sections/hero-seam'
 import { visibleSocialLinks } from '@/lib/presentation/social-links'
 import type { Profile, SocialLink } from '@/types/entities'
 
@@ -84,6 +85,23 @@ export default function Hero({
           })}
         </div>
       )}
+      {/* The scroll cue — the entrance's 1.6s step and the seam's first fade both target it. */}
+      <p
+        data-hero-cue
+        aria-hidden="true"
+        className="pointer-events-none mt-6 text-mono-tiny text-muted-foreground"
+      >
+        {t('cue')}
+      </p>
+      <HeroSeam />
+      {/* The seam's darken child: full-strength ink, `opacity` tweened to `SEAM.darkenTo`.
+          `opacity-0` is the off state, so no-JS and reduced motion both drop the darken rather
+          than blacking the hero out; no alpha suffix is written on the colour itself. */}
+      <div
+        data-hero-darken
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-primary-foreground opacity-0"
+      />
     </section>
   )
 }
