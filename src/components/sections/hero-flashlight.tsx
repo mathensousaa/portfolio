@@ -125,7 +125,14 @@ export function HeroFlashlight({ children }: { children: ReactNode }) {
 
       const stopBreath = () => {
         if (breath) {
-          breath.kill()
+          // `kill()` removes the tween from the ticker and leaves every target exactly where the
+          // playhead stood — it does not restore the pre-tween values. The mid and core layers would
+          // therefore keep a residual `scale`/`opacity` until a *fresh* 4s stillness restarted the
+          // breath: 04-RENDERED-EVIDENCE.md's read H measured `opacity 0.9718` after a pointer move
+          // during a breath — neither the breath's 0.85 start nor its 1 rest. `revert()` restores the
+          // pre-tween values and then kills the tween, so the layers always return to their rest
+          // state (opacity 1, no residual transform) when the breath stops.
+          breath.revert()
           breath = null
         }
       }

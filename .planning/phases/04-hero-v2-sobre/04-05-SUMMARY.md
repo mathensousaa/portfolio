@@ -230,6 +230,32 @@ The orchestrator ran with the user unavailable, so no checkpoint was raised. Thr
 - **The budget moved from 236 B to 82 B of headroom** — the fix costs 154 B of the charged motion layer. Green, ceiling untouched, no artifact deleted, no probe loosened; flagged for Phases 5-8.
 - **`.planning/phases/03-motion-scaffold-reveal-primitives/03-VERIFICATION.md` was already modified in the working tree** before this plan started. Not this plan's file; deliberately left uncommitted.
 
+## CR-01 — the read-H residue, adjudicated (Phase 4 code review)
+
+`04-RENDERED-EVIDENCE.md`'s read H recorded the residue verbatim but never adjudicated it:
+`H_afterMove {"opacity":"0.9718", …}`. `04-VERIFICATION.md`'s Falsified-Expectations table
+adjudicated four residues as acceptable; this one was **not** in that list — it was carried as an
+observation rather than a defect.
+
+**Adjudication: NOT acceptable — a real defect, now fixed.** `0.9718` is the killed breath's
+mid-flight opacity, neither the breath's start (`0.85`) nor its rest (`1`). `stopBreath()` called
+`breath.kill()`, which removes the tween from the ticker and leaves every target wherever the
+playhead stood; nothing else in the leaf restored `scale`/`opacity`, and `startBreath()` runs only
+when a *fresh* 4s stillness expires. So the sequence "the breath starts after 4s of stillness → the
+visitor moves the pointer" left `[data-hero-layer='mid']` and `[data-hero-layer='core']` permanently
+offset from the base `<h1>` — the breath scales the layer *box* about its centre (`0.96`→`1.04`),
+up to ~23px off the base glyphs at a 1152px box width. It is the same defect class as G1 (an
+animated target not returned to its rest state), with a decorative rather than functional blast
+radius.
+
+**Fix.** `stopBreath()` now calls `breath.revert()` (GSAP 3.13's `Animation.revert`, which restores
+the pre-tween values and then kills the tween) instead of `breath.kill()`. `phase-04-hero.ts`
+clause 11 pins the teardown: the leaf must call `breath.revert()` and must not carry a bare
+`breath.kill()`; the clause was shown RED against the pre-fix source. The re-taken read-H
+pointer-move sample is expected to read `opacity: 1` / `transform: none` (the pre-tween rest
+state); the live browser re-take is owed to the fix's own review-fix report, because this summary is
+plan 04-05's point-in-time record and its reads were taken on the pre-fix tree.
+
 ## Known Stubs
 
 None introduced. The two defects this plan found are recorded on the ledger rather than stubbed in code: `WINDOWS.md` entry 14 (the hidden `Download CV`, `open`) and entry 15 (the counter's measured `letter-spacing`, `open`). Both are also in the cross-phase register's JSON mirror.

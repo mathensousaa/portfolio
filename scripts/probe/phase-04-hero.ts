@@ -34,6 +34,8 @@
  *   9. the overlay leaf carries `pointer-events-none` and `aria-hidden`, reads `POINTER_QUERY` and
  *      both `RING_FPS_*` tokens, and subscribes to the shared ticker with a paired removal.
  *  10. the app-root layout mounts the overlay exactly once and stays a Server Component.
+ *  11. the breath's teardown restores the layers' rest state (`breath.revert()`, never a bare
+ *      `kill()`, which leaves a residual `scale`/`opacity` — read H measured `0.9718`).
  *
  * It reads files as **text** with `node:fs` and never imports anything under `src/` (Pitfall 10):
  * the motion layer carries `'use client'` and imports React and GSAP, so requiring it fails under
@@ -577,6 +579,22 @@ export async function run(): Promise<void> {
   }
   if (layout.includes('use client')) {
     fail(`${LAYOUT_FILE} gained a client directive — the app root must stay a Server Component`)
+  }
+
+  // 11. The breath's teardown restores the layers' rest state. A bare `breath.kill()` removes the
+  //     tween from the ticker but leaves every target wherever the playhead stood —
+  //     04-RENDERED-EVIDENCE.md's read H measured the residue verbatim (`opacity 0.9718` after a
+  //     pointer move during a breath), neither the breath's 0.85 start nor its 1 rest. The teardown
+  //     must revert the tween instead (CR-01).
+  if (!leaf.includes('breath.revert()')) {
+    fail(
+      `${LEAF_FILE}'s breath teardown must call breath.revert() — a bare kill() leaves the mid/core layers at a residual scale/opacity forever (read H measured opacity 0.9718)`,
+    )
+  }
+  if (leaf.includes('breath.kill()')) {
+    fail(
+      `${LEAF_FILE}'s breath teardown is a bare kill() — it leaves the mid/core layers at a residual scale/opacity forever (read H measured opacity 0.9718)`,
+    )
   }
 
   console.log(
