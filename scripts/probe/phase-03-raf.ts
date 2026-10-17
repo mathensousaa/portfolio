@@ -36,11 +36,21 @@
  *   6. Across `src/`: no hand-rolled frame source, no enabled auto-frame-stepping option value, no
  *      scroll-trigger scroller proxy and no negative trigger-invalidation property form.
  *   7. The image-load half of the refresh policy: one added load listener paired with its removal.
+ *   8. The reduced-motion belt in `src/globals.css` is asserted rather than assumed — exactly one
+ *      media block, whose query and whose marker selector are both read from `tokens.ts` instead of
+ *      transcribed, carrying the important flag on the three declarations that restore the visible
+ *      state. This clause is the belt's only committed assertion: Plan 01 verified it with an inline
+ *      task-level count that never survived into the harness, so deleting the block left the whole
+ *      suite green (MOTION-01, criterion 2's "nothing left hidden").
+ *   9. The engine is actually mounted: the locale layout mounts the provider exactly once, which is
+ *      criterion 1's "loading any locale route runs exactly one smoothed scroll engine" clause —
+ *      without it every provider assertion above holds on a provider nothing renders.
  *
  * Where the expectations come from: the ease table is read from `docs/mockup-spec.json` at run time
- * (never transcribed), and the two-name plugin allowlist is the set the phase's own tweens use. The
- * spec is read as data with `node:fs` rather than imported as a module, so this probe's import
- * surface is exactly `node:fs` and `node:path`.
+ * (never transcribed), the reduced-motion query and the reveal marker are read from
+ * `src/lib/motion/tokens.ts` at run time, and the two-name plugin allowlist is the set the phase's
+ * own tweens use. The spec is read as data with `node:fs` rather than imported as a module, so this
+ * probe's import surface is exactly `node:fs` and `node:path`.
  *
  * The file name is historical: the one-loop wiring and the closed ease registry belong together
  * because both are properties of the phase's scaffold and both are read from the same two modules
@@ -61,6 +71,14 @@ import { join, sep } from 'node:path'
 const PROVIDER = 'src/providers/motion-provider.tsx'
 /** The closed ease registry (ROADMAP criterion 4). */
 const EASES_MODULE = 'src/lib/motion/eases.ts'
+/** The single home for the reduced-motion query and the reveal marker this probe reads at run time. */
+const TOKENS_MODULE = 'src/lib/motion/tokens.ts'
+/** The stylesheet that carries the reduced-motion belt (criterion 2's backstop). */
+const GLOBALS_CSS = 'src/globals.css'
+/** The Server Component the engine must be mounted from — read as text, never loaded. */
+const LAYOUT = 'src/app/[locale]/layout.tsx'
+/** The provider's JSX mount in the layout; counted as the open tag, not the import or the close tag. */
+const PROVIDER_MOUNT = '<MotionProvider'
 /** The source tree the negative checks are scoped to. */
 const SRC_DIR = 'src'
 /** The approved spec, read as data at run time. */
@@ -341,6 +359,19 @@ function assertIncludes(label: string, text: string, needle: string): void {
   }
 }
 
+/**
+ * The single-quoted string assigned to a named export, read with one documented pattern.
+ *
+ * Used so the belt's media query and marker selector are compared against the values `tokens.ts`
+ * actually exports rather than against a transcription of them: renaming the attribute in
+ * `tokens.ts` without renaming it in the stylesheet is exactly the drift this clause must catch.
+ */
+function assignedString(source: string, name: string): string {
+  const match = new RegExp(`export const ${name} = '([^']*)'`).exec(source)
+  if (!match) fail(`${name} is not declared as a single-quoted string literal in its module`)
+  return match[1]
+}
+
 function assertSetEquals(label: string, actual: readonly string[], expected: readonly string[]): void {
   const got = [...new Set(actual)].sort()
   const want = [...new Set(expected)].sort()
@@ -429,6 +460,44 @@ function assertReducedMotionTeardown(provider: string): string[] {
 
   assertExactly('the engine destroy', provider, 'lenis.destroy()', 1)
   return found
+}
+
+/**
+ * The reduced-motion belt in the stylesheet — criterion 2's backstop for "nothing left hidden".
+ *
+ * The belt has no other committed assertion: Plan 01 checked it with an inline task-level count, so
+ * before this clause existed a deletion of the block (or a rename of the marker attribute) left all
+ * thirteen probes green. The media query and the marker selector are read out of `tokens.ts` at run
+ * time, so the assertion is against the module that owns the values, not against a copy of them.
+ */
+function assertReducedMotionBelt(tokensSource: string): { query: string; selector: string } {
+  const query = assignedString(tokensSource, 'REDUCED_MOTION_QUERY')
+  const revealAttribute = assignedString(tokensSource, 'REVEAL_ATTRIBUTE')
+  const revealValue = assignedString(tokensSource, 'REVEAL_ATTRIBUTE_VALUE')
+
+  const css = stripComments(read(GLOBALS_CSS))
+  const head = `@media ${query}`
+  assertExactly('the reduced-motion belt media query', css, head, 1)
+
+  const at = css.indexOf(head)
+  const open = css.indexOf('{', at)
+  if (open < 0) fail('the reduced-motion belt has no block')
+  const close = matchingDelimiter(css, open, '{', '}')
+  if (close < 0) fail('the reduced-motion belt block is unbalanced')
+  const belt = css.slice(open + 1, close)
+
+  const selector = `[${revealAttribute}='${revealValue}']`
+  assertIncludes('the reduced-motion belt scoped to the reveal marker', belt, selector)
+
+  for (const declaration of [
+    'transform: none !important',
+    'opacity: 1 !important',
+    'filter: none !important',
+  ]) {
+    assertIncludes(`the reduced-motion belt's declaration "${declaration}"`, belt, declaration)
+  }
+
+  return { query, selector }
 }
 
 /** ROADMAP criterion 4: the registry's key set and its CSS-bearing set, against the spec. */
@@ -572,8 +641,20 @@ export async function run(): Promise<void> {
     1,
   )
 
+  // 8-9. The belt and the mount: criterion 2's backstop, and criterion 1's "the engine is actually
+  // rendered". Both are read out of files no other clause above touches.
+  const belt = assertReducedMotionBelt(stripComments(read(TOKENS_MODULE)))
+  const providerMounts = assertExactly(
+    "the locale layout's provider mount",
+    stripComments(read(LAYOUT)),
+    PROVIDER_MOUNT,
+    1,
+  )
+
   console.log('phase-03-raf counts', JSON.stringify(counts))
   console.log('phase-03-raf plugins', JSON.stringify(plugins))
   console.log('phase-03-raf eases', JSON.stringify(eases))
   console.log('phase-03-raf reduced-motion teardown', JSON.stringify(teardown))
+  console.log('phase-03-raf reduced-motion belt', JSON.stringify(belt))
+  console.log('phase-03-raf layout provider mounts', providerMounts)
 }
