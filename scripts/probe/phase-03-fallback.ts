@@ -30,6 +30,14 @@
  * loaded. Every occurrence count below is taken on comment-stripped text, because the declaration
  * module carries doc comments by mandate.
  *
+ * ── The declared coupling (IN-03) ──────────────────────────────────────────────────────────
+ * That one `require` is a real dependency of this probe's compile: `tsconfig.probe.json`'s
+ * `include` names `src/lib/motion/physics-registry.ts` explicitly, so the emitted program covers
+ * that file *intentionally* rather than incidentally, and the probe's "never loads the motion
+ * layer" property is visible in the compile configuration instead of inferred from the import list.
+ * The other six new probes stay text/artifact-only. If a later phase adds an import to that module,
+ * the include line is where the probe's scope changes — and this header is where the reason is.
+ *
  * It runs under `--conditions=react-server` for consistency with the majority of the suite; the
  * condition is inert here because the probe reads files and never resolves a module whose resolution
  * differs between the two modes.

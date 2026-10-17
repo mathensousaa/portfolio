@@ -17,5 +17,8 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["scripts/probe/**/*.ts"]
+  "include": [
+    "scripts/probe/**/*.ts",
+    "src/lib/motion/physics-registry.ts"
+  ]
 }
