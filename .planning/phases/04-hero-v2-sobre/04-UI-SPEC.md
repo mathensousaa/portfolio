@@ -252,7 +252,7 @@ removed by this phase.
 
 The motion-layer budget probe (`scripts/probe/phase-03-budget.ts`) sums three paths —
 `src/lib/motion`, `src/components/motion`, `src/providers/motion-provider.tsx` — and measured
-**`total 60651 / ceiling 61440`** with **789 bytes** of headroom after Phase 3 Plan 04. `src/components/sections/`
+**`total 60953 / ceiling 61440`** with **487 bytes** of headroom after Phase 3 Plan 04. `src/components/sections/`
 is **outside** the charged set, which is why the flashlight/glow/ring logic lives there (D-05).
 
 Consequences this contract binds:
