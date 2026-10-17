@@ -283,34 +283,12 @@ function splitTopLevel(text: string): string[] {
   return parts
 }
 
-/** The top-level object-literal bodies inside a text (the matrix's rows). */
-function objectBodies(text: string): string[] {
-  const bodies: string[] = []
-  let i = 0
-  while (i < text.length) {
-    const ch = text[i]
-    if (ch === '"' || ch === "'" || ch === '`') {
-      i = skipString(text, i)
-      continue
-    }
-    if (ch === '/' && text[i + 1] === '*') {
-      i = skipBlockComment(text, i)
-      continue
-    }
-    if (ch === '/' && text[i + 1] === '/') {
-      i = skipLineComment(text, i)
-      continue
-    }
-    if (ch === '{') {
-      const close = matchingDelimiter(text, i, '{', '}')
-      if (close < 0) fail('an object literal in the declaration is unbalanced')
-      bodies.push(text.slice(i + 1, close))
-      i = close + 1
-      continue
-    }
-    i++
-  }
-  return bodies
+/** The body of a value that is itself an object literal, or an empty string. */
+function objectBodyOf(value: string): string {
+  const open = value.indexOf('{')
+  if (open < 0) return ''
+  const close = matchingDelimiter(value, open, '{', '}')
+  return close < 0 ? '' : value.slice(open + 1, close)
 }
 
 /** The array literal assigned to `marker`, as a list of quoted strings. */
@@ -338,20 +316,23 @@ function assignedString(source: string, marker: string): string {
   return source.slice(start + 1, end - 1)
 }
 
-/** The declared matrix, parsed from source text as eight system -> axis -> value rows. */
+/** The declared matrix, parsed from source text as one row per system key. */
 function matrixRows(source: string): Record<string, string>[] {
   const at = source.indexOf('FALLBACK_MATRIX')
   if (at < 0) fail('the source does not declare FALLBACK_MATRIX')
   const eq = source.indexOf('=', at)
   if (eq < 0) fail('FALLBACK_MATRIX is not assigned')
-  const open = source.indexOf('[', eq)
-  if (open < 0) fail('FALLBACK_MATRIX is not assigned an array literal')
-  const close = matchingDelimiter(source, open, '[', ']')
-  if (close < 0) fail("FALLBACK_MATRIX's array literal is unbalanced")
+  const open = source.indexOf('{', eq)
+  if (open < 0) fail('FALLBACK_MATRIX is not assigned an object literal')
+  const close = matchingDelimiter(source, open, '{', '}')
+  if (close < 0) fail("FALLBACK_MATRIX's object literal is unbalanced")
 
-  return objectBodies(source.slice(open + 1, close)).map((body) => {
-    const row: Record<string, string> = {}
-    for (const entry of objectEntries(body)) row[entry.key] = unquote(entry.value)
+  // The declaration is keyed by system (IN-06): each top-level key is a system and its value is that
+  // system's axis -> wording row, so the `system` cell is read from the key rather than from a
+  // duplicated field inside the row.
+  return objectEntries(source.slice(open + 1, close)).map((entry) => {
+    const row: Record<string, string> = { system: entry.key }
+    for (const cell of objectEntries(objectBodyOf(entry.value))) row[cell.key] = unquote(cell.value)
     return row
   })
 }

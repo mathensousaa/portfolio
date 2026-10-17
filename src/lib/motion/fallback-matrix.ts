@@ -40,75 +40,72 @@ export type FallbackSystem = (typeof FALLBACK_SYSTEMS)[number]
 /**
  * One system's declared fallback.
  *
- * The `Record<FallbackAxis, string>` half requires **every** axis to be present and non-empty, so a
+ * The `Record<FallbackAxis, string>` shape requires **every** axis to be present and non-empty, so a
  * row that leaves a fallback path undeclared does not compile.
  */
-export type FallbackRow = Record<FallbackAxis, string> & { system: FallbackSystem }
+export type FallbackRow = Record<FallbackAxis, string>
 
 /**
- * The declaration: eight rows, one per system, every cell the approved spec's own wording verbatim.
+ * The declaration: one entry per system, every cell the approved spec's own wording verbatim.
+ *
+ * Keyed by `FallbackSystem` rather than held in an array, so a **missing or duplicated** system is a
+ * compile error and not only a probe failure — which is the guarantee this module's header claims,
+ * and the half a `readonly FallbackRow[]` annotation left to `scripts/probe/phase-03-fallback.ts`
+ * alone.
  *
  * A cell is a promise about what a visitor on that fallback path sees, so none is summarised and
  * none is left empty.
  */
-export const FALLBACK_MATRIX: readonly FallbackRow[] = [
-  {
-    system: 'scrollEngine',
+export const FALLBACK_MATRIX: Record<FallbackSystem, FallbackRow> = {
+  scrollEngine: {
     reducedMotion: 'destroy Lenis, native scroll',
     mobile: 'Lenis active but syncTouch false',
     lowEnd: 'same as mobile',
     noJs: 'native scroll, fully readable',
   },
-  {
-    system: 'sectionHandoff',
+  sectionHandoff: {
     reducedMotion: 'plain stacked document (keep the -56px overlap, drop scale/blur/darken)',
     mobile: 'keep it, but drop blur (darken overlay only)',
     lowEnd: 'translate + darken only',
     noJs: 'static stack',
   },
-  {
-    system: 'entranceSequence',
+  entranceSequence: {
     reducedMotion: '200ms page fade',
     mobile: 'same steps, curtain shortened to 400ms',
     lowEnd: 'skip curtain',
     noJs: 'content visible immediately',
   },
-  {
-    system: 'textSystem',
+  textSystem: {
     reducedMotion: 'no split, instant visibility',
     mobile: 'lines only (no per-char)',
     lowEnd: 'opacity fade',
     noJs: 'plain text',
   },
-  {
-    system: 'cursorSystem',
+  cursorSystem: {
     reducedMotion: 'native cursor',
     mobile: 'never mounts',
     lowEnd: 'never mounts if frames < 50fps for 1s',
     noJs: 'native cursor',
   },
-  {
-    system: 'dragSystem',
+  dragSystem: {
     reducedMotion: 'static pile',
     mobile: 'static pile + tap-to-highlight',
     lowEnd: 'static pile',
     noJs: 'static pile via inline styles',
   },
-  {
-    system: 'microInteractions',
+  microInteractions: {
     reducedMotion: 'hover color/underline changes only, 120ms',
     mobile: 'no hover states (tap = active)',
     lowEnd: 'same',
     noJs: 'CSS :hover only',
   },
-  {
-    system: 'dockMorph',
+  dockMorph: {
     reducedMotion: 'appear/disappear instantly',
     mobile: 'dock shown, morph simplified',
     lowEnd: 'same',
     noJs: 'static header',
   },
-]
+}
 
 /**
  * The `hero.display` row's non-split marker — the leading token of the spec's own `split` field.
