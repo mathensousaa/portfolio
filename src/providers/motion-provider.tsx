@@ -44,10 +44,32 @@ function refreshTriggers() {
   ScrollTrigger.refresh(true)
 }
 
+/**
+ * Publishes a preference change one task after the media query fires.
+ *
+ * ── Shape (b): no refresh may run inside the creation window ─────────────────────────────────
+ * A `reducedMotion` flip reverts and rebuilds every primitive's context in one commit, and each
+ * trigger created inside that window refreshes itself — the CR-01 crash class (`TypeError: Cannot
+ * read properties of undefined (reading 'end')` at `ScrollTrigger.refresh`). The media query's
+ * `change` event is dispatched from inside whatever task the browser is already running, which can
+ * be a refresh mid-walk; publishing the flip from its own task means the window always opens on a
+ * boundary where no refresh is in flight. This is the refresh-ordering shape rather than the
+ * per-element start-position guard (`hasPassedStart`), because it is the one shape the provider can
+ * apply to *every* creation path at once — including the hero→Sobre seam Phase 4 adds — instead of
+ * one leaf at a time. `refreshTriggers`' deferred coalescing form is untouched.
+ */
 function subscribeToReducedMotion(onStoreChange: () => void) {
   const query = window.matchMedia(REDUCED_MOTION_QUERY)
-  query.addEventListener('change', onStoreChange)
-  return () => query.removeEventListener('change', onStoreChange)
+  let pending = 0
+  const onChange = () => {
+    window.clearTimeout(pending)
+    pending = window.setTimeout(onStoreChange)
+  }
+  query.addEventListener('change', onChange)
+  return () => {
+    window.clearTimeout(pending)
+    query.removeEventListener('change', onChange)
+  }
 }
 
 function getReducedMotionSnapshot() {
