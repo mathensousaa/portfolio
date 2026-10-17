@@ -1,4 +1,3 @@
-import { Reveal } from '@/components/motion/reveal'
 import { SplitReveal } from '@/components/motion/split-reveal'
 import { LoadingScreen } from '@/components/sections/entrance-screen'
 import { Header } from '@/components/sections/header'
@@ -53,15 +52,13 @@ export default function Home() {
         </SplitReveal>
       </Section>
       <Section index={7}>
-        <Reveal>
-          <footer>
-            <SplitReveal variant="eyebrow">
-              <p aria-hidden="true" className="text-mono-tiny text-muted-foreground">
-                [ footer ]
-              </p>
-            </SplitReveal>
-          </footer>
-        </Reveal>
+        <footer>
+          <SplitReveal variant="eyebrow">
+            <p aria-hidden="true" className="text-mono-tiny text-muted-foreground">
+              [ footer ]
+            </p>
+          </SplitReveal>
+        </footer>
       </Section>
     </>
   )

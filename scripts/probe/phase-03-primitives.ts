@@ -539,15 +539,21 @@ export async function run(): Promise<void> {
     }
   }
 
-  // 11. The demo surface: six split wraps (five heading, one eyebrow) and one generic wrap.
+  // 11. The demo surface: six split wraps (five heading, one eyebrow) and no generic wrap.
+  //
+  // Shell 7's footer carries the `SplitReveal` and nothing else, so the section holds exactly one
+  // ScrollTrigger — the spec's `performanceBudget.rules` ("one ScrollTrigger per section"). An outer
+  // `Reveal` there would put a second trigger on the same section, which is the shape this
+  // assertion used to pin (WR-06). `Reveal` keeps its own consumer contract for later phases; the
+  // demo surface deliberately no longer exercises it.
   const pageSource = read(PAGE_FILE)
   const splitWraps = count(pageSource, '<SplitReveal')
   const headingWraps = countMatches(pageSource, /variant=["']heading["']/g)
   const eyebrowWraps = countMatches(pageSource, /variant=["']eyebrow["']/g)
   const revealWraps = count(pageSource, '<Reveal')
-  if (splitWraps !== 6 || headingWraps !== 5 || eyebrowWraps !== 1 || revealWraps !== 1) {
+  if (splitWraps !== 6 || headingWraps !== 5 || eyebrowWraps !== 1 || revealWraps !== 0) {
     fail(
-      `the demo surface must carry 6 split wraps (5 heading, 1 eyebrow) and 1 generic wrap, measured ${splitWraps} split / ${headingWraps} heading / ${eyebrowWraps} eyebrow / ${revealWraps} generic`,
+      `the demo surface must carry 6 split wraps (5 heading, 1 eyebrow) and 0 generic wraps — one ScrollTrigger per section, measured ${splitWraps} split / ${headingWraps} heading / ${eyebrowWraps} eyebrow / ${revealWraps} generic`,
     )
   }
 
