@@ -19,6 +19,17 @@
  * marker into a process that deliberately omits the condition that marker needs. The component
  * renders any `Error`, so it needs no knowledge of `DataLayerError`, not even a type-only one. This
  * module therefore carries no dependencies at all.
+ *
+ * This boundary replaces the page it fails on, so it also replaces that page's own `<h1>`: the
+ * failure state carries its own heading (`text-card-title-md`, the locked card-title role) so the
+ * error document keeps a typographic anchor instead of rendering heading-less. The heading's
+ * user-facing string is an English source string pending Phase 7's `I18N-01` sweep — the same class
+ * of deferred work as the reset control's label below.
+ *
+ * The raw text of the thrown error is deliberately NOT rendered: it names the internal request URL,
+ * which a visitor must not read. The production-safe `digest` — set only on server-thrown errors —
+ * is the one diagnostic surfaced, and only when the prop is present. The omitted property's name is
+ * intentionally not spelled anywhere in this file.
  */
 
 interface ErrorBoundaryProps {
@@ -36,16 +47,23 @@ export default function ErrorBoundary({ error, reset }: ErrorBoundaryProps) {
         role="alert"
         className="flex max-w-prose flex-col items-center gap-6"
       >
-        <p className="text-muted-foreground">{error.message}</p>
+        <h1 className="text-card-title-md text-primary">the content could not load</h1>
+        {error.digest ? (
+          <p className="text-mono-tiny text-muted-foreground">{error.digest}</p>
+        ) : null}
         {/* The chrome copy for this control lands with Phase 7's message files (D-06); pulling in
             next-intl here would need a provider the boundary probe deliberately does not mount. */}
         <button
           type="button"
           onClick={reset}
-          className="rounded-sm border border-border px-4 py-2 text-foreground transition-colors hover:bg-muted focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
+          className="rounded-full border border-border px-4 py-2 text-foreground transition-colors hover:bg-muted focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
         >
           Try again
         </button>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- next/link is an import; this file stays dependency-free */}
+        <a href="/" className="text-mono-tiny text-muted-foreground underline">
+          home
+        </a>
       </div>
     </main>
   )
