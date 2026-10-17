@@ -513,6 +513,43 @@ deviation (`WINDOWS.md` entry 15).
 
 ---
 
+## Deferred — the CTA's anchor offset (G2)
+
+**What is inert.** The `Ver experiência` CTA reads `LENIS_ANCHOR_OFFSET` (`−56`) and `LENIS_ANCHOR_DURATION`
+and passes the offset to `lenis.scrollTo('#experiencia', …)`, and `preventDefault()` runs only in the
+engine branch — the code is correct, and the probe is green. But the **effective anchor offset is 0**:
+`LENIS_CONFIG.anchors: true` (`src/lib/motion/tokens.ts:21`) installs Lenis's own document-level anchor
+interception with offset 0, and that handler runs after React's (the document is above the React root
+container). `lenis.mjs:752-787` builds its target from
+`rect.top + animatedScroll - scrollMargin - scrollPadding` and then adds the adjusted offset; no
+`scroll-margin` or `scroll-padding` exists anywhere in the tree, so only an offset of 0 yields the
+measured landing. The `−56px` token never reaches the scroll.
+
+**The measurement.** The verifier's **read N** in `04-VERIFICATION.md` (clean production build, no
+harness auto-scroll, the click dispatched from the page itself): the CTA converges to `scrollY 3393` —
+the `#experiencia` section's own `offsetTop` — with its rect top at exactly `0` and `hash: ""`. That is
+effective offset 0, not −56.
+
+**Criterion 8 itself still holds.** The criterion is that the CTA jumps to `#experiencia`, and it does:
+read N shows the smooth convergence, and read L's native half (reduced motion, the engine destroyed)
+shows the fallthrough with `hash: "#experiencia"` and the heading at rect top `111.6`. This section
+records the offset — the warning — not a criterion-8 failure.
+
+**Who owns the reconciliation.** `src/lib/motion/tokens.ts:26-32` defers it explicitly to **Phase 7
+(HEADER-04)**: *"`anchors: true` above makes Lenis intercept section links with offset 0, so this value is
+only meaningful once a caller switches the constant to the object form or owns the interception itself.
+Phase 7 (HEADER-04) must reconcile the two — do not silently pick one here."* The deferral is recorded as
+**`WINDOWS.md` entry 16** (`kind: deviation`, `status: open`), so the chain reads: `04-VERIFICATION.md`'s
+criterion-8 row + read N → ledger entry 16 → this section.
+
+**Why nothing changed here.** D-02 locks `LENIS_CONFIG` as the spec's `scrollEngine.config` verbatim;
+`src/lib/motion/` is a charged path against 82 B of headroom; and Phase 7 owns the reconciliation. D-16's
+requirement was that Phase 4 must not *silently* pick the plain-anchor path — and the silence, not the
+behaviour, was the gap. `04-VERIFICATION.md` itself is not edited: it is the verifier's point-in-time
+verdict, and the repo's gap-closure precedent reads it but never rewrites it.
+
+---
+
 ## What this file does not prove
 
 - **The entrance's step *order*.** M1 timed each step's departure from its `from` state, and that metric
