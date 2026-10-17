@@ -1,8 +1,14 @@
+import { Reveal } from '@/components/motion/reveal'
+import { SplitReveal } from '@/components/motion/split-reveal'
 import { LoadingScreen } from '@/components/sections/entrance-screen'
 import { Header } from '@/components/sections/header'
 import Hero from '@/components/sections/hero'
 import { Section } from '@/components/sections/section'
 
+// A Server Component, and it gains no client directive: the two reveal primitives are the only
+// client leaves here, and each of them renders the element below verbatim as `children`, so no
+// shell heading enters the client module graph. The hero shell is deliberately untouched — the
+// hero title is never split (criterion 3).
 export default function Home() {
   return (
     <>
@@ -12,36 +18,50 @@ export default function Home() {
         <Hero />
       </Section>
       <Section index={2}>
-        <h2 id="sobre-heading" className="text-mono-tiny text-muted-foreground">
-          [ sobre ]
-        </h2>
+        <SplitReveal variant="heading">
+          <h2 id="sobre-heading" className="text-mono-tiny text-muted-foreground">
+            [ sobre ]
+          </h2>
+        </SplitReveal>
       </Section>
       <Section index={3}>
-        <h2 id="skills-heading" className="text-mono-tiny text-tertiary-foreground">
-          [ skills ]
-        </h2>
+        <SplitReveal variant="heading">
+          <h2 id="skills-heading" className="text-mono-tiny text-tertiary-foreground">
+            [ skills ]
+          </h2>
+        </SplitReveal>
       </Section>
       <Section index={4}>
-        <h2 id="projetos-heading" className="text-mono-tiny text-muted-foreground">
-          [ projetos ]
-        </h2>
+        <SplitReveal variant="heading">
+          <h2 id="projetos-heading" className="text-mono-tiny text-muted-foreground">
+            [ projetos ]
+          </h2>
+        </SplitReveal>
       </Section>
       <Section index={5}>
-        <h2 id="experiencia-heading" className="text-mono-tiny text-muted-on-cream">
-          [ experiencia ]
-        </h2>
+        <SplitReveal variant="heading">
+          <h2 id="experiencia-heading" className="text-mono-tiny text-muted-on-cream">
+            [ experiencia ]
+          </h2>
+        </SplitReveal>
       </Section>
       <Section index={6}>
-        <h2 id="contato-heading" className="text-mono-tiny text-tertiary-foreground">
-          [ contato ]
-        </h2>
+        <SplitReveal variant="heading">
+          <h2 id="contato-heading" className="text-mono-tiny text-tertiary-foreground">
+            [ contato ]
+          </h2>
+        </SplitReveal>
       </Section>
       <Section index={7}>
-        <footer>
-          <p aria-hidden="true" className="text-mono-tiny text-muted-foreground">
-            [ footer ]
-          </p>
-        </footer>
+        <Reveal>
+          <footer>
+            <SplitReveal variant="eyebrow">
+              <p aria-hidden="true" className="text-mono-tiny text-muted-foreground">
+                [ footer ]
+              </p>
+            </SplitReveal>
+          </footer>
+        </Reveal>
       </Section>
     </>
   )
