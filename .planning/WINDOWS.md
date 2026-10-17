@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 4
+open_count: 5
 waived_count: 1
-fixed_count: 8
-total_count: 13
-last_updated: 2026-10-17T20:11:04.970Z
+fixed_count: 9
+total_count: 15
+last_updated: 2026-10-17T23:40:00.000Z
 ---
 
 # Broken Windows Ledger
@@ -25,9 +25,11 @@ last_updated: 2026-10-17T20:11:04.970Z
 | 8 | 3 | deviation |  |  | Plan 03-01 deviation 2 (Rule 3, blocking): the provider's context-provider return line exceeded the formatter width, so the lint-staged Prettier hook re-wrapped it during the commit. No action needed; the count block and typography scan were re-run post-commit and are byte-identical. | fixed |  | 2026-10-17T14:12:58.020Z | 2026-10-17T14:13:23.992Z |
 | 9 | 3 | deviation |  |  | Plan 03-01 deviation 3 (Rule 3, blocking): port 3000 was already in use, so `next dev` bound to 3001; both manual reads were performed against http://localhost:3001 and the process was terminated afterwards. | fixed |  | 2026-10-17T14:12:58.390Z | 2026-10-17T14:13:24.387Z |
 | 10 | 3 | deviation |  |  | Plan 03-01: `gsd_run query state.update-progress` recomputed STATE.md's `progress.total_phases` from the three phase directories present on disk (3) instead of the milestone's eight planned phases; restored to 8 by hand. Environment/tooling, no shipped-artefact effect. | fixed |  | 2026-10-17T14:12:59.362Z | 2026-10-17T14:13:24.767Z |
-| 11 | 3 | unmet-truth | .planning/phases/03-motion-scaffold-reveal-primitives/03-RENDERED-EVIDENCE.md |  | Plan 03-05 rendered read 3b: the reverse reduced-motion toggle (reduce -> no-preference) while the page is scrolled past the later reveals throws inside a scroll-trigger creation (TypeError reading 'end' at ScrollTrigger.refresh via ScrollTrigger.init, from a gsap.from call during the primitives' re-creation) and the locale error boundary renders; reproduces in dev (port 3007) and in a production build (port 3008) at scroll offsets >= ~3000px of a 5512px document, clean at <=1500px; a manual reload recovers. Falsifies the live-toggle half of criterion 2 in the scrolled case; follow-up is a gap-closure plan naming the re-creation path. No repair attempted in 03-05. | open |  | 2026-10-17T15:42:34.543Z |  |
+| 11 | 3 | unmet-truth | .planning/phases/03-motion-scaffold-reveal-primitives/03-RENDERED-EVIDENCE.md |  | Plan 03-05 rendered read 3b: the reverse reduced-motion toggle (reduce -> no-preference) while the page is scrolled past the later reveals throws inside a scroll-trigger creation (TypeError reading 'end' at ScrollTrigger.refresh via ScrollTrigger.init, from a gsap.from call during the primitives' re-creation) and the locale error boundary renders; reproduces in dev (port 3007) and in a production build (port 3008) at scroll offsets >= ~3000px of a 5512px document, clean at <=1500px; a manual reload recovers. Falsifies the live-toggle half of criterion 2 in the scrolled case; follow-up is a gap-closure plan naming the re-creation path. No repair attempted in 03-05. | fixed | Resolved by plan 04-05. The reverse toggle was re-run as a scripted read on the Phase-4 tree at the five recorded offsets (0, 800, 1500, 3000 and the bottom of a 5681px document) in next dev (StrictMode, port 3214) and in a production build (port 3213): the locale error boundary never renders, no page error is raised, the hero title and the ten reveal wrappers survive, and the scroll position is preserved. The class was closed by 7b173fe (the deferred ScrollTrigger.refresh(true) plus the primitives' hasPassedStart guards); plan 04-05 adds the refresh-ordering shape (b) on the re-creation path in the provider (44407f7) and records the reads as 04-RENDERED-EVIDENCE.md M5. Stated limit: the read could not be falsified again on the Phase-4 layout even with the phase-3 fix diagnostically reverted, so the guard is carried as preventive rather than as a demonstrated repair. | 2026-10-17T15:42:34.543Z | 2026-10-17T23:40:00.000Z |
 | 12 | 4 | stub | src/globals.css |  | Plan 04-01: Tailwind v4 tree-shakes `@theme inline` variables that no utility references, so the §3b variables with no consumer yet are absent from the emitted stylesheet. `--dash-photo` is the one that will not resolve on its own — its intended consumer is a raw SVG `stroke-dasharray` style write, not a utility — so 04-04 must route it through a utility or move that one variable out of `@theme inline`. Verified in the post-build read of `.next/static/css/*.css` (`--hero-title-offset` present, `--dash-photo` absent). | fixed |  | 2026-10-17T19:12:00.000Z | 2026-10-17T20:11:00.617Z |
 | 13 | 4 | stub | src/components/sections/entrance-screen.tsx |  | Plan 04-01: the entrance timeline builds the 1.6s scroll-cue step against `[data-hero-cue]`, which no element carries yet, so the step is skipped while its target list is empty (guarded, so it never fires a no-op tween). The cue element itself lands with the pointer/breath expansion in 04-02. | fixed |  | 2026-10-17T19:12:00.000Z | 2026-10-17T20:11:04.970Z |
+| 14 | 4 | unmet-truth | src/components/sections/entrance-screen.tsx |  | Plan 04-05 rendered read M1: the entrance's nav-stagger step leaves one of its five targets hidden forever. `[data-nav-item]` carries seven nodes in the header; the leaf filter keeps five (SPAN "ms", LI Home, LI Links, BUTTON "Download CV", DIV PT-BR\|EN); the step applies `autoAlpha: 0, y: 12` to all five and animates them back, but the `BUTTON` never returns — its inline style after the entrance settles is `opacity: 0; visibility: hidden; transform: translate(0px, 12px)`, still hidden at 5s in `/en` and `/pt-BR`, in a production build. Traced per frame: opacity goes 1 -> 0 at ~175ms and never rises. **The header's "Download CV" call to action is invisible on every first visit.** Attribution: reproduced on a build of the pre-fix provider (`ca783a0`'s `motion-provider.tsx`, port 3216), so it is pre-existing on the 04-04 tree and not introduced by 04-05's fix. Not repaired here: `entrance-screen.tsx` and the header are outside plan 04-05's file set and the defect is not caused by that plan's changes (scope boundary). Falsifies the nav step of criterion 1 and the UI-SPEC's repeat-visit row ("nav at rest"). | open |  | 2026-10-17T23:40:00.000Z |  |
+| 15 | 4 | deviation | src/components/ui/number-ticker.tsx |  | Plan 04-05 rendered read M9: the entrance counter's emitted `letter-spacing` is the `NumberTicker` primitive's, not the type role's. Measured in a production build (port 3213): the counter's computed `letter-spacing` is **1.92px** (= `0.05em` at its 38.4px font-size, `NumberTicker`'s own `tracking-wider`) while the sibling node carrying the same `text-card-title-md` role measures **-1.536px** (`-0.04em`). `extendTailwindMerge` in `src/lib/utils.ts` extends only the font-size group, so the caller's `className` cannot reconcile the two, and `src/components/ui/` stays byte-untouched (its 57 files are a hard constraint of this phase). Recorded as a measured deviation rather than fixed here; the value is a fact, not an assumption. | open |  | 2026-10-17T23:40:00.000Z |  |
 
 ````json
 [
@@ -158,10 +160,10 @@ last_updated: 2026-10-17T20:11:04.970Z
     "file": ".planning/phases/03-motion-scaffold-reveal-primitives/03-RENDERED-EVIDENCE.md",
     "line": null,
     "description": "Plan 03-05 rendered read 3b: the reverse reduced-motion toggle (reduce -> no-preference) while the page is scrolled past the later reveals throws inside a scroll-trigger creation (TypeError reading 'end' at ScrollTrigger.refresh via ScrollTrigger.init, from a gsap.from call during the primitives' re-creation) and the locale error boundary renders; reproduces in dev (port 3007) and in a production build (port 3008) at scroll offsets >= ~3000px of a 5512px document, clean at <=1500px; a manual reload recovers. Falsifies the live-toggle half of criterion 2 in the scrolled case; follow-up is a gap-closure plan naming the re-creation path. No repair attempted in 03-05.",
-    "status": "open",
-    "reason": "",
+    "status": "fixed",
+    "reason": "Resolved by plan 04-05. The reverse toggle was re-run as a scripted read on the Phase-4 tree at the five recorded offsets (0, 800, 1500, 3000 and the bottom of a 5681px document) in next dev (StrictMode, port 3214) and in a production build (port 3213): the locale error boundary never renders, no page error is raised, the hero title and the ten reveal wrappers survive, and the scroll position is preserved. The class was closed by 7b173fe (the deferred ScrollTrigger.refresh(true) plus the primitives hasPassedStart guards); plan 04-05 adds the refresh-ordering shape (b) on the re-creation path in the provider (44407f7) and records the reads as 04-RENDERED-EVIDENCE.md M5. Stated limit: the read could not be falsified again on the Phase-4 layout even with the phase-3 fix diagnostically reverted, so the guard is carried as preventive rather than as a demonstrated repair.",
     "recorded_at": "2026-10-17T15:42:34.543Z",
-    "resolved_at": null
+    "resolved_at": "2026-10-17T23:40:00.000Z"
   },
   {
     "id": 12,
@@ -186,6 +188,30 @@ last_updated: 2026-10-17T20:11:04.970Z
     "reason": "",
     "recorded_at": "2026-10-17T19:12:00.000Z",
     "resolved_at": "2026-10-17T20:11:04.970Z"
+  },
+  {
+    "id": 14,
+    "kind": "unmet-truth",
+    "phase": "4",
+    "file": "src/components/sections/entrance-screen.tsx",
+    "line": null,
+    "description": "Plan 04-05 rendered read M1: the entrance nav-stagger step leaves one of its five targets hidden forever - the header BUTTON \"Download CV\" keeps opacity 0 / visibility hidden / translate(0px, 12px) after the entrance settles, in /en and /pt-BR, in a production build; pre-existing on the 04-04 tree (reproduced on the pre-fix provider, port 3216), not caused by 04-05. Falsifies the nav step of criterion 1 and the UI-SPEC repeat-visit row. Not repaired here (outside plan 04-05 file set).",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-10-17T23:40:00.000Z",
+    "resolved_at": null
+  },
+  {
+    "id": 15,
+    "kind": "deviation",
+    "phase": "4",
+    "file": "src/components/ui/number-ticker.tsx",
+    "line": null,
+    "description": "Plan 04-05 rendered read M9: the entrance counter computed letter-spacing is 1.92px (0.05em at 38.4px, NumberTicker tracking-wider) while the sibling node carrying the same text-card-title-md role measures -1.536px; extendTailwindMerge extends only the font-size group and src/components/ui/ stays byte-untouched. Recorded as a measured deviation, not fixed.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-10-17T23:40:00.000Z",
+    "resolved_at": null
   }
 ]
 ````
