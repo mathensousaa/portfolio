@@ -54,13 +54,27 @@ export type RevealProps = {
   y?: number
   /** The `from` delay, in seconds. */
   delay?: number
+  /**
+   * The tween's duration, in seconds. Optional and additive: a caller that omits it gets
+   * `REVEAL_DEFAULTS.duration` exactly as before, so no existing call site changes. Sobre passes
+   * `SOBRE_REVEAL.durationS` (0.6) — the spec's own `600ms` — without re-deciding the primitive.
+   */
+  duration?: number
   /** The viewport percentage at which the trigger fires (the spec's `top 82%`). */
   threshold?: number
   className?: string
   children: ReactNode
 }
 
-export function Reveal({ once = true, y, delay, threshold, className, children }: RevealProps) {
+export function Reveal({
+  once = true,
+  y,
+  delay,
+  duration,
+  threshold,
+  className,
+  children,
+}: RevealProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const reducedMotion = usePrefersReducedMotion()
 
@@ -74,7 +88,7 @@ export function Reveal({ once = true, y, delay, threshold, className, children }
       gsap.from(target, {
         y: y ?? REVEAL_DEFAULTS.y,
         opacity: 0,
-        duration: REVEAL_DEFAULTS.duration,
+        duration: duration ?? REVEAL_DEFAULTS.duration,
         delay: delay ?? REVEAL_DEFAULTS.delay,
         ease: EASES[REVEAL_DEFAULTS.ease].gsap,
         onStart: () => {
@@ -102,7 +116,7 @@ export function Reveal({ once = true, y, delay, threshold, className, children }
       // Every prop the callback reads is a dependency, so a parent that changes one gets the old
       // tween reverted and a new one built from the new values. `exhaustive-deps` cannot see
       // through `useGSAP`, so lint will not catch a prop left out of this list.
-      dependencies: [reducedMotion, y, delay, threshold, once],
+      dependencies: [reducedMotion, y, delay, duration, threshold, once],
       revertOnUpdate: true,
     },
   )

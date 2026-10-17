@@ -72,6 +72,20 @@ export function usePrefersReducedMotion(): boolean {
 }
 
 /**
+ * The engine handle, surfaced to a leaf that has to scroll programmatically (D-16).
+ *
+ * Provider-owned through context rather than a module-level mutable: a module singleton would
+ * outlive the effect that destroyed the engine and would hand a stale instance to the next
+ * consumer after a reduced-motion transition.
+ */
+const LenisContext = React.createContext<Lenis | null>(null)
+
+/** The provider-owned scroll engine, or `null` while no engine is running (reduced motion, pre-mount). */
+export function useLenis(): Lenis | null {
+  return React.useContext(LenisContext)
+}
+
+/**
  * Owns the whole motion lifecycle: the scroll engine, its frame step, and the refresh policy.
  *
  * The engine is destroyed — not neutralised — under reduced motion, because an instance that
@@ -84,6 +98,7 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     getReducedMotionSnapshot,
     getReducedMotionServerSnapshot,
   )
+  const [engine, setEngine] = React.useState<Lenis | null>(null)
 
   React.useEffect(() => {
     if (prefersReducedMotion) {
@@ -95,6 +110,7 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     }
 
     const lenis = new Lenis(LENIS_CONFIG)
+    setEngine(lenis)
 
     lenis.on('scroll', ScrollTrigger.update)
 
@@ -116,13 +132,14 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
       gsap.ticker.lagSmoothing(LAG_SMOOTHING_MS, LAG_SMOOTHING_FRAMES)
       lenis.off('scroll', ScrollTrigger.update)
       lenis.destroy()
+      setEngine(null)
       pendingImages.forEach((image) => image.removeEventListener('load', refreshTriggers))
     }
   }, [prefersReducedMotion])
 
   return (
     <ReducedMotionContext.Provider value={prefersReducedMotion}>
-      {children}
+      <LenisContext.Provider value={engine}>{children}</LenisContext.Provider>
     </ReducedMotionContext.Provider>
   )
 }
