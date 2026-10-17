@@ -52,7 +52,7 @@ the deviation is named in **§Spec conflicts recorded** with its reason — neve
 | Icon library | `lucide-react@0.545.0`. The Sobre CTA's `arrow-right` is a lucide icon (spec `sections[sobre].content.cta.icon`) |
 | Font | **Inter** (sans) · **Source Serif 4** (serif italic accent) · **JetBrains Mono** (mono/meta) — loaded once by `next/font/google` in `src/app/[locale]/layout.tsx` |
 | Styling | Tailwind CSS v4, CSS-first (`@theme inline`, `@custom-variant dark`). `src/globals.css` is the token surface |
-| Motion | `gsap@3.13.0` (`ScrollTrigger`, `SplitText`, and — **new this phase** — `MotionPathPlugin`, D-08), `lenis@1.3.27`, `@gsap/react` |
+| Motion | `gsap@3.13.0` (`ScrollTrigger`, `SplitText`), `lenis@1.3.27`, `@gsap/react`. **`MotionPathPlugin` is NOT registered — D-08 is superseded**: its artifact is 9690 B gzipped against 487 B of headroom, and `phase-03-raf` asserts the registered plugin set is exactly `{ScrollTrigger, SplitText}` by set equality. The touch drift is a looping two-axis `x`/`y` tween |
 | Theme | Dark-only at runtime. Phase 4 adds no `dark:` prefix and no theme toggle |
 
 **Phase 4 invokes no `shadcn add`.** `components.json` must remain resolvable and
@@ -78,8 +78,8 @@ expected path, not an exception. Only the components this phase reaches for are 
 | Button | `@/components/ui/button` | **Reference only for the outline shape.** The `Ver experiência` CTA is a bespoke outline anchor — see §Copywriting Contract. Read the `cva` shape, do not fork the file |
 | AspectRatio | `@/components/ui/aspect-ratio` | The Sobre portrait slot's 16/10 box (`01-UI-SPEC.md` §Component Inventory already names it for exactly this) |
 | Skeleton | `@/components/ui/skeleton` | **Available, not required.** The portrait slot's own dashed placeholder is the specified loading state; a `Skeleton` on top of it would be a second loading affordance |
-| NumberTicker | `@/components/ui/number-ticker` | The entrance counter `100`. **Reworked this phase** (typography + the `props` probe exception — see UI Considerations) |
-| TextFill | `@/components/ui/text-fill` | The entrance domain string. **Reworked this phase** (same two reasons) |
+| NumberTicker | `@/components/ui/number-ticker` | The entrance counter `100`. **Not reworked in place** — the typography fix belongs entirely to the `className` the section passes (`entrance-screen.tsx`), so `src/components/ui/` stays **byte-untouched** (57 files, zero commits this phase) and `phase-03-props`'s exception list stays by set equality |
+| TextFill | `@/components/ui/text-fill` | The entrance domain string. **Not reworked in place** — same reason; removing `height` from `text-fill.tsx` or `val` from `number-ticker.tsx` would turn `phase-03-props` RED, so the files stay byte-untouched and the residual `tracking-wider` is recorded as the measured deviation M9 carries, not fixed here |
 | Logo | `@/components/ui/logo` | Untouched. Phase 4 drives the entrance's nav-stagger step against the existing header markup and does not restyle it (D-11) |
 | Separator | `@/components/ui/separator` | Available for hairlines; resolves to `--border` |
 
@@ -128,14 +128,16 @@ Every value this phase introduces is a **named token**. A literal in a component
 | `HERO_FLASHLIGHT.idleCoreRadiusPx` | `80` | `…idle.params.coreRadius` | core layer mask |
 | `HERO_FLASHLIGHT.pointerMidRadiusPx` | `300` | `…pointer.params.midMask` (`circle 300px`) | mid layer mask |
 | `HERO_FLASHLIGHT.pointerCoreRadiusPx` | `130` | `…pointer.params.coreMask` (`circle 130px`) | core layer mask |
-| `HERO_FLASHLIGHT.midMaskStopPercent` | `35` | `midMask` → `#000 0%, #000 35%, transparent 100%` | mid mask gradient |
-| `HERO_FLASHLIGHT.coreMaskStopPercent` | `100` | `coreMask` → `#000 0%, transparent 100%` | core mask gradient |
+| `HERO_FLASHLIGHT.midMaskOpaqueStopPercent` | `35` | `midMask` → `#000 0%, #000 35%, transparent 100%` | mid mask gradient |
+| `HERO_FLASHLIGHT.coreMaskOpaqueStopPercent` | `0` | `coreMask` → `radial-gradient(circle 130px …, #000 0%, transparent 100%)` | core mask gradient — the black **ends at 0 %** |
+| `HERO_FLASHLIGHT.maskTransparentStopPercent` | `100` | same row — where *transparency* begins | core mask gradient |
 | `HERO_FLASHLIGHT.breathDurationMs` | `4000` | `…idle.params.breathDuration` `"4s"` | idle breath tween |
+| `HERO_FLASHLIGHT.idleStillnessGateMs` | `4000` | ROADMAP "after 4s of stillness" | the stillness gate before the breath starts |
 | `HERO_FLASHLIGHT.breathScaleFrom` / `breathScaleTo` | `0.96` / `1.04` | **† resolved default** | idle breath tween |
 | `HERO_FLASHLIGHT.breathOpacityFrom` / `breathOpacityTo` | `0.85` / `1` | **† resolved default** | idle breath tween |
 | `HERO_FLASHLIGHT.igniteDurationMs` | `900` | `entranceSequence.steps[1]` (`900ms power3.out`) | ignite tween (ease `ui` = `power3.out`) |
-| `HERO_FLASHLIGHT.touchDriftRadiusPercent` | `28` | **† resolved default** | MotionPath ellipse radius (D-08) |
-| `HERO_FLASHLIGHT.touchDriftDurationMs` | `12000` | **† resolved default** | MotionPath loop duration (ease `soft`) |
+| `HERO_FLASHLIGHT.touchDriftAmplitudePercent` | `28` | **† resolved default** | looping two-axis `x`/`y` tween's **amplitude percent** |
+| `HERO_FLASHLIGHT.touchDriftDurationMs` | `12000` | **† resolved default** | the same `x`/`y` tween's loop duration (ease `soft`) |
 | `HERO_GLOW.sizePx` | `520` | `animations[hero.glowCursor].params.size` | glow element |
 | `HERO_GLOW.offsetPx` | `-260` | same row (`offset -260px`); arithmetic identity `-sizePx / 2` | glow transform |
 | `HERO_GLOW.alpha` | `0.22` | `params.background` `tertiary/0.22` | glow gradient |
@@ -179,6 +181,11 @@ Every value this phase introduces is a **named token**. A literal in a component
 — the same mechanism `01-UI-SPEC.md` §Typography uses for its own open values. Change them here, not in a
 component.
 
+**Two distinct 4s facts, not one.** `HERO_FLASHLIGHT.breathDurationMs` (4000) is the idle breath's *cycle*
+length; `HERO_FLASHLIGHT.idleStillnessGateMs` (4000) is the *gate* — the stillness the visitor must hold
+before the breath starts at all. They are equal by coincidence of the spec's two sentences, not by
+definition, so they are two named tokens and never collapsed into one.
+
 **Reused unchanged:** `HERO_DISPLAY_UNMASK_MS` (900 — `steps[2]` `900ms expo.out`), `BLUR_CAP_PX` (6),
 `BLUR_MIN_VIEWPORT_PX` (1024), `LENIS_ANCHOR_OFFSET` (−56), `LENIS_ANCHOR_DURATION` (1.2),
 `REVEAL_DEFAULTS`, the 5-name ease registry, `SCROLLTRIGGER_DEFAULTS`. **Nothing is retyped.**
@@ -194,6 +201,7 @@ component.
 | `--pad-social-x` | `14px` | same row | socials link |
 | `--pad-btn-x` | `22px` | `components.buttons.outline` (`padding 0 22px`) | `Ver experiência` CTA |
 | `--border-width-strong` | `1.5px` | `components.buttons.outline` + `animations[hero.cursorRing].params.border` | CTA border **and** ring border — one token, two consumers |
+| `--border-width-hairline` | `1px` | `sections[sobre].content.photo.mockup` | the portrait placeholder's SVG `stroke-width` (a raw SVG attribute, not a CSS `border`) |
 | `--sobre-row-margin-top` | `96px` | `sections[sobre].layout.row` (`margin-top 96px`) | Sobre row |
 | `--sobre-row-gap` | `64px` | same row (`gap 64px`) | Sobre row |
 | `--sobre-text-gap` | `32px` | `sections[sobre].layout.textColumnGap` | Sobre text column |
@@ -227,14 +235,15 @@ mockup value. Everything else in this phase stays on the 4-point grid.
 | Sobre heading | `text-foreground` + the accent word in `text-tertiary` | `sections[sobre].heading.accent` `tertiary` |
 | Sobre paragraphs | `text-foreground` | `designSystem.colors[1].usage` `body copy on dark sections` |
 | Sobre portrait placeholder fill | `--card` | `sections[sobre].content.photo.mockup`; byte-identical to `photoPlaceholder` (no 5th variable, D-12) |
-| Sobre portrait placeholder outline | `--border` (dashed) + `--dash-photo` | same row |
+| Sobre portrait placeholder outline | `--border` (SVG `stroke`) + `--dash-photo` (`stroke-dasharray`) + `--border-width-hairline` (`stroke-width`) | same row — the placeholder is an **SVG rect**, because CSS `dashed` cannot express the spec's `6 6` pattern |
 | Sobre placeholder label | `text-mono-tiny text-muted-foreground` | `01-UI-SPEC.md` §Copywriting Contract (inherited row) |
 | Sobre CTA | `border` in `currentColor`, text `text-foreground` | `components.buttons.outline` (`border 1.5px currentColor`) |
-| Seam darken overlay | `bg-primary-foreground/35` — the **ink** token | **† resolved default** from `mechanics.outgoing.darkenOverlay` `0 -> 0.35`; `transitions[0]` omits `darken` and `transitions[4]` names `ink (warm dark, not black)`, so ink is the family's darken colour |
+| Seam darken overlay | `bg-primary-foreground` — the **ink** token, as a **full-strength** child whose `opacity` the tween owns (`0 → SEAM.darkenTo`) | **† resolved default** from `mechanics.outgoing.darkenOverlay` `0 -> 0.35`; `transitions[0]` omits `darken` and `transitions[4]` names `ink (warm dark, not black)`, so ink is the family's darken colour |
 
-**No new colour literal enters a component.** `bg-primary-foreground/35` is a semantic token at an alpha
-modifier — a new `--darken` variable was rejected because `01-UI-SPEC.md` §Color closes the derived set
-with "**No fifth variable.**"
+**No new colour literal enters a component.** The seam's darken child is a **full-strength**
+`bg-primary-foreground` whose `opacity` the tween owns, so the alpha is tween config and `SEAM.darkenTo`
+is its single home — a new `--darken` variable was rejected because `01-UI-SPEC.md` §Color closes the
+derived set with "**No fifth variable.**"
 
 ### 3d. New layer — the curtain
 
@@ -252,7 +261,12 @@ removed by this phase.
 
 The motion-layer budget probe (`scripts/probe/phase-03-budget.ts`) sums three paths —
 `src/lib/motion`, `src/components/motion`, `src/providers/motion-provider.tsx` — and measured
-**`total 60953 / ceiling 61440`** with **487 bytes** of headroom after Phase 3 Plan 04. `src/components/sections/`
+**`total 60953 / ceiling 61440`** with **487 bytes** of headroom after Phase 3 Plan 04. That figure is
+retained here as the **Phase-3 baseline** — the line as measured *before* 04-01's `tokens.ts` edit — and is
+deliberately **not** overwritten with the live number. **Forward note:** the live total moves to a value in
+the low **61100s** once `SEAM` and `NAV_STAGGER_SELECTOR` land in `tokens.ts`; 04-01's summary carries the
+post-edit line (`total 61102 / ceiling 61440 / headroom 338`). The **live probe's line is the authority** —
+this baseline is kept, labelled, so a regression cannot reintroduce a stale figure. `src/components/sections/`
 is **outside** the charged set, which is why the flashlight/glow/ring logic lives there (D-05).
 
 Consequences this contract binds:
@@ -260,16 +274,23 @@ Consequences this contract binds:
 1. `tokens.ts` additions above are **plain numbers and short strings**, kept prose-lean — that file's own
    header says it is comment-lean on purpose because the probe charges its comment-stripped bytes.
 2. The plan **must re-run `npm run probe` after the `tokens.ts` edit** and record the new total and headroom.
-3. The one deliberate new charge is `MotionPathPlugin` registration in
-   `src/providers/motion-provider.tsx` (D-08), which adds a plugin artifact to the probe's declared set.
-   If the total would exceed the ceiling, the resolution is to shrink the phase's own modules — **never** to
+3. **D-08 is superseded — `MotionPathPlugin` is not registered.** The plugin artifact is **9690 B
+   gzipped against 487 B of headroom**, which is **9203 B over the 61440 ceiling on the artifact alone**
+   (60953 + 9690 = 70643; 70643 − 61440 = 9203). Counted with the §3a token block's `+589` it is
+   **9792 B over** (61542 + 9690 = 71232; 71232 − 61440 = 9792). The two figures are stated separately so
+   the arithmetic is self-consistent: **9203** is the artifact against the live tree, **9792** is
+   artifact + block against the live tree. Independently, `scripts/probe/phase-03-raf.ts` asserts the
+   provider's registered plugin set is *exactly* `{ScrollTrigger, SplitText}` by set equality, and the
+   plugin is outside the closed 7-entry import allowlist. The touch auto-drift is therefore a **looping
+   two-axis `x`/`y` tween** (`repeat`/`yoyo`), using the plugins the phase already registers. If a future
+   total would exceed the ceiling, the resolution is to shrink the phase's own modules — **never** to
    widen the ceiling. The probe's header is explicit that it is "a bounded measurement of the motion layer's
    declared inputs, never the shipped bundle size" (D-06).
 4. The motion layer's import allowlist is the closed 7 (`lenis`, `gsap`, `gsap/ScrollTrigger`,
    `gsap/SplitText`, `@gsap/react`, `react`, `class-variance-authority`). The hero needs `next-intl`,
-   `@/lib/api` and `@/types`, so **no hero module may become a motion-layer module** (D-07). Adding
-   `gsap/MotionPathPlugin` to the allowlist is the one permitted amendment and must be recorded in the
-   same commit as the registration.
+   `@/lib/api` and `@/types`, so **no hero module may become a motion-layer module** (D-07). **The one
+   amendment D-08 once contemplated — adding `gsap/MotionPathPlugin` to the allowlist — is superseded with
+   the registration above and is not taken**, so the allowlist stays the closed 7.
 
 ---
 
@@ -351,7 +372,7 @@ deliberate, greppable decision:
 | Sobre heading body (`sobre`) | `text-foreground` | Only the accent word takes the green |
 | Sobre paragraphs, CTA, placeholder label | `text-foreground` / `text-muted-foreground` | Permit list excludes body copy and muted meta |
 | Sobre portrait outline | `--border` | Permit list excludes "hairlines or borders" |
-| Seam darken overlay | `--primary-foreground` (ink) at 35% | Not an accent; a scrim |
+| Seam darken overlay | `--primary-foreground` (ink), a full-strength child whose `opacity` tweens to 35% | Not an accent; a scrim |
 | Curtain counter | `text-primary` (cream) | The spec's existing `text-primary` on that element is preserved |
 
 **And `--tertiary` is never a focus ring** — the ring this phase adds is a **decorative cursor ring**,
@@ -374,7 +395,7 @@ indicator and must never be described as one. Focus rings stay on the existing `
 | Sobre paragraphs | `sections[sobre].content.paragraph1` / `paragraph2` **verbatim** into `messages/{pt-BR,en}.json` → `about.paragraphs`. They are bracketed authoring placeholders (`[PARÁGRAFO SOBRE VOCÊ: …]`, `[SEGUNDO PARÁGRAFO OU CONVITE: …]`) — **no biography is invented.** `en` mirrors the same bracketed shape |
 | **Primary CTA** | **`Ver experiência`** — verb + noun, from `sections[sobre].content.cta.label` (`about.cta`), `href="#experiencia"`, lucide `arrow-right`. Outline shape per `components.buttons.outline`: `border: var(--border-width-strong) solid currentColor`, `border-radius: var(--radius-pill)` (999px), `min-height: var(--touch-target)` (44px), `padding: 0 var(--pad-btn-x)` (22px) |
 | Empty state heading | **Not applicable to a heading.** The milestone's only designed empty state is the Sobre portrait slot — inherited from `01-UI-SPEC.md` §Copywriting Contract and rendered here |
-| Empty state body | Sobre portrait slot: an `aspect-[var(--sobre-photo-ratio)]` (16/10) box, `--radius-photo` (4px), filled `--card`, outlined with a **1px dashed `--border`** and `stroke-dasharray: var(--dash-photo)` (`6 6`), carrying the mono label **`[SUA FOTO]`** in `text-mono-tiny text-muted-foreground`. Rendered whenever the image is absent **or** not yet loaded, and returned to on error |
+| Empty state body | Sobre portrait slot: an `aspect-[var(--sobre-photo-ratio)]` (16/10) box, `--radius-photo` (4px), filled `--card`, outlined by an **SVG rect** whose `stroke` is `--border`, `stroke-dasharray` is `var(--dash-photo)` (`6 6`) and `stroke-width` is `var(--border-width-hairline)` — a raw SVG rect, not a CSS `border`, because CSS `dashed` cannot express the spec's `6 6` pattern — carrying the mono label **`[SUA FOTO]`** in `text-mono-tiny text-muted-foreground`. Rendered whenever the image is absent **or** not yet loaded, and returned to on error |
 | Error state | **No new error surface.** The hero never fetches (data arrives as props, D-01) and Sobre renders only the portrait. A payload failure is `src/app/[locale]/error.tsx`, specified in `01-UI-SPEC.md` §Phase 2 addendum |
 | Destructive confirmation | **None — and none in this milestone.** No destructive action exists in v1 |
 
@@ -411,6 +432,7 @@ below is consistent with `interactionArchitecture.fallbackMatrix`.
 | **Cursor glow** | **Not mounted.** No element, no tween, no listener | `fallbackMatrix.cursorSystem.reducedMotion` — "native cursor". The glow's own spec row declares no fallback — **† resolved default**: a cursor-bound glow is off wherever the cursor system is off |
 | **Cursor ring** | **Not mounted** | `fallbackMatrix.cursorSystem.reducedMotion` — "native cursor" (D-15) |
 | **Entrance / curtain** | The **entire timeline is replaced by a 200 ms page fade** (`ENTRANCE.reducedFadeMs`). No `clip-path` wipe, no ignite, no title unmask, no nav stagger, no lead/socials stagger, no cue fade. The session flag is **still written** so the fade does not replay on every navigation. Today the screen has **zero** reduced-motion handling | `entranceSequence.rules[1]` + `fallbackMatrix.entranceSequence.reducedMotion` — "200ms page fade" (D-10) |
+| **Repeat visit** | The entrance timeline does **not** run; **no curtain** (the gate wrote `skip`, and the CSS gate keeps the curtain `display: none`); the hero renders at its **end state** — title unmasked, lead + socials + cue visible, nav at rest; the session flag is **not** rewritten | D-09 + `entranceSequence.rules[0]` — the leaf reads `documentElement.dataset.entrance` and returns before building any timeline when it is not `play` |
 | **Sobre reveal** | All four reveal elements (paragraph ×2, portrait, CTA) render **visible immediately**. `Reveal` returns before creating any tween, so nothing is left hidden; the server renders the visible state and only the script applies the `from` state | `sobre.reveal.scroll.fallback.reducedMotion` — "visible immediately" (Phase 3 primitive guard) |
 | **Hero→Sobre seam** | **No ScrollTrigger is created.** The document is a plain stack: the −56px overlap is kept, and scale / blur / darken are all dropped. The hero does not shrink, blur or darken; the lead + socials and the scroll cue stay visible; the flashlight does not collapse | `fallbackMatrix.sectionHandoff.reducedMotion` — "plain stacked document (keep the -56px overlap, drop scale/blur/darken)" |
 | **`Ver experiência` CTA** | Still navigates. Under reduced motion Lenis is **destroyed** (`fallbackMatrix.scrollEngine.reducedMotion` — "destroy Lenis, native scroll"), so `lenis.scrollTo` does not exist: the handler falls through to the native `href="#experiencia"` anchor jump. The `href` is **always** present and `preventDefault()` is called **only** when the engine actually handled the scroll | `fallbackMatrix.scrollEngine.reducedMotion` + **D-16**. This is a real gap in D-16's wording and is bound here |
@@ -422,11 +444,13 @@ below is consistent with `interactionArchitecture.fallbackMatrix`.
 | `mobile` (<768px) | Entrance curtain | Curtain shortened to `ENTRANCE.curtainMobileMs` (400ms); the same step order, no step removed |
 | `mobile` | Section handoff | The seam keeps scale + y + darken and **drops blur** (darken overlay only) |
 | `mobile` | Cursor system | Ring **and** glow never mount (`POINTER_QUERY` does not match; `fallbackMatrix.cursorSystem.mobile` — "never mounts") |
-| `mobile` | Flashlight | Pointer tracking is replaced by the MotionPath auto-drift (`hero.flashlight.pointer.fallback.touch`) |
+| `mobile` | Flashlight | Pointer tracking is replaced by the **looping two-axis `x`/`y` drift** (`repeat`/`yoyo`) the phase ships (`hero.flashlight.pointer.fallback.touch`) — D-08 is superseded, so no `MotionPathPlugin` and no MotionPath ellipse |
 | `lowEnd` | Cursor system | The ring mounts only after the shared `gsap.ticker` samples **≥ `RING_FPS_FLOOR` (50) fps across `RING_FPS_SAMPLE_MS` (1000) ms**. Failing sample → never mounts. The sample rides the ticker the phase already owns; it starts no frame source |
 | `lowEnd` | Section handoff | "translate + darken only" — satisfied by the narrow-viewport branch above; this milestone has **no independent low-end detector** beyond the ring's frame sample. Recorded as an explicit acknowledgement, not left implicit |
-| `noJs` | Everything | Content visible immediately: the server renders the visible state, only the script applies a `from` state (Phase 3 D-11). The curtain must not exist without JS — it is a client component and returns nothing on the server |
+| `lowEnd` | Entrance sequence | **Declared, unreachable this milestone.** `fallbackMatrix.entranceSequence.lowEnd` reads "skip curtain", but no independent low-end detector exists and the curtain's decision is taken **before paint**, so the ring's 1-second frame sample cannot gate it. Its end state is the same as the `noJs` and repeat-visit paths. No hardware threshold is invented |
+| `noJs` | Everything | Content visible immediately: the server renders the visible state, only the script applies a `from` state (Phase 3 D-11). The curtain's markup is **server-rendered and CSS-gated** off the `<html>` `data-entrance` attribute, so no JS means no attribute, no curtain, and content visible immediately — the row's intent is preserved and delivered more robustly (A5) |
 | `noJs` | CTA | The plain `href="#experiencia"` anchor jumps natively |
+| `noJs` | Flashlight | Server-side the three-layer stack renders **stacked with no mask applied**, so the topmost cream core is what the visitor sees (cream on `--background` is comfortably legible). The client writes the masks on mount and the curtain covers the hero until the unmask step, so the pre-mask state is never visible on a first visit. Assertable consequence: with JS disabled the hero title is cream, unmasked, legible, and there is exactly one `<h1>` |
 
 **Verification shape for this section.** Under `page.emulateMedia({ reducedMotion: 'reduce' })`:
 **zero** elements carry an inline zero opacity; the hero title resolves to `text-primary` with no mask
@@ -472,7 +496,7 @@ Ship a **hero-local** scrubbed `ScrollTrigger` inside the section (D-13, uncharg
 | Outgoing container scale | `1 → SEAM.containerScaleTo` (0.96) | `sectionHandoff.transitions[0].outgoing.containerScale` |
 | Outgoing translate | `y: SEAM.yPx` (−40px) | `…transitions[0].outgoing.y` |
 | Outgoing blur | `0 → SEAM.blurToPx` (**6px**), gated on `≥ BLUR_MIN_VIEWPORT_PX` (1024px) | **D-14** — the spec row says `0 -> 8px`; `performanceBudget.rules` ("capped at 6px") and `BLUR_CAP_PX` win |
-| Outgoing darken | `0 → SEAM.darkenTo` (0.35) via a dedicated `bg-primary-foreground/35` child | **† resolved default** — `mechanics.outgoing.darkenOverlay`, since `transitions[0]` omits `darken` while ROADMAP criterion 6 requires "scale down, blur and darken" |
+| Outgoing darken | `0 → SEAM.darkenTo` (0.35) via a dedicated **full-strength** `bg-primary-foreground` child whose `opacity` the tween owns | **† resolved default** — `mechanics.outgoing.darkenOverlay`, since `transitions[0]` omits `darken` while ROADMAP criterion 6 requires "scale down, blur and darken" |
 | Transform origin | `SEAM.transformOrigin` (`center top`) | `mechanics.outgoing.origin` |
 | Layers-first | The **scroll cue, then the lead + socials**, fade out with `ENTRANCE.cueFadeStaggerS` (0.04) **before** the scale begins | `…transitions[0].outgoing.layersFirst` + `…extra[1]` ("scroll cue fades out first") |
 | Flashlight collapse | The flashlight's radius multiplier scrubs to `SEAM.flashlightCollapseTo` (0) as the hero yields | **† resolved default** from `…extra[0]` ("flashlight radius collapses toward the center as the hero yields") |
@@ -519,7 +543,7 @@ the detected set was accepted as-is. `E8` is genuinely stateless (it owns no con
 so it reads as a manual-review nudge rather than a coverage gap. The zero-applicable guard did not fire
 (1 unclassified ≠ the applicable set), so the run is not a classification collapse.
 
-Applicable state considerations resolved: **15 covered, 1 backstop, 0 unresolved, 6 dismissed with reasons.**
+Applicable state considerations resolved: **18 covered, 1 backstop, 0 unresolved, 7 dismissed with reasons — 26 rows covering 30 pairs.** The eight pairs the first accounting left unrowed are resolved by cross-reference to §The 320px Contract rather than restated.
 
 | Category | Element(s) | Status | Resolution / Reason |
 |----------|------------|--------|---------------------|
@@ -545,6 +569,10 @@ Applicable state considerations resolved: **15 covered, 1 backstop, 0 unresolved
 | error | list-collection (`E2` socials) | dismissed | Same reason — no fetch, no per-list failure path. A payload failure is the Phase 2 `src/app/[locale]/error.tsx` boundary's surface, already specified in `01-UI-SPEC.md` §Phase 2 addendum |
 | loading | nav (`E9` nav stagger) | dismissed | Phase 4 drives **one stagger step** against the existing header markup and does not restyle the nav (D-11). The nav has no loading state to design; its own rework is Phase 7 (HEADER-01) |
 | error | nav (`E9` nav stagger) | dismissed | Same — the step is transform/opacity only. If the entrance timeline never runs (reduced motion, repeat visit, no JS) the nav is simply at its resting state, which is its correct final state |
+| long-text | nav (`E9` nav stagger) | dismissed | D-11 adds an **attribute only** — no string exists on the nav to be long, and the step is transform/opacity only. The nav's own labels are Phase 7's (HEADER-01) |
+| overflow | static-content (`E2` lead + socials, `E3` curtain, `E4` Sobre heading, `E6` paragraphs, `E7` CTA) | ✅ covered | The shared overflow row: none of these five surfaces sets a fixed `min-width` or a fixed width, and each wraps inside its shell's `--gutter`/`--gutter-hero`. The hero lead is `max-width: var(--hero-lead-max-width)` with `width: 100%`; the curtain is `fixed inset-0`; the Sobre heading is `text-section-display-xl` with word-boundary wrapping; the paragraphs sit in a column whose `min-width` applies only at `lg+`; the CTA grows with `padding: 0 var(--pad-btn-x)`. The one real trap is the Sobre row's 864px floor, closed by §The 320px Contract (lg+-only two-column) |
+| long-text | media (`E5` portrait slot) | ✅ covered | The slot is `aspect-[var(--sobre-photo-ratio)]` with `width: 100%` and no fixed width; the placeholder's mono label `[SUA FOTO]` is `text-mono-tiny`, centres inside the box and wraps freely with no `whitespace-nowrap`, so a longer localized label cannot widen the page |
+| populated | list-collection (`E2` socials) | ✅ covered | The shipped mock payload resolves two visible links; each renders `SocialLink.label` + its icon (`Github` / `Linkedin`), separated by the row gap. The helper's filter/sort is deterministic, so the populated state is stable across renders |
 
 **Three further binding considerations the probe does not carry, recorded here because a plan must assert
 them:**
