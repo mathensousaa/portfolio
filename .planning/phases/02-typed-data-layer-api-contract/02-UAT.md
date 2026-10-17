@@ -1,14 +1,18 @@
 ---
-status: diagnosed
+status: testing
 phase: 02-typed-data-layer-api-contract
 source: [02-VERIFICATION.md]
 started: 2026-10-16T22:19:35Z
-updated: 2026-10-17T00:06:21.039Z
+updated: 2026-10-17T12:05:00Z
 ---
 
 ## Current Test
 
-[testing complete]
+number: 4
+name: Open the FIXED error boundary in a browser, focus the control, and confirm the focus band paints from the page's own background (no 2px #fff halo), the `<h1>` is present, the digest renders only for a server-thrown error, and the home link resolves.
+expected: |
+  A headed failure document; a focus band painted in `--background` (band-vs-page ~1:1, not the measured 19.756:1 white); the `digest` present only when the prop is present; a working `<a href="/">` home affordance.
+awaiting: user response
 
 ## Tests
 
@@ -56,12 +60,50 @@ result: issue
 reported: "Rendered in situ and measured — the expectation is not met on three of its four clauses. (a) HEADED: zero heading elements exist inside the boundary (`h1`–`h6` count = 0), so the error document has no typographic anchor and nothing to announce as the failure's subject. (b) LOCALISED: loading `/pt-BR/uat-probe` renders `lang='pt-BR'` but the control still reads `Try again` in English — the string is hardcoded, not locale-aware. (c) NO WHITE FOCUS HALO: the button's computed `--tw-ring-offset-color` resolves to `#fff` (Tailwind's `@property` initial value) because `ring-offset-background` is absent, drawing a 2px white band around the control on the near-black page; captured in `evidence/02-UAT-boundary-focused.png`. (d) BRAND-CONSISTENT: tokens are clean (bg/text/border all semantic, `--background` = oklch(0.147 0.004 49.25)), but there is no brand signal of any kind. Additionally the rendered copy is the raw `DataLayerError` message, which leaks the internal request URL to the visitor, while the production-safe `digest` is typed but never rendered."
 severity: cosmetic
 
+### 4. The FIXED error boundary's in-situ rendered read — open the boundary in a browser, focus the control, and read the paint (re-added 2026-10-17 after 02-07)
+expected: A headed failure document; a focus band painted in `--background` (band-vs-page ~1:1, not the measured 19.756:1 white); the `digest` present only when the prop is present; a working `<a href="/">` home affordance.
+result: [pending]
+why_human: |
+  Computed style and paint are not observable from static markup or source. The committed probe asserts the
+  ring-offset class PAIR on the rendered `<button>` plus the `src/globals.css` theme entry the colour class
+  resolves through — a differential fact, not a paint read — and the built-stylesheet check in
+  `02-UI-REVIEW.md` confirms the rule exists, but no gate can see the band. RECORDED AS NOT PERFORMED: the
+  boundary is unreachable from any shipped route by design (D-18/D-19; Phases 4–6 wire the data layer), and
+  02-07 records the in-situ re-read as not performed. Do not read this as passed.
+source: 02-VERIFICATION.md human_verification (regenerated 2026-10-17)
+
+### 5. Close G-02-3's wording — accept the two clauses the shipped surface deliberately does not satisfy (added 2026-10-17)
+expected: "(a) the localised reset/heading/home strings are accepted as a Phase-7 deferral (`I18N-01` / `.planning/WINDOWS.md` #4 / D-06); (b) the requested 'brand accent class' is accepted as declined on the locked design contract (`01-UI-SPEC.md:277-289`, `:288-289`; addendum `:525-526`). Then restate G-02-3's truth string or re-run `/gsd-verify-work 02`."
+result: [pending]
+why_human: |
+  G-02-3's recorded truth still reads 'localised, headed, brand-consistent' and this file still carries it as
+  `status: failed`. The code clauses are closed and gated by 02-07, but the truth as WRITTEN cannot be
+  satisfied without a human decision to amend it or a UAT re-run.
+source: 02-VERIFICATION.md human_verification (regenerated 2026-10-17)
+
+## Update — 2026-10-17 (gap closure 02-07 landed)
+
+Gap-closure plan `02-07-PLAN.md` executed and committed (`880cb68`, `8d4e789`, `d615d38`). Test 3's recorded
+clauses are now superseded on the code side: the boundary renders exactly one `<h1>` carrying
+`text-card-title-md text-primary`; the control carries `ring-offset-background` beside `focus:ring-offset-2`;
+the raw `error.message` render was removed and replaced by a presence-gated `error.digest` paragraph in
+`text-mono-tiny text-muted-foreground`; a plain `<a href="/">` home affordance was added; `rounded-sm` became
+`rounded-full`. All are asserted on rendered markup by the extended `scripts/probe/phase-02-boundary.ts`
+(`npm run probe` → `✓ all 7 probes passed`), and each new assertion was demonstrated RED against the unfixed
+component first. Clause (b) LOCALISED remains a Phase-7 deferral, unchanged.
+
+`02-UI-REVIEW.md` re-scored the phase 19/24 (was 15/24), no regressions. `02-REVIEW.md` re-review: 0 critical /
+3 warning / 8 info.
+
+Tests 4 and 5 above are the two human items the regenerated `02-VERIFICATION.md` (`status: human_needed`)
+requires; the phase is NOT complete until they are run.
+
 ## Summary
 
-total: 3
+total: 5
 passed: 2
 issues: 1
-pending: 0
+pending: 2
 skipped: 0
 blocked: 0
 
