@@ -29,11 +29,19 @@ ScrollTrigger.defaults(SCROLLTRIGGER_DEFAULTS)
 /**
  * Recomputes every trigger's start and end positions.
  *
- * The scroll-trigger defaults above are what make the recomputation reread the tweens'
- * recorded `from` values, not just the DOM geometry.
+ * ── Why every refresh is deferred, and why none may run during creation ─────────────────────
+ * The trigger-recreation path — a `reducedMotion` flip reverting and rebuilding every primitive's
+ * context in one commit — calls a refresh from ScrollTrigger's own init, and a refresh that runs
+ * while triggers are still being created walks one whose recorded bounds are not written yet.
+ * That is the crash recorded as CR-01 (`TypeError: Cannot read properties of undefined (reading
+ * 'end')` at `ScrollTrigger.refresh`). The deferred form of the call is ScrollTrigger's own
+ * coalescing path — one delayed call on the ticker this phase already owns — so a burst of font
+ * and image events becomes a single refresh, it lands after creation has finished, and no refresh
+ * can nest inside another. The scroll-trigger defaults above are what make the recomputation
+ * reread the tweens' recorded `from` values, not just the DOM geometry.
  */
 function refreshTriggers() {
-  ScrollTrigger.refresh()
+  ScrollTrigger.refresh(true)
 }
 
 function subscribeToReducedMotion(onStoreChange: () => void) {

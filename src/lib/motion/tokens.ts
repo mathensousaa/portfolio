@@ -111,6 +111,15 @@ export const SCROLLTRIGGER_DEFAULTS = {
 export const MOTION_BUDGET_BYTES = 60 * 1024
 
 /**
+ * The base of every viewport-percentage value in this module, in percent.
+ *
+ * Named rather than written inline because the reveal primitives convert a threshold percentage
+ * into the pixel line their trigger fires on, and CONVENTIONS (c) bans a bare number in a
+ * computation.
+ */
+export const PERCENT_BASE = 100
+
+/**
  * The generic reveal wrapper's defaults — `Reveal`'s optional props fall back to these.
  *
  * Phases 4-8 read these too; `Reveal` is the one consumer today. `ease` is a registry KEY

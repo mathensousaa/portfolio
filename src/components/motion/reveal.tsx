@@ -6,6 +6,7 @@ import { useRef, type ReactNode } from 'react'
 
 import { EASES } from '@/lib/motion/eases'
 import {
+  PERCENT_BASE,
   REVEAL_ATTRIBUTE,
   REVEAL_ATTRIBUTE_VALUE,
   REVEAL_DEFAULTS,
@@ -13,6 +14,19 @@ import {
 } from '@/lib/motion/tokens'
 import { usePrefersReducedMotion } from '@/providers/motion-provider'
 import { cn } from '@/lib/utils'
+
+/**
+ * True when the element's top has already crossed its trigger line, so its reveal has fired.
+ *
+ * A `once: true` trigger created past its own start self-completes during its own initialisation,
+ * and a reduced-motion flip reverts and rebuilds every primitive's context in a single commit — the
+ * re-creation path that crashes ScrollTrigger's refresh at a scrolled position (CR-01). Past its
+ * start the element is already in its `to` state, so no trigger is created and nothing is left
+ * hidden.
+ */
+function hasPassedStart(target: HTMLElement, threshold: number): boolean {
+  return target.getBoundingClientRect().top < window.innerHeight * (threshold / PERCENT_BASE)
+}
 
 /**
  * The generic transform/opacity reveal — a client leaf a Server Component composes directly.
@@ -55,6 +69,7 @@ export function Reveal({ once = true, y, delay, threshold, className, children }
       if (reducedMotion) return
       const target = rootRef.current
       if (!target) return
+      if (hasPassedStart(target, threshold ?? REVEAL_DEFAULTS.threshold)) return
 
       gsap.from(target, {
         y: y ?? REVEAL_DEFAULTS.y,

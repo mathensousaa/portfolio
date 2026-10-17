@@ -10,7 +10,9 @@
  *      one fonts-resolved subscription and one trigger-recompute refresh call are asserted. The
  *      disable clause counts the disable form only: the provider's cleanup restores the ticker's
  *      documented defaults with a second, differently-shaped call, so a bare count of the property
- *      name is red on the correct implementation.
+ *      name is red on the correct implementation. The refresh clause is likewise phrased on the
+ *      invocation form, because the provider uses ScrollTrigger's deferred refresh — the shape that
+ *      cannot run while triggers are being created (CR-01).
  *   2. Reduced motion destroys the engine on its own branch. The destroy is located positionally
  *      inside the branch on the reduced-motion variable, and the branch is asserted to return
  *      without adding a ticker entry — a count alone would pass on a destroy placed anywhere.
@@ -77,7 +79,10 @@ const ONE_LOOP_COUNTS: readonly { label: string; needle: string }[] = [
   { label: 'the frame-step handoff', needle: 'lenis.raf(' },
   { label: 'the scroll-event subscription', needle: "lenis.on('scroll', ScrollTrigger.update)" },
   { label: 'the fonts-resolved subscription', needle: 'document.fonts.ready' },
-  { label: 'the trigger-recompute refresh call', needle: 'ScrollTrigger.refresh()' },
+  // Phrased on the invocation form, not on the zero-argument call: the provider's refresh policy
+  // uses ScrollTrigger's deferred form (`refresh(true)`), which coalesces a burst of font and image
+  // events into one delayed call and can never run while triggers are being created (CR-01).
+  { label: 'the trigger-recompute refresh call', needle: 'ScrollTrigger.refresh(' },
 ]
 
 /** The code forms that must appear nowhere under `src/`, each phrased on the invocation form. */

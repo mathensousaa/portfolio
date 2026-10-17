@@ -11,6 +11,7 @@ import {
   EYEBROW_REVEAL,
   HEADING_REVEAL,
   PARAGRAPH_REVEAL,
+  PERCENT_BASE,
   REVEAL_ATTRIBUTE,
   REVEAL_ATTRIBUTE_VALUE,
   REVEAL_DEFAULTS,
@@ -20,6 +21,19 @@ import {
 } from '@/lib/motion/tokens'
 import { usePrefersReducedMotion } from '@/providers/motion-provider'
 import { cn } from '@/lib/utils'
+
+/**
+ * True when the element's top has already crossed its trigger line, so its reveal has fired.
+ *
+ * A `once: true` trigger created past its own start self-completes during its own initialisation,
+ * and a reduced-motion flip reverts and rebuilds every primitive's context in a single commit — the
+ * re-creation path that crashes ScrollTrigger's refresh at a scrolled position (CR-01). Past its
+ * start the element is already in its `to` state, so nothing is created — no split, no tween — and
+ * nothing is left hidden.
+ */
+function hasPassedStart(target: HTMLElement, threshold: number): boolean {
+  return target.getBoundingClientRect().top < window.innerHeight * (threshold / PERCENT_BASE)
+}
 
 /**
  * The `SplitText` reveal — a client leaf a Server Component composes directly.
@@ -193,6 +207,7 @@ export function SplitReveal({ variant = 'heading', className, children }: SplitR
       if (!fontsReady || !root) return
 
       const target = (root.firstElementChild ?? root) as HTMLElement
+      if (hasPassedStart(target, REVEAL_DEFAULTS.threshold)) return
       const config = splitConfigFor(resolved)
       const timing = SPLIT_TIMING[resolved]
       const ease = EASES[timing.ease].gsap
