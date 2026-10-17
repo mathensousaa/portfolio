@@ -84,17 +84,17 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     getReducedMotionSnapshot,
     getReducedMotionServerSnapshot,
   )
-  const lenisRef = React.useRef<Lenis | null>(null)
 
   React.useEffect(() => {
     if (prefersReducedMotion) {
-      lenisRef.current?.destroy()
-      lenisRef.current = null
+      // No engine under reduced motion. A `false -> true` transition runs the previous effect's
+      // cleanup *before* this body, so the engine is already destroyed by the time this returns —
+      // the cleanup is the single teardown and this branch only has to create nothing (D-03,
+      // criterion 2).
       return
     }
 
     const lenis = new Lenis(LENIS_CONFIG)
-    lenisRef.current = lenis
 
     lenis.on('scroll', ScrollTrigger.update)
 
@@ -116,7 +116,6 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
       gsap.ticker.lagSmoothing(LAG_SMOOTHING_MS, LAG_SMOOTHING_FRAMES)
       lenis.off('scroll', ScrollTrigger.update)
       lenis.destroy()
-      lenisRef.current = null
       pendingImages.forEach((image) => image.removeEventListener('load', refreshTriggers))
     }
   }, [prefersReducedMotion])

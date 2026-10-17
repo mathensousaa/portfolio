@@ -13,9 +13,13 @@
  *      name is red on the correct implementation. The refresh clause is likewise phrased on the
  *      invocation form, because the provider uses ScrollTrigger's deferred refresh — the shape that
  *      cannot run while triggers are being created (CR-01).
- *   2. Reduced motion destroys the engine on its own branch. The destroy is located positionally
- *      inside the branch on the reduced-motion variable, and the branch is asserted to return
- *      without adding a ticker entry — a count alone would pass on a destroy placed anywhere.
+ *   2. Reduced motion leaves no engine running, asserted on the path that really runs. The branch
+ *      on the reduced-motion variable must return before constructing an engine or adding a ticker
+ *      entry, and the effect's returned cleanup must carry all four teardown calls — the ticker
+ *      unsubscription, the lag-smoothing restore, the scroll-event unsubscription and the engine
+ *      destroy, which appears exactly once in the file. React runs the previous cleanup before the
+ *      new effect body on a `false -> true` transition, so the cleanup *is* criterion 2's destroy;
+ *      locating a destroy inside the branch would pin a call that can never execute (WR-03).
  *   3. The reduced-motion subscription has both halves: one added change listener and its removal,
  *      both in the provider, because criterion 2's live toggle is a property of the subscription.
  *   4. The ease registry is closed. Its key set is compared by set equality to the names read at
@@ -348,8 +352,29 @@ function assertSetEquals(label: string, actual: readonly string[], expected: rea
   }
 }
 
-/** Criterion 2's literal text: the destroy lives inside the reduced-motion branch, which returns. */
-function assertDestroyInReducedBranch(provider: string): void {
+/** The teardown the reduced-motion transition actually runs — every call inside the effect's cleanup. */
+const TEARDOWN_NEEDLES: readonly { label: string; needle: string }[] = [
+  { label: 'the ticker unsubscription', needle: 'gsap.ticker.remove(' },
+  {
+    label: 'the lag-smoothing restore',
+    needle: 'lagSmoothing(LAG_SMOOTHING_MS, LAG_SMOOTHING_FRAMES)',
+  },
+  { label: 'the scroll-event unsubscription', needle: "lenis.off('scroll', ScrollTrigger.update)" },
+  { label: 'the engine destroy', needle: 'lenis.destroy()' },
+]
+
+/**
+ * Criterion 2's teardown, asserted on the path that really runs.
+ *
+ * The reduced-motion branch creates nothing and returns early; the engine is torn down by the
+ * effect's **cleanup**, because React runs the previous cleanup before the new effect body on a
+ * `false -> true` transition. Asserting a destroy inside the branch would pin a call that can never
+ * execute (WR-03): a null ref there is a no-op in every reachable sequence, including Strict Mode's
+ * double-invoke. So the branch is asserted to return before creating an engine or adding a ticker
+ * entry, and the cleanup is asserted to carry all four teardown calls — the destroy among them,
+ * exactly once in the file.
+ */
+function assertReducedMotionTeardown(provider: string): string[] {
   const branchAt = provider.indexOf(REDUCED_MOTION_BRANCH)
   if (branchAt < 0) {
     fail(`the reduced-motion branch "${REDUCED_MOTION_BRANCH}" is absent from ${PROVIDER}`)
@@ -363,19 +388,44 @@ function assertDestroyInReducedBranch(provider: string): void {
 
   const body = provider.slice(open + 1, close)
 
-  if (!body.includes('destroy()')) {
-    fail(
-      `the engine's destroy call must lie inside the reduced-motion branch — a destroy placed anywhere else cannot satisfy criterion 2: ${body.trim()}`,
-    )
-  }
-
   if (!/\breturn\b/.test(body)) {
     fail(`the reduced-motion branch must return early, leaving no engine running: ${body.trim()}`)
   }
 
-  if (countOccurrences(body, 'gsap.ticker.add') > 0) {
-    fail(`the reduced-motion branch must not add a ticker entry: ${body.trim()}`)
+  for (const claim of [
+    { label: 'an engine construction', needle: 'new Lenis(' },
+    { label: 'a ticker entry', needle: 'gsap.ticker.add' },
+  ]) {
+    if (countOccurrences(body, claim.needle) > 0) {
+      fail(`the reduced-motion branch must not create ${claim.label}: ${body.trim()}`)
+    }
   }
+
+  const cleanupHead = 'return () => {'
+  const cleanupAt = provider.indexOf(cleanupHead, close)
+  if (cleanupAt < 0) {
+    fail(
+      `the effect returns no cleanup after the reduced-motion branch — the engine's only teardown would be gone`,
+    )
+  }
+  const cleanupOpen = provider.indexOf('{', cleanupAt)
+  const cleanupClose = matchingDelimiter(provider, cleanupOpen, '{', '}')
+  if (cleanupClose < 0) fail("the effect's returned cleanup is unbalanced")
+  const cleanup = provider.slice(cleanupOpen + 1, cleanupClose)
+
+  const found: string[] = []
+  for (const claim of TEARDOWN_NEEDLES) {
+    const got = countOccurrences(cleanup, claim.needle)
+    if (got !== 1) {
+      fail(
+        `${claim.label}: expected exactly one "${claim.needle}" inside the effect's returned cleanup, measured ${got}`,
+      )
+    }
+    found.push(claim.needle)
+  }
+
+  assertExactly('the engine destroy', provider, 'lenis.destroy()', 1)
+  return found
 }
 
 /** ROADMAP criterion 4: the registry's key set and its CSS-bearing set, against the spec. */
@@ -456,8 +506,7 @@ export async function run(): Promise<void> {
     counts[claim.needle] = assertExactly(claim.label, provider, claim.needle, 1)
   }
 
-  assertDestroyInReducedBranch(provider)
-
+  const teardown = assertReducedMotionTeardown(provider)
   counts["addEventListener('change'"] = assertExactly(
     'the added change listener',
     provider,
@@ -501,4 +550,5 @@ export async function run(): Promise<void> {
   console.log('phase-03-raf counts', JSON.stringify(counts))
   console.log('phase-03-raf plugins', JSON.stringify(plugins))
   console.log('phase-03-raf eases', JSON.stringify(eases))
+  console.log('phase-03-raf reduced-motion teardown', JSON.stringify(teardown))
 }
