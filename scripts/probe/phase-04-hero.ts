@@ -41,6 +41,10 @@
  *      `kill()`, which leaves a residual `scale`/`opacity` — read H measured `0.9718`), and the
  *      stillness gate can fire from the `idle` state too, so the setup-time arm is live rather than
  *      dead code (HERO-02, read H).
+ *  12. the three-layer stack itself exists: `hero.tsx` carries exactly one node per `data-hero-layer`
+ *      name (`base` / `mid` / `core`) and exactly one `<h1>`, so the accessible heading is the base
+ *      layer and the two decorative copies are `aria-hidden` spans (HERO-01, QUALITY-04). Every
+ *      other clause here asserts a *value* the stack reads; this one asserts the stack.
  *
  * It reads files as **text** with `node:fs` and never imports anything under `src/` (Pitfall 10):
  * the motion layer carries `'use client'` and imports React and GSAP, so requiring it fails under
@@ -59,6 +63,8 @@ const LEAF_FILE = 'src/components/sections/hero-flashlight.tsx'
 const OVERLAY_FILE = 'src/components/sections/hero-pointer-overlay.tsx'
 /** The app-root layout the overlay is mounted from. */
 const LAYOUT_FILE = 'src/app/[locale]/layout.tsx'
+/** The hero Server Component that renders the three-layer stack this file's values feed (HERO-01). */
+const HERO_FILE = 'src/components/sections/hero.tsx'
 /** The roadmap, read as data for the stillness gate's own 4s fact (A1) — never transcribed. */
 const ROADMAP_FILE = '.planning/ROADMAP.md'
 /** The source tree the negative checks are scoped to. */
@@ -665,6 +671,29 @@ export async function run(): Promise<void> {
     )
   }
 
+  // 12. The three-layer stack itself (HERO-01). Every other clause in this file asserts a *value* the
+  //     stack reads — the radii, the mask origin, the ticker pair. Nothing asserted that the stack
+  //     exists: the base `<h1>` carrying the accessible text and the two absolutely-stacked
+  //     decorative copies. HERO-01's own wording counts three layers, and QUALITY-04 requires one
+  //     real heading, so exactly one node per layer name and exactly one `<h1>` is the property.
+  //     (The rendered read M2 observes the three nodes; this is the structural half it cannot fail.)
+  const hero = stripComments(read(HERO_FILE))
+  const heroLayerNames: readonly string[] = ['base', 'mid', 'core']
+  const heroLayerCounts = heroLayerNames.map((layer) => count(hero, `data-hero-layer="${layer}"`))
+  const heroLayerTotal = heroLayerCounts.reduce((total, n) => total + n, 0)
+  heroLayerNames.forEach((layer, index) => {
+    if (heroLayerCounts[index] !== 1) {
+      fail(
+        `${HERO_FILE} must carry exactly one data-hero-layer="${layer}" node, measured ${heroLayerCounts[index]} — the three-layer stack is HERO-01's surface`,
+      )
+    }
+  })
+  if (count(hero, '<h1') !== 1) {
+    fail(
+      `${HERO_FILE} must carry exactly one <h1> — the accessible heading is the base layer and the two decorative copies are aria-hidden spans, measured ${count(hero, '<h1')}`,
+    )
+  }
+
   console.log(
     `phase-04-hero constants ${JSON.stringify({
       idleMid: Number(idleMid),
@@ -673,7 +702,7 @@ export async function run(): Promise<void> {
       pointerCore: Number(pointerCore),
       midStop: Number(midStop),
       coreStop: Number(coreStop),
-    })} tickerPairs 1/1 maskKeyOffenders ${offenders.length} frameSources ${frameOffenders.length}`,
+    })} tickerPairs 1/1 maskKeyOffenders ${offenders.length} frameSources ${frameOffenders.length} heroLayers ${heroLayerTotal}`,
   )
   console.log(
     `phase-04-hero surface glow ${JSON.stringify({

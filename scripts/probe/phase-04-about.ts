@@ -24,6 +24,9 @@
  *      second `6` literal, and `SEAM.darkenTo` is 0.35 (D-14).
  *   6. `phase-03-primitives.ts`'s page-surface clause expects `5 / 4 / 1 / 0` — the assertion is
  *      kept, not loosened, so a sixth wrap still fails.
+ *   7. the `sobre.reveal.scroll` row's third param — its `80ms` stagger — and its two offsets have
+ *      *consumers* in `about.tsx`, and the offsets lie inside the row's own declared range. The
+ *      four leaves' delays are the spec's 0 / 80 / 160 / 240ms progression.
  *
  * Every expectation about copy and geometry is read out of `docs/mockup-spec.json` at run time. The
  * spec's `sections` and `animations` collections are **arrays of rows keyed by `id`**, so a dotted
@@ -399,6 +402,53 @@ export async function run(): Promise<void> {
     )
   }
 
+  // The spec row's third param — the stagger — must have a *consumer*, not just a declaration.
+  // `SOBRE_REVEAL.staggerS` is the spec's `80ms`; a declared spec value that no code reads is exactly
+  // the failure class `phase-03-primitives.ts` clause 12 (`HEADING_REVEAL.trigger`) exists to catch,
+  // and the seeded validation strategy claimed these per-element delays were asserted while nothing
+  // pinned them. The four leaves' delays are the spec's implied 0 / 80 / 160 / 240ms progression: the
+  // first leaf carries no delay and the other three step through the token. The two offset tokens are
+  // bound to the row's own declared range rather than transcribed, so a spec change to that range
+  // cannot leave the clause green.
+  const offsetRange = String(revealParams.offset ?? '').match(/(\d+)\D+(\d+)/)
+  if (!offsetRange) {
+    fail(
+      `the spec's sobre.reveal.scroll row no longer declares a numeric offset range: ${JSON.stringify(revealParams.offset)}`,
+    )
+  }
+  const offsetFloor = Number(offsetRange[1])
+  const offsetCeiling = Number(offsetRange[2])
+  const staggerConsumers = count(about, 'SOBRE_REVEAL.staggerS')
+  if (staggerConsumers !== 3) {
+    fail(
+      `${ABOUT_FILE} must consume SOBRE_REVEAL.staggerS on three of its four Reveal leaves (the spec's ${revealParams.stagger} stagger; the first leaf carries no delay), measured ${staggerConsumers}`,
+    )
+  }
+  for (const expression of [
+    'delay={SOBRE_REVEAL.staggerS}',
+    'delay={SOBRE_REVEAL.staggerS * 2}',
+    'delay={SOBRE_REVEAL.staggerS * 3}',
+  ]) {
+    if (!about.includes(expression)) {
+      fail(
+        `${ABOUT_FILE} does not carry "${expression}" — the Sobre reveals are no longer the spec's 0 / 80 / 160 / 240ms stagger progression`,
+      )
+    }
+  }
+  for (const token of ['paragraphOffsetPx', 'photoOffsetPx'] as const) {
+    if (!about.includes(`SOBRE_REVEAL.${token}`)) {
+      fail(
+        `${ABOUT_FILE} declares no consumer for SOBRE_REVEAL.${token} — a spec-derived offset no code reads`,
+      )
+    }
+    const declared = Number((constants.match(new RegExp(`${token}:\\s*(\\d+)`)) ?? [])[1])
+    if (!(declared >= offsetFloor && declared <= offsetCeiling)) {
+      fail(
+        `${CONSTANTS_FILE}'s ${token} (${declared}) is outside the spec's declared "${revealParams.offset}" offset range`,
+      )
+    }
+  }
+
   for (const file of MESSAGES) {
     const messages = JSON.parse(read(file)) as {
       about?: {
@@ -446,7 +496,7 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-04-about about {h2:${count(about, '<h2')},reveals:${count(about, '<Reveal')}} portrait {image:1,placeholder:3} cta {href:${content.cta.href}}`,
+    `phase-04-about about {h2:${count(about, '<h2')},reveals:${count(about, '<Reveal')}} portrait {image:1,placeholder:3} cta {href:${content.cta.href}} stagger ${staggerConsumers}/3 offsets ${offsetFloor}-${offsetCeiling}`,
   )
   console.log(
     `phase-04-about seam {triggers:${count(seam, 'scrollTrigger:')},scrub:"SEAM.scrubS",refresh:${count(seam, 'ScrollTrigger.refresh(')},pin:${count(seam, 'pin:')}} carriers ${HERO_CARRIERS.length} blurCap ${/blurToPx:\s*BLUR_CAP_PX/.test(tokens)} darken 0.35 pageSurface 5/4/1/0`,
