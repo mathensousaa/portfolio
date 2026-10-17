@@ -44,10 +44,11 @@
  * condition is inert here because the probe reads files and never resolves a module whose
  * resolution differs between the two modes.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join, sep } from 'node:path'
 
 const SPEC_FILE = 'docs/mockup-spec.json'
+const TOKENS_FILE = 'src/lib/motion/tokens.ts'
 const SPLIT_REVEAL_FILE = 'src/components/motion/split-reveal.tsx'
 const REVEAL_FILE = 'src/components/motion/reveal.tsx'
 const PAGE_FILE = 'src/app/[locale]/page.tsx'
@@ -72,6 +73,8 @@ type SpecRow = {
   split?: string
   mask?: string
   tool?: string
+  from?: Record<string, number>
+  timing?: { duration?: number; stagger?: number | { chars: number; lines: number } }
 }
 
 type Spec = {
@@ -284,6 +287,11 @@ function leadingToken(phrase: string): string {
   return phrase.trim().split(/\s+/)[0]
 }
 
+/** The token module's naming rule for a variant's timing token: SCREAMING_SNAKE plus `_REVEAL`. */
+function tokenNameFor(variant: string): string {
+  return `${variant.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase()}_REVEAL`
+}
+
 /** True when a spec `split` phrase names a split type the plugin accepts. */
 function isSplitType(phrase: string): boolean {
   return SPLIT_TYPES.includes(leadingToken(phrase))
@@ -416,7 +424,65 @@ export async function run(): Promise<void> {
     }
   }
 
-  // 5. Exactly one text-splitting call site across src/, with the full font-swap belt.
+  // 5. Each variant's `from` geometry and `timing` block, against its spec row's own values.
+  //
+  // The `from` half is the clause WR-01 adds: D-10 claims each spec row's `from`/`timing` block has
+  // exactly one home, and until this assertion existed nothing compared the shipped geometry to the
+  // spec — every variant animated the generic 24px offset and the probe could not tell. The
+  // `timing` half compares `duration` for every row and `stagger` in whichever of the spec's two
+  // shapes the row declares (an object for `heading.reveal`, a number for the other four), each read
+  // from the variant's own token object in `tokens.ts` — named by the module's own rule, so a
+  // renamed token fails here rather than silently detaching the assertion.
+  const tokensSource = stripComments(read(TOKENS_FILE))
+  const fromByVariant: Record<string, Record<string, number>> = {}
+  for (const entry of objectEntries(objectBodyAfter(tokensSource, 'REVEAL_FROM ='))) {
+    const fields: Record<string, number> = {}
+    for (const field of objectEntries(objectBodyOf(entry.value))) {
+      fields[field.key] = Number(unquote(field.value))
+    }
+    fromByVariant[entry.key] = fields
+  }
+
+  for (const row of rows) {
+    const variant = variantBySpecId.get(row.id)
+    if (!variant) continue
+
+    if (!row.from) fail(`the spec row ${row.id} declares no \`from\` block to compare`)
+    const shippedFrom = fromByVariant[variant]
+    if (!shippedFrom) fail(`REVEAL_FROM declares no entry for ${variant}`)
+    assertSetEquals(
+      `${variant}: the from key set vs the spec row's`,
+      Object.keys(shippedFrom),
+      Object.keys(row.from),
+    )
+    for (const [key, value] of Object.entries(row.from)) {
+      if (shippedFrom[key] !== value) {
+        fail(`${variant}.from.${key}: expected the spec's ${value}, measured ${shippedFrom[key]}`)
+      }
+    }
+
+    if (!row.timing) continue
+    const tokenFields: Record<string, string> = {}
+    for (const entry of objectEntries(
+      objectBodyAfter(tokensSource, `${tokenNameFor(variant)} =`),
+    )) {
+      tokenFields[entry.key] = unquote(entry.value)
+    }
+    const expect = (key: string, expected: number) => {
+      if (Number(tokenFields[key]) !== expected) {
+        fail(`${variant}.${key}: expected the spec's ${expected}, measured ${tokenFields[key] ?? 'none'}`)
+      }
+    }
+    if (row.timing.duration !== undefined) expect('duration', row.timing.duration)
+    const stagger = row.timing.stagger
+    if (typeof stagger === 'number') expect('stagger', stagger)
+    else if (stagger) {
+      expect('charStagger', stagger.chars)
+      expect('lineStagger', stagger.lines)
+    }
+  }
+
+  // 6. Exactly one text-splitting call site across src/, with the full font-swap belt.
   const splitHits = walkDir(SRC_DIR)
     .filter(isSourceFile)
     .map((file) => ({ file, count: count(stripComments(read(file)), 'SplitText.create') }))
@@ -442,12 +508,12 @@ export async function run(): Promise<void> {
     fail('the split callback does not return its animation — a re-split would leave the reveal detached')
   }
 
-  // 6. The fonts-resolved gate.
+  // 7. The fonts-resolved gate.
   if (!splitSource.includes('document.fonts.ready')) {
     fail('the split primitive carries no document.fonts.ready gate')
   }
 
-  // 7. Both primitives read the reduced-motion value and guard on it before creating anything.
+  // 8. Both primitives read the reduced-motion value and guard on it before creating anything.
   for (const file of [REVEAL_FILE, SPLIT_REVEAL_FILE]) {
     const code = stripComments(read(file))
     if (!code.includes('usePrefersReducedMotion')) {
@@ -458,14 +524,14 @@ export async function run(): Promise<void> {
     }
   }
 
-  // 8. The hero title is never split — the enforceable half, phrased on the file.
+  // 9. The hero title is never split — the enforceable half, phrased on the file.
   const heroCode = stripComments(read(HERO_FILE))
   const heroRefs = count(heroCode, 'SplitReveal') + count(heroCode, 'SplitText')
   if (heroRefs !== 0) {
     fail(`the hero component references the split path ${heroRefs} time(s) — the hero title is never split`)
   }
 
-  // 9. Both primitives' roots carry the reveal marker the stylesheet's reduced-motion belt targets.
+  // 10. Both primitives' roots carry the reveal marker the stylesheet's reduced-motion belt targets.
   for (const file of [REVEAL_FILE, SPLIT_REVEAL_FILE]) {
     const source = read(file)
     if (!source.includes('REVEAL_ATTRIBUTE') || !source.includes('REVEAL_ATTRIBUTE_VALUE')) {
@@ -473,7 +539,7 @@ export async function run(): Promise<void> {
     }
   }
 
-  // 10. The demo surface: six split wraps (five heading, one eyebrow) and one generic wrap.
+  // 11. The demo surface: six split wraps (five heading, one eyebrow) and one generic wrap.
   const pageSource = read(PAGE_FILE)
   const splitWraps = count(pageSource, '<SplitReveal')
   const headingWraps = countMatches(pageSource, /variant=["']heading["']/g)

@@ -15,6 +15,7 @@ import {
   REVEAL_ATTRIBUTE,
   REVEAL_ATTRIBUTE_VALUE,
   REVEAL_DEFAULTS,
+  REVEAL_FROM,
   SERIF_ACCENT_REVEAL,
   TIMELINE_ENTRY_REVEAL,
   WILL_CHANGE_DURING_TWEEN,
@@ -211,6 +212,7 @@ export function SplitReveal({ variant = 'heading', className, children }: SplitR
       if (hasPassedStart(target, REVEAL_DEFAULTS.threshold)) return
       const config = splitConfigFor(resolved)
       const timing = SPLIT_TIMING[resolved]
+      const from = REVEAL_FROM[resolved]
       const ease = EASES[timing.ease].gsap
       const scrollTrigger = {
         trigger: target,
@@ -222,8 +224,7 @@ export function SplitReveal({ variant = 'heading', className, children }: SplitR
         // The spec declares no split for this row (serifAccent, timelineEntry): one plain
         // whole-element reveal, no SplitText instance and no second split call site.
         gsap.from(target, {
-          y: REVEAL_DEFAULTS.y,
-          opacity: 0,
+          ...from,
           duration: timing.duration,
           delay: timing.delay,
           ease,
@@ -264,8 +265,7 @@ export function SplitReveal({ variant = 'heading', className, children }: SplitR
           })
 
           tl.from(self[timing.parts], {
-            y: REVEAL_DEFAULTS.y,
-            opacity: 0,
+            ...from,
             duration: timing.duration,
             delay: timing.delay,
             stagger: timing.stagger,

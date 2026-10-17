@@ -78,6 +78,26 @@ export const TIMELINE_ENTRY_REVEAL = {
   stagger: 0.08,
 } as const
 
+/**
+ * The spec's per-variant `from` geometry, keyed by the `SplitReveal` variant union (D-10).
+ *
+ * Every value is the spec row's own `from` block, and none is the generic wrapper's 24px offset: a
+ * masked line only reads as a mask when it travels at least its own height, which is why the
+ * heading slides a full line-height (`yPercent: 100`) with the spec's 5° rotation. The serif accent
+ * keeps the spec's 4° skew and `paragraph.reveal` its 120 %, and the two rows the spec gives a fixed
+ * pixel offset (`eyebrow.reveal` 6px, `timeline.entry.reveal` 24px) keep those.
+ *
+ * Phases 4-8 read this map too; `SplitReveal` is its only consumer today, and
+ * `scripts/probe/phase-03-primitives.ts` compares every entry against the spec at run time.
+ */
+export const REVEAL_FROM = {
+  heading: { yPercent: 100, rotation: 5 },
+  serifAccent: { yPercent: 100, skewY: 4, opacity: 0 },
+  paragraph: { yPercent: 120, opacity: 0 },
+  eyebrow: { y: 6, opacity: 0 },
+  timelineEntry: { y: 24, opacity: 0 },
+} as const
+
 /** `hero.display`'s unmask duration in milliseconds. The hero title is never split (see `SplitReveal`). */
 export const HERO_DISPLAY_UNMASK_MS = 900
 
