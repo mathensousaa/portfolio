@@ -25,6 +25,7 @@ covered_files:
   - src/lib/motion/tokens.ts
   - src/providers/motion-provider.tsx
   - tsconfig.probe.json
+covered_digest: "v3:sha256:97aafa955fe6dcc10f984fa3db0fef12c9feec2a7e6ff43b20ea0a5261143b20"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -309,9 +310,10 @@ Monotonic, continuous, firing at headingTop 584 against a 720px viewport = the s
 
 ### Notes on evidence integrity
 
-- The `verification.fingerprint` verb is **not exposed** in this runtime (`gsd_invoke_command` →
-  `sdk_unknown_command`; only `verification.status` is available), so `covered_digest` is omitted and
-  `covered_files` is listed explicitly above.
+- The `verification.fingerprint` verb was not reachable from the verifier's own runtime
+  (`gsd_invoke_command` → `sdk_unknown_command`). The orchestrator ran it afterwards and recorded the
+  result as the `covered_digest` frontmatter field above; `verification.status` now reports
+  `passed`.
 - `.next` is a build artifact, not tracked. Both servers started by this verifier were terminated
   (`netstat` confirms no listeners on ports 30xx).
 - `03-RENDERED-EVIDENCE.md` records the pre-fix trigger count as 7 at load; the shipped tree reads 6,
