@@ -278,7 +278,14 @@ export function SplitReveal({ variant = 'heading', className, children }: SplitR
         },
       })
     },
-    { scope: rootRef, dependencies: [fontsReady, reducedMotion], revertOnUpdate: true },
+    {
+      scope: rootRef,
+      // `resolved` is the sharpest of these: the split type, mask, timing and ease are all keyed off
+      // it, so a variant change that did not re-run this callback would silently keep the previous
+      // variant's split configuration. `exhaustive-deps` cannot see through `useGSAP`.
+      dependencies: [fontsReady, reducedMotion, resolved],
+      revertOnUpdate: true,
+    },
   )
 
   return (

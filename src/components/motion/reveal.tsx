@@ -90,7 +90,14 @@ export function Reveal({ once = true, y, delay, threshold, className, children }
         },
       })
     },
-    { scope: rootRef, dependencies: [reducedMotion], revertOnUpdate: true },
+    {
+      scope: rootRef,
+      // Every prop the callback reads is a dependency, so a parent that changes one gets the old
+      // tween reverted and a new one built from the new values. `exhaustive-deps` cannot see
+      // through `useGSAP`, so lint will not catch a prop left out of this list.
+      dependencies: [reducedMotion, y, delay, threshold, once],
+      revertOnUpdate: true,
+    },
   )
 
   return (
