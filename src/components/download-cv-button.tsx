@@ -10,6 +10,7 @@ export const DownloadCvButton = () => {
 
   return (
     <Button
+      data-nav-item
       variant="tertiary"
       className="h-full rounded-full before:rounded-full"
       onClick={downloadCv}

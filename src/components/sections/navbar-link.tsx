@@ -17,6 +17,7 @@ export const NavBarLink = ({ item }: NavBarLinkProps) => {
 
   return (
     <li
+      data-nav-item
       className={cn(
         'h-fit hover:cursor-pointer hover:text-primary-foreground',
         pathname === item.href && 'font-extrabold',

@@ -20,6 +20,7 @@ export const NavBar = ({ className, ...props }: ComponentProps<'nav'>) => {
 
   return (
     <nav
+      data-nav-item
       aria-label={t('ariaLabel')}
       className={cn(
         'flex items-center justify-between gap-6 rounded-full bg-primary/80 py-1 pr-1 pl-3 text-xs font-bold text-primary-foreground/75 md:py-1 md:pr-1 md:pl-8 md:text-lg',

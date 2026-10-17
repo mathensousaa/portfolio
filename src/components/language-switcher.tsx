@@ -37,7 +37,10 @@ export function LanguageSwitcher() {
   }
 
   return (
-    <div className="flex items-center space-x-1 text-sm font-medium text-muted-foreground">
+    <div
+      data-nav-item
+      className="flex items-center space-x-1 text-sm font-medium text-muted-foreground"
+    >
       {routing.locales.map((loc, index) => (
         <div key={loc} className="flex items-center">
           <button
