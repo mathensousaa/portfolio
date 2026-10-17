@@ -194,7 +194,7 @@ Plans:
   8. Sobre's paragraphs and photo reveal on scroll, and the "Ver experiência" CTA jumps to `#experiencia`.
   9. At 320px the hero title and the Sobre heading wrap without horizontal overflow.
 
-**Plans:** 7 plans (6 executed, 1 gap closure pending)
+**Plans:** 7 plans (7 executed — both gap-closure plans landed)
 
 Plans:
 
@@ -221,7 +221,7 @@ Plans:
 
 **Wave 6** *(gap closure — blocked on Wave 5 completion)*
 
-- [ ] 04-07-PLAN.md — Gap closure for G2 (the inert `−56px` anchor offset): the `WINDOWS.md` entry recording the deliberate Phase 7 (HEADER-04) deferral of the `LENIS_CONFIG.anchors: true` reconciliation, and the deferral cited in read N so criterion 8's evidence carries it
+- [x] 04-07-PLAN.md — Gap closure for G2 (the inert `−56px` anchor offset): the `WINDOWS.md` entry recording the deliberate Phase 7 (HEADER-04) deferral of the `LENIS_CONFIG.anchors: true` reconciliation, and the deferral cited in read N so criterion 8's evidence carries it
 
 **UI hint**: yes
 **Engineering standards**: QUALITY-02 (hero/section components compose, hooks fetch), QUALITY-03 (no `any`, no magic numbers in the flashlight radii / reveal timings), QUALITY-04 (decorative flashlight and glow layers `aria-hidden`, one real heading per section) and QUALITY-05 (320px) are all in play. QUALITY-01 and QUALITY-06 remain binding.
@@ -334,7 +334,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 1. Foundations & Design System | 5/5 | Complete    | 2026-10-16 |
 | 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
 | 3. Motion Scaffold & Reveal Primitives | 5/5 | Complete    | 2026-10-17 |
-| 4. Hero v2 & Sobre | 6/7 | In Progress|  |
+| 4. Hero v2 & Sobre | 7/7 | In Progress|  |
 | 5. Skills Physics Section | 0/? | Not started | - |
 | 6. Projetos, Experiência & Contato | 0/? | Not started | - |
 | 7. Header, i18n & Metadata | 0/? | Not started | - |

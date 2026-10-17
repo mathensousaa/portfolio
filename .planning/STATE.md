@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 4
 current_phase_name: Hero v2 & Sobre
 status: executing
-stopped_at: Phase 4 plan 04-06 complete (G1 closed — the nav-stagger step rebuilt as an explicit-end fromTo with a completion clearProps; M1-re-take; WINDOWS 14 fixed with the corrected attribution; 17 probes, budget unchanged)
-last_updated: "2026-10-17T21:35:00.000Z"
+stopped_at: Phase 4 plan 04-07 complete (G2 disposed of explicitly — the inert -56px anchor offset recorded as WINDOWS entry 16 with Phase 7 / HEADER-04 as the owner, and an additive Deferred section in the phase's rendered evidence; 17 probes, budget unchanged)
+last_updated: "2026-10-17T21:42:12.000Z"
 last_activity: 2026-10-17
-last_activity_desc: Phase 4 plan 04-06 executed — the phase's only blocker (G1) closed with a mechanism that cannot leave a nav carrier hidden, a probe clause shown RED against two mutants, a re-taken production read, and the ledger entry's attribution corrected
+last_activity_desc: Phase 4 plan 04-07 executed — the G2 deferral made legible rather than silent (ledger entry 16 plus the evidence file's Deferred section), with tokens.ts, LENIS_CONFIG.anchors and 04-VERIFICATION.md all deliberately untouched
 progress:
   total_phases: 8
   completed_phases: 3
   total_plans: 24
-  completed_plans: 23
-state_head: 602438f
+  completed_plans: 24
+state_head: 1a22d01
 ---
 
 # Project State
@@ -22,15 +22,42 @@ state_head: 602438f
 ## Current Position
 
 Phase: 4 (Hero v2 & Sobre) — PLAN-COMPLETE, awaiting verification
-Plan: 04-01 … 04-06 complete (04-07, the G2 deferral record, still pending)
-Status: Executing — 04-06 committed, all three tasks green; the clean-build gate is green on 17 probes with the budget unchanged
-Last activity: 2026-10-17 — Phase 4 plan 04-06 executed
+Plan: 04-01 … 04-07 complete (all 7 plans landed, including both gap-closure plans)
+Status: Executing — 04-07 committed, both tasks green; the clean-build gate is green on 17 probes with the budget byte-line unchanged
+Last activity: 2026-10-17 — Phase 4 plan 04-07 executed
 
 ## Next Action
 
-Phase 4's **only blocker (G1) is closed.** The next step is `/gsd-verify-work 4`, which reads
-`.planning/phases/04-hero-v2-sobre/04-RENDERED-EVIDENCE.md` as the phase's verification surface. Plan
-**04-07** (the G2 deferral record) is still pending.
+**Both gap-closure plans have landed: G1 is closed (04-06) and G2 is disposed of explicitly (04-07).**
+The next step is `/gsd-verify-work 4`, which reads
+`.planning/phases/04-hero-v2-sobre/04-RENDERED-EVIDENCE.md` as the phase's verification surface.
+
+**04-07 recorded the G2 deferral rather than fixing it, deliberately.** The `Ver experiência` CTA reads
+`LENIS_ANCHOR_OFFSET` (`−56`) and `preventDefault()` runs only in the engine branch, so the code is
+correct and the probe is green — but the offset is inert at runtime: `LENIS_CONFIG.anchors: true`
+(`src/lib/motion/tokens.ts:21`) installs Lenis's own document-level anchor interception at offset 0,
+whose handler runs after React's, so the measured landing is the section's own `offsetTop`
+(`scrollY 3393`, rect top 0, `hash: ""`) — effective offset 0. Criterion 8 itself still holds (the CTA
+jumps, smoothly, and falls through natively under reduced motion), and `tokens.ts:26-32` defers the
+reconciliation to Phase 7 (HEADER-04). D-16's requirement was that Phase 4 must not *silently* pick the
+plain-anchor path — the silence, not the behaviour, was the gap. The record is `WINDOWS.md` entry 16
+(`kind: deviation`, `status: open`) plus an additive `Deferred — the CTA's anchor offset (G2)` section in
+the phase's rendered evidence, so the chain reads: verification report criterion 8 + read N → ledger
+entry 16 → the evidence section.
+
+**Nothing in `src/` was touched, and that is the point.** `src/lib/motion/tokens.ts` is byte-untouched
+(`git status --porcelain` prints nothing), `LENIS_CONFIG.anchors` is unchanged, `about-cta.tsx` is
+unchanged, and `04-VERIFICATION.md` — the verifier's point-in-time verdict — is not edited, per the repo's
+gap-closure precedent (`02-07-PLAN.md` reads it but never rewrites it). D-02 locks `LENIS_CONFIG` as the
+spec's `scrollEngine.config` verbatim and `src/lib/motion/` is charged against 82 B of headroom, so
+reconciling it here would contradict a locked decision, spend budget on a charged path, and pre-empt the
+phase that owns it.
+
+**The budget did not move: `total 61358 / ceiling 61440 / headroom 82`.** No charged path was touched, so
+the byte line is identical to the pre-plan measurement. Phases 5-8 remain constrained to 82 B.
+
+**Four ledger entries remain open:** 2, 3 and 4 (phase 2) and 15 (phase 4, the entrance counter's measured
+`letter-spacing`). Entry 16 is now the fifth — a genuine pending reconciliation owned by Phase 7.
 
 **04-06 shipped three things.** (1) The nav-stagger step rebuilt as an explicit-end
 `timeline.fromTo` whose destination is the literal `autoAlpha: 1` / `y: 0` — never inferred from a
@@ -69,13 +96,14 @@ owed to human verification), and criterion **4**'s two counting clauses in the U
 shape (the curtain is the one node that keeps an inline zero opacity under `reduce`, and it is
 un-painted rather than removed from the DOM). Criterion 1's **nav-stagger step itself is now PASS**.
 
-Full detail: `.planning/phases/04-hero-v2-sobre/04-06-SUMMARY.md`.
+Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
+`.planning/phases/04-hero-v2-sobre/04-06-SUMMARY.md` (G1).
 
 ## Session
 
-**Last session:** 2026-10-17T21:35:00.000Z
-**Stopped at:** Phase 4 plan 04-06 complete
-**Resume file:** .planning/phases/04-hero-v2-sobre/04-06-SUMMARY.md
+**Last session:** 2026-10-17T21:42:12.000Z
+**Stopped at:** Phase 4 plan 04-07 complete
+**Resume file:** .planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md
 
 ## Performance Metrics
 
@@ -104,6 +132,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-06-SUMMARY.md`.
 | Phase 4 P04 | 35min | 3 tasks | 13 files |
 | Phase 04 P05 | 110min | 3 tasks | 3 files |
 | Phase 04 P06 | 15min | 3 tasks | 4 files |
+| Phase 04 P07 | 4min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -236,6 +265,10 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-06-SUMMARY.md`.
 - [Phase 04]: Plan 04-06 held the step's `to` vars in the section-local NAV_STAGGER_TO constant rather than inline, because the plan's own mandated inline literal is RED against phase-03-props.ts on correct code: that probe's NON_PROPERTY_CONFIG_KEYS allowlist omits clearProps (a completion/cleanup key) and its tree-wide violating-file set is locked by set equality, while the plan also holds phase-03-props.ts byte-untouched and requires 17/17 green. The precedent is hero-seam.tsx's own recorded reasoning for its collapse variable: the allowlist is the constraint, and a key it does not carry is held outside the tween call rather than added to the list. No probe was loosened, no ceiling widened, no file outside the plan's set touched; the probe's omission is recorded as a real gap for a later phase that owns it.
 - [Phase 04]: Plan 04-06 recorded the re-taken read additively as 04-RENDERED-EVIDENCE.md M1-re-take and left M1 verbatim: a clean production read (port 3311, fresh context per locale, no harness auto-scroll, 5 s settle) shows all five [data-nav-item] leaves at opacity 1 / visibility visible with an EMPTY inline style - the clearProps end state - and hiddenAfterEntrance [] in /en and /pt-BR. The ledger entry 14 was corrected in both representations (the table row and the JSON mirror) and its counts reconciled (open 5 -> 4, fixed 9 -> 10), because the wrong "pre-existing on the 04-04 tree" framing was a conclusion inside the description, not only an absence.
 - [Phase 04]: Plan 04-06 spent none of the budget: the change lands in src/components/sections/ (uncharged) plus scripts/probe/, so the byte line is identical to the pre-plan measurement (total 61358 / ceiling 61440 / headroom 82). Phases 5-8 remain constrained to 82 B of charged headroom.
+- [Phase 04]: Plan 04-07 disposed of G2 by making the deferral legible rather than by reconciling it: the Ver experiencia CTA's LENIS_ANCHOR_OFFSET (-56) is inert at runtime because LENIS_CONFIG.anchors: true (tokens.ts:21) installs Lenis's own document-level anchor interception at offset 0 whose handler runs after React's, so the effective offset is 0 (measured landing scrollY 3393 = the section's own offsetTop, rect top 0, hash empty). D-16 required only that Phase 4 must not SILENTLY pick the plain-anchor path, so the gap was the silence, not the behaviour: it is closed by WINDOWS.md entry 16 (kind deviation, status open, naming Phase 7 / HEADER-04 as the owner per tokens.ts:26-32) plus an additive Deferred section in 04-RENDERED-EVIDENCE.md. Reconciling it here would have contradicted locked D-02 (which holds LENIS_CONFIG as the spec's scrollEngine.config verbatim), spent budget on a charged path, and pre-empted the phase that owns it.
+- [Phase 04]: Plan 04-07 added the deferral to the ledger by hand in BOTH representations and reconciled the frontmatter counts (open_count 4 -> 5, total_count 15 -> 16), because gsd-tools is absent in this environment; an escape-aware consistency check then confirmed 16 table rows / 16 JSON entries, the three counts agreeing across the table, the JSON block and the frontmatter, every row at 10 columns, and row 14's escaped pipe intact. A first naive pipe-split check reported a false positive on row 14's PT-BR|EN cell; the escape-aware form is the correct instrument.
+- [Phase 04]: Plan 04-07 found its Task 2 second automated clause VACUOUS as written and recorded the correction rather than the workaround: the clause's regex (WINDOWS.md`? entry (\d+)) is unscoped, so it matched the pre-existing "WINDOWS.md entry 14" citation in M1-re-take and reported entry 14, not the new section's entry 16 - it would have passed even if the Deferred section cited nothing. The clause exits 0 as mandated, so no code was changed to satisfy it; the intent was verified separately with a section-scoped form (green, and shown RED when the citation is stripped in memory). The same class as 04-03's count clause and 04-06's allowlist contradiction: a clause can be green for the wrong reason.
+- [Phase 04]: Plan 04-07 spent none of the budget and touched no charged path: the whole change is two planning documents (.planning/WINDOWS.md and .planning/phases/04-hero-v2-sobre/04-RENDERED-EVIDENCE.md), so the canonical chain re-measured the byte line as identical (total 61358 / ceiling 61440 / headroom 82) with all 17 probes green. src/lib/motion/tokens.ts, LENIS_CONFIG.anchors, about-cta.tsx and 04-VERIFICATION.md are all deliberately byte-untouched.
 
 ## Deferred Verification
 
@@ -260,7 +293,7 @@ boundary and no page error. Phase 3 is therefore no longer `verification_blocked
 its verification was last run at thirteen probes and the tree has moved on, so re-run
 `/gsd-verify-work 3` rather than trusting the older `03-VERIFICATION.md`.
 
-Phase 4 is **plan-complete** — 04-01 … 04-06 executed, the clean-build chain green on **17**
+Phase 4 is **plan-complete** — 04-01 … 04-07 executed, the clean-build chain green on **17**
 probes, and the phase's rendered behaviours recorded as `04-RENDERED-EVIDENCE.md` M1–M9 **plus
 M1-re-take** rather than asserted. Its only blocker (**G1**, criterion 1's nav-stagger step) is
 **closed** by plan 04-06: the step is an explicit-end `fromTo` with a completion `clearProps`, the
@@ -270,6 +303,10 @@ production read records all five `[data-nav-item]` leaves at rest in both locale
 `bdf209d` + 04-02 `55fac04`; the pre-phase-4 file `2c84889` has neither the step nor the attribute),
 where the earlier "pre-existing on the 04-04 tree" framing held only relative to 04-05's provider fix.
 Entry **15** (the entrance counter's measured `letter-spacing` is the `NumberTicker` primitive's
-1.92px, not the type role's `-1.536px`) remains open. **G2** (the CTA's −56px offset inert at runtime)
-remains a WARNING and is plan **04-07**'s to record. The budget is at
-`total 61358 / ceiling 61440 / headroom 82` — unchanged by 04-06.
+1.92px, not the type role's `-1.536px`) remains open. **G2** (the CTA's −56px offset inert at
+runtime) is **disposed of explicitly** by plan 04-07: it is recorded as `WINDOWS.md` entry **16**
+(`kind: deviation`, `status: open`, owner **Phase 7 / HEADER-04** per `tokens.ts:26-32`) and cited by
+an additive `Deferred — the CTA's anchor offset (G2)` section in `04-RENDERED-EVIDENCE.md`, so
+criterion 8 no longer passes while leaving the inert offset unmentioned. No source file was touched
+and `04-VERIFICATION.md` was not rewritten. The budget is at
+`total 61358 / ceiling 61440 / headroom 82` — unchanged by 04-06 and by 04-07.
