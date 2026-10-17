@@ -1,40 +1,97 @@
 ---
-status: testing
+status: complete
 phase: 02-typed-data-layer-api-contract
 source: [02-VERIFICATION.md]
 started: 2026-10-16T22:19:35Z
-updated: 2026-10-16T22:19:35Z
+updated: 2026-10-17T00:06:21.039Z
 ---
 
 ## Current Test
 
-number: 1
-name: SC4's single-request invariant — render a page that awaits all five accessors and count outbound requests to the API base URL
-expected: |
-  Exactly one `/api/v1/resume` request per page load, and zero client-side fetches.
-awaiting: user response
+[testing complete]
 
 ## Tests
 
 ### 1. SC4's single-request invariant — render a page that awaits all five accessors and count outbound requests to the API base URL
 expected: Exactly one `/api/v1/resume` request per page load, and zero client-side fetches. *(Why this is manual: `React.cache` deduplication needs a React request context, which no in-process harness can enter — the invariant is argued structurally, not measured.)*
-result: [pending]
+result: pass
+source: automated-in-situ
+measured: |
+  Method: a temporary Server Component route (`src/app/[locale]/uat-probe/page.tsx`, deleted after the
+  session) awaited `getProfile()`, `getExperiences()`, `getSkills()`, `getProjects()` and `getResume()`
+  in one render. A stub HTTP server stood in for `portfolio-api` on `127.0.0.1:3001`, serving the real
+  mock aggregate dumped from `getMockResume()` (9 keys, 24 831 bytes) and logging every inbound request.
+  `next dev --turbopack` ran with `NEXT_PUBLIC_USE_MOCK=false` and
+  `NEXT_PUBLIC_API_URL=http://127.0.0.1:3001`.
+  Result: three browser page loads produced exactly three stub hits — one `GET /api/v1/resume` per load,
+  no more. The Playwright network log filtered on `3001|/api/v1|resume` returned ZERO browser-originated
+  requests, so no client component fetches on its own. The rendered page carried live values
+  (profile `Matheus de Sousa`, 6 experiences, 6 skill categories, 4 projects, 2 education, 2 languages,
+  2 social links, 1 volunteering, 0 github metrics), which also exercises the live branch's success path.
+  The one truth the verifier recorded as behaviour-unverified is now MEASURED, not argued.
 
 ### 2. SC2's rendered failure state in situ — start `next dev` with `NEXT_PUBLIC_USE_MOCK=false` and no backend, then load a route that renders the data layer
 expected: The locale segment's error boundary renders the message and a working reset control. *(Why this is manual: the boundary is currently unreachable from any shipped route — `page.tsx` does not import the data layer and `/scratch` was deleted in `cc65e87` — so criterion 2's rendered half stays probe-only until Phases 4–6 wire the data layer to a route. This test therefore also confirms a known-open routing gap rather than a defect in the boundary itself.)*
-result: [pending]
+result: pass
+source: automated-in-situ
+measured: |
+  Method: the same temporary route, with the same switch off, but `NEXT_PUBLIC_API_URL=http://127.0.0.1:9`
+  (a port nothing listens on) and the stub deliberately left RUNNING, so the failure provably comes from
+  the configured dead base URL rather than from an unavailable service.
+  Result: `GET /en/uat-probe` answered 500 and the boundary rendered — `role="alert"`,
+  `data-error-boundary` present, paragraph `the resume request could not reach the API
+  (http://127.0.0.1:9/api/v1/resume)`, and a `Try again` button. The browser console recorded
+  *"The above error occurred in the <UatProbePage> component. It was handled by the
+  <ErrorBoundaryHandler> error boundary"* — the framework's own confirmation that the throw landed in
+  `src/app/[locale]/error.tsx`, not in a crash page. The reset control is functional: two successive
+  clicks produced exactly two further re-render attempts (each a fresh `DataLayerError` re-caught by the
+  boundary), so `reset()` re-renders the segment rather than being a dead control. With a healthy API the
+  same control would resolve the segment.
+  Confirmed known-open routing gap: the boundary remains unreachable from any shipped route — reaching it
+  required adding the temporary probe route. This is the recorded D-18 consequence, not a defect.
 
 ### 3. The error boundary's rendered quality — open the boundary in a browser and assess heading, copy, focus and colour
 expected: A localised, headed, brand-consistent failure state with no white focus halo. *(Why this is manual: `02-UI-REVIEW.md` scored this one component 15/24 — no heading, an English-only `Try again`, a raw `error.message` dump, and a `focus:ring-offset-2` white halo. Visual and copy quality is not probe-verifiable.)*
-result: [pending]
+result: issue
+reported: "Rendered in situ and measured — the expectation is not met on three of its four clauses. (a) HEADED: zero heading elements exist inside the boundary (`h1`–`h6` count = 0), so the error document has no typographic anchor and nothing to announce as the failure's subject. (b) LOCALISED: loading `/pt-BR/uat-probe` renders `lang='pt-BR'` but the control still reads `Try again` in English — the string is hardcoded, not locale-aware. (c) NO WHITE FOCUS HALO: the button's computed `--tw-ring-offset-color` resolves to `#fff` (Tailwind's `@property` initial value) because `ring-offset-background` is absent, drawing a 2px white band around the control on the near-black page; captured in `evidence/02-UAT-boundary-focused.png`. (d) BRAND-CONSISTENT: tokens are clean (bg/text/border all semantic, `--background` = oklch(0.147 0.004 49.25)), but there is no brand signal of any kind. Additionally the rendered copy is the raw `DataLayerError` message, which leaks the internal request URL to the visitor, while the production-safe `digest` is typed but never rendered."
+severity: cosmetic
 
 ## Summary
 
 total: 3
-passed: 0
-issues: 0
-pending: 3
+passed: 2
+issues: 1
+pending: 0
 skipped: 0
 blocked: 0
 
 ## Gaps
+
+- gap_id: G-02-3
+  truth: "The locale error boundary renders a localised, headed, brand-consistent failure state with no white focus halo."
+  status: failed
+  reason: "Measured in situ by /gsd-verify-work browser automation: 0 heading elements; `Try again` hardcoded English on /pt-BR; `--tw-ring-offset-color` resolves to #fff (missing `ring-offset-background`); raw `error.message` shown instead of the typed `digest`."
+  severity: cosmetic
+  test: 3
+  root_cause: ""
+  artifacts: []
+  missing: []
+  debug_session: ""
+
+## Method
+
+All three checkpoints were recorded as *manual* in `02-VERIFICATION.md` because no in-process harness can
+enter a React request context (test 1) and the boundary is unreachable from shipped routes (tests 2–3).
+Both limits were worked around out-of-process, so the session produced measurements rather than
+confirmations:
+
+- a stub HTTP server on `127.0.0.1:3001` serving the real mock aggregate, with a request log;
+- `next dev --turbopack` on port 3210 under two env configurations
+  (`NEXT_PUBLIC_API_URL=http://127.0.0.1:3001` live, then `…:9` dead);
+- a temporary Server Component route `src/app/[locale]/uat-probe/page.tsx` that awaits all five
+  accessors, **deleted before the session closed** (nothing under `src/` is modified by this session —
+  `git status` shows only this phase's planning files).
+
+Evidence: `evidence/02-UAT-boundary-focused.png` (the boundary with its reset control focused, showing
+the white ring-offset band). The stub's request log and the browser network log were read directly and
+are quoted in the `measured:` blocks above.
