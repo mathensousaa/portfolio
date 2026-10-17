@@ -140,13 +140,13 @@ Plans:
   6. The motion layer stays within the ≤60KB gz budget, and no tween animates width, height, top or left (progress bars use `scaleX` on a fixed-width element).
   7. ScrollTrigger refreshes after fonts and images load, and no trigger uses `invalidateOnRefresh: false`.
 
-**Plans:** 5 plans
+**Plans:** 1/5 plans executed
 
 Plans:
 
 **Wave 1**
 
-- [ ] 03-01-PLAN.md — Tracer: the `lenis` install behind a blocking legitimacy checkpoint, the ease registry + motion constants, the provider that owns the one Lenis instance and the one `gsap.ticker` loop, the layout mount and the reduced-motion override
+- [x] 03-01-PLAN.md — Tracer: the `lenis` install behind a blocking legitimacy checkpoint, the ease registry + motion constants, the provider that owns the one Lenis instance and the one `gsap.ticker` loop, the layout mount and the reduced-motion override
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -297,7 +297,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 |-------|----------------|--------|-----------|
 | 1. Foundations & Design System | 5/5 | Complete    | 2026-10-16 |
 | 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
-| 3. Motion Scaffold & Reveal Primitives | 0/5 | Not started | - |
+| 3. Motion Scaffold & Reveal Primitives | 1/5 | In Progress|  |
 | 4. Hero v2 & Sobre | 0/? | Not started | - |
 | 5. Skills Physics Section | 0/? | Not started | - |
 | 6. Projetos, Experiência & Contato | 0/? | Not started | - |

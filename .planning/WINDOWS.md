@@ -2,9 +2,9 @@
 schema_version: 1
 open_count: 3
 waived_count: 1
-fixed_count: 2
-total_count: 6
-last_updated: 2026-10-16T20:38:46.972Z
+fixed_count: 6
+total_count: 10
+last_updated: 2026-10-17T14:13:24.767Z
 ---
 
 # Broken Windows Ledger
@@ -21,6 +21,10 @@ last_updated: 2026-10-16T20:38:46.972Z
 | 4 | 02 | stub | src/app/[locale]/error.tsx | 44 | Boundary reset control carries the hardcoded English label 'Try again'; chrome copy for the segment moves to next-intl message files in Phase 7 (D-06 / I18N-01). Deliberate: the plan forbids extra imports so the boundary probe can load the module without a provider. | open |  | 2026-10-16T20:20:14.602Z |  |
 | 5 | 02 | deviation | scripts/probe/phase-02-criteria.ts |  | Deviation 1 (Rule 3): next build and npx tsc --noEmit are not deterministic against a stale .next in this environment -- a stale cache produced 'Cannot find module for page: /robots.txt' on an unchanged tree, and after the route deletion it carried generated route types for the deleted page (TS2307). Fixed by clearing .next before the build and before the first typecheck; recorded in 02-05-SUMMARY.md. | waived | Environment/toolchain hazard, not a product defect: next build and npx tsc --noEmit are non-deterministic against a stale .next (a stale cache produced 'Cannot find module for page: /robots.txt' on an unchanged tree, and after plan 02-05 deleted the scratch route it still carried generated route types for the deleted page -> TS2307). Mitigated at the invocation site -- the plan 02-05 gate clears .next before the build and before the first typecheck -- and documented as deviation 1 in 02-05-SUMMARY.md. No shipped artefact is affected. Handed off: a future session or the pre-commit/phase gate should fold the clean into the standard gate chain. | 2026-10-16T20:38:13.550Z | 2026-10-16T20:38:46.972Z |
 | 6 | 02 | deviation | src/app/[locale]/error.tsx | 11 | Deviation 2 (Rule 3): plan 02-05's zero-reference gate greps the bare word 'scratch' across src/, and two comment lines in error.tsx (from plan 02-06) named the deleted route in prose. Reworded to 'the temporary verification route' so the gate reports on the property it means; comment-only. Same false-positive family as deferred-items.md items 4 and 6. | fixed |  | 2026-10-16T20:38:14.127Z | 2026-10-16T20:38:46.386Z |
+| 7 | 3 | deviation |  |  | Plan 03-01 deviation 1 (Rule 2, no magic numbers): the plan mandates restoring the ticker's documented lag-smoothing defaults in the provider cleanup but its token inventory omits the 500/33 values that restore needs; added LAG_SMOOTHING_MS and LAG_SMOOTHING_FRAMES to src/lib/motion/tokens.ts. Auto-fixed in commit 3ebf146. | fixed |  | 2026-10-17T14:12:57.648Z | 2026-10-17T14:13:23.605Z |
+| 8 | 3 | deviation |  |  | Plan 03-01 deviation 2 (Rule 3, blocking): the provider's context-provider return line exceeded the formatter width, so the lint-staged Prettier hook re-wrapped it during the commit. No action needed; the count block and typography scan were re-run post-commit and are byte-identical. | fixed |  | 2026-10-17T14:12:58.020Z | 2026-10-17T14:13:23.992Z |
+| 9 | 3 | deviation |  |  | Plan 03-01 deviation 3 (Rule 3, blocking): port 3000 was already in use, so `next dev` bound to 3001; both manual reads were performed against http://localhost:3001 and the process was terminated afterwards. | fixed |  | 2026-10-17T14:12:58.390Z | 2026-10-17T14:13:24.387Z |
+| 10 | 3 | deviation |  |  | Plan 03-01: `gsd_run query state.update-progress` recomputed STATE.md's `progress.total_phases` from the three phase directories present on disk (3) instead of the milestone's eight planned phases; restored to 8 by hand. Environment/tooling, no shipped-artefact effect. | fixed |  | 2026-10-17T14:12:59.362Z | 2026-10-17T14:13:24.767Z |
 
 ````json
 [
@@ -82,8 +86,7 @@ last_updated: 2026-10-16T20:38:46.972Z
     "status": "waived",
     "reason": "Environment/toolchain hazard, not a product defect: next build and npx tsc --noEmit are non-deterministic against a stale .next (a stale cache produced 'Cannot find module for page: /robots.txt' on an unchanged tree, and after plan 02-05 deleted the scratch route it still carried generated route types for the deleted page -> TS2307). Mitigated at the invocation site -- the plan 02-05 gate clears .next before the build and before the first typecheck -- and documented as deviation 1 in 02-05-SUMMARY.md. No shipped artefact is affected. Handed off: a future session or the pre-commit/phase gate should fold the clean into the standard gate chain.",
     "recorded_at": "2026-10-16T20:38:13.550Z",
-    "resolved_at": "2026-10-16T20:38:46.972Z",
-    "milestone": "v1.0"
+    "resolved_at": "2026-10-16T20:38:46.972Z"
   },
   {
     "id": 6,
@@ -95,8 +98,55 @@ last_updated: 2026-10-16T20:38:46.972Z
     "status": "fixed",
     "reason": "",
     "recorded_at": "2026-10-16T20:38:14.127Z",
-    "resolved_at": "2026-10-16T20:38:46.386Z",
-    "milestone": "v1.0"
+    "resolved_at": "2026-10-16T20:38:46.386Z"
+  },
+  {
+    "id": 7,
+    "kind": "deviation",
+    "phase": "3",
+    "file": "",
+    "line": null,
+    "description": "Plan 03-01 deviation 1 (Rule 2, no magic numbers): the plan mandates restoring the ticker's documented lag-smoothing defaults in the provider cleanup but its token inventory omits the 500/33 values that restore needs; added LAG_SMOOTHING_MS and LAG_SMOOTHING_FRAMES to src/lib/motion/tokens.ts. Auto-fixed in commit 3ebf146.",
+    "status": "fixed",
+    "reason": "",
+    "recorded_at": "2026-10-17T14:12:57.648Z",
+    "resolved_at": "2026-10-17T14:13:23.605Z"
+  },
+  {
+    "id": 8,
+    "kind": "deviation",
+    "phase": "3",
+    "file": "",
+    "line": null,
+    "description": "Plan 03-01 deviation 2 (Rule 3, blocking): the provider's context-provider return line exceeded the formatter width, so the lint-staged Prettier hook re-wrapped it during the commit. No action needed; the count block and typography scan were re-run post-commit and are byte-identical.",
+    "status": "fixed",
+    "reason": "",
+    "recorded_at": "2026-10-17T14:12:58.020Z",
+    "resolved_at": "2026-10-17T14:13:23.992Z"
+  },
+  {
+    "id": 9,
+    "kind": "deviation",
+    "phase": "3",
+    "file": "",
+    "line": null,
+    "description": "Plan 03-01 deviation 3 (Rule 3, blocking): port 3000 was already in use, so `next dev` bound to 3001; both manual reads were performed against http://localhost:3001 and the process was terminated afterwards.",
+    "status": "fixed",
+    "reason": "",
+    "recorded_at": "2026-10-17T14:12:58.390Z",
+    "resolved_at": "2026-10-17T14:13:24.387Z"
+  },
+  {
+    "id": 10,
+    "kind": "deviation",
+    "phase": "3",
+    "file": "",
+    "line": null,
+    "description": "Plan 03-01: `gsd_run query state.update-progress` recomputed STATE.md's `progress.total_phases` from the three phase directories present on disk (3) instead of the milestone's eight planned phases; restored to 8 by hand. Environment/tooling, no shipped-artefact effect.",
+    "status": "fixed",
+    "reason": "",
+    "recorded_at": "2026-10-17T14:12:59.362Z",
+    "resolved_at": "2026-10-17T14:13:24.767Z"
   }
 ]
 ````

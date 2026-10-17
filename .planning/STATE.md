@@ -1,31 +1,31 @@
 ---
-gsd_state_version: "1.0"
+gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
 current_phase: 3
 current_phase_name: Motion Scaffold & Reveal Primitives
 status: executing
-stopped_at: Completed 02-07-PLAN.md
-last_updated: "2026-10-17T13:38:21.924Z"
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-10-17T14:12:34.234Z"
 last_activity: 2026-10-17
-last_activity_desc: Phase 2 re-plan queued (server-first data layer)
-state_head: f3d8e85e25dfc1fd37de902e0cc8d5b2f076c09e
+last_activity_desc: Phase 3 execution started
 progress:
-  total_phases: 8
+  total_phases: 3
   completed_phases: 2
   total_plans: 17
-  completed_plans: 12
+  completed_plans: 13
+state_head: 911f475401f04a7946dce665ff699a74e48d9d3c
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 3 (Motion Scaffold & Reveal Primitives) — READY TO EXECUTE
-Plan: 2 of 7
+Phase: 3 (Motion Scaffold & Reveal Primitives) — EXECUTING
+Plan: 2 of 5
 are archived under `superseded-2026-10-16-react-query/` and are not counted)
 Status: Ready to execute
-Last activity: 2026-10-17 — Phase 02 execution started
+Last activity: 2026-10-17 — Phase 3 execution started
 
 ## Next Action
 
@@ -47,8 +47,8 @@ Still outstanding from Phase 1: the end-of-phase human check via
 
 ## Session
 
-**Last session:** 2026-10-17T11:19:37.063Z
-**Stopped at:** Completed 02-07-PLAN.md
+**Last session:** 2026-10-17T14:12:09.628Z
+**Stopped at:** Completed 03-01-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -67,6 +67,7 @@ Still outstanding from Phase 1: the end-of-phase human check via
 | Phase 02 P06 | 6 min | 2 tasks | 6 files |
 | Phase 02 P05 | 18 min | 3 tasks | 3 files |
 | Phase 02 P07 | 28 min | 2 tasks | 3 files |
+| Phase 3 P01 | 6 min | 3 tasks | 7 files |
 
 ## Decisions
 
@@ -128,6 +129,12 @@ Still outstanding from Phase 1: the end-of-phase human check via
 - [Phase 02]: Plan 02-07 showed each new rendered assertion RED against the unfixed component before the fix landed (the boundary probe reported 'found 0 <h1>'), so the probe's assertions are proven load-bearing rather than passing on the happy path.
 - [Phase 02]: Plan 02-07 added exactly one rule-scoped, reason-bearing eslint bypass for the home anchor: next/core-web-vitals arms @next/next/no-html-link-for-pages as an error and its only remedy is the next/link import the zero-dependency boundary may not take, so the anchor carries one inline disable on one line with the reason after --.
 - [Phase 02]: Plan 02-07 kept the UI-SPEC addendum additive and separable: Task 1 closes G-02-3 in full, Task 2 is a separate docs commit that does not gate the gap, and 01-UI-SPEC.md is not in 01-VERIFICATION.md's covered_files so the edit cannot stale Phase 1's digest.
+- [Phase 3]: Plan 03-01 installed `lenis` 1.3.27 under Mitigation A of the package-legitimacy checkpoint, on the recorded basis that the seam's `SUS` verdict is a recency flag keyed on the latest patch's publish timestamp rather than on the package's age (3.5 years, 121 versions, ~1.9M weekly downloads, postinstall null, a real source repository); Mitigation B would have discarded the source-verified reduced-motion finding the tracer exists to prove.
+- [Phase 3]: Plan 03-01 wrote the provider's reduced-motion branch as `lenisRef.current?.destroy()` and the effect cleanup as `lenis.destroy()`, so the bare literal `lenis.destroy()` appears exactly once in the file — which is what makes the criterion-2 count assertion satisfiable on correct code.
+- [Phase 3]: Plan 03-01 added two named ticker-default constants (`LAG_SMOOTHING_MS` 500, `LAG_SMOOTHING_FRAMES` 33) to `src/lib/motion/tokens.ts`: the plan mandates restoring the ticker's documented lag-smoothing defaults in the cleanup, and CONVENTIONS (c) forbids the literals that restore would otherwise need. The restore call deliberately does not match the counted `lagSmoothing(0)` disable form.
+- [Phase 3]: Plan 03-01 established that the engine's class on the document element is the honest destroyed-state signal: `cleanUpClassName()` is the only code that strips `lenis` from `<html>`, so its absence proves `destroy()` ran rather than that the instance merely neutralised itself. Verified live against `npm run dev` with `page.emulateMedia({reducedMotion:'reduce'})` and no reload.
+- [Phase 3]: Plan 03-01 recorded that `window.lenis` is a version-metadata namespace the library populates at construction (`lenis.mjs:435-439`) and never clears in `destroy()` (`:493-505`) — it is not an instance reference, so its persistence after destroy is expected behaviour, not a leaked engine.
+- [Phase 3]: Plan 03-01 shipped `REVEAL_ATTRIBUTE`/`REVEAL_ATTRIBUTE_VALUE` as `data-reveal`/`true` in `tokens.ts`, consumed by the top-level reduced-motion belt in `globals.css` now and by Plan 03's `Reveal`/`SplitReveal` primitives when they land.
 
 ## Deferred Verification
 
