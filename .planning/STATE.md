@@ -128,3 +128,16 @@ Still outstanding from Phase 1: the end-of-phase human check via
 - [Phase 02]: Plan 02-07 showed each new rendered assertion RED against the unfixed component before the fix landed (the boundary probe reported 'found 0 <h1>'), so the probe's assertions are proven load-bearing rather than passing on the happy path.
 - [Phase 02]: Plan 02-07 added exactly one rule-scoped, reason-bearing eslint bypass for the home anchor: next/core-web-vitals arms @next/next/no-html-link-for-pages as an error and its only remedy is the next/link import the zero-dependency boundary may not take, so the anchor carries one inline disable on one line with the reason after --.
 - [Phase 02]: Plan 02-07 kept the UI-SPEC addendum additive and separable: Task 1 closes G-02-3 in full, Task 2 is a separate docs commit that does not gate the gap, and 01-UI-SPEC.md is not in 01-VERIFICATION.md's covered_files so the edit cannot stale Phase 1's digest.
+
+## Deferred Verification
+
+| Phase | State | Resume |
+|-------|-------|--------|
+| 1 | verification_deferred_human | /gsd-execute-phase 1 (refresh stale VERIFICATION.md) |
+| 2 | verification_deferred_human | /gsd-verify-work 2 |
+
+Waived by user on 2026-10-17: "both phase 1 and 2 are done, please move to the next".
+Phase 1 verification is stale (covered source files changed after the verifier last ran).
+Phase 2 verification is `human_needed` (manual UAT items outstanding in 02-UAT.md).
+Both were skipped on autonomous re-entry per the Deferred Verification rule; the
+autonomous queue resumed at phase 3.
