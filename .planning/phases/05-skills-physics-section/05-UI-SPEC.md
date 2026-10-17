@@ -48,7 +48,7 @@ in **§Spec conflicts recorded** with its reason — never left open.
 
 **Deliberately out of scope:** the remaining section handoffs and `src/lib/motion/use-section-handoff.ts`
 (Phase 8 / MOTION-02), the global custom cursor (Phase 8), the nav/dock rework (Phase 7), and the sections
-after Skills (Phase 6). `sections[skills].annotation` (`// física: ligada — os logos caem e empilharem aqui`)
+after Skills (Phase 6). `sections[skills].annotation` (`// física: ligada — os logos caem e empilham aqui`)
 is **not rendered in Phase 5** — it is absent from `05-CONTEXT.md`'s in-scope list, and inventing rendered
 copy outside that list is out of contract. Recorded here so it is not silently lost (conflict #14).
 
@@ -96,11 +96,12 @@ expected path, not an exception. Only the components this phase reaches for are 
 
 No file is added under `src/components/ui/`, so `components.json` is untouched.
 
-### New files this phase creates
+### Files this phase creates or edits
 
 | File | Purpose |
 |------|---------|
-| `src/components/sections/skills.tsx` (rework) | The **Server Component** section: reads `skillCategories` + the localized category labels as props, performs the one merge, and renders the eyebrow, the `<h2>`, the pill row, the hint and the static pile server-side. Replaces the `[ skills ]` placeholder at `src/app/[locale]/page.tsx:31-35` |
+| `src/components/sections/skills.tsx` (**new**) | The **Server Component** section: reads `skillCategories` + the localized category labels as props, performs the one merge, and renders the eyebrow, the `<h2>`, the pill row, the hint and the static pile server-side. **This file does not exist today** — `docs/mockup-spec.json` `implementation.sectionComponents.skills` marks it `"(new)"`; Phase 5 **creates** it and mounts it from `page.tsx` |
+| `src/app/[locale]/page.tsx` (edit) | Mounts `<Skills skills={skills} />` inside `<Section index={3}>`, replacing the inline `[ skills ]` block (the `<SplitReveal variant="heading">` / `<h2 id="skills-heading">` at lines 30-36). The `<h2 id="skills-heading">` element is **preserved** inside the new component. The single `await getResume()` is unchanged — the skills arrive from that same call, never a second one (`phase-04-data.ts` pins `count(page, 'await getResume()') === 1`) |
 | `src/components/skills/gravity-box.tsx` | The **client leaf**: the SVG box, the scaled world layer, the tile DOM, the engine lifecycle (load / pause / resume / destroy), the drag constraint, the pill-driven dim, and the impulse. Named by the spec's `implementation.sectionComponents.skills` |
 | `src/components/skills/skill-tile.tsx` | One tile: the `cva` fill variants, the 96px box, the logo slot, the label / concept label |
 | `src/components/skills/category-pills.tsx` | The 6 pills — real `<button>`s in a labelled `role="group"`, `aria-pressed`, `aria-controls` |
@@ -175,8 +176,10 @@ elevation, so it is named `--gradient-floor-shadow` and never `--shadow-*`.
 
 **Spacing-scale exceptions introduced this phase** (the 8-point scale is an arithmetic summary, not a closed
 allowlist — `01-UI-SPEC.md:168-172`'s own wording): `1280px`, `520px`, `40px`, `34px`, `14px`, `6px`, `7px`,
-`2px`. `14px` and `7px` are the only values that are **not** multiples of 4; both are the spec's own
-(`components.pills.padding` and `components.tile.layout`) and are carried verbatim rather than rounded,
+`2px`. The values that are **not** multiples of 4 are `2`, `6`, `7`, `14` and `34` — plus the two signed
+motion offsets `TILE_HOVER_LIFT_PX` (−2) and `HINT_BOUNCE_PX` (6). Every one of them is the spec's own
+(`physicsBox.floorInset`, `components.tile.padding`, `components.tile.layout`, `components.pills.padding`,
+`physicsBox.floorShadow`) or a spec-locked motion value, and each is carried verbatim rather than rounded,
 because rounding would move a locked mockup value. `0.72` and `0.4` are unitless opacity literals, not
 spacing.
 
@@ -188,7 +191,7 @@ spacing.
 | `TILE_SIZE` | *re-exported from `@/lib/presentation/tiles`* | `data.skillTiles.tileSize` | same — `tiles.ts:56` |
 | `BOX_HEIGHT` | `520` | `physicsBox.height` | the world layer's height and the engine's floor |
 | `FLOOR_INSET_PX` | `2` | `physicsBox.floorInset` | the engine's wall inset (the CSS twin is `--floor-inset`) |
-| `BOX_DRAW_DURATION_S` | `1.2` | `animations[skills.pile.physics].gsapPresentation[0]` ("1.2s") · ROADMAP criterion 1 | the draw tween |
+| `BOX_DRAW_DURATION_S` | `1.2` | `interactionArchitecture.dragSystem.gsapPresentation[0]` ("DrawSVG the dashed box on first view (1.2s)") · ROADMAP criterion 1 | the draw tween |
 | `BOX_DRAW_EASE` | `'ui'` | the 5-name registry; `power3.out` is the draw's ease | the draw tween (`ease` is a **registry key**, never a raw string) |
 | `BOX_DRAW_ATTR_KEY` | `'attr'` | **D-06** — the tween's property keys live here, never inline | the draw tween config (see conflict #5) |
 | `BOX_DRAW_ATTR_NAMES` | `{ dashArray: 'stroke-dasharray', dashOffset: 'stroke-dashoffset' }` | **D-06** | the draw tween config |
@@ -267,9 +270,16 @@ and 13 type-role variables already in `src/globals.css`.
 ### 3e. Budget note (read before adding anything to `tokens.ts`)
 
 `scripts/probe/phase-03-budget.ts` sums three paths (`src/lib/motion`, `src/components/motion`,
-`src/providers/motion-provider.tsx`) and measured `total 61102 / ceiling 61440` with **338 bytes** of
-headroom after 04-01 (`04-UI-SPEC.md:266-268`). **The live probe's line is the authority**; the Phase-3
-baseline (`60953`, 487 B) is retained there, labelled, so a regression cannot reintroduce a stale figure.
+`src/providers/motion-provider.tsx`). **The live probe's line is the authority** and, measured at the time
+of writing, it is:
+
+```text
+phase-03-budget total 61358 ceiling 61440 headroom 82 (own files 8)
+```
+
+**82 bytes of headroom — 0.13 % of the ceiling.** (The `61102 / 338 B` figure this contract previously
+quoted was the post-04-01 value and is now stale by two charged changes; the Phase-3 baseline `60953 / 487 B`
+is retained in the probe's own history, labelled, so a regression cannot reintroduce a stale figure.)
 
 Consequences this contract binds:
 
@@ -285,7 +295,7 @@ Consequences this contract binds:
 4. The motion layer's import allowlist stays the closed 7 (`lenis`, `gsap`, `gsap/ScrollTrigger`,
    `gsap/SplitText`, `@gsap/react`, `react`, `class-variance-authority`). **`matter-js` is not added to it** —
    which is precisely why the engine lives outside the charged paths.
-5. **No plugin is registered.** `DrawSVGPlugin` is 2210 B gz against 338 B of headroom and
+5. **No plugin is registered.** `DrawSVGPlugin` is 2210 B gz against 82 B of headroom and
    `phase-03-raf.ts:97` locks the registered set by set equality; `Draggable` + `InertiaPlugin` are
    +13421 B / +3240 B gz and the spec's own `engine.alternative` admits "tiles never truly stack" (D-05,
    D-13). `gsap.registerPlugin` is called **nowhere** in this phase.
@@ -649,7 +659,7 @@ floor, which is why physics may run from 768px upward and not below it.
 | A5 | **The pill pressed state is reversible** — a second press clears it and returns every tile to `opacity: 1` | source assertion on the toggle + a rendered read |
 | A6 | **`--touch-target: 44px` holds for every interactive element.** The pills are ≥ 44px by `min-height`; the tiles are interactive only at ≥ 768px, where the rendered tile is 51.8px (computed above). Below 768px no tile carries a handler | computed assertion at 767 / 768 / 320px + a source assertion that no handler is attached below the breakpoint |
 | A7 | **Exactly one `<h2>`** in the skills shell, `id="skills-heading"`; the eyebrow, the hint and the tile labels are not headings; heading levels are never skipped | source assertion + a rendered read: one `h2` inside shell 3 |
-| A8 | **The focus ring is `--ring`**, from the `Badge` base, and `--tertiary` is never a focus ring. `focus:ring-offset-*`, if used at all, sets the offset **colour** beside the offset width (the `01-UI-SPEC.md` §Phase 2 addendum item 4 rule) | source assertion: no `text-tertiary` / `bg-tertiary` in `src/components/skills/`; no `ring-offset-` without `ring-offset-background` |
+| A8 | **The focus ring is `--ring`**, from the `Badge` base, and `--tertiary` is never a focus ring. `focus:ring-offset-*`, if used at all, sets the offset **colour** beside the offset width (the `01-UI-SPEC.md` §Phase 2 addendum item 4 rule) | source assertion: no **bare** `text-tertiary` / `bg-tertiary` class in `src/components/skills/` — matched with a trailing boundary (`text-tertiary` not followed by `-`) so the permitted `text-tertiary-foreground` surface token cannot match; no `ring-offset-` without `ring-offset-background` |
 | A9 | **The tile logo SVGs are `fill: currentColor`** and are `aria-hidden="true"` `focusable="false"`; no `fill="#…"` exists anywhere in `tile-icons.ts` | source assertion (criterion 8) |
 | A10 | **The dim state never removes a body and never changes the list.** `Composite.allBodies` stays at 27; the hidden list is untouched | source assertion (D-14, SKILLS-05) + a rendered read of the body count before/after a pill press |
 | A11 | **The hidden list's accessible text is not the pile's.** Dragging is never the only way to read the content — reading is the only way to read the content | SKILLS-07: A1 + A2 together are the structural proof |
@@ -669,7 +679,7 @@ never changes length (A10).
 > rule via the identical rule as SPEC `## Edge Coverage`. Shape-rooted UI *state* coverage (empty / loading /
 > error / populated / partial / overflow / zero-one-many / long-text). Empty-state and error-state COPY live in
 > `## Copywriting Contract` above — this section covers state coverage and REFERENCES those rows (de-dup).
-> **Every row below is `resolved` — 19 explicit, 1 backstop, 10 dismissed with reasons. There is no
+> **Every row below is `resolved` — 20 explicit, 1 backstop, 10 dismissed with reasons. There is no
 > `unresolved` item.**
 
 **Probe run (Step 9.5).** Element list authored from the surfaces this phase adds; the runtime engine
@@ -712,7 +722,8 @@ checker flagged (8 pairs with no row) and it is closed here.
 | `zero-one-many` | interactive-control (`E9` impulse) | ✅ covered | Fires **exactly once per session**, and the flag is written **only when it actually fires**, so a non-physics session never consumes it. **Explicit:** `phase-05-fallback` asserts one write site and the guard order (apply, then write); a rendered read checks `sessionStorage` before/after an exit |
 | `long-text` | static-content (`E4` hint) | ✅ covered | `text-serif-lead` wraps inside the box's width; no `whitespace-nowrap`, no fixed width. **Explicit:** source assertion + a rendered read at 320px |
 | `long-text` | static-content (`E7` eyebrow + heading) | ✅ covered | Both wrap at word boundaries inside `--gutter`; the eyebrow is a `<p>`, so a long eyebrow can never become a second heading. **Explicit:** `phase-05-a11y` asserts one `h2` in the shell |
-| `long-text` | list-collection (`E2` tiles) | ✅ covered | The label is `text-mono-tiny` in a fixed 96px tile with 6px padding → an **84px** content box. The longest shipped label is `PostgreSQL` (10 chars ≈ 60px at 10px mono) and fits one line; a longer label wraps to two and still fits (`40 + 7 + 28 = 75 ≤ 84`). The tile never widens, and the tile's layout is `column, centred` so the extra line grows downward. **Explicit:** a rendered read at 1440px asserting every tile's `scrollWidth ≤ clientWidth` |
+| `long-text` | list-collection (`E2` tiles) | ✅ covered | The label is `text-mono-tiny` in a fixed 96px tile with 6px padding → an **84px** content box. The longest shipped label is `PostgreSQL` (10 chars ≈ 60px at 10px mono) and fits one line; a longer label wraps to two and still fits (`40 + 7 + 28 = 75 ≤ 84`). The tile never widens, and the tile's layout is the declared `flex-direction: column; align-items: center; justify-content: center`, so the extra line grows downward from the centred box. **Explicit:** a rendered read at 1440px asserting every tile's `scrollWidth ≤ clientWidth` |
+| `long-text` | interactive-control (`E3` pills) | ✅ covered | A pill label is the payload's own bilingual `SkillCategory.label`; the pill has no fixed width, and the row is `display: flex; flex-wrap: wrap; gap: var(--pill-row-gap)` (12px), so a longer localized label wraps the row to more lines instead of widening the page — the same mechanism the **§320px "The 6 pills" row** records (six pills wrap to 3–4 rows inside 280px). **Explicit:** `phase-05-a11y` asserts `flex-wrap` on the pill row; the 320px rendered read (M-8) observes the wrap. **Resolved by the §320px "The 6 pills" row** |
 | `long-text` | list-collection (`E5` hidden list) | ✅ covered | Proper-noun labels in `sr-only` markup; the container imposes no visual width, so nothing can be clipped or ellipsized. **Explicit:** source assertion (`sr-only`, no `truncate`/`line-clamp`) |
 | `long-text` | static-content (`E1` box) | dismissed | The box renders no text — it is two SVG rects and a gradient layer |
 | `overflow` | static-content (`E1` box) | ✅ covered | `width: min(100%, var(--box-width))` + `aspect-ratio: var(--box-aspect)` + `overflow: hidden`. The box cannot exceed its shell and nothing inside it can extend the page. **Explicit:** `phase-05-pile` source assertion + the aggregate rendered read below |
@@ -731,7 +742,7 @@ them.** Each is `resolved (explicit)`.
 
 | # | Consideration | Verification form |
 |---|---|---|
-| C1 | **The box-width arithmetic is the spec's own, and the spec's two rows disagree.** `physicsBox.margin` carries a horizontal `clamp(20px, 5vw, 80px)` **and** the shell already applies `--gutter` = the same clamp; applying both would give a **1120px** box at 1440px, contradicting `data.skillTiles.boxWidth: 1280` ("board 1440 minus 80px side padding"). The inline margin is therefore **0** and the box's `max-width` is `var(--box-width)` | explicit — `phase-05-pile` asserts `max-width: var(--box-width)` and a zero inline margin; a rendered read at 1440px measures the box at **1280px** wide |
+| C1 | **The box-width arithmetic is the spec's own, and the spec's two rows disagree.** `physicsBox.margin` carries a horizontal `clamp(20px, 5vw, 80px)` **and** the shell already applies `--gutter` = the same clamp; applying both would give a **1152px** box at 1440px (`5vw` = 72px there, so `1440 − 2×72 − 2×72`), contradicting `data.skillTiles.boxWidth: 1280` ("board 1440 minus 80px side padding"). The inline margin is therefore **0** and the box's `max-width` is `var(--box-width)` | explicit — `phase-05-pile` asserts `max-width: var(--box-width)` and a zero inline margin; a rendered read at 1440px measures the box at **1280px** wide |
 | C2 | **The `props` probe's closed 2-entry exception list is a hard constraint on the draw tween.** `phase-03-props.ts:171` asserts, by **set equality**, that the tree-wide set of files carrying a violating tween-config key equals exactly `{text-fill.tsx, number-ticker.tsx}` — so `strokeDashoffset` / `strokeDasharray` / `attr` must never appear as literals in a tween config (D-06) | explicit — `npm run probe` green with `phase-03-props` reporting exactly the two declared entries; the draw's config is assembled from `BOX_DRAW_ATTR_KEY` + `BOX_DRAW_ATTR_NAMES` |
 | C3 | **`phase-03-budget`'s byte line must be unchanged after every task.** A moved line means a file landed in a charged path (D-04) | explicit — record the probe's `total / ceiling` line before and after each task; it must read the same value both times |
 | C4 | **`tsconfig.probe.json`'s `include` array must gain `src/lib/physics/pile-engine.ts` and `src/components/skills/skills-constants.ts`.** Today it includes only `scripts/probe/**/*.ts` and `src/lib/motion/physics-registry.ts:20-23`, so a probe that requires the engine will not compile | explicit — the `include` array contains both paths and `npx tsc -p tsconfig.probe.json --noEmit` is green |
@@ -744,7 +755,7 @@ built-output assertion travels with a source assertion):
 | Probe | Assertions |
 |---|---|
 | `phase-05-pile.ts` | the box's geometry variables and their spec sources; the single `transform: scale(k)` write site and the `max-width` cap; exactly one dynamic-import call site inside `shouldLoadEngine`; the wall construction; `BODY_COUNT` 27; the merged key order equals `TILE_ORDER`; the draw tween's keys come from the constants module; the fill map is the closed 3-key set |
-| `phase-05-a11y.ts` | `aria-hidden` on every tile root and on the world layer; zero `tabindex`/`<button>`/`<a>` in the world layer; 6 buttons with `aria-pressed` + `aria-controls`; the hidden list's 6 groups and 27 items; one `<h2>` in shell 3; no `text-tertiary`/`bg-tertiary` in `src/components/skills/`; `fill: currentColor` in the icon set |
+| `phase-05-a11y.ts` | `aria-hidden` on every tile root and on the world layer; zero `tabindex`/`<button>`/`<a>` in the world layer; 6 buttons with `aria-pressed` + `aria-controls`; the hidden list's 6 groups and 27 items; one `<h2>` in shell 3; no **bare** `text-tertiary`/`bg-tertiary` class (trailing-boundary matched, so `text-tertiary-foreground` cannot match) in `src/components/skills/`; `fill: currentColor` in the icon set |
 | `phase-05-fallback.ts` | the `FALLBACK_MATRIX.dragSystem` row is consumed unchanged; `getPhysicsBodyCount()` is `0` on every non-engine axis; the impulse's single write site and its guard order; the static pile's identity with `TILE_PRESENTATION`; zero `requestAnimationFrame`/`Matter.Runner` |
 
 ---
@@ -766,12 +777,12 @@ files, zero commits in the phase window), so `npx shadcn@latest add <primitive>`
 
 ## Spec conflicts recorded
 
-Fourteen conflicts. **None is left open.** Every resolution favours a locked contract, a locked token or a
+Fifteen conflicts. **None is left open.** Every resolution favours a locked contract, a locked token or a
 locked decision over a spec row, and states which.
 
 | # | Conflict | Resolution |
 |---|----------|------------|
-| 1 | `sections[skills].physicsBox.margin` carries a horizontal `clamp(20px, 5vw, 80px)` **and** the shell already applies `--gutter` (the same clamp, `section.tsx:29`), while `data.skillTiles.boxWidth` is `1280` = "board 1440 minus 80px side padding" (`data.skillTiles.$comment`) | **The spec's own arithmetic wins.** The horizontal inset **is** `--gutter`; the box's inline margin is **0** and its `max-width` is `var(--box-width)`. Applying both would give a 1120px box at 1440px and contradict `boxWidth: 1280` |
+| 1 | `sections[skills].physicsBox.margin` carries a horizontal `clamp(20px, 5vw, 80px)` **and** the shell already applies `--gutter` (the same clamp, `section.tsx:29`), while `data.skillTiles.boxWidth` is `1280` = "board 1440 minus 80px side padding" (`data.skillTiles.$comment`) | **The spec's own arithmetic wins.** The horizontal inset **is** `--gutter`; the box's inline margin is **0** and its `max-width` is `var(--box-width)`. At 1440px `5vw` = **72px**, so double-applying the clamp would give `1440 − 2×72 − 2×72 = 1152px` — contradicting `boxWidth: 1280` |
 | 2 | `physicsBox.height` is a fixed `"520px"`, while `data.skillTiles.$comment` states "**Panels must keep the same box aspect for exact fidelity**" | The box is `aspect-ratio: var(--box-aspect)` (1280 / 520) with `max-width: var(--box-width)`, which **is** exactly 520px at the reference width and preserves the aspect at every other width. A fixed 520px would break the aspect below 1440px and put the floor in the wrong place |
 | 3 | `physicsBox.border` is `2px dashed rgb(0 0 0 / 38%)` — a raw black alpha, which `CONVENTIONS.md:15` ("Never write a hex or oklch literal in a component") bars from a component, while `01-UI-SPEC.md:320` closes the derived-colour set with "**No fifth variable.**". Independently, **D-08** records that a CSS border cannot be dashoffset-tweened | Two resolutions, one row. (a) The stroke is an **SVG** `<rect>` (D-08), because only SVG can be dashoffset-tweened. (b) The colour is `--primary-foreground` (ink) at 38 %, declared once as `--stroke-box` in `globals.css`. Ink is `oklch(11.492% 0.00001 271.152)` — chroma ≈ 0, i.e. black — so at 38 % alpha over the green surface the difference is imperceptible, and **no palette colour is added**. This is the mechanism Phase 4 used for its seam darken child, which it explicitly refused to promote to a variable for exactly this reason (`04-UI-SPEC.md:243-246`). The same treatment applies to the floor shadow's `rgb(0 0 0 / 22%)` → `--gradient-floor-shadow` |
 | 4 | `components.tile.conceptLabel` asks for **JetBrains Mono 15px / 700 / −0.02em**, but the locked 13-role scale has no mono 15px role, weight 700 is "reserved for `email.link` only", and "no component may override it with a `font-*` utility" (`01-UI-SPEC.md:204-209`) | The concept label uses **`text-eyebrow`** (mono 13px / 500 / 0.08em / 1.4) — family and weight are honoured, size and tracking take the role's locked values. Adding a 14th role or a fifth weight for one row is a contract change and is **not** taken: this is exactly how Phase 4 resolved the hero socials row (`04-UI-SPEC.md:319-324`) |
@@ -781,10 +792,11 @@ locked decision over a spec row, and states which.
 | 8 | `dragSystem.gsapPresentation[3]` and `dragSystem.fallback.mobile` both say "**tap-to-highlight**", which reads as per-tile taps, while `--touch-target: 44px` is "the minimum for every interactive element" (`01-UI-SPEC.md:166,672`) | **The 44px floor wins.** Below 768px the world layer is scaled, so a tile measures 18px at 320px and 51.8px only at the 768px boundary — a per-tile tap target would breach the floor at every width below it. Tap-to-highlight is therefore delivered by the **44px category pills**, which are the same highlight mechanism ROADMAP criterion 3 specifies and which stay operable at every width. **No pointer handler is attached to a tile below 768px.** Above 768px the rendered tile is ≥ 51.8px, so the floor holds everywhere physics runs |
 | 9 | `animations[skills.hint.bounce].params.easing` is `"ease-in-out"`, while `eases.ts` is the closed 5-name registry (`entrance`, `ui`, `handoff`, `magnetic`, `soft`) and **D-05** forbids a 6th entry | `HINT_BOUNCE_EASE = 'handoff'` (`power2.inOut`) — the registry's only symmetric in-out curve, which is what `ease-in-out` means. Recorded as a **† resolved default**, never a new ease name |
 | 10 | `performanceBudget.rules` says "DPR capped at 2", but this implementation renders **DOM elements moved by `transform`**, not a canvas — `Matter.Render` is not used, so the cap has no rendering subject | **`DPR_CAP` is declared in the constants module and not applied.** Recorded rather than invented: capping a value nothing reads would be a false assertion, and introducing a canvas purely to give the rule a subject would add a second rendering path for no benefit. The pointer mapping is handled by `Mouse.setScale(mouse, { x: 1/k, y: 1/k })` instead, which is the real requirement |
-| 11 | The ROADMAP deliverable names `src/lib/motion/pile-engine.ts`, while `scripts/probe/phase-03-budget.ts:65-69` charges that path's bytes against **338 B** of headroom and `:76-84` closes a 7-entry import allowlist that does not contain `matter-js` — so the engine there fails the import clause **by name** and charges its source bytes | **D-01.** The engine lives at **`src/lib/physics/pile-engine.ts`**, outside all three charged paths, with its whole configuration injected. This is the routing Phase 4 D-05/D-06 used to keep hero code in uncharged `sections/` |
+| 11 | The ROADMAP deliverable names `src/lib/motion/pile-engine.ts`, while `scripts/probe/phase-03-budget.ts:65-69` charges that path's bytes against **82 B** of headroom and `:76-84` closes a 7-entry import allowlist that does not contain `matter-js` — so the engine there fails the import clause **by name** and charges its source bytes | **D-01.** The engine lives at **`src/lib/physics/pile-engine.ts`**, outside all three charged paths, with its whole configuration injected. This is the routing Phase 4 D-05/D-06 used to keep hero code in uncharged `sections/` |
 | 12 | `dragSystem.gsap.draggable.edgeResistance` is `0.65`, but **D-13** chooses matter-js's `MouseConstraint` over GSAP `Draggable` — and `edgeResistance` is a **Draggable-only** option with no matter-js counterpart | **Not applied.** Recorded so it is not silently lost: the walls (bounded static bodies on the left, right and floor, inset by `FLOOR_INSET_PX`) are the constraint under D-13, and `MOUSE_STIFFNESS` (matter's `0.1` default, declared) is the grab feel. Inventing a force-based "edge resistance" would coin a spec value |
 | 13 | **The spec contradicts itself on the mobile fallback.** `dragSystem.fallback.mobile` reads "static pile + tap-to-highlight + **horizontal swipe to scatter**", while `fallbackMatrix[5].mobile` reads "static pile + tap-to-highlight" only | **`FALLBACK_MATRIX` wins.** `src/lib/motion/fallback-matrix.ts` is the milestone's declaration surface and `phase-03-fallback.ts` asserts every cell **full-text equal** to the spec's matrix; ROADMAP criterion 5 also names only tap-to-highlight. **Horizontal swipe-to-scatter is not implemented**, and no swipe handler exists on the pile |
-| 14 | `sections[skills].annotation` (`// física: ligada — os logos caem e empilharem aqui`) exists in the spec, while `05-CONTEXT.md`'s in-scope list does not include it | **Not rendered in Phase 5.** The in-scope list is the locked scope, and rendering a mono annotation would add copy that no locked decision authorises. Recorded here so it is a known, deliberate omission rather than a silent loss; if a later phase renders it, the role is `text-mono-tiny` on the green surface (`text-tertiary-foreground`) and it must not become a heading |
+| 14 | `sections[skills].annotation` (`// física: ligada — os logos caem e empilham aqui`) exists in the spec, while `05-CONTEXT.md`'s in-scope list does not include it | **Not rendered in Phase 5.** The in-scope list is the locked scope, and rendering a mono annotation would add copy that no locked decision authorises. Recorded here so it is a known, deliberate omission rather than a silent loss; if a later phase renders it, the role is `text-mono-tiny` on the green surface (`text-tertiary-foreground`) and it must not become a heading |
+| 15 | `sectionHandoff.transitions[2].extra[0]` says the dashed box "draws itself with DrawSVG (1.2s) **when the green section is 40 % visible**", while `BOX_DRAW_TRIGGER` uses `start: 'top 82%'` (the locked `REVEAL_DEFAULTS.threshold`) | **The locked reveal trigger wins.** The 82 % reveal threshold is the milestone's single shared reveal trigger (`REVEAL_DEFAULTS.threshold` = 82, the value every Phase 3 `Reveal`/`SplitReveal` already uses) and `phase-05-pile` asserts `BOX_DRAW_TRIGGER.start === 'top 82%'`. The "40 % visible" wording is a spec *description* of the effect, not a second trigger; adopting it would introduce a second, unshared threshold for one element. Recorded as a **substitution** (the UI-SPEC's locked `top 82%` stands), never a loosening |
 
 ---
 
