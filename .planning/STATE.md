@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 3
 current_phase_name: Motion Scaffold & Reveal Primitives
 status: executing
-stopped_at: Completed 03-03-PLAN.md
-last_updated: "2026-10-17T14:59:00.000Z"
+stopped_at: Completed 03-04-PLAN.md
+last_updated: "2026-10-17T15:19:29.122Z"
 last_activity: 2026-10-17
 last_activity_desc: Phase 3 execution started
 progress:
-  total_phases: 3
+  total_phases: 8
   completed_phases: 2
   total_plans: 17
-  completed_plans: 15
-state_head: 7642ca2cad3ccfea37c290902f6db0f5d7c075ae
+  completed_plans: 16
+state_head: dac0255f52183eb1095a416e52f4a049ed87c077
 ---
 
 # Project State
@@ -22,7 +22,7 @@ state_head: 7642ca2cad3ccfea37c290902f6db0f5d7c075ae
 ## Current Position
 
 Phase: 3 (Motion Scaffold & Reveal Primitives) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 are archived under `superseded-2026-10-16-react-query/` and are not counted)
 Status: Ready to execute
 Last activity: 2026-10-17 — Phase 3 execution started
@@ -47,8 +47,8 @@ Still outstanding from Phase 1: the end-of-phase human check via
 
 ## Session
 
-**Last session:** 2026-10-17T14:59:00.000Z
-**Stopped at:** Completed 03-03-PLAN.md
+**Last session:** 2026-10-17T15:19:29.102Z
+**Stopped at:** Completed 03-04-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -70,6 +70,7 @@ Still outstanding from Phase 1: the end-of-phase human check via
 | Phase 3 P01 | 6 min | 3 tasks | 7 files |
 | Phase 03 P02 | 18 min | 3 tasks | 4 files |
 | Phase 03 P03 | 24 min | 3 tasks | 6 files |
+| Phase 03 P04 | 13 min | 3 tasks | 8 files |
 
 ## Decisions
 
@@ -147,6 +148,11 @@ Still outstanding from Phase 1: the end-of-phase human check via
 - [Phase 03]: Plan 03-03 renamed the split callback's local timeline binding from `timeline` to `tl`, because the plan's own verify alternation `return (gsap|tween|tl|animation)` cannot match `timeline` — the letter sequence `tl` does not occur inside that word, so a correct implementation returning a `timeline`-named binding was red on the gate.
 - [Phase 03]: Plan 03-03 recorded that the motion-layer budget headroom is now 2,301 bytes (3.7% of the 61,440-byte ceiling, below the five-percent line) with Plan 04 still to add three motion-layer modules — a carried risk for Plan 04, not a finding against Plan 03, which stays within the ceiling.
 - [Phase 03]: Plan 03-03 built `phase-03-primitives` to extract the `cva` variant key set from source text (locating the `cva(` head and walking the balanced object literals) rather than counting by search, and to phrase the hero-absence clause on the reference form (`SplitReveal`/`SplitText` in the hero file) rather than on a count of the word "hero", because the mandated reason comment names the hero by design.
+- [Phase 03]: Plan 03-04 shipped the fallback declaration as typed data in an import-free, directive-free module (`FallbackRow = Record<FallbackAxis, string> & { system: FallbackSystem }`, so a row that drops an axis does not compile), with the hero non-split fact carried as a declared marker (`NONE`) plus the spec's reason string rather than left as an omission — so criterion 3's hero clause is a statement the probe asserts against by exact equality, not an absence that regresses silently.
+- [Phase 03]: Plan 03-04 kept the physics body count out of the client provider and in its own directive-free, import-free module, so Phase 5's pile engine registers into a module about physics rather than importing the whole motion layer; the getter returns a plain `number` seeded from `PHASE_3_PHYSICS_BODY_COUNT` (0).
+- [Phase 03]: Plan 03-04 read the `?debug=1` flag from the window location inside an effect (never the App Router's search-params hook) and compared it to the literal `'1'`, so the overlay is structurally absent from the server-rendered document and the prerendered routes are not deopted; the overlay subscribes to the provider's shared `gsap.ticker` rather than starting a frame source, and it claims the documented `z-90` layer recorded once in docs/CONVENTIONS.md (e).
+- [Phase 03]: Plan 03-04 required only `@/lib/motion/physics-registry` from the motion layer in `phase-03-fallback` (the plan's one carved-out exception), reading the fallback declaration and the split maps as text — honouring the binding constraint that no probe imports the motion layer — and showed both new probes RED against a mutant before trusting them.
+- [Phase 03]: Plan 03-04 recorded the motion-layer budget headroom as 789 bytes (1.28% of the 61,440-byte ceiling) after its three modules landed (own normalised 4,653 of total 60,651) — a carried risk for Plan 05, not a finding, since the total stays within the ceiling and the third-party subtotal is fixed.
 
 ## Deferred Verification
 
