@@ -16,7 +16,7 @@
     {
       "number": "3",
       "name": "Motion Scaffold & Reveal Primitives",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "4",
@@ -46,8 +46,8 @@
   ],
   "next": {
     "command": "/gsd:progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 3 of 8 · executing"
+    "label": "Advance to the next step (plan phase 2)",
+    "reason": "Phase 2 of 8 — needs a plan"
   },
-  "updated_at": "2026-10-17T14:00:09.378Z"
+  "updated_at": "2026-10-17T17:00:05.865Z"
 }

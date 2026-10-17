@@ -27,7 +27,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundations & Design System** - Tokens, full type scale, the −56px stacked-section architecture, grain overlay, dark-only runtime (completed 2026-10-16)
 - [ ] **Phase 2: Typed Data Layer & API Contract** - Contract types, CV-backed mock data, `NEXT_PUBLIC_USE_MOCK` client, server-first data layer, typed accessors
-- [ ] **Phase 3: Motion Scaffold & Reveal Primitives** - Lenis + GSAP on one RAF loop, the 5-name ease registry, reusable reveal primitives, fallback matrix scaffold
+- [x] **Phase 3: Motion Scaffold & Reveal Primitives** - Lenis + GSAP on one RAF loop, the 5-name ease registry, reusable reveal primitives, fallback matrix scaffold (completed 2026-10-17)
 - [ ] **Phase 4: Hero v2 & Sobre** - The entrance sequence, the three-layer masked flashlight, cursor glow, and Sobre rising over the hero
 - [ ] **Phase 5: Skills Physics Section** - The green section with the dashed box, 27 tiles and a real matter-js drag/throw/stack pile
 - [ ] **Phase 6: Projetos, Experiência & Contato** - Stacked sticky project cards, the cream timeline with a scroll-linked rail, and the green closing section + footer
@@ -140,7 +140,7 @@ Plans:
   6. The motion layer stays within the ≤60KB gz budget, and no tween animates width, height, top or left (progress bars use `scaleX` on a fixed-width element).
   7. ScrollTrigger refreshes after fonts and images load, and no trigger uses `invalidateOnRefresh: false`.
 
-**Plans:** 5/5 plans executed
+**Plans:** 5/5 plans complete
 
 Plans:
 
@@ -305,7 +305,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 |-------|----------------|--------|-----------|
 | 1. Foundations & Design System | 5/5 | Complete    | 2026-10-16 |
 | 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
-| 3. Motion Scaffold & Reveal Primitives | 5/5 | In Progress|  |
+| 3. Motion Scaffold & Reveal Primitives | 5/5 | Complete    | 2026-10-17 |
 | 4. Hero v2 & Sobre | 0/? | Not started | - |
 | 5. Skills Physics Section | 0/? | Not started | - |
 | 6. Projetos, Experiência & Contato | 0/? | Not started | - |

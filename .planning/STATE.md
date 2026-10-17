@@ -1,34 +1,35 @@
 ---
-gsd_state_version: 1.0
+gsd_state_version: "1.0"
 milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
-current_phase: 3
-current_phase_name: Motion Scaffold & Reveal Primitives
-status: executing
-stopped_at: Completed 03-05-PLAN.md
-last_updated: "2026-10-17T15:44:28.000Z"
+current_phase: 2
+current_phase_name: Typed Data Layer & API Contract
+status: planning
+stopped_at: Phase 3 complete, ready to plan Phase 2
+last_updated: "2026-10-17T17:00:05.827Z"
 last_activity: 2026-10-17
-last_activity_desc: Phase 3 plan work complete; one rendered read failed and needs a gap-closure plan
+last_activity_desc: Phase 3 complete, transitioned to Phase 2
+state_head: 5db38180932d6f2a7b1ae93c9adb57c2022a80e4
 progress:
   total_phases: 8
   completed_phases: 3
   total_plans: 17
   completed_plans: 17
-state_head: ea157501abee625eb968406ea6e6b108baf2d27e
+  percent: 25
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 3 (Motion Scaffold & Reveal Primitives) — EXECUTING
-Plan: 5 of 5
+Phase: 2 — Typed Data Layer & API Contract
+Plan: Not started
 are archived under `superseded-2026-10-16-react-query/` and are not counted)
-Status: Plan work complete and the phase gate is green, but one rendered read FAILED —
+Status: Ready to plan
 the reverse reduced-motion toggle at a scrolled position throws and renders the locale error
 boundary. Criterion 2's live-toggle half is falsified in the scrolled case. Not verifiable until
 a gap-closure plan lands.
-Last activity: 2026-10-17 — Phase 3 plan work complete
+Last activity: 2026-10-17 — Phase 3 complete, transitioned to Phase 2
 
 ## Next Action
 
@@ -58,7 +59,7 @@ Still outstanding from Phase 1: the end-of-phase human check via
 ## Session
 
 **Last session:** 2026-10-17T15:43:41.657Z
-**Stopped at:** Completed 03-05-PLAN.md
+**Stopped at:** Phase 3 complete, ready to plan Phase 2
 **Resume file:** None
 
 ## Performance Metrics
