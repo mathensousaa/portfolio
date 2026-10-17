@@ -11,6 +11,9 @@
  *      an `onError` path, and carries the SVG placeholder triple (`--border` stroke,
  *      `var(--dash-photo)` dasharray, `--border-width-hairline` stroke-width). `next.config.ts`
  *      declares **no** `images.remotePatterns`, so the placeholder is the shipped state (T-4-12).
+ *      The `<Image>` is also gated on a same-origin source (`startsWith('/')`), because a remote
+ *      `src` makes `next/image` throw *during render* before `onError` can fire, so the placeholder
+ *      degradation would never run on the one path the config guarantees (WR-03).
  *   3. `about-cta.tsx` carries `href="#experiencia"` unconditionally, reads the two anchor tokens
  *      rather than their literals, and calls `preventDefault()` only after a truthiness check on the
  *      provider's engine handle (D-16, T-4-15).
@@ -258,6 +261,14 @@ export async function run(): Promise<void> {
   }
   if (!portrait.includes("t('portraitPlaceholder')")) {
     fail(`${PORTRAIT_FILE} does not read the placeholder label from chrome copy`)
+  }
+  // The remote-source hazard (WR-03): a remote `avatarUrl` makes `next/image` throw during render
+  // (no `remotePatterns`), before `onError` can fire, so the documented placeholder degradation
+  // would never run. The `<Image>` must be gated on a same-origin path.
+  if (!portrait.includes("startsWith('/')")) {
+    fail(
+      `${PORTRAIT_FILE} does not gate the <Image> on a same-origin source — a remote avatarUrl would make next/image throw during render, bypassing the onError placeholder (WR-03)`,
+    )
   }
 
   const theme = themeBlock(read(GLOBALS_FILE))

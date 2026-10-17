@@ -15,9 +15,12 @@ import { useState } from 'react'
  * `<text>`**, never markup and never `innerHTML` (T-4-13).
  *
  * ── Why the placeholder is the shipped state ────────────────────────────────────────────────
- * `public/` ships no portrait and `next.config.ts` declares no `images.remotePatterns`, so
- * `next/image` can only ever resolve a local source. The populated path stays wired but
- * unexercised, and no `remotePatterns` entry is added for it.
+ * `public/` ships no portrait and `next.config.ts` declares no `images.remotePatterns`. A **remote**
+ * `src` is not silently skipped: with no allow-listed host, `next/image` throws `Invalid src prop …
+ * hostname not configured under images` *during render*, before any `onError` can fire — so the
+ * `<Image>` is gated on a same-origin path (`startsWith('/')`), and every other source degrades to
+ * the dashed placeholder rather than to the locale error boundary the render throw would trigger.
+ * The populated path stays wired but unexercised, and no `remotePatterns` entry is added for it.
  *
  * ── One box, one fallback node ──────────────────────────────────────────────────────────────
  * Placeholder and image share the same 16/10 box, so the swap produces zero layout shift.
@@ -31,7 +34,12 @@ export function AboutPortrait({ avatarUrl }: { avatarUrl: string | null }) {
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
 
-  const showPlaceholder = !avatarUrl || failed || !loaded
+  // A remote host is not allow-listed (`next.config.ts` declares no `images.remotePatterns` —
+  // T-4-12), and `next/image` throws `Invalid src prop … hostname not configured` for one *during
+  // render*, before any `onError` can fire. So only a same-origin path may reach the `Image` at all;
+  // every other source degrades to the dashed placeholder rather than to the locale error boundary.
+  const isServable = !avatarUrl ? false : avatarUrl.startsWith('/')
+  const showPlaceholder = !isServable || failed || !loaded
 
   return (
     <div className="relative aspect-[var(--sobre-photo-ratio)] w-full rounded-[var(--radius-photo)] bg-card">
@@ -72,7 +80,7 @@ export function AboutPortrait({ avatarUrl }: { avatarUrl: string | null }) {
         </div>
       ) : null}
 
-      {avatarUrl && !failed ? (
+      {avatarUrl && !failed && isServable ? (
         <Image
           src={avatarUrl}
           alt={t('portraitPlaceholder')}
