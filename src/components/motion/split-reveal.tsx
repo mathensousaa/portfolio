@@ -232,6 +232,11 @@ export function SplitReveal({ variant = 'heading', className, children }: SplitR
           onComplete: () => {
             target.style.willChange = ''
           },
+          // Cleared on interrupt as well as completion, so a killed tween cannot leak the hint
+          // (see `Reveal`).
+          onInterrupt: () => {
+            target.style.willChange = ''
+          },
           scrollTrigger,
         })
         return
@@ -248,6 +253,11 @@ export function SplitReveal({ variant = 'heading', className, children }: SplitR
               target.style.willChange = WILL_CHANGE_DURING_TWEEN
             },
             onComplete: () => {
+              target.style.willChange = ''
+            },
+            // Cleared on interrupt as well as completion, so a killed timeline cannot leak the hint
+            // (see `Reveal`).
+            onInterrupt: () => {
               target.style.willChange = ''
             },
           })

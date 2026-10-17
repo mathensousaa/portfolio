@@ -83,6 +83,13 @@ export function Reveal({ once = true, y, delay, threshold, className, children }
         onComplete: () => {
           target.style.willChange = ''
         },
+        // `onComplete` alone leaks the hint: a killed tween (the reduced-motion toggle reverting
+        // this context, or a route change unmounting the leaf) never completes, and GSAP's
+        // context revert cannot undo a property written straight to `style`. Clearing on interrupt
+        // is what keeps the hint inside the active tween (spec `performanceBudget.rules`).
+        onInterrupt: () => {
+          target.style.willChange = ''
+        },
         scrollTrigger: {
           trigger: target,
           start: `top ${threshold ?? REVEAL_DEFAULTS.threshold}%`,
