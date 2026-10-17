@@ -2,9 +2,10 @@
 
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ComponentProps } from 'react'
 
 import { getPhysicsBodyCount } from '@/lib/motion/physics-registry'
+import { cn } from '@/lib/utils'
 
 /**
  * The `?debug=1` instrumentation overlay — the phase's live readouts behind a query flag (D-14).
@@ -29,6 +30,11 @@ import { getPhysicsBodyCount } from '@/lib/motion/physics-registry'
  * Three readouts, and no more: the smoothed frames-per-second figure, the live scroll-trigger count
  * and the physics body count. The overlay is mounted once from the locale layout and sits on the
  * documented instrumentation layer (docs/CONVENTIONS.md (e)), below no page content.
+ *
+ * ── The component shape (CONVENTIONS (a)) ─────────────────────────────────────────────────────
+ * It takes component props, spreads them onto the root and merges `className` last through `cn`,
+ * exactly as `Reveal` and `SplitReveal` do. Mounted with no props today, but the file is a
+ * component and the convention is binding on every primitive in the repo.
  */
 
 /** The number of frame deltas the frames-per-second figure is averaged over. */
@@ -44,7 +50,9 @@ type DebugReadouts = {
 /** The pre-measurement state: no frame has been sampled yet. */
 const INITIAL_READOUTS: DebugReadouts = { fps: 0, triggers: 0, bodies: 0 }
 
-export function DebugOverlay() {
+export type DebugOverlayProps = ComponentProps<'div'>
+
+export function DebugOverlay({ className, ...props }: DebugOverlayProps) {
   const [enabled, setEnabled] = useState(false)
   const [readouts, setReadouts] = useState<DebugReadouts>(INITIAL_READOUTS)
 
@@ -85,7 +93,11 @@ export function DebugOverlay() {
     <div
       aria-hidden="true"
       data-slot="debug-overlay"
-      className="pointer-events-none fixed inset-0 z-90 flex flex-col items-start gap-1 p-4 text-mono-tiny text-foreground"
+      {...props}
+      className={cn(
+        'pointer-events-none fixed inset-0 z-90 flex flex-col items-start gap-1 p-4 text-mono-tiny text-foreground',
+        className,
+      )}
     >
       <span data-slot="debug-fps">fps {readouts.fps.toFixed(1)}</span>
       <span data-slot="debug-triggers">triggers {readouts.triggers}</span>
