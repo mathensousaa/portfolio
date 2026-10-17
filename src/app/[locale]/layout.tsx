@@ -9,6 +9,7 @@ import 'lenis/dist/lenis.css'
 import { GoogleAnalytics } from '@next/third-parties/google'
 import { GA_ID } from '@/config/environment'
 import { GrainOverlay } from '@/components/grain-overlay'
+import { DebugOverlay } from '@/components/motion/debug-overlay'
 import { routing } from '@/i18n/routing'
 import { ThemeProvider } from '@/components/theme-provider'
 import { MotionProvider } from '@/providers/motion-provider'
@@ -92,6 +93,7 @@ export default async function RootLayout({
             <NextIntlClientProvider messages={messages}>
               <MotionProvider>{children}</MotionProvider>
               <GrainOverlay />
+              <DebugOverlay />
             </NextIntlClientProvider>
           </ThemeProvider>
         </body>

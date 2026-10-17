@@ -33,6 +33,7 @@ The working standard Phase 01 establishes and every later phase inherits. Short,
 - Shell range: z-index 1–7.
 - Grain overlay: 60, sitting under the chrome.
 - Chrome: 70. Future cursor: 80.
+- Instrumentation overlay: 90, the bare-numeric utility `z-90` (the same mechanism the grain and the chrome use). This layer is the dev-only `?debug=1` instrumentation overlay, readable only behind the query flag and never by a normal visitor. Page content must never use it.
 - No other value may sit between the shell range and 60.
 - A full-viewport overlay must keep pointer events disabled.
 - The shell root must not clip its overflow.
