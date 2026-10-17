@@ -1,4 +1,5 @@
 import { SplitReveal } from '@/components/motion/split-reveal'
+import { About } from '@/components/sections/about'
 import { LoadingScreen } from '@/components/sections/entrance-screen'
 import { Header } from '@/components/sections/header'
 import Hero from '@/components/sections/hero'
@@ -24,11 +25,7 @@ export default async function Home() {
         <Hero profile={profile} socialLinks={socialLinks} />
       </Section>
       <Section index={2}>
-        <SplitReveal variant="heading">
-          <h2 id="sobre-heading" className="text-mono-tiny text-muted-foreground">
-            [ sobre ]
-          </h2>
-        </SplitReveal>
+        <About avatarUrl={profile.avatarUrl} />
       </Section>
       <Section index={3}>
         <SplitReveal variant="heading">

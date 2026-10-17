@@ -10,6 +10,17 @@
     "github": "Github",
     "linkedin": "Linkedin"
   },
+  "about": {
+    "eyebrow": "sobre",
+    "heading": "sobre",
+    "headingAccent": "mim",
+    "paragraphs": [
+      "[PARÁGRAFO SOBRE VOCÊ: quem você é, o que faz e onde atua hoje.] Atualmente na [EMPRESA].",
+      "[SEGUNDO PARÁGRAFO OU CONVITE: [LINK EM DESTAQUE].]"
+    ],
+    "cta": "Ver experiência",
+    "portraitPlaceholder": "[SUA FOTO]"
+  },
   "header": {
     "logo": "Matheus de Sousa"
   },
