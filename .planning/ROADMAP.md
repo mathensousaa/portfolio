@@ -245,7 +245,27 @@ Plans:
   7. A visually hidden text list exposes all 27 skills to screen readers while every tile is `aria-hidden`, so dragging is never the only way to read the content.
   8. The pile holds ≥45fps with 27 bodies under a 4× CPU throttle, and tile SVG icons render in `currentColor` (no brand colours).
 
-**Plans**: TBD
+**Plans:** 5 plans
+
+Plans:
+
+**Wave 1**
+
+- [ ] 05-01-PLAN.md — Tracer: the green section end-to-end — the aggregate's `skills` slice merged once into 27 server-rendered tiles inside a plugin-free drawn dashed box, mounted from `page.tsx` with **both** committed probe pins amended in the same commit; plus the §3a variables, the `skills.*` copy, the section-local constants module, and the `phase-05-pile`/`phase-05-a11y` enforcement surface
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 05-02-PLAN.md — The 22 monochrome Simple Icons logos with the prototype-safe conditional logo slot, the six real-button category pills with their reversible 40 % dim, the visually-hidden 27-item list the pills point at, and the hint line
+- [ ] 05-03-PLAN.md — The engine: the `matter-js` + `@types/matter-js` install behind the recorded `OK` legitimacy audit, `src/lib/physics/pile-engine.ts` (pure, config-injected, DOM-free), the injected engine configuration, and the probe clauses that construct a real 27-body engine in process
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 05-04-PLAN.md — The client lifecycle: the single guarded dynamic import, the 200px `IntersectionObserver` load/pause/resume, the fixed-delta step on the provider's one ticker, the jump-free handover and staggered drop, drag/throw through a hand-built mouse, the hover lift, the once-per-session impulse, the full teardown — plus `phase-05-fallback`
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 05-05-PLAN.md — The nine rendered reads recorded as `05-RENDERED-EVIDENCE.md` (the draw, the drag, the three zero-request axes, the dim, the 767px pile, the no-JS list, the tap-to-highlight, the impulse, the 45fps read under a 4× CPU throttle, the 320px wrap) and the phase gate
+
 **UI hint**: yes
 **Engineering standards**: QUALITY-02 (`pile-engine.ts` is a pure non-React module; the section composes it), QUALITY-03 (body count, restitution, friction and timings as named constants, no `any`), QUALITY-04 (hidden text list, tiles `aria-hidden`, 44px targets) and QUALITY-06 (lazy load, pause off-screen, ≥45fps under throttle) are delivered and verified here. QUALITY-01 and QUALITY-05 remain binding.
 
@@ -335,7 +355,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
 | 3. Motion Scaffold & Reveal Primitives | 5/5 | Complete    | 2026-10-17 |
 | 4. Hero v2 & Sobre | 7/7 | In Progress|  |
-| 5. Skills Physics Section | 0/? | Not started | - |
+| 5. Skills Physics Section | 0/5 | Planned | - |
 | 6. Projetos, Experiência & Contato | 0/? | Not started | - |
 | 7. Header, i18n & Metadata | 0/? | Not started | - |
 | 8. Custom Cursor, Cross-section Motion & Hardening | 0/? | Not started | - |
