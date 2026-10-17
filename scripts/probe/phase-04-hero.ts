@@ -35,7 +35,9 @@
  *      both `RING_FPS_*` tokens, and subscribes to the shared ticker with a paired removal.
  *  10. the app-root layout mounts the overlay exactly once and stays a Server Component.
  *  11. the breath's teardown restores the layers' rest state (`breath.revert()`, never a bare
- *      `kill()`, which leaves a residual `scale`/`opacity` — read H measured `0.9718`).
+ *      `kill()`, which leaves a residual `scale`/`opacity` — read H measured `0.9718`), and the
+ *      stillness gate can fire from the `idle` state too, so the setup-time arm is live rather than
+ *      dead code (HERO-02, read H).
  *
  * It reads files as **text** with `node:fs` and never imports anything under `src/` (Pitfall 10):
  * the motion layer carries `'use client'` and imports React and GSAP, so requiring it fails under
@@ -594,6 +596,16 @@ export async function run(): Promise<void> {
   if (leaf.includes('breath.kill()')) {
     fail(
       `${LEAF_FILE}'s breath teardown is a bare kill() — it leaves the mid/core layers at a residual scale/opacity forever (read H measured opacity 0.9718)`,
+    )
+  }
+  // The stillness gate must be able to fire from `idle` too: the timer is armed at setup
+  // (`applyPointerQuery`'s fine-pointer branch), where the state is still `idle`, so a gate that
+  // refuses to act from `idle` would be dead code — and a visitor who never moves the pointer would
+  // never see the breath after the 4s gate (HERO-02, criterion 2; read H exercised only the
+  // post-move path, so the gap is invisible to it).
+  if (leaf.includes("state !== 'tracking'")) {
+    fail(
+      `${LEAF_FILE}'s stillness gate refuses to act from the idle state — the setup-time arm would be dead code and a motionless visitor would never see the breath after the 4s gate (HERO-02)`,
     )
   }
 

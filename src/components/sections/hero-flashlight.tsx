@@ -163,13 +163,18 @@ export function HeroFlashlight({ children }: { children: ReactNode }) {
       }
 
       // The stillness gate — a *second* 4s fact with its own token, distinct from the breath cycle.
+      // It fires from `idle` or `tracking`: the timer is armed at setup (`applyPointerQuery`'s
+      // fine-pointer branch), where the state is still `idle`, so a gate that refused to act from
+      // `idle` would be provably dead code — and a visitor who never moves the pointer would never
+      // see the breath, against criterion 2's "after 4s of stillness it breathes".
       const restartStillness = () => {
         clearStillness()
         stillnessTimer = window.setTimeout(() => {
           stillnessTimer = null
-          if (state !== 'tracking') return
-          state = 'breathing'
-          startBreath()
+          if (state === 'tracking' || state === 'idle') {
+            state = 'breathing'
+            startBreath()
+          }
         }, HERO_FLASHLIGHT.idleStillnessGateMs)
       }
 
