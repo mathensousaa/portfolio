@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 4
+open_count: 5
 waived_count: 1
 fixed_count: 10
-total_count: 15
-last_updated: 2026-10-17T21:33:00.000Z
+total_count: 16
+last_updated: 2026-10-17T21:38:19.000Z
 ---
 
 # Broken Windows Ledger
@@ -30,6 +30,7 @@ last_updated: 2026-10-17T21:33:00.000Z
 | 13 | 4 | stub | src/components/sections/entrance-screen.tsx |  | Plan 04-01: the entrance timeline builds the 1.6s scroll-cue step against `[data-hero-cue]`, which no element carries yet, so the step is skipped while its target list is empty (guarded, so it never fires a no-op tween). The cue element itself lands with the pointer/breath expansion in 04-02. | fixed |  | 2026-10-17T19:12:00.000Z | 2026-10-17T20:11:04.970Z |
 | 14 | 4 | unmet-truth | src/components/sections/entrance-screen.tsx |  | Plan 04-05 rendered read M1: the entrance's nav-stagger step leaves one of its five targets hidden forever. `[data-nav-item]` carries seven nodes in the header; the leaf filter keeps five (SPAN "ms", LI Home, LI Links, BUTTON "Download CV", DIV PT-BR\|EN); the step applies `autoAlpha: 0, y: 12` to all five and animates them back, but the `BUTTON` never returns — its inline style after the entrance settles is `opacity: 0; visibility: hidden; transform: translate(0px, 12px)`, still hidden at 5s in `/en` and `/pt-BR`, in a production build. Traced per frame: opacity goes 1 -> 0 at ~175ms and never rises. **The header's "Download CV" call to action is invisible on every first visit.** Attribution: reproduced on a build of the pre-fix provider (`ca783a0`'s `motion-provider.tsx`, port 3216), which showed it was not introduced by 04-05's fix. ATTRIBUTION (corrected by plan 04-06): the defect is introduced by Phase 4, not pre-existing — the nav-stagger step landed in 04-01 (`bdf209d`) and the `data-nav-item` attribute in 04-02 (`55fac04`), while `git show 2c84889:src/components/sections/entrance-screen.tsx` (the pre-phase-4 file) has no nav-stagger step and no `[data-nav-item]` target at all. The earlier "pre-existing on the 04-04 tree" framing held only relative to 04-05's provider fix. Not repaired here: `entrance-screen.tsx` and the header are outside plan 04-05's file set and the defect is not caused by that plan's changes (scope boundary). Falsifies the nav step of criterion 1 and the UI-SPEC's repeat-visit row ("nav at rest"). | fixed | Fixed by plan 04-06. The nav-stagger step is rebuilt as an explicit-end `fromTo`: the destination is the literal `autoAlpha: 1` / `y: 0` rather than a value inferred from each target's computed style at init, so the shadcn `Button`'s `transition-all` can no longer be captured mid-transition as the tween's end, and a completion `clearProps` removes every inline property GSAP wrote when the playhead reaches the tween's end. `phase-04-entrance` clause 7 pins the mechanism and was shown RED against both a reverted bare `from` and a `fromTo` whose completion guarantee was removed. The re-taken read (`04-RENDERED-EVIDENCE.md` M1-re-take, production build, port 3311, fresh context per locale, 5 s settle) records all five `[data-nav-item]` leaves at `opacity: 1 / visibility: visible` with an empty inline style — `hiddenAfterEntrance: []` in `/en` and `/pt-BR`. Criterion 1's nav-stagger step is closed. | 2026-10-17T23:40:00.000Z | 2026-10-17T21:33:00.000Z |
 | 15 | 4 | deviation | src/components/ui/number-ticker.tsx |  | Plan 04-05 rendered read M9: the entrance counter's emitted `letter-spacing` is the `NumberTicker` primitive's, not the type role's. Measured in a production build (port 3213): the counter's computed `letter-spacing` is **1.92px** (= `0.05em` at its 38.4px font-size, `NumberTicker`'s own `tracking-wider`) while the sibling node carrying the same `text-card-title-md` role measures **-1.536px** (`-0.04em`). `extendTailwindMerge` in `src/lib/utils.ts` extends only the font-size group, so the caller's `className` cannot reconcile the two, and `src/components/ui/` stays byte-untouched (its 57 files are a hard constraint of this phase). Recorded as a measured deviation rather than fixed here; the value is a fact, not an assumption. | open |  | 2026-10-17T23:40:00.000Z |  |
+| 16 | 4 | deviation | src/lib/motion/tokens.ts |  | Plan 04-07 records G2 as a deliberate Phase 7 (HEADER-04) deferral. The `Ver experiência` CTA's `LENIS_ANCHOR_OFFSET` (-56) is inert at runtime: `LENIS_CONFIG.anchors: true` (src/lib/motion/tokens.ts:21) installs Lenis's own document-level anchor interception with offset 0, and its handler runs after React's (document is above the React root container). `lenis.mjs:752-787` adds the offset to a target built from `rect.top + animatedScroll - scrollMargin - scrollPadding`, and no `scroll-margin`/`scroll-padding` exists anywhere in the tree, so only offset 0 yields the measured landing. Measured by 04-VERIFICATION.md read N (clean production build, no harness auto-scroll, the click dispatched from the page itself): the CTA converges to `scrollY 3393` — the `#experiencia` section's own `offsetTop` — with its rect top at exactly `0` and `hash: ""`, i.e. effective offset 0, not -56. Criterion 8 itself still holds: the CTA jumps to `#experiencia`, smoothly, and falls through to the native anchor under reduced motion (read L: `hash: "#experiencia"`, heading rect top 111.6), so this is a warning about the offset only, not a criterion-8 failure. The reconciliation is Phase 7 (HEADER-04) per `tokens.ts:26-32`, which says "do not silently pick one here"; recorded here so the deferral is legible rather than silent (D-16). No code change, deliberately: D-02 locks `LENIS_CONFIG` as the spec's `scrollEngine.config` verbatim, `src/lib/motion/` is a charged path against 82 B of headroom, and Phase 7 owns the reconciliation. Recorder: plan 04-07. Measurement: 04-VERIFICATION.md read N. In-phase citation: 04-RENDERED-EVIDENCE.md's "Deferred — the CTA's anchor offset (G2)" section. | open |  | 2026-10-17T21:38:19.000Z |  |
 
 ````json
 [
@@ -211,6 +212,18 @@ last_updated: 2026-10-17T21:33:00.000Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-10-17T23:40:00.000Z",
+    "resolved_at": null
+  },
+  {
+    "id": 16,
+    "kind": "deviation",
+    "phase": "4",
+    "file": "src/lib/motion/tokens.ts",
+    "line": null,
+    "description": "Plan 04-07 records G2 as a deliberate Phase 7 (HEADER-04) deferral. The `Ver experiência` CTA's `LENIS_ANCHOR_OFFSET` (-56) is inert at runtime: `LENIS_CONFIG.anchors: true` (src/lib/motion/tokens.ts:21) installs Lenis's own document-level anchor interception with offset 0, and its handler runs after React's (document is above the React root container). `lenis.mjs:752-787` adds the offset to a target built from `rect.top + animatedScroll - scrollMargin - scrollPadding`, and no `scroll-margin`/`scroll-padding` exists anywhere in the tree, so only offset 0 yields the measured landing. Measured by 04-VERIFICATION.md read N (clean production build, no harness auto-scroll, the click dispatched from the page itself): the CTA converges to `scrollY 3393` — the `#experiencia` section's own `offsetTop` — with its rect top at exactly `0` and `hash: \"\"`, i.e. effective offset 0, not -56. Criterion 8 itself still holds: the CTA jumps to `#experiencia`, smoothly, and falls through to the native anchor under reduced motion (read L: `hash: \"#experiencia\"`, heading rect top 111.6), so this is a warning about the offset only, not a criterion-8 failure. The reconciliation is Phase 7 (HEADER-04) per `tokens.ts:26-32`, which says \"do not silently pick one here\"; recorded here so the deferral is legible rather than silent (D-16). No code change, deliberately: D-02 locks `LENIS_CONFIG` as the spec's `scrollEngine.config` verbatim, `src/lib/motion/` is a charged path against 82 B of headroom, and Phase 7 owns the reconciliation. Recorder: plan 04-07. Measurement: 04-VERIFICATION.md read N. In-phase citation: 04-RENDERED-EVIDENCE.md's \"Deferred — the CTA's anchor offset (G2)\" section.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-10-17T21:38:19.000Z",
     "resolved_at": null
   }
 ]
