@@ -93,7 +93,7 @@ Plans:
   5. No component file imports the fetch layer: replacing the API client implementation changes zero component or section files (Dependency Inversion).
   6. The mock payload the client returns contains API fields only — tile positions, rotations and fills are added by the UI layer, so the same response could feed a different layout.
 
-**Plans:** 6/7 plans executed
+**Plans:** 7/7 plans executed
 
 Plans:
 
@@ -117,7 +117,7 @@ Plans:
 
 **Wave 5** *(gap closure — blocked on Wave 4 completion)*
 
-- [ ] 02-07-PLAN.md — Gap closure for `G-02-3`: the locale error boundary's rendered surface (a headed document carrying a locked type role, a token-driven ring-offset so the white halo is gone, the server's `digest` instead of the raw error message, and a home affordance), the probe assertions that can observe all four on rendered markup, and the additive error-surface addendum that closes the contract hole the omissions shipped through
+- [x] 02-07-PLAN.md — Gap closure for `G-02-3`: the locale error boundary's rendered surface (a headed document carrying a locked type role, a token-driven ring-offset so the white halo is gone, the server's `digest` instead of the raw error message, and a home affordance), the probe assertions that can observe all four on rendered markup, and the additive error-surface addendum that closes the contract hole the omissions shipped through
 
 **Engineering standards**: QUALITY-02 (one component per file; section components compose and never fetch) is delivered and verified here. QUALITY-01, QUALITY-03, QUALITY-04, QUALITY-05 and QUALITY-06 remain binding.
 
@@ -272,7 +272,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundations & Design System | 5/5 | Complete    | 2026-10-16 |
-| 2. Typed Data Layer & API Contract | 6/6 | In Progress|  |
+| 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
 | 3. Motion Scaffold & Reveal Primitives | 0/? | Not started | - |
 | 4. Hero v2 & Sobre | 0/? | Not started | - |
 | 5. Skills Physics Section | 0/? | Not started | - |

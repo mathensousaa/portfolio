@@ -1,20 +1,20 @@
 ---
-gsd_state_version: "1.0"
+gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
 current_phase: 02
 current_phase_name: typed-data-layer-api-contract
-status: verifying
-stopped_at: Completed 02-05-PLAN.md
-last_updated: "2026-10-16T20:39:35.991Z"
-last_activity: 2026-10-16
+status: executing
+stopped_at: Completed 02-07-PLAN.md
+last_updated: "2026-10-17T11:19:37.086Z"
+last_activity: 2026-10-17
 last_activity_desc: Phase 2 re-plan queued (server-first data layer)
-state_head: cc65e873ceba864af3544a69ef310a3443b79ccb
 progress:
-  total_phases: 8
-  completed_phases: 1
-  total_plans: 11
-  completed_plans: 11
+  total_phases: 2
+  completed_phases: 2
+  total_plans: 12
+  completed_plans: 12
+state_head: 72d44452f6621266a8e259729bcecb7a95468d6c
 ---
 
 # Project State
@@ -22,10 +22,10 @@ progress:
 ## Current Position
 
 Phase: 02 (typed-data-layer-api-contract) — EXECUTING
-Plan: 6 of 6
+Plan: 2 of 7
 are archived under `superseded-2026-10-16-react-query/` and are not counted)
-Status: Phase complete — ready for verification
-Last activity: 2026-10-16 — Phase 02 execution started
+Status: Ready to execute
+Last activity: 2026-10-17 — Phase 02 execution started
 
 ## Next Action
 
@@ -47,8 +47,8 @@ Still outstanding from Phase 1: the end-of-phase human check via
 
 ## Session
 
-**Last session:** 2026-10-16T20:39:35.939Z
-**Stopped at:** Completed 02-05-PLAN.md
+**Last session:** 2026-10-17T11:19:37.063Z
+**Stopped at:** Completed 02-07-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -66,6 +66,7 @@ Still outstanding from Phase 1: the end-of-phase human check via
 | Phase 02 P04 | 10 min | 3 tasks | 8 files |
 | Phase 02 P06 | 6 min | 2 tasks | 6 files |
 | Phase 02 P05 | 18 min | 3 tasks | 3 files |
+| Phase 02 P07 | 28 min | 2 tasks | 3 files |
 
 ## Decisions
 
@@ -122,3 +123,8 @@ Still outstanding from Phase 1: the end-of-phase human check via
 - [Phase 02]: Plan 02-05 reworded two comment lines in src/app/[locale]/error.tsx that named the deleted route in prose, because the plan gate greps the bare word scratch across src/ — the same false-positive grep family as deferred-items.md items 4 and 6. Comment-only; the boundary probe passes unchanged.
 - [Phase 02]: Plan 02-05 found next build and npx tsc --noEmit non-deterministic against a stale .next in this environment (a stale cache failed page-data collection for /robots.txt on an unchanged tree; after the route deletion it carried generated route types for the deleted page, TS2307). Its gate now clears .next before the build and before the first typecheck; the hazard is waived with a written reason in WINDOWS.md and handed off to the standard gate chain.
 - [Phase 02]: Plan 02-05 kept the dataset two declared gaps visible on the rendered surface — card 04 own [NOME DO PROJETO] placeholder and the deliberately empty githubMetrics — rather than hiding them, because an honest visible gap beats a fabricated value (D-04, D-10).
+- [Phase 02]: Plan 02-07 closed UAT gap G-02-3 with a removal rather than a masked substitution: the boundary's raw-error paragraph is deleted and the digest is rendered only when present, so the omitted property's name appears nowhere in the file and the file's own gate is a zero count.
+- [Phase 02]: Plan 02-07 declined the UAT's requested 'brand accent class' on the contract: 01-UI-SPEC.md:277-289 closes the --tertiary permit list at six uses and :288-289 bars --tertiary from focus rings, so the error surface applies no accent and the brand signal is the home affordance instead.
+- [Phase 02]: Plan 02-07 showed each new rendered assertion RED against the unfixed component before the fix landed (the boundary probe reported 'found 0 <h1>'), so the probe's assertions are proven load-bearing rather than passing on the happy path.
+- [Phase 02]: Plan 02-07 added exactly one rule-scoped, reason-bearing eslint bypass for the home anchor: next/core-web-vitals arms @next/next/no-html-link-for-pages as an error and its only remedy is the next/link import the zero-dependency boundary may not take, so the anchor carries one inline disable on one line with the reason after --.
+- [Phase 02]: Plan 02-07 kept the UI-SPEC addendum additive and separable: Task 1 closes G-02-3 in full, Task 2 is a separate docs commit that does not gate the gap, and 01-UI-SPEC.md is not in 01-VERIFICATION.md's covered_files so the edit cannot stale Phase 1's digest.
