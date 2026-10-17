@@ -84,3 +84,16 @@ export const SOBRE_REVEAL = {
 
 /** The CSS custom property the hero→Sobre seam writes to collapse the flashlight toward the centre. */
 export const HERO_COLLAPSE_VAR = '--hero-flashlight-scale'
+
+/**
+ * The entrance gate's self-heal bound, in milliseconds (WR-02).
+ *
+ * The pre-paint script turns the curtain on (`play`) before first paint. If the client timeline
+ * never runs — a hydration error, a failed chunk, a throw inside `useGSAP` — nothing would ever
+ * un-cover the page: the curtain is `pointer-events-none`, so clicks pass through to content the
+ * visitor cannot see. The gate script therefore arms a timer that writes `skip` after this bound, so
+ * an opaque full-viewport layer can never cover the page permanently. The bound sits comfortably
+ * past the ~2.4s entrance (curtain 700ms, the last step at 1.6s) plus the effect's build time, and
+ * after the normal entrance it is a no-op because the curtain is already wiped.
+ */
+export const ENTRANCE_GATE_SAFETY_MS = 4000

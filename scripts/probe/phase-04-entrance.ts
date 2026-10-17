@@ -26,7 +26,9 @@
  *      half is the `[data-curtain]` rule and the `html[data-entrance='play'] [data-curtain]` rule in
  *      `globals.css`, paired with the inline `dataset.entrance` write in `layout.tsx`. The built-output
  *      half asserts at least one emitted `.css` file under `.next/static/css` carries `data-entrance`,
- *      and prints its skip state — never passing silently — when no build is present.
+ *      and prints its skip state — never passing silently — when no build is present. The source half
+ *      also asserts the gate's self-heal timer (`setTimeout` reading `ENTRANCE_GATE_SAFETY_MS`), so a
+ *      stalled client cannot leave the opaque curtain covering the page permanently (WR-02).
  *   7. **the nav-stagger step cannot leave a carrier hidden (G1).** The step is an explicit-end
  *      `fromTo` targeting `navTargets` whose third argument declares the literal `autoAlpha: 1`
  *      alongside a `clearProps:` entry; the `clearProps` value is read from the section-local
@@ -407,8 +409,21 @@ export async function run(): Promise<void> {
   if (!globals.includes("html[data-entrance='play'] [data-curtain]")) {
     fail(`${GLOBALS_FILE} carries no html[data-entrance='play'] [data-curtain] rule — the gate never turns the curtain on`)
   }
-  if (!read(LAYOUT_FILE).includes('dataset.entrance')) {
+  const layoutSource = read(LAYOUT_FILE)
+  if (!layoutSource.includes('dataset.entrance')) {
     fail(`${LAYOUT_FILE} carries no inline dataset.entrance write — the gate's pre-paint script is missing`)
+  }
+  // The self-heal (WR-02): the gate must be released by a timer independent of the animation, so a
+  // stalled client — a hydration error, a failed chunk, a throw inside `useGSAP` — cannot leave the
+  // opaque z-85 curtain covering the page permanently. The bound is read from the section-local
+  // constant rather than transcribed.
+  if (!layoutSource.includes('setTimeout')) {
+    fail(
+      `${LAYOUT_FILE}'s entrance gate carries no self-heal timer — a stalled client would leave the opaque curtain covering the page permanently (WR-02)`,
+    )
+  }
+  if (!layoutSource.includes('ENTRANCE_GATE_SAFETY_MS')) {
+    fail(`${LAYOUT_FILE}'s self-heal timer does not read the section-local ENTRANCE_GATE_SAFETY_MS bound`)
   }
 
   let builtCssState = 'skipped (no build)'
