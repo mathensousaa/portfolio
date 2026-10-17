@@ -185,6 +185,7 @@ export type SplitRevealProps = VariantProps<typeof splitRevealVariants> & {
 export function SplitReveal({ variant = 'heading', className, children }: SplitRevealProps) {
   const resolved: SplitRevealVariant = variant ?? 'heading'
   const rootRef = useRef<HTMLDivElement>(null)
+  const splitRef = useRef<SplitText | null>(null)
   const reducedMotion = usePrefersReducedMotion()
   const [fontsReady, setFontsReady] = useState(false)
 
@@ -242,7 +243,7 @@ export function SplitReveal({ variant = 'heading', className, children }: SplitR
         return
       }
 
-      SplitText.create(target, {
+      splitRef.current = SplitText.create(target, {
         type: config.type,
         ...(config.mask ? { mask: config.mask } : {}),
         autoSplit: true,
@@ -287,6 +288,17 @@ export function SplitReveal({ variant = 'heading', className, children }: SplitR
           return tl
         },
       })
+
+      // The context reverts the tweens, the timeline and the scroll trigger — it does **not** undo
+      // SplitText's DOM mutation, and an un-reverted split leaves the plugin's `document.fonts`
+      // `loadingdone` listener holding this instance and its elements (D-12, WR-07). Returning a
+      // function from a `useGSAP` callback registers it as a context cleanup: it runs on unmount and
+      // on every dependency change, in the same teardown that reverts the tween, so the split is
+      // reverted and the node is restored before the next split is created.
+      return () => {
+        splitRef.current?.revert()
+        splitRef.current = null
+      }
     },
     {
       scope: rootRef,
