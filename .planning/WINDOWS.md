@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 3
+open_count: 4
 waived_count: 1
 fixed_count: 6
-total_count: 10
-last_updated: 2026-10-17T14:13:24.767Z
+total_count: 11
+last_updated: 2026-10-17T15:42:34.543Z
 ---
 
 # Broken Windows Ledger
@@ -25,6 +25,7 @@ last_updated: 2026-10-17T14:13:24.767Z
 | 8 | 3 | deviation |  |  | Plan 03-01 deviation 2 (Rule 3, blocking): the provider's context-provider return line exceeded the formatter width, so the lint-staged Prettier hook re-wrapped it during the commit. No action needed; the count block and typography scan were re-run post-commit and are byte-identical. | fixed |  | 2026-10-17T14:12:58.020Z | 2026-10-17T14:13:23.992Z |
 | 9 | 3 | deviation |  |  | Plan 03-01 deviation 3 (Rule 3, blocking): port 3000 was already in use, so `next dev` bound to 3001; both manual reads were performed against http://localhost:3001 and the process was terminated afterwards. | fixed |  | 2026-10-17T14:12:58.390Z | 2026-10-17T14:13:24.387Z |
 | 10 | 3 | deviation |  |  | Plan 03-01: `gsd_run query state.update-progress` recomputed STATE.md's `progress.total_phases` from the three phase directories present on disk (3) instead of the milestone's eight planned phases; restored to 8 by hand. Environment/tooling, no shipped-artefact effect. | fixed |  | 2026-10-17T14:12:59.362Z | 2026-10-17T14:13:24.767Z |
+| 11 | 3 | unmet-truth | .planning/phases/03-motion-scaffold-reveal-primitives/03-RENDERED-EVIDENCE.md |  | Plan 03-05 rendered read 3b: the reverse reduced-motion toggle (reduce -> no-preference) while the page is scrolled past the later reveals throws inside a scroll-trigger creation (TypeError reading 'end' at ScrollTrigger.refresh via ScrollTrigger.init, from a gsap.from call during the primitives' re-creation) and the locale error boundary renders; reproduces in dev (port 3007) and in a production build (port 3008) at scroll offsets >= ~3000px of a 5512px document, clean at <=1500px; a manual reload recovers. Falsifies the live-toggle half of criterion 2 in the scrolled case; follow-up is a gap-closure plan naming the re-creation path. No repair attempted in 03-05. | open |  | 2026-10-17T15:42:34.543Z |  |
 
 ````json
 [
@@ -147,6 +148,18 @@ last_updated: 2026-10-17T14:13:24.767Z
     "reason": "",
     "recorded_at": "2026-10-17T14:12:59.362Z",
     "resolved_at": "2026-10-17T14:13:24.767Z"
+  },
+  {
+    "id": 11,
+    "kind": "unmet-truth",
+    "phase": "3",
+    "file": ".planning/phases/03-motion-scaffold-reveal-primitives/03-RENDERED-EVIDENCE.md",
+    "line": null,
+    "description": "Plan 03-05 rendered read 3b: the reverse reduced-motion toggle (reduce -> no-preference) while the page is scrolled past the later reveals throws inside a scroll-trigger creation (TypeError reading 'end' at ScrollTrigger.refresh via ScrollTrigger.init, from a gsap.from call during the primitives' re-creation) and the locale error boundary renders; reproduces in dev (port 3007) and in a production build (port 3008) at scroll offsets >= ~3000px of a 5512px document, clean at <=1500px; a manual reload recovers. Falsifies the live-toggle half of criterion 2 in the scrolled case; follow-up is a gap-closure plan naming the re-creation path. No repair attempted in 03-05.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-10-17T15:42:34.543Z",
+    "resolved_at": null
   }
 ]
 ````

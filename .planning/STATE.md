@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 3
 current_phase_name: Motion Scaffold & Reveal Primitives
 status: executing
-stopped_at: Completed 03-04-PLAN.md
-last_updated: "2026-10-17T15:19:29.122Z"
+stopped_at: Completed 03-05-PLAN.md
+last_updated: "2026-10-17T15:44:28.000Z"
 last_activity: 2026-10-17
-last_activity_desc: Phase 3 execution started
+last_activity_desc: Phase 3 plan work complete; one rendered read failed and needs a gap-closure plan
 progress:
   total_phases: 8
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 17
-  completed_plans: 16
-state_head: dac0255f52183eb1095a416e52f4a049ed87c077
+  completed_plans: 17
+state_head: ea157501abee625eb968406ea6e6b108baf2d27e
 ---
 
 # Project State
@@ -22,20 +22,30 @@ state_head: dac0255f52183eb1095a416e52f4a049ed87c077
 ## Current Position
 
 Phase: 3 (Motion Scaffold & Reveal Primitives) — EXECUTING
-Plan: 4 of 5
+Plan: 5 of 5
 are archived under `superseded-2026-10-16-react-query/` and are not counted)
-Status: Ready to execute
-Last activity: 2026-10-17 — Phase 3 execution started
+Status: Plan work complete and the phase gate is green, but one rendered read FAILED —
+the reverse reduced-motion toggle at a scrolled position throws and renders the locale error
+boundary. Criterion 2's live-toggle half is falsified in the scrolled case. Not verifiable until
+a gap-closure plan lands.
+Last activity: 2026-10-17 — Phase 3 plan work complete
 
 ## Next Action
 
-Run `/gsd-execute-phase 2` to execute all 6 plans in 4 waves (1 / 2,2 / 3,3 / 4).
+Hand a **gap-closure plan** for Phase 3 before verifying it. The broken claim is
+`03-05-SUMMARY.md` coverage entry D7 / `03-RENDERED-EVIDENCE.md` read 3b: toggling the OS
+reduced-motion preference from `reduce` back to `no-preference` while the page is scrolled past
+the later reveals throws inside a scroll-trigger creation
+(`TypeError: Cannot read properties of undefined (reading 'end')` at `ScrollTrigger.refresh` via
+`ScrollTrigger.init`, reached from a `gsap.from` call during the primitives' re-creation) and the
+locale error boundary renders. Reproduces in development and in a production build; clean at
+scroll offsets up to 1500, failing at 3000 and at the bottom of a 5512-pixel document; a manual
+reload recovers. Tracked as `.planning/WINDOWS.md` entry 11 (open).
 
-Carried into execution: the plan-checker's iteration-2 pass was interrupted by the user,
-so the plans carry an accepted override on the verification gate rather than a clean pass.
-Iteration 1 found 2 blockers + 4 warnings; all 6 were revised (including a third instance
-of the same `grep -c` bug class the checker had missed) and the phase grew from 5 to 6
-plans. The deterministic probes pass 15/15 on the revised set.
+Everything else in the phase is closed: the gate is green on all thirteen probes, and the seven
+browser-only reads are recorded as commands plus observations in `03-RENDERED-EVIDENCE.md`.
+Research assumption **A5 is CONFIRMED** on the load path, so the reveal primitives need no
+start-position guard for a deep-linked or restored-scroll load.
 
 Still outstanding from Phase 1: the end-of-phase human check via
 `/gsd-verify-work 01` (chrome crispness on `/en`, locale-preserving nav click on
@@ -47,8 +57,8 @@ Still outstanding from Phase 1: the end-of-phase human check via
 
 ## Session
 
-**Last session:** 2026-10-17T15:19:29.102Z
-**Stopped at:** Completed 03-04-PLAN.md
+**Last session:** 2026-10-17T15:43:41.657Z
+**Stopped at:** Completed 03-05-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -71,6 +81,7 @@ Still outstanding from Phase 1: the end-of-phase human check via
 | Phase 03 P02 | 18 min | 3 tasks | 4 files |
 | Phase 03 P03 | 24 min | 3 tasks | 6 files |
 | Phase 03 P04 | 13 min | 3 tasks | 8 files |
+| Phase 3 P05 | 21 min | 2 tasks | 1 files |
 
 ## Decisions
 
@@ -153,6 +164,11 @@ Still outstanding from Phase 1: the end-of-phase human check via
 - [Phase 03]: Plan 03-04 read the `?debug=1` flag from the window location inside an effect (never the App Router's search-params hook) and compared it to the literal `'1'`, so the overlay is structurally absent from the server-rendered document and the prerendered routes are not deopted; the overlay subscribes to the provider's shared `gsap.ticker` rather than starting a frame source, and it claims the documented `z-90` layer recorded once in docs/CONVENTIONS.md (e).
 - [Phase 03]: Plan 03-04 required only `@/lib/motion/physics-registry` from the motion layer in `phase-03-fallback` (the plan's one carved-out exception), reading the fallback declaration and the split maps as text — honouring the binding constraint that no probe imports the motion layer — and showed both new probes RED against a mutant before trusting them.
 - [Phase 03]: Plan 03-04 recorded the motion-layer budget headroom as 789 bytes (1.28% of the 61,440-byte ceiling) after its three modules landed (own normalised 4,653 of total 60,651) — a carried risk for Plan 05, not a finding, since the total stays within the ceiling and the third-party subtotal is fixed.
+- [Phase 3]: Plan 03-05 confirmed research assumption A5 by observation on the load path: a reload at a restored scroll position left no reveal hidden in development or in a production build, so the reveal primitives' once triggers need no start-position guard. The read was taken twice (prescribed reload, plus a deterministic re-creation variant) and the assumption is confirmed rather than inherited.
+- [Phase 3]: Plan 03-05 recorded the global engine handle as a version-metadata namespace rather than as undefined under reduced motion: the library populates it at construction and never clears it on destroy, so the plan's expected value does not hold and the honest destroyed-state signal is the engine's class token leaving the document element, which was observed to leave and return with the preference in both directions.
+- [Phase 3]: Plan 03-05 found and recorded a defect the plan did not anticipate: the reverse reduced-motion toggle (reduce then no-preference) while the page is scrolled past the later reveals throws inside a scroll-trigger creation and renders the locale error boundary, in development and in a production build. A5 itself is confirmed, so the defect is in the primitives' re-creation path, not the load path. Recorded verbatim with its threshold and a named follow-up; not repaired here because it predates this plan and lives in files this plan does not own.
+- [Phase 3]: Plan 03-05 partially falsified A7's necessity wording: removing the engine's class token from the document element changed no measurement at all (identical shell heights, identical scroll height, identical computed heights on the document element and body), so the imported stylesheet's height rule is not load-bearing on the current layout; the import stays because it is cheap and removes a latent trap, and the falsification is recorded rather than smoothed.
+- [Phase 3]: Plan 03-05 recorded that the ticker's own callback list is not reachable from page scope (the library exposes only a version namespace, and its bundle contains no instance registry), so the one-loop criterion's rendered half rests on the live trigger count not doubling plus the committed phase-03-raf probe's exactly-one-ticker-subscription assertion.
 
 ## Deferred Verification
 
@@ -160,9 +176,15 @@ Still outstanding from Phase 1: the end-of-phase human check via
 |-------|-------|--------|
 | 1 | verification_deferred_human | /gsd-execute-phase 1 (refresh stale VERIFICATION.md) |
 | 2 | verification_deferred_human | /gsd-verify-work 2 |
+| 3 | verification_blocked_rendered_read | gap-closure plan for 03-05 read 3b, then /gsd-verify-work 3 |
 
 Waived by user on 2026-10-17: "both phase 1 and 2 are done, please move to the next".
 Phase 1 verification is stale (covered source files changed after the verifier last ran).
 Phase 2 verification is `human_needed` (manual UAT items outstanding in 02-UAT.md).
 Both were skipped on autonomous re-entry per the Deferred Verification rule; the
 autonomous queue resumed at phase 3.
+
+Phase 3 is **plan-complete** — all five plans executed and the clean-build gate is green on
+thirteen probes — but it is **not verifiable yet**: the rendered evidence recorded one failure
+(03-05 read 3b, criterion 2's live-toggle half in the scrolled case). Close the gap first; do not
+mark the phase verified on a green gate alone, because the gate cannot see a browser.

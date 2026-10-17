@@ -140,7 +140,7 @@ Plans:
   6. The motion layer stays within the ≤60KB gz budget, and no tween animates width, height, top or left (progress bars use `scaleX` on a fixed-width element).
   7. ScrollTrigger refreshes after fonts and images load, and no trigger uses `invalidateOnRefresh: false`.
 
-**Plans:** 4/5 plans executed
+**Plans:** 5/5 plans executed
 
 Plans:
 
@@ -162,7 +162,15 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 03-05-PLAN.md — The browser-only reads recorded as evidence (one loop in dev and prod, reduced motion before/after a live toggle, the three readouts, the no-JS page, and the reload at a scrolled position that falsifies or confirms assumption A5) plus the phase gate
+- [x] 03-05-PLAN.md — The browser-only reads recorded as evidence (one loop in dev and prod, reduced motion before/after a live toggle, the three readouts, the no-JS page, and the reload at a scrolled position that falsifies or confirms assumption A5) plus the phase gate
+
+> **Phase 3 is plan-complete and its gate is green, but it is NOT verified.** The rendered
+> evidence (`03-RENDERED-EVIDENCE.md`, read 3b) falsified the live-toggle half of criterion 2 in
+> the scrolled case: toggling the OS reduced-motion preference back to `no-preference` while the
+> page is scrolled past the later reveals throws inside a scroll-trigger creation and renders the
+> locale error boundary, in development and in a production build. A gap-closure plan naming that
+> broken claim must land before `/gsd-verify-work 3`. Assumption A5 itself is **confirmed** on the
+> load path. Tracked as `.planning/WINDOWS.md` entry 11.
 
 **Engineering standards**: QUALITY-03 (strict TS, no magic numbers — every duration, ease and threshold is a named constant) and QUALITY-06 (the performance budget's rules are structurally enforced by this layer) are the primary standards here. QUALITY-01, QUALITY-02, QUALITY-04 and QUALITY-05 remain binding.
 
@@ -297,7 +305,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 |-------|----------------|--------|-----------|
 | 1. Foundations & Design System | 5/5 | Complete    | 2026-10-16 |
 | 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
-| 3. Motion Scaffold & Reveal Primitives | 4/5 | In Progress|  |
+| 3. Motion Scaffold & Reveal Primitives | 5/5 | In Progress|  |
 | 4. Hero v2 & Sobre | 0/? | Not started | - |
 | 5. Skills Physics Section | 0/? | Not started | - |
 | 6. Projetos, Experiência & Contato | 0/? | Not started | - |
