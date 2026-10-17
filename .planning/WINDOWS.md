@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 6
+open_count: 4
 waived_count: 1
-fixed_count: 6
+fixed_count: 8
 total_count: 13
-last_updated: 2026-10-17T19:12:00.000Z
+last_updated: 2026-10-17T20:11:04.970Z
 ---
 
 # Broken Windows Ledger
@@ -26,8 +26,8 @@ last_updated: 2026-10-17T19:12:00.000Z
 | 9 | 3 | deviation |  |  | Plan 03-01 deviation 3 (Rule 3, blocking): port 3000 was already in use, so `next dev` bound to 3001; both manual reads were performed against http://localhost:3001 and the process was terminated afterwards. | fixed |  | 2026-10-17T14:12:58.390Z | 2026-10-17T14:13:24.387Z |
 | 10 | 3 | deviation |  |  | Plan 03-01: `gsd_run query state.update-progress` recomputed STATE.md's `progress.total_phases` from the three phase directories present on disk (3) instead of the milestone's eight planned phases; restored to 8 by hand. Environment/tooling, no shipped-artefact effect. | fixed |  | 2026-10-17T14:12:59.362Z | 2026-10-17T14:13:24.767Z |
 | 11 | 3 | unmet-truth | .planning/phases/03-motion-scaffold-reveal-primitives/03-RENDERED-EVIDENCE.md |  | Plan 03-05 rendered read 3b: the reverse reduced-motion toggle (reduce -> no-preference) while the page is scrolled past the later reveals throws inside a scroll-trigger creation (TypeError reading 'end' at ScrollTrigger.refresh via ScrollTrigger.init, from a gsap.from call during the primitives' re-creation) and the locale error boundary renders; reproduces in dev (port 3007) and in a production build (port 3008) at scroll offsets >= ~3000px of a 5512px document, clean at <=1500px; a manual reload recovers. Falsifies the live-toggle half of criterion 2 in the scrolled case; follow-up is a gap-closure plan naming the re-creation path. No repair attempted in 03-05. | open |  | 2026-10-17T15:42:34.543Z |  |
-| 12 | 4 | stub | src/globals.css |  | Plan 04-01: Tailwind v4 tree-shakes `@theme inline` variables that no utility references, so the §3b variables with no consumer yet are absent from the emitted stylesheet. `--dash-photo` is the one that will not resolve on its own — its intended consumer is a raw SVG `stroke-dasharray` style write, not a utility — so 04-04 must route it through a utility or move that one variable out of `@theme inline`. Verified in the post-build read of `.next/static/css/*.css` (`--hero-title-offset` present, `--dash-photo` absent). | open |  | 2026-10-17T19:12:00.000Z |  |
-| 13 | 4 | stub | src/components/sections/entrance-screen.tsx |  | Plan 04-01: the entrance timeline builds the 1.6s scroll-cue step against `[data-hero-cue]`, which no element carries yet, so the step is skipped while its target list is empty (guarded, so it never fires a no-op tween). The cue element itself lands with the pointer/breath expansion in 04-02. | open |  | 2026-10-17T19:12:00.000Z |  |
+| 12 | 4 | stub | src/globals.css |  | Plan 04-01: Tailwind v4 tree-shakes `@theme inline` variables that no utility references, so the §3b variables with no consumer yet are absent from the emitted stylesheet. `--dash-photo` is the one that will not resolve on its own — its intended consumer is a raw SVG `stroke-dasharray` style write, not a utility — so 04-04 must route it through a utility or move that one variable out of `@theme inline`. Verified in the post-build read of `.next/static/css/*.css` (`--hero-title-offset` present, `--dash-photo` absent). | fixed |  | 2026-10-17T19:12:00.000Z | 2026-10-17T20:11:00.617Z |
+| 13 | 4 | stub | src/components/sections/entrance-screen.tsx |  | Plan 04-01: the entrance timeline builds the 1.6s scroll-cue step against `[data-hero-cue]`, which no element carries yet, so the step is skipped while its target list is empty (guarded, so it never fires a no-op tween). The cue element itself lands with the pointer/breath expansion in 04-02. | fixed |  | 2026-10-17T19:12:00.000Z | 2026-10-17T20:11:04.970Z |
 
 ````json
 [
@@ -170,10 +170,10 @@ last_updated: 2026-10-17T19:12:00.000Z
     "file": "src/globals.css",
     "line": null,
     "description": "Plan 04-01: Tailwind v4 tree-shakes `@theme inline` variables that no utility references, so the §3b variables with no consumer yet are absent from the emitted stylesheet. `--dash-photo` is the one that will not resolve on its own — its intended consumer is a raw SVG `stroke-dasharray` style write, not a utility — so 04-04 must route it through a utility or move that one variable out of `@theme inline`. Verified in the post-build read of `.next/static/css/*.css` (`--hero-title-offset` present, `--dash-photo` absent).",
-    "status": "open",
+    "status": "fixed",
     "reason": "",
     "recorded_at": "2026-10-17T19:12:00.000Z",
-    "resolved_at": null
+    "resolved_at": "2026-10-17T20:11:00.617Z"
   },
   {
     "id": 13,
@@ -182,10 +182,10 @@ last_updated: 2026-10-17T19:12:00.000Z
     "file": "src/components/sections/entrance-screen.tsx",
     "line": null,
     "description": "Plan 04-01: the entrance timeline builds the 1.6s scroll-cue step against `[data-hero-cue]`, which no element carries yet, so the step is skipped while its target list is empty (guarded, so it never fires a no-op tween). The cue element itself lands with the pointer/breath expansion in 04-02.",
-    "status": "open",
+    "status": "fixed",
     "reason": "",
     "recorded_at": "2026-10-17T19:12:00.000Z",
-    "resolved_at": null
+    "resolved_at": "2026-10-17T20:11:04.970Z"
   }
 ]
 ````

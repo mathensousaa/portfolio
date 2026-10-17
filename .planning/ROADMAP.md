@@ -194,7 +194,7 @@ Plans:
   8. Sobre's paragraphs and photo reveal on scroll, and the "Ver experiência" CTA jumps to `#experiencia`.
   9. At 320px the hero title and the Sobre heading wrap without horizontal overflow.
 
-**Plans:** 5 plans
+**Plans:** 4/5 plans executed
 
 Plans:
 
@@ -209,7 +209,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 04-04-PLAN.md — Sobre: the section, the dashed portrait slot, the CTA's Lenis fallthrough, the `Reveal` duration prop, the hero→Sobre seam, and the page-surface pin amendment
+- [x] 04-04-PLAN.md — Sobre: the section, the dashed portrait slot, the CTA's Lenis fallthrough, the `Reveal` duration prop, the hero→Sobre seam, and the page-surface pin amendment
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -326,7 +326,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 1. Foundations & Design System | 5/5 | Complete    | 2026-10-16 |
 | 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
 | 3. Motion Scaffold & Reveal Primitives | 5/5 | Complete    | 2026-10-17 |
-| 4. Hero v2 & Sobre | 3/5 | In Progress | - |
+| 4. Hero v2 & Sobre | 4/5 | In Progress|  |
 | 5. Skills Physics Section | 0/? | Not started | - |
 | 6. Projetos, Experiência & Contato | 0/? | Not started | - |
 | 7. Header, i18n & Metadata | 0/? | Not started | - |

@@ -1,19 +1,19 @@
 ---
-gsd_state_version: "1.0"
+gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
 current_phase: 4
 current_phase_name: Hero v2 & Sobre
 status: executing
-stopped_at: Phase 4 plan 04-03 complete (flashlight state machine, cursor overlay, hero surface pinned)
-last_updated: "2026-10-17T19:44:42.000Z"
+stopped_at: Phase 4 plan 04-04 complete (Sobre section, portrait slot, CTA, hero→Sobre seam; 17 probes)
+last_updated: "2026-10-17T20:13:04.687Z"
 last_activity: 2026-10-17
-last_activity_desc: Phase 4 plan 04-03 executed — the three-state flashlight (tracking, the 4s stillness gate and breath, the coarse-pointer drift), the 520px glow and the 28px ring on the shared ticker, and five appended hero-probe clauses
+last_activity_desc: Phase 4 plan 04-04 executed — Sobre's section and copy out of page.tsx, the dashed portrait slot, the engine-driven CTA, the Reveal duration prop, the provider's Lenis handle, and the phase's one hero-local scrubbed hero→Sobre seam
 progress:
   total_phases: 8
   completed_phases: 3
   total_plans: 22
-  completed_plans: 20
+  completed_plans: 21
 state_head: 13e5c5ac870aeb1ef3d1e32e6958e98a4e811f0c
 ---
 
@@ -22,51 +22,47 @@ state_head: 13e5c5ac870aeb1ef3d1e32e6958e98a4e811f0c
 ## Current Position
 
 Phase: 4 (Hero v2 & Sobre) — EXECUTING
-Plan: 3 of the phase's plans (04-01, 04-02 and 04-03 complete; 04-04 and 04-05 remain)
-Status: Executing — 04-03 committed, both tasks green; the clean-build gate is green on 16 probes
-Last activity: 2026-10-17 — Phase 4 plan 04-03 executed
+Plan: 4 of the phase's plans (04-01 … 04-04 complete; 04-05 remains)
+Status: Executing — 04-04 committed, all three tasks green; the clean-build gate is green on 17 probes
+Last activity: 2026-10-17 — Phase 4 plan 04-04 executed
 
 ## Next Action
 
-Execute the rest of Phase 4. **04-04** owns the Sobre shell move out of `page.tsx`, the `about.*`
-chrome copy, the portrait placeholder, the `Reveal` duration prop, the hero→Sobre seam
-(`hero-seam.tsx`), and the `phase-03-primitives` page-surface amendment (`6 / 5 / 1 / 0` →
-`5 / 4 / 1 / 0`). It also owns the four `hero.tsx` attribute carriers the seam queries —
-`data-hero-cue`, `data-hero-lead`, `data-hero-socials`, `data-hero-darken` — of which only the
-last three's lead/socials half already exists. **04-05** owns the scoped CR-01 fix, the nine
-rendered reads and the phase gate.
+Execute the rest of Phase 4. **04-04 is complete** — Sobre's section, its chrome copy, the portrait
+slot, the CTA, the `Reveal` duration prop, the provider's `useLenis()` handle, the hero→Sobre seam
+and the `phase-03-primitives` page-surface amendment (`6 / 5 / 1 / 0` → `5 / 4 / 1 / 0`) all landed,
+and the four `hero.tsx` attribute carriers (`data-hero-cue`, `data-hero-lead`, `data-hero-socials`,
+`data-hero-darken`) are declared. **04-05** owns the scoped CR-01 fix, the nine rendered reads and the
+phase gate.
 
-04-03 landed the flashlight's three-state machine (the instantaneous 180/80 ↔ 300/130 handoff, the
-4s stillness gate and its breath, the coarse-pointer `x`/`y` drift with `MotionPathPlugin`
-registered nowhere under `src/`) and `hero-pointer-overlay.tsx` (the 520px glow and the 28px ring
-on the shared ticker, gated on `POINTER_QUERY`, reduced motion and the `RING_FPS_*` sample).
-`npm run probe` is green at **16** probes and the budget is unmoved at `61102 / 61440 / +338`.
+04-04 landed the seam as ONE hero-local scrubbed `ScrollTrigger` (`hero-seam.tsx`): the cue fades,
+then the lead + socials, then the hero shell takes `scale 0.96` / `y −40px` / `blur(6px)` and the
+full-strength ink child `opacity 0.35`, while Sobre rises from `60vh` and the flashlight collapses
+through a raw `HERO_COLLAPSE_VAR` write. `npm run probe` is green at **17** probes and the budget is
+`61204 / 61440 / +236` (the only charged change is the `Reveal` duration prop).
 
-Two carry-overs remain, both in `.planning/WINDOWS.md`:
+**Both carry-overs are now closed.** `.planning/WINDOWS.md` entry **12** (`--dash-photo`
+tree-shaken for its raw-SVG consumer) is **fixed**: the placeholder's `<rect>` carries
+`[stroke-dasharray:var(--dash-photo)]` and `[stroke-width:var(--border-width-hairline)]` as Tailwind
+arbitrary-property utilities, so both variables emit (verified in the post-build stylesheet read).
+Entry **13** (the `[data-hero-cue]` element) is **fixed**: `hero.tsx` declares it, so the entrance's
+1.6s step has a real target and the seam fades it first.
 
-- **Entry 12:** Tailwind v4 tree-shakes `@theme inline` variables no utility references, so
-  `--dash-photo` will never emit for its intended raw-SVG `stroke-dasharray` consumer. 04-04 must
-  route it through a utility or move it out of `@theme inline`. (04-02 corrected the contract's
-  placeholder row to name the SVG rect and `--border-width-hairline`; it did not change the emission
-  behaviour.)
-
-- **Entry 13:** the entrance's 1.6s cue step targets `[data-hero-cue]`, which no element carries yet.
-  **04-03 does not own it** — 04-04's Task 2 declares `data-hero-cue` on the scroll cue element in
-  `hero.tsx`, alongside `data-hero-darken`. 04-02's note that the cue would land "with the
-  pointer/breath expansion in 04-02" is superseded by 04-04's plan text; the entry stays open.
-
-Two reduced-motion observations were recorded by 04-03 for 04-05's read, both pre-existing and
-invisible: the flashlight's raw mask string survives its own context revert behind the belt's
-`display: none`, and the curtain root carries an inline `opacity: 0` from the reduced 200ms fade.
+**04-05 should read three reduced-motion facts against what ships**, all invisible and all
+pre-existing or contract-required: the flashlight's raw mask string survives its own context revert
+behind the belt's `display: none`; the curtain root carries an inline `opacity: 0` from the 200 ms
+fade; and under reduced motion the seam creates no trigger at all, so the hero shell keeps
+`transform: none` and the ink child keeps `opacity: 0` — which is exactly the
+`fallbackMatrix.sectionHandoff.reducedMotion` row.
 
 Still outstanding: Phase 3's gap-closure plan (WINDOWS entry 11), and the Phase 1/2 human checks
 (waived by the user on 2026-10-17).
 
 ## Session
 
-**Last session:** 2026-10-17T19:44:42.000Z
-**Stopped at:** Phase 4 plan 04-03 complete
-**Resume file:** .planning/phases/04-hero-v2-sobre/04-03-SUMMARY.md
+**Last session:** 2026-10-17T20:13:04.687Z
+**Stopped at:** Phase 4 plan 04-04 complete
+**Resume file:** .planning/phases/04-hero-v2-sobre/04-04-SUMMARY.md
 
 ## Performance Metrics
 
@@ -92,6 +88,7 @@ Still outstanding: Phase 3's gap-closure plan (WINDOWS entry 11), and the Phase 
 | Phase 04 P01 | 29 min | 3 tasks | 14 files |
 | Phase 04 P02 | 9 min | 3 tasks | 8 files |
 | Phase 04 P03 | 40 min | 2 tasks | 4 files |
+| Phase 4 P04 | 35min | 3 tasks | 13 files |
 
 ## Decisions
 
@@ -205,6 +202,15 @@ Still outstanding: Phase 3's gap-closure plan (WINDOWS entry 11), and the Phase 
 - [Phase 4]: Plan 04-03 mounted the overlay's glow and ring children whenever the pointer gate matches and gated their **visibility** on the pointer's hero ancestry with an `opacity` write, rather than conditionally rendering them: conditional rendering painted the 520px glow at the viewport's top-left for one frame before the ticker's first `transform` write.
 - [Phase 4]: Plan 04-03 did **not** claim WINDOWS entry 13: 04-04's Task 2 declares `data-hero-cue` on the scroll cue element in `hero.tsx` (alongside `data-hero-darken`), so the entry stays open for 04-04. 04-02's note that the cue would land "with the pointer/breath expansion in 04-02" is superseded by 04-04's plan text.
 - [Phase 4]: Plan 04-03 recorded two pre-existing, invisible reduced-motion artifacts for 04-05's read rather than fixing them (scope boundary): the flashlight's raw mask string survives its own GSAP context revert behind the belt's `display: none` (hydration order — the first client render uses the SSR `false` snapshot and writes the mask, then the snapshot flips and a context revert cannot undo a raw `style` write), and the curtain root carries an inline `opacity: 0` from the reduced 200 ms `autoAlpha` fade. This plan's own must_have assigns "the absence of a painted mask" to the belt, so neither is a deviation here.
+- [Phase 4]: Plan 04-04 resolved the seam's transform target as `root.closest('section[id]')` rather than the plan's `closest('section')`: the leaf mounts inside `hero.tsx`'s own container, which carries no `id`, so the nearest `section[id]` ancestor is shell 1 (whose anchor is `#top`, not `#hero`). The UI-SPEC requires the transform on the shell ("transform-only on the shells") and the darken child's `absolute inset-0` resolves against it, so scaling the container would have left the panel's scrim un-yielded.
+- [Phase 4]: Plan 04-04 gave the seam's darken child `opacity-0` as its off state and kept the tween a `fromTo({ opacity: 0 }, { opacity: SEAM.darkenTo })`: read literally, the plan's "carries no alpha class — the tween owns the number" leaves the child at CSS opacity 1, which covers the hero in full-strength ink with no JS and under reduced motion, where no trigger exists to lighten it. The ink colour itself keeps no alpha suffix, so `SEAM.darkenTo` remains the single home for 0.35 (F4(2)).
+- [Phase 4]: Plan 04-04 made the Sobre portrait slot a plain `aspect-[var(--sobre-photo-ratio)]` div rather than the Radix `AspectRatio`: that component's only ratio mechanism is a numeric `ratio` prop, which CONVENTIONS (c) forbids, while the UI-SPEC §320px prescribes the token-driven utility — so the utility is both the contract's mechanism and the consumer that makes `--sobre-photo-ratio` emit. `src/components/ui/` stays byte-untouched.
+- [Phase 4]: Plan 04-04 hoisted the seam's blur ternary into `const blurFilter` above the tween config because `phase-03-props.ts` reads a backtick string at brace depth zero followed by `:` as an object key — a ternary whose true-branch is a template literal (`filter: cond ? \`blur(...)\` : 'none'`) is reported as a phantom animated property and turns the tree-wide set-equality clause RED on correct code. `phase-03-props.ts` is byte-untouched (critical_notes 3); the blind spot is recorded at the call site and in the SUMMARY for Phases 5-8.
+- [Phase 4]: Plan 04-04 took the seam's collapse factor from the ScrollTrigger's own `onUpdate` (`self.progress`) rather than from a self-referenced timeline, so no `onUpdate` can read its own `const timeline` before initialisation while the scrub is being created.
+- [Phase 4]: Plan 04-04 closed both carried WINDOWS entries: **12** by routing the placeholder's two raw-SVG declarations through Tailwind arbitrary-property utilities (`[stroke-dasharray:var(--dash-photo)]`, `[stroke-width:var(--border-width-hairline)]`), verified in the post-build stylesheet read (`--dash-photo:6 6`, `--border-width-hairline:1px` both present); and **13** by declaring `data-hero-cue` in `hero.tsx`, which also gave the seam its first fade target.
+- [Phase 4]: Plan 04-04 executed and committed Task 2's files before Task 1's because husky's `pre-commit` typechecks the whole tree and Task 1's `about.tsx` imports Task 2's two leaves and passes the `Reveal` duration prop — the plan's own order is uncommittable without `--no-verify`. All three tasks are committed atomically; only the history order differs, and no file's content changed because of it.
+- [Phase 4]: Plan 04-04 added `hero.cue` to both message files: the UI-SPEC requires the scroll cue's label to come from `messages` and no existing key fits, but the cue element is Task 3's while `messages/*.json` is Task 1's — the key travels with the element rather than hardcoding a label.
+- [Phase 4]: Plan 04-04 added `gsap.parseEase(EASES.handoff.gsap)` as the CTA's Lenis `easing`: the registry's name is the only sanctioned ease source, and Lenis needs the parsed function, so the registry lookup happens at the call site and no raw ease string is written.
 
 ## Deferred Verification
 

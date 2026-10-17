@@ -55,10 +55,10 @@
 
 ### About
 
-- [ ] **ABOUT-01**: Sobre section with eyebrow (01) and display heading featuring the serif italic accent
-- [ ] **ABOUT-02**: Portrait rendered via `next/image`, with the dashed placeholder style as its empty/loading state
-- [ ] **ABOUT-03**: Scroll-driven reveals for the paragraphs and the photo
-- [ ] **ABOUT-04**: "Ver experiência" CTA targeting `#experiencia`
+- [x] **ABOUT-01**: Sobre section with eyebrow (01) and display heading featuring the serif italic accent
+- [x] **ABOUT-02**: Portrait rendered via `next/image`, with the dashed placeholder style as its empty/loading state
+- [x] **ABOUT-03**: Scroll-driven reveals for the paragraphs and the photo
+- [x] **ABOUT-04**: "Ver experiência" CTA targeting `#experiencia`
 
 ### Skills
 
@@ -173,10 +173,10 @@ Deferred to a future release. Tracked but not in the current roadmap.
 | HERO-02 | Phase 4 | Complete |
 | HERO-03 | Phase 4 | Complete |
 | HERO-04 | Phase 4 | Complete |
-| ABOUT-01 | Phase 4 | Pending |
-| ABOUT-02 | Phase 4 | Pending |
-| ABOUT-03 | Phase 4 | Pending |
-| ABOUT-04 | Phase 4 | Pending |
+| ABOUT-01 | Phase 4 | Complete |
+| ABOUT-02 | Phase 4 | Complete |
+| ABOUT-03 | Phase 4 | Complete |
+| ABOUT-04 | Phase 4 | Complete |
 | SKILLS-01 | Phase 5 | Pending |
 | SKILLS-02 | Phase 5 | Pending |
 | SKILLS-03 | Phase 5 | Pending |
