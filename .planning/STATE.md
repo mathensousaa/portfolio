@@ -1,27 +1,27 @@
 ---
-gsd_state_version: 1.0
+gsd_state_version: "1.0"
 milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
-current_phase: 02
-current_phase_name: typed-data-layer-api-contract
+current_phase: 3
+current_phase_name: Motion Scaffold & Reveal Primitives
 status: executing
 stopped_at: Completed 02-07-PLAN.md
-last_updated: "2026-10-17T11:19:37.086Z"
+last_updated: "2026-10-17T13:38:21.924Z"
 last_activity: 2026-10-17
 last_activity_desc: Phase 2 re-plan queued (server-first data layer)
+state_head: f3d8e85e25dfc1fd37de902e0cc8d5b2f076c09e
 progress:
-  total_phases: 2
+  total_phases: 8
   completed_phases: 2
-  total_plans: 12
+  total_plans: 17
   completed_plans: 12
-state_head: 72d44452f6621266a8e259729bcecb7a95468d6c
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 02 (typed-data-layer-api-contract) — EXECUTING
+Phase: 3 (Motion Scaffold & Reveal Primitives) — READY TO EXECUTE
 Plan: 2 of 7
 are archived under `superseded-2026-10-16-react-query/` and are not counted)
 Status: Ready to execute
