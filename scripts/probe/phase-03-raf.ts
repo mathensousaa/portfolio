@@ -22,6 +22,9 @@
  *      locating a destroy inside the branch would pin a call that can never execute (WR-03).
  *   3. The reduced-motion subscription has both halves: one added change listener and its removal,
  *      both in the provider, because criterion 2's live toggle is a property of the subscription.
+ *      The three subscriptions the one-loop rule actually turns on are paired at file scope the same
+ *      way — the ticker entry, the scroll-event subscription and the lag-smoothing disable each have
+ *      exactly one teardown call, so deleting one cannot leave the probe green (IN-04).
  *   4. The ease registry is closed. Its key set is compared by set equality to the names read at
  *      run time from the approved spec's ease table (the spec's own `$`-prefixed comment key
  *      excluded), and the entries carrying a CSS form are exactly the spec's CSS-bearing entries —
@@ -517,6 +520,28 @@ export async function run(): Promise<void> {
     'the removed change listener',
     provider,
     "removeEventListener('change'",
+    1,
+  )
+
+  // Every subscription the one-loop rule turns on is asserted as an add/remove pair, at file scope
+  // as well as inside the cleanup: deleting any of the three teardowns below would otherwise leave
+  // this probe green (IN-04).
+  counts['gsap.ticker.remove('] = assertExactly(
+    'the ticker unsubscription',
+    provider,
+    'gsap.ticker.remove(',
+    1,
+  )
+  counts["lenis.off('scroll', ScrollTrigger.update)"] = assertExactly(
+    'the scroll-event unsubscription',
+    provider,
+    "lenis.off('scroll', ScrollTrigger.update)",
+    1,
+  )
+  counts['lagSmoothing(LAG_SMOOTHING_MS, LAG_SMOOTHING_FRAMES)'] = assertExactly(
+    'the lag-smoothing restore',
+    provider,
+    'lagSmoothing(LAG_SMOOTHING_MS, LAG_SMOOTHING_FRAMES)',
     1,
   )
 
