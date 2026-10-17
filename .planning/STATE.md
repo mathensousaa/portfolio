@@ -5,15 +5,15 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 3
 current_phase_name: Motion Scaffold & Reveal Primitives
 status: executing
-stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-10-17T14:12:34.234Z"
+stopped_at: Completed 03-02-PLAN.md
+last_updated: "2026-10-17T14:33:44.497Z"
 last_activity: 2026-10-17
 last_activity_desc: Phase 3 execution started
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 17
-  completed_plans: 13
+  completed_plans: 14
 state_head: 911f475401f04a7946dce665ff699a74e48d9d3c
 ---
 
@@ -22,7 +22,7 @@ state_head: 911f475401f04a7946dce665ff699a74e48d9d3c
 ## Current Position
 
 Phase: 3 (Motion Scaffold & Reveal Primitives) — EXECUTING
-Plan: 2 of 5
+Plan: 3 of 5
 are archived under `superseded-2026-10-16-react-query/` and are not counted)
 Status: Ready to execute
 Last activity: 2026-10-17 — Phase 3 execution started
@@ -47,8 +47,8 @@ Still outstanding from Phase 1: the end-of-phase human check via
 
 ## Session
 
-**Last session:** 2026-10-17T14:12:09.628Z
-**Stopped at:** Completed 03-01-PLAN.md
+**Last session:** 2026-10-17T14:33:44.474Z
+**Stopped at:** Completed 03-02-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -68,6 +68,7 @@ Still outstanding from Phase 1: the end-of-phase human check via
 | Phase 02 P05 | 18 min | 3 tasks | 3 files |
 | Phase 02 P07 | 28 min | 2 tasks | 3 files |
 | Phase 3 P01 | 6 min | 3 tasks | 7 files |
+| Phase 03 P02 | 18 min | 3 tasks | 4 files |
 
 ## Decisions
 
@@ -135,6 +136,11 @@ Still outstanding from Phase 1: the end-of-phase human check via
 - [Phase 3]: Plan 03-01 established that the engine's class on the document element is the honest destroyed-state signal: `cleanUpClassName()` is the only code that strips `lenis` from `<html>`, so its absence proves `destroy()` ran rather than that the instance merely neutralised itself. Verified live against `npm run dev` with `page.emulateMedia({reducedMotion:'reduce'})` and no reload.
 - [Phase 3]: Plan 03-01 recorded that `window.lenis` is a version-metadata namespace the library populates at construction (`lenis.mjs:435-439`) and never clears in `destroy()` (`:493-505`) — it is not an instance reference, so its persistence after destroy is expected behaviour, not a leaked engine.
 - [Phase 3]: Plan 03-01 shipped `REVEAL_ATTRIBUTE`/`REVEAL_ATTRIBUTE_VALUE` as `data-reveal`/`true` in `tokens.ts`, consumed by the top-level reduced-motion belt in `globals.css` now and by Plan 03's `Reveal`/`SplitReveal` primitives when they land.
+- [Phase 03]: [Phase 3]: Plan 03-02 read the spec as data with node:fs + JSON.parse in phase-03-raf rather than importing docs/mockup-spec.json as a module, so the probe's import surface is literally only node:fs/node:path (the task's own acceptance criterion) while the ease table is still read at run time and never transcribed.
+- [Phase 03]: [Phase 3]: Plan 03-02 implemented phase-03-props' "the walk found all three motion-layer paths" as declared-three + existing-path-must-yield-a-file + report-not-yet-created, because src/components/motion/ is created by Plan 03 (wave 3) and is legitimately absent at wave 2; the literal disk-existence reading would have been red on a correct tree, and the clause hardens automatically once the directory lands.
+- [Phase 03]: [Phase 3]: Plan 03-02 declared the animated-property exception list as exactly two pre-existing entries — src/components/ui/text-fill.tsx (its tween drives an SVG clip-rectangle height) and src/components/ui/number-ticker.tsx (its tween target is a local numeric proxy object) — as debt, deliberately not fixed, with the tree-wide violating-file set compared to it by set equality rather than containment.
+- [Phase 03]: [Phase 3]: Plan 03-02 built the phase-03-props extraction as a documented parser over the balanced call arguments (gsap.to/from/fromTo/set/timeline heads plus a timeline variable's own method calls bound from gsap.timeline( in the same file, so Array.from( can never be mistaken for a tween), never a regular expression over whole files.
+- [Phase 03]: [Phase 3]: Plan 03-02 took three RED captures beyond the plan's two mandated mutants — the raf one-loop count, the raf sixth-ease closure, and the props tree-wide set equality from outside the motion layer — so every new probe is shown load-bearing, not only the two the plan named.
 
 ## Deferred Verification
 

@@ -140,7 +140,7 @@ Plans:
   6. The motion layer stays within the ≤60KB gz budget, and no tween animates width, height, top or left (progress bars use `scaleX` on a fixed-width element).
   7. ScrollTrigger refreshes after fonts and images load, and no trigger uses `invalidateOnRefresh: false`.
 
-**Plans:** 1/5 plans executed
+**Plans:** 2/5 plans executed
 
 Plans:
 
@@ -150,7 +150,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 03-02-PLAN.md — The enforcement surface: the single-loop / destroy / refresh assertions, the ≤60 KB artifact-sum budget probe with its import allowlist, and the animated-property allowlist with its closed exception list — both negative assertions proven RED against a mutant
+- [x] 03-02-PLAN.md — The enforcement surface: the single-loop / destroy / refresh assertions, the ≤60 KB artifact-sum budget probe with its import allowlist, and the animated-property allowlist with its closed exception list — both negative assertions proven RED against a mutant
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -297,7 +297,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 |-------|----------------|--------|-----------|
 | 1. Foundations & Design System | 5/5 | Complete    | 2026-10-16 |
 | 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
-| 3. Motion Scaffold & Reveal Primitives | 1/5 | In Progress|  |
+| 3. Motion Scaffold & Reveal Primitives | 2/5 | In Progress|  |
 | 4. Hero v2 & Sobre | 0/? | Not started | - |
 | 5. Skills Physics Section | 0/? | Not started | - |
 | 6. Projetos, Experiência & Contato | 0/? | Not started | - |
