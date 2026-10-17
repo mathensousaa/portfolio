@@ -35,6 +35,12 @@
  *      `from` over a mixed target set (the one carrier whose base class carries `transition-all`)
  *      can capture its end value at the hidden start state and leave the carrier invisible — the
  *      construct this clause exists to forbid.
+ *   8. **the runtime play/skip decision agrees with the pre-paint gate (D-09).** The entrance reads
+ *      `hasVisited()` and, on a repeat inside the same session, writes `dataset.entrance` back to
+ *      `skip` before returning. `dataset.entrance` is written once per *document load* by the
+ *      pre-paint script and never reset, so reading the attribute alone would replay the whole
+ *      timeline on any client-side remount of the home route (the language switcher's
+ *      `router.push(pathname, { locale })`, a future in-app link to `/`).
  *
  * It reads files as **text** with `node:fs` and never imports anything under `src/` (Pitfall 10):
  * the curtain carries `'use client'` and imports React and GSAP, so requiring it fails under the
@@ -456,6 +462,19 @@ export async function run(): Promise<void> {
   if (!entrance.includes(NAV_LEAF_FILTER)) {
     fail(
       `${ENTRANCE_FILE}'s nav-stagger step must keep the non-ancestor leaf filter (${NAV_LEAF_FILTER}) so the group boundary cannot compound its translate`,
+    )
+  }
+
+  // 8. The runtime play/skip decision agrees with the pre-paint gate, and turns the gate off on a
+  //    repeat. `dataset.entrance` is written once per *document load* by the pre-paint script and is
+  //    never reset, so reading the attribute alone would replay the whole timeline on any
+  //    client-side remount of the home route inside the same session (the language switcher's
+  //    `router.push(pathname, { locale })`, a future in-app link to `/`) — against
+  //    `entranceSequence.rules[0]` and D-09. The entrance must consult `hasVisited()` and write the
+  //    gate back to `skip` so the curtain cannot repaint.
+  if (!entrance.includes('hasVisited()') || !entrance.includes('dataset.entrance')) {
+    fail(
+      `${ENTRANCE_FILE}'s play/skip decision does not consult hasVisited() and clear the gate — a client-side remount would replay the entrance inside the same session (D-09)`,
     )
   }
 

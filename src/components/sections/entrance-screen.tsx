@@ -64,6 +64,9 @@ const MS_PER_SECOND = 1000
 /** The `play` value the pre-paint gate writes on a first visit. */
 const ENTRANCE_PLAY = 'play'
 
+/** The `skip` value the pre-paint gate writes on a repeat visit (and the entrance writes back on a remount). */
+const ENTRANCE_SKIP = 'skip'
+
 /**
  * The inline properties the nav-stagger step clears when its playhead reaches the tween's end, so
  * every carrier falls back to its natural CSS state (`opacity: 1; visibility: visible;
@@ -138,8 +141,19 @@ export const LoadingScreen = () => {
       // the curtain hidden, and no timeline is built at all (D-09).
       if (document.documentElement.dataset.entrance !== ENTRANCE_PLAY) return
 
+      // The pre-paint gate only runs on a full document load, so `dataset.entrance` is written once
+      // per document and never reset. A client-side remount of the home route inside the same
+      // session (the language switcher, a future in-app link to `/`) re-runs this callback with the
+      // attribute still `play` — so the runtime decision must agree with the pre-paint one and skip
+      // too, turning the gate off so the curtain cannot repaint another ~2.4s (`entranceSequence.
+      // rules[0]`: the entrance plays once per session, repeat visits skip to the end state).
+      if (hasVisited()) {
+        document.documentElement.dataset.entrance = ENTRANCE_SKIP
+        return
+      }
+
       // Written exactly once per session, behind the read guard above (Pitfall P4).
-      if (!hasVisited()) markVisited()
+      markVisited()
 
       if (reducedMotion) {
         // The whole timeline is replaced by a single page fade (D-10).
