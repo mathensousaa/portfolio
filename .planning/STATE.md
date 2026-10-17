@@ -2,30 +2,29 @@
 gsd_state_version: "1.0"
 milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
-current_phase: 2
-current_phase_name: Typed Data Layer & API Contract
-status: planning
+current_phase: 4
+current_phase_name: Hero v2 & Sobre
+status: executing
 stopped_at: Phase 3 complete, ready to plan Phase 2
-last_updated: "2026-10-17T17:00:05.827Z"
+last_updated: "2026-10-17T18:47:25.035Z"
 last_activity: 2026-10-17
 last_activity_desc: Phase 3 complete, transitioned to Phase 2
-state_head: 5db38180932d6f2a7b1ae93c9adb57c2022a80e4
+state_head: eb6461cac931774196603e30cb855fad901ac66f
 progress:
   total_phases: 8
   completed_phases: 3
-  total_plans: 17
+  total_plans: 22
   completed_plans: 17
-  percent: 25
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 2 — Typed Data Layer & API Contract
+Phase: 4 (Hero v2 & Sobre) — READY TO EXECUTE
 Plan: Not started
 are archived under `superseded-2026-10-16-react-query/` and are not counted)
-Status: Ready to plan
+Status: Ready to execute
 the reverse reduced-motion toggle at a scrolled position throws and renders the locale error
 boundary. Criterion 2's live-toggle half is falsified in the scrolled case. Not verifiable until
 a gap-closure plan lands.
