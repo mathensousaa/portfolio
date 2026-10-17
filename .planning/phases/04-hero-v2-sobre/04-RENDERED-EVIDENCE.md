@@ -10,6 +10,7 @@ servers_used:
   - "3214 — next dev, StrictMode (CR-01 dev half)"
   - "3216 — production build, pre-fix provider (the Download CV attribution read)"
   - "3217 — next dev, Turbopack (M8, the mock-payload swap)"
+  - "3311 — production build, shipped tree (M1-re-take, the G1 closure read)"
 process_hazard: "next dev (Turbopack) rewrites `.next/`, so a production server started before a dev server is running serves 400s for its own chunks and the page hydrates with no JavaScript. Every read below states its build mode and port for exactly this reason; one earlier production read was discarded because of it."
 ---
 
@@ -95,6 +96,74 @@ step never completes:
 **Verdict: PARTIAL.** `play`/`skip`, the once-per-session write, the flash-free repeat visit and the
 curtain's `display: none` are all confirmed with observed values. The step *order* is not carried by this
 read (limit above), and the `nav` step has a real, reproducible defect (the hidden `Download CV`).
+
+---
+
+## M1-re-take — The entrance nav carriers after the entrance settles (G1 closure)
+
+**Command.** `node .playwright-mcp/gsd-m1-nav.cjs http://localhost:3311`
+
+```console
+$ node .playwright-mcp/gsd-m1-nav.cjs http://localhost:3311
+en {"tag":"HEADER","text":"msHomeLinksDownload CV P","leaves":6,"inlineOpacity":"","inlineVisibility":"","opacity":"1","visibility":"visible"}
+en {"tag":"SPAN","text":"ms","leaves":0,"inlineOpacity":"","inlineVisibility":"","opacity":"1","visibility":"visible"}
+en {"tag":"NAV","text":"HomeLinksDownload CV","leaves":3,"inlineOpacity":"","inlineVisibility":"","opacity":"1","visibility":"visible"}
+en {"tag":"LI","text":"Home","leaves":0,"inlineOpacity":"","inlineVisibility":"","opacity":"1","visibility":"visible"}
+en {"tag":"LI","text":"Links","leaves":0,"inlineOpacity":"","inlineVisibility":"","opacity":"1","visibility":"visible"}
+en {"tag":"BUTTON","text":"Download CV","leaves":0,"inlineOpacity":"","inlineVisibility":"","opacity":"1","visibility":"visible"}
+en {"tag":"DIV","text":"PT-BR|EN","leaves":0,"inlineOpacity":"","inlineVisibility":"","opacity":"1","visibility":"visible"}
+en A_verdict {"total":7,"leaves":5,"hiddenAfterEntrance":[],"hydrated":true,"errors":[]}
+pt-BR {"tag":"HEADER","text":"msInícioLinksBaixar CV P","leaves":6,"inlineOpacity":"","inlineVisibility":"","opacity":"1","visibility":"visible"}
+pt-BR {"tag":"SPAN","text":"ms","leaves":0,"inlineOpacity":"","inlineVisibility":"","opacity":"1","visibility":"visible"}
+pt-BR {"tag":"NAV","text":"InícioLinksBaixar CV","leaves":3,"inlineOpacity":"","inlineVisibility":"","opacity":"1","visibility":"visible"}
+pt-BR {"tag":"LI","text":"Início","leaves":0,"inlineOpacity":"","inlineVisibility":"","opacity":"1","visibility":"visible"}
+pt-BR {"tag":"LI","text":"Links","leaves":0,"inlineOpacity":"","inlineVisibility":"","opacity":"1","visibility":"visible"}
+pt-BR {"tag":"BUTTON","text":"Baixar CV","leaves":0,"inlineOpacity":"","inlineVisibility":"","opacity":"1","visibility":"visible"}
+pt-BR {"tag":"DIV","text":"PT-BR|EN","leaves":0,"inlineOpacity":"","inlineVisibility":"","opacity":"1","visibility":"visible"}
+pt-BR A_verdict {"total":7,"leaves":5,"hiddenAfterEntrance":[],"hydrated":true,"errors":[]}
+VERDICT {"total":7,"hiddenAfterEntrance":[]}
+```
+
+**Limits.** Production build (`npm run build` + `node node_modules/next/dist/bin/next start -p 3311`),
+port **3311**, Playwright 1.64.1 bundled Chromium, viewport **1280×800**, a **fresh context per locale**,
+**no harness auto-scroll**, one **5000 ms** wait after `load` (the entrance is ~2.4 s; 5 s is the margin
+M1 used). The chunk check ran before the read (`/_next/static/chunks/webpack-…js` → **200**), and the
+script's own hydration signal is `sessionStorage['portfolio_visited'] === 'true'` — `true` in both
+locales, so the page hydrated and the entrance actually ran. The server was terminated by PID afterwards
+(port 3311 answers nothing now). One read per locale; both locales render the same header, so `/en` is
+the evidence and `/pt-BR` is the confirmation.
+
+**Observed (identical in both locales):**
+
+| Item | Value |
+|---|---|
+| `[data-nav-item]` nodes in the header | **7** |
+| Nodes dropped by the non-ancestor leaf filter | `HEADER` (6 nested), `NAV` (3 nested) |
+| Leaves the step targets | **5** — `SPAN` "ms", `LI` Home/Início, `LI` Links, `BUTTON` "Download CV"/"Baixar CV", `DIV` PT-BR\|EN |
+| `BUTTON` "Download CV" computed `opacity` / `visibility` | **`1` / `visible`** (was `0` / `hidden` in M1) |
+| `BUTTON` "Download CV" inline `opacity` / `visibility` | **`""` / `""`** — no inline property at all |
+| Every other leaf's computed `opacity` / `visibility` | `1` / `visible`, inline `""` / `""` |
+| `hiddenAfterEntrance` | **`[]`** |
+| `hydrated` | `true` |
+| `errors` | `[]` |
+
+**What this read supersedes, and why the closure is structural.** M1 recorded that the nav-stagger step
+left the header's `Download CV` control at inline `opacity: 0; visibility: hidden; transform:
+translate(0px, 12px)` forever on a first visit — the phase's blocker, `WINDOWS.md` entry 14 (whose
+attribution that entry now carries corrected: the defect is **Phase-4-introduced**, the step landing in
+04-01 `bdf209d` and the `data-nav-item` attribute in 04-02 `55fac04`). The re-take above falsifies that
+expectation: all five leaves rest at `opacity: 1 / visibility: visible` with an **empty inline style**,
+which is precisely the completion `clearProps` end state — GSAP removed every property it wrote when the
+tween's playhead reached its end, so no carrier depends on a per-target render completing. The `fromTo`
+declares its destination as the literal `autoAlpha: 1` / `y: 0` rather than reading each target's
+computed value at init, so the shadcn `Button`'s `transition-all` can no longer be captured mid-transition
+as the tween's end. M1 itself is **not** edited: the falsified expectation and its attribution stand
+verbatim above, and this section is additive.
+
+**Verdict: PASS.** All five `[data-nav-item]` leaves — including the header's `Download CV` control — read
+`opacity: 1 / visibility: visible` after the entrance settles, with `hiddenAfterEntrance: []` in both
+locales on a clean production build and a fresh context. Criterion 1's nav-stagger step is closed; G1 is
+closed.
 
 ---
 
@@ -468,6 +537,7 @@ deviation (`WINDOWS.md` entry 15).
 | # | Read | Verdict | Carrier |
 |---|---|---|---|
 | M1 | Entrance order and flash-free repeat visit | **PARTIAL** | `play`/`skip`, one `setItem`, curtain `display: none`, end state all observed; order not ranked; `Download CV` left hidden (WINDOWS 14) |
+| M1-re-take | The entrance nav carriers after the entrance settles | **PASS** | all 7 `[data-nav-item]` nodes read, the 5 leaves at `opacity: 1 / visibility: visible` with an empty inline style, `hiddenAfterEntrance: []` in both locales on a clean production build — G1 closed, WINDOWS 14 fixed |
 | M2 | Box-relative mask geometry | PASS | 180/80 idle, 300/130 pointer, origin = the box's own rect at 0 / 200 / 320 px; 0 px at 1500 px is the seam's collapse |
 | M3 | Coarse-pointer drift | PASS | drift loops, no pointer mask, glow 0, ring 0, overlay 0 |
 | M4 | Stillness gate and live breath | PASS | breath only after 4000 ms; pointer move stops it and resumes tracking |
