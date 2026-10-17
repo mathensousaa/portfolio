@@ -34,7 +34,14 @@ export const EYEBROW_SEPARATOR = ' — '
 
 export function About({ avatarUrl }: { avatarUrl: string | null }) {
   const t = useTranslations('about')
-  const paragraphs = t.raw('paragraphs') as string[]
+  // A blind `as string[]` assertion would let a malformed payload through: a locale whose
+  // `about.paragraphs` holds a non-string renders a broken node, and a one-element array leaves the
+  // second paragraph silently empty. Filtering to strings degrades to fewer paragraphs instead of a
+  // blank line. The four `Reveal` leaves stay explicit rather than a `.map` because
+  // `scripts/probe/phase-04-about.ts` pins the count at exactly four.
+  const paragraphs = (t.raw('paragraphs') as unknown[]).filter(
+    (paragraph): paragraph is string => typeof paragraph === 'string',
+  )
 
   return (
     <>
