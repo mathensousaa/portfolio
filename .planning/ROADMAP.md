@@ -194,7 +194,7 @@ Plans:
   8. Sobre's paragraphs and photo reveal on scroll, and the "Ver experiência" CTA jumps to `#experiencia`.
   9. At 320px the hero title and the Sobre heading wrap without horizontal overflow.
 
-**Plans:** 5/5 plans executed
+**Plans:** 7 plans (5 executed, 2 gap closure pending)
 
 Plans:
 
@@ -214,6 +214,14 @@ Plans:
 **Wave 4** *(blocked on Wave 3 completion)*
 
 - [x] 04-05-PLAN.md — The scoped CR-01 fix on the primitives' re-creation path, the nine rendered reads recorded as `04-RENDERED-EVIDENCE.md`, and the phase gate
+
+**Wave 5** *(gap closure — blocked on Wave 4 completion)*
+
+- [ ] 04-06-PLAN.md — Gap closure for `WINDOWS.md` entry 14 / criterion 1's nav-stagger step (G1): the explicit-end `fromTo` with a completion `clearProps` so no `[data-nav-item]` carrier can be left hidden, the `phase-04-entrance` clause that pins the mechanism, the re-taken M1 rendered read, and the ledger entry's corrected attribution (Phase 4 introduced it — 04-01 `bdf209d` + 04-02 `55fac04`)
+
+**Wave 6** *(gap closure — blocked on Wave 5 completion)*
+
+- [ ] 04-07-PLAN.md — Gap closure for G2 (the inert `−56px` anchor offset): the `WINDOWS.md` entry recording the deliberate Phase 7 (HEADER-04) deferral of the `LENIS_CONFIG.anchors: true` reconciliation, and the deferral cited in read N so criterion 8's evidence carries it
 
 **UI hint**: yes
 **Engineering standards**: QUALITY-02 (hero/section components compose, hooks fetch), QUALITY-03 (no `any`, no magic numbers in the flashlight radii / reveal timings), QUALITY-04 (decorative flashlight and glow layers `aria-hidden`, one real heading per section) and QUALITY-05 (320px) are all in play. QUALITY-01 and QUALITY-06 remain binding.
