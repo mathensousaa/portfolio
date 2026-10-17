@@ -1265,7 +1265,11 @@ check and fails a criterion.
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+> Every question below carries an explicit recommendation, and every recommendation is executed by a
+> named task in `03-01`…`03-05`. Each question now closes with a `**RESOLVED:**` line naming the task
+> that implements it, so planning does not proceed on an unresolved question.
 
 ### 1. `anchors: true` (boolean) versus `anchors: { offset: -56, duration: 1.2 }` (object) — a direct spec ambiguity
 
@@ -1287,6 +1291,8 @@ check and fails a criterion.
   false` and owning the interception. **Do not silently pick one now**; Phase 2's whole decision
   history is a record of resolving ambiguities explicitly rather than by convenience.
 
+**RESOLVED:** ship the boolean form verbatim as a named constant in `03-01` Task 3 (`src/lib/motion/tokens.ts`), with its comment recording that the −56 / 1.2 offset is an *anchor-call* concern Phase 7 must reconcile. No `scrollTo` call site is written in this phase, and no second click handler is added.
+
 ### 2. Is the ≤60 KB budget `total` or `incremental`?
 
 - **What we know:** the spec says "motion layer <= 60KB gz total (Lenis 3KB + GSAP core +
@@ -1304,6 +1310,8 @@ check and fails a criterion.
   makes the criterion falsifiable. State the reading in the plan's must-haves so the assertion's
   meaning is reviewable, and prefer an honest failure over a loose reading that cannot fail.
 
+**RESOLVED:** the tight reading wins — `03-02` Task 2 clause 1 sums the declared artifact allowlist (in the `03-01` SUMMARY) plus the phase's own modules, both gzipped, and clause 2 bounds what the sum covers with the import allowlist.
+
 ### 3. Does `--56px` anchor offset need `lenis.scrollTo` to be *called* in Phase 3?
 
 - **What we know:** the spec's `notes.anchors` names the offset; `section.tsx` already implements
@@ -1314,6 +1322,8 @@ check and fails a criterion.
 - **Recommendation:** ship the constant only. No `scrollTo` call site in Phase 3 — there is no
   consumer, and CONVENTIONS/QUALITY-02 forbid building for a hypothetical caller. Phase 7 owns the
   call.
+
+**RESOLVED:** ship the constants only — `LENIS_ANCHOR_OFFSET` and `LENIS_ANCHOR_DURATION` in `src/lib/motion/tokens.ts` (`03-01` Task 3), with no `scrollTo` call site; Phase 7 owns the call.
 
 ### 4. Where does the `@media (prefers-reduced-motion: reduce)` belt live, and how strong is it?
 
@@ -1331,6 +1341,8 @@ check and fails a criterion.
   CONVENTIONS (f) (a built-CSS grep alone is invalid, and `.planning/**` is inside Tailwind's scan
   set, so planning prose can itself compile the rule into the stylesheet).
 
+**RESOLVED:** the override form, scoped to the reveal root's data attribute and carrying the important flag, added as one top-level block in `src/globals.css` by `03-01` Task 3; paired with a source assertion in `03-02` Task 1, which asserts the block and the attribute constant rather than the compiled stylesheet alone.
+
 ### 5. Should the probe be extended by *appending* probe entries, or by a second runner?
 
 - **What we know:** `scripts/probe/run.cjs` holds a `PROBES` array with a fixed `conditions` field
@@ -1343,6 +1355,8 @@ check and fails a criterion.
   differently under that condition. Since all Phase 3 probes read files rather than require modules,
   the condition is inert; pick it once and say so in the probe header, as Phase 2 does.
 
+**RESOLVED:** extend the existing `PROBES` array and record `conditions: ['react-server']` per probe — `03-02` Tasks 1–3, `03-03` Task 3 and `03-04` Task 3 each append their entry with a one-line comment recording why the condition is inert for a text-reading probe.
+
 ### 6. Which criterion can the committed probe actually carry, and which must be a rendered read?
 
 - **What we know:** criteria 1, 2, 3, 5, 6, 7 have both a structural half and a rendered half.
@@ -1353,6 +1367,8 @@ check and fails a criterion.
   verdict rests on, or the phase closes with an unproven "it looked fine".
 - **Recommendation:** see Validation Architecture §"Phase Requirements → Test Map", which assigns
   every criterion to structural / rendered / manual and names the artifact that carries it.
+
+**RESOLVED:** the structural half lives in the committed probes (`03-02` Tasks 1–3, `03-03` Task 3, `03-04` Task 3) and the rendered half in `03-RENDERED-EVIDENCE.md` (`03-05` Task 1). Criterion 4, the one purely structural criterion, is carried by the ease-registry clause added to `phase-03-raf` in `03-02` Task 1 — previously it existed only as acceptance-criteria prose.
 
 ---
 
