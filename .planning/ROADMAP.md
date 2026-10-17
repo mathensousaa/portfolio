@@ -93,7 +93,7 @@ Plans:
   5. No component file imports the fetch layer: replacing the API client implementation changes zero component or section files (Dependency Inversion).
   6. The mock payload the client returns contains API fields only — tile positions, rotations and fills are added by the UI layer, so the same response could feed a different layout.
 
-**Plans:** 6/6 plans executed
+**Plans:** 6/7 plans executed
 
 Plans:
 
@@ -114,6 +114,10 @@ Plans:
 **Wave 4** *(blocked on Wave 3 completion)*
 
 - [x] 02-05-PLAN.md — The full-coverage scratch surface, the six success criteria proven and the evidence captured, then the scratch route deleted so the shipped tree is clean
+
+**Wave 5** *(gap closure — blocked on Wave 4 completion)*
+
+- [ ] 02-07-PLAN.md — Gap closure for `G-02-3`: the locale error boundary's rendered surface (a headed document carrying a locked type role, a token-driven ring-offset so the white halo is gone, the server's `digest` instead of the raw error message, and a home affordance), the probe assertions that can observe all four on rendered markup, and the additive error-surface addendum that closes the contract hole the omissions shipped through
 
 **Engineering standards**: QUALITY-02 (one component per file; section components compose and never fetch) is delivered and verified here. QUALITY-01, QUALITY-03, QUALITY-04, QUALITY-05 and QUALITY-06 remain binding.
 
