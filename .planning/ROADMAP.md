@@ -194,7 +194,7 @@ Plans:
   8. Sobre's paragraphs and photo reveal on scroll, and the "Ver experiência" CTA jumps to `#experiencia`.
   9. At 320px the hero title and the Sobre heading wrap without horizontal overflow.
 
-**Plans:** 7 plans (5 executed, 2 gap closure pending)
+**Plans:** 7 plans (6 executed, 1 gap closure pending)
 
 Plans:
 
@@ -217,7 +217,7 @@ Plans:
 
 **Wave 5** *(gap closure — blocked on Wave 4 completion)*
 
-- [ ] 04-06-PLAN.md — Gap closure for `WINDOWS.md` entry 14 / criterion 1's nav-stagger step (G1): the explicit-end `fromTo` with a completion `clearProps` so no `[data-nav-item]` carrier can be left hidden, the `phase-04-entrance` clause that pins the mechanism, the re-taken M1 rendered read, and the ledger entry's corrected attribution (Phase 4 introduced it — 04-01 `bdf209d` + 04-02 `55fac04`)
+- [x] 04-06-PLAN.md — Gap closure for `WINDOWS.md` entry 14 / criterion 1's nav-stagger step (G1): the explicit-end `fromTo` with a completion `clearProps` so no `[data-nav-item]` carrier can be left hidden, the `phase-04-entrance` clause that pins the mechanism, the re-taken M1 rendered read, and the ledger entry's corrected attribution (Phase 4 introduced it — 04-01 `bdf209d` + 04-02 `55fac04`)
 
 **Wave 6** *(gap closure — blocked on Wave 5 completion)*
 
@@ -334,7 +334,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 1. Foundations & Design System | 5/5 | Complete    | 2026-10-16 |
 | 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
 | 3. Motion Scaffold & Reveal Primitives | 5/5 | Complete    | 2026-10-17 |
-| 4. Hero v2 & Sobre | 5/5 | In Progress|  |
+| 4. Hero v2 & Sobre | 6/7 | In Progress|  |
 | 5. Skills Physics Section | 0/? | Not started | - |
 | 6. Projetos, Experiência & Contato | 0/? | Not started | - |
 | 7. Header, i18n & Metadata | 0/? | Not started | - |
