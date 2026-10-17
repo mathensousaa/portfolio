@@ -5,64 +5,72 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 4
 current_phase_name: Hero v2 & Sobre
 status: executing
-stopped_at: Phase 4 plan 04-04 complete (Sobre section, portrait slot, CTA, hero→Sobre seam; 17 probes)
-last_updated: "2026-10-17T20:13:04.687Z"
+stopped_at: Phase 4 plan 04-05 complete (CR-01 fix, 04-RENDERED-EVIDENCE.md M1–M9, WINDOWS 11 closed; 17 probes)
+last_updated: "2026-10-17T20:53:49.831Z"
 last_activity: 2026-10-17
-last_activity_desc: Phase 4 plan 04-04 executed — Sobre's section and copy out of page.tsx, the dashed portrait slot, the engine-driven CTA, the Reveal duration prop, the provider's Lenis handle, and the phase's one hero-local scrubbed hero→Sobre seam
+last_activity_desc: Phase 4 plan 04-05 executed — the scoped CR-01 fix on the re-creation path, the phase's nine rendered reads recorded as evidence, and the ledger closed entry 11 while opening two honest new entries
 progress:
   total_phases: 8
   completed_phases: 3
   total_plans: 22
-  completed_plans: 21
-state_head: 13e5c5ac870aeb1ef3d1e32e6958e98a4e811f0c
+  completed_plans: 22
+state_head: de3fe33
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 4 (Hero v2 & Sobre) — EXECUTING
-Plan: 4 of the phase's plans (04-01 … 04-04 complete; 04-05 remains)
-Status: Executing — 04-04 committed, all three tasks green; the clean-build gate is green on 17 probes
-Last activity: 2026-10-17 — Phase 4 plan 04-04 executed
+Phase: 4 (Hero v2 & Sobre) — PLAN-COMPLETE, awaiting verification
+Plan: all five plans executed (04-01 … 04-05 complete)
+Status: Executing — 04-05 committed, all three tasks green; the clean-build gate is green on 17 probes
+Last activity: 2026-10-17 — Phase 4 plan 04-05 executed
 
 ## Next Action
 
-Execute the rest of Phase 4. **04-04 is complete** — Sobre's section, its chrome copy, the portrait
-slot, the CTA, the `Reveal` duration prop, the provider's `useLenis()` handle, the hero→Sobre seam
-and the `phase-03-primitives` page-surface amendment (`6 / 5 / 1 / 0` → `5 / 4 / 1 / 0`) all landed,
-and the four `hero.tsx` attribute carriers (`data-hero-cue`, `data-hero-lead`, `data-hero-socials`,
-`data-hero-darken`) are declared. **04-05** owns the scoped CR-01 fix, the nine rendered reads and the
-phase gate.
+Phase 4 is **plan-complete**: all five plans executed, the clean-build chain green on **17** probes, and
+the phase's rendered behaviours recorded as evidence rather than asserted. The next step is
+`/gsd-verify-work 4`, which reads `.planning/phases/04-hero-v2-sobre/04-RENDERED-EVIDENCE.md` as the
+phase's verification surface.
 
-04-04 landed the seam as ONE hero-local scrubbed `ScrollTrigger` (`hero-seam.tsx`): the cue fades,
-then the lead + socials, then the hero shell takes `scale 0.96` / `y −40px` / `blur(6px)` and the
-full-strength ink child `opacity 0.35`, while Sobre rises from `60vh` and the flashlight collapses
-through a raw `HERO_COLLAPSE_VAR` write. `npm run probe` is green at **17** probes and the budget is
-`61204 / 61440 / +236` (the only charged change is the `Reveal` duration prop).
+**04-05 shipped three things.** (1) The scoped CR-01 fix: `subscribeToReducedMotion` now publishes a
+preference change from its own task (one debounced `setTimeout`) instead of from the media-query event
+dispatch, so the context re-creation window it opens never begins inside an in-flight `ScrollTrigger`
+refresh — shape (b), a refresh-ordering change, chosen over the per-element `hasPassedStart` guard
+because it is the one shape the provider can apply to every creation path at once. (2)
+`04-RENDERED-EVIDENCE.md` with M1–M9 as one command plus one observed value each. (3) `WINDOWS.md`
+entry **11 closed**, entries **14** and **15** opened.
 
-**Both carry-overs are now closed.** `.planning/WINDOWS.md` entry **12** (`--dash-photo`
-tree-shaken for its raw-SVG consumer) is **fixed**: the placeholder's `<rect>` carries
-`[stroke-dasharray:var(--dash-photo)]` and `[stroke-width:var(--border-width-hairline)]` as Tailwind
-arbitrary-property utilities, so both variables emit (verified in the post-build stylesheet read).
-Entry **13** (the `[data-hero-cue]` element) is **fixed**: `hero.tsx` declares it, so the entrance's
-1.6s step has a real target and the seam fades it first.
+**The reproduction could not be falsified again, and that is recorded.** With the phase-3 fix
+diagnostically reverted (both `hasPassedStart` guards neutralised, `ScrollTrigger.refresh(true)`
+restored to the immediate form), the five-offset reverse toggle and a rapid double-toggle were both
+clean in a production build; the pre-fix geometry is no longer the shipped layout, so the guard is
+carried as **preventive**. The limit is in `WINDOWS.md` entry 11 and in the evidence file.
 
-**04-05 should read three reduced-motion facts against what ships**, all invisible and all
-pre-existing or contract-required: the flashlight's raw mask string survives its own context revert
-behind the belt's `display: none`; the curtain root carries an inline `opacity: 0` from the 200 ms
-fade; and under reduced motion the seam creates no trigger at all, so the hero shell keeps
-`transform: none` and the ink child keeps `opacity: 0` — which is exactly the
-`fallbackMatrix.sectionHandoff.reducedMotion` row.
+**Two open ledger entries are owed to a later phase.** Entry **14** (`unmet-truth`): the entrance's
+nav-stagger step leaves the header's `Download CV` carrier at `opacity: 0` forever — visible on every
+first visit, reproduced on the *pre-fix* provider too, so it is pre-existing on the 04-04 tree and
+outside 04-05's file set. Entry **15** (`deviation`): the entrance counter's measured `letter-spacing`
+is **1.92px** (the `NumberTicker` primitive's `tracking-wider`), not the type role's `-1.536px`.
 
-Still outstanding: Phase 3's gap-closure plan (WINDOWS entry 11), and the Phase 1/2 human checks
-(waived by the user on 2026-10-17).
+**The budget is now the tightest it has been: `total 61358 / ceiling 61440 / headroom 82`** — 0.13 %
+of the ceiling, after 04-05's fix cost 154 B of the charged motion layer. Any further charged edit in
+`src/lib/motion/`, `src/components/motion/` or `src/providers/` needs a reduction elsewhere or a value
+routed section-local, as `src/components/sections/hero-constants.ts` already does.
+
+**Partial criteria to name at verification:** criterion **1** (the entrance's step *order* is not
+carried by M1's first-departure metric, and the nav step leaves `Download CV` hidden) and criterion
+**4**'s two counting clauses in the UI-SPEC's verification shape (the curtain is the one node that
+keeps an inline zero opacity under `reduce`, and it is un-painted rather than removed from the DOM).
+Criteria 7 and 8's rendered halves rest on 04-04's reads, which 04-05 did not re-take.
+
+Full detail: `.planning/phases/04-hero-v2-sobre/04-05-SUMMARY.md`.
 
 ## Session
 
-**Last session:** 2026-10-17T20:13:04.687Z
-**Stopped at:** Phase 4 plan 04-04 complete
-**Resume file:** .planning/phases/04-hero-v2-sobre/04-04-SUMMARY.md
+**Last session:** 2026-10-17T20:53:08.288Z
+**Stopped at:** Phase 4 plan 04-05 complete
+**Resume file:** .planning/phases/04-hero-v2-sobre/04-05-SUMMARY.md
 
 ## Performance Metrics
 
@@ -89,6 +97,7 @@ Still outstanding: Phase 3's gap-closure plan (WINDOWS entry 11), and the Phase 
 | Phase 04 P02 | 9 min | 3 tasks | 8 files |
 | Phase 04 P03 | 40 min | 2 tasks | 4 files |
 | Phase 4 P04 | 35min | 3 tasks | 13 files |
+| Phase 04 P05 | 110min | 3 tasks | 3 files |
 
 ## Decisions
 
@@ -211,6 +220,12 @@ Still outstanding: Phase 3's gap-closure plan (WINDOWS entry 11), and the Phase 
 - [Phase 4]: Plan 04-04 executed and committed Task 2's files before Task 1's because husky's `pre-commit` typechecks the whole tree and Task 1's `about.tsx` imports Task 2's two leaves and passes the `Reveal` duration prop — the plan's own order is uncommittable without `--no-verify`. All three tasks are committed atomically; only the history order differs, and no file's content changed because of it.
 - [Phase 4]: Plan 04-04 added `hero.cue` to both message files: the UI-SPEC requires the scroll cue's label to come from `messages` and no existing key fits, but the cue element is Task 3's while `messages/*.json` is Task 1's — the key travels with the element rather than hardcoding a label.
 - [Phase 4]: Plan 04-04 added `gsap.parseEase(EASES.handoff.gsap)` as the CTA's Lenis `easing`: the registry's name is the only sanctioned ease source, and Lenis needs the parsed function, so the registry lookup happens at the call site and no raw ease string is written.
+- [Phase 04]: Plan 04-05 fixed CR-01 with shape (b), a refresh-ordering change in the provider: subscribeToReducedMotion now publishes a preference change from its own task (one debounced setTimeout, clear-then-set) instead of from the media-query event dispatch, so the context re-creation window it opens never begins inside an in-flight ScrollTrigger refresh. Shape (a) (a per-element start-position guard) was rejected because it needs a leaf edit, which the plan's file set excludes, and because (b) is the one shape the provider can apply to every creation path at once - including the seam Phase 4 adds.
+- [Phase 04]: Plan 04-05 recorded, rather than hid, that the CR-01 reproduction could not be falsified again: with the phase-3 fix diagnostically reverted (both hasPassedStart guards neutralised and ScrollTrigger.refresh(true) restored to the immediate form), the five-offset reverse toggle and a rapid double-toggle were both clean in a production build. The pre-fix geometry (a 5512px document with seven once:true triggers) is no longer the shipped layout, so the guard is carried as preventive; the limit is written into WINDOWS entry 11 and into 04-RENDERED-EVIDENCE.md.
+- [Phase 04]: Plan 04-05 found a pre-existing defect and did not fix it: the entrance's nav-stagger step leaves the header's "Download CV" carrier at opacity 0 / visibility hidden forever, in /en and /pt-BR, in production. Attribution was established by rebuilding the tree with the PRE-FIX provider (ca783a0, port 3216) and re-running the read, so the finding cannot be blamed on this plan's change. Recorded as WINDOWS entry 14 (unmet-truth, open); the files are outside 04-05's file set and the defect is not caused by its changes (scope boundary).
+- [Phase 04]: Plan 04-05 recorded three falsified expectations verbatim rather than rewriting the clauses: under reduce the inline-zero-opacity count is 1 (the curtain root, which must be invisible) not 0; the curtain node is un-painted rather than removed from the DOM, so "curtain count 0" reads 1; and the mid/core layers keep their last raw maskImage write behind display:none because a raw style write is not something a GSAP context revert can undo. The seam also leaves the hero shell at matrix(1,0,0,1,0,0) rather than none after a full round trip - visually inert, recorded because the clause says "no orphaned transform".
+- [Phase 04]: Plan 04-05 discarded one of its own production reads and reported it as discarded: a Turbopack dev server rewrites .next/, so a production server running concurrently served 400s for its own chunks and the page hydrated with no JavaScript at all - the entrance curtain stayed at its initial clip-path and the read looked "clean" for a document with no client code. Every recorded read now names its port and build mode, and a hydration signal (the ?debug=1 overlay, sessionStorage['portfolio_visited'], or the hero's written mask) is checked before any value is trusted.
+- [Phase 04]: Plan 04-05 left the budget at total 61358 / ceiling 61440 / headroom 82: the fix costs 154 B of the charged motion layer, and the first draft (a queued single-shot publication) cost 169 B and was replaced by the debounce. The ceiling was not widened, no artifact was deleted and no probe was loosened; the 82 B headroom is flagged as a carried risk for Phases 5-8.
 
 ## Deferred Verification
 
@@ -218,7 +233,8 @@ Still outstanding: Phase 3's gap-closure plan (WINDOWS entry 11), and the Phase 
 |-------|-------|--------|
 | 1 | verification_deferred_human | /gsd-execute-phase 1 (refresh stale VERIFICATION.md) |
 | 2 | verification_deferred_human | /gsd-verify-work 2 |
-| 3 | verification_blocked_rendered_read | gap-closure plan for 03-05 read 3b, then /gsd-verify-work 3 |
+| 3 | verification_unblocked | /gsd-verify-work 3 |
+| 4 | plan_complete_awaiting_verification | /gsd-verify-work 4 |
 
 Waived by user on 2026-10-17: "both phase 1 and 2 are done, please move to the next".
 Phase 1 verification is stale (covered source files changed after the verifier last ran).
@@ -226,7 +242,17 @@ Phase 2 verification is `human_needed` (manual UAT items outstanding in 02-UAT.m
 Both were skipped on autonomous re-entry per the Deferred Verification rule; the
 autonomous queue resumed at phase 3.
 
-Phase 3 is **plan-complete** — all five plans executed and the clean-build gate is green on
-thirteen probes — but it is **not verifiable yet**: the rendered evidence recorded one failure
-(03-05 read 3b, criterion 2's live-toggle half in the scrolled case). Close the gap first; do not
-mark the phase verified on a green gate alone, because the gate cannot see a browser.
+Phase 3 is **plan-complete** — all five plans executed and the clean-build gate green — and its
+one blocking rendered failure is **closed**: `WINDOWS.md` entry 11 (CR-01, the reverse
+reduced-motion toggle at a scrolled position) is `fixed` as of plan 04-05, which re-ran the
+reproduction at the five recorded offsets in `next dev` and in a production build with no error
+boundary and no page error. Phase 3 is therefore no longer `verification_blocked_rendered_read`;
+its verification was last run at thirteen probes and the tree has moved on, so re-run
+`/gsd-verify-work 3` rather than trusting the older `03-VERIFICATION.md`.
+
+Phase 4 is **plan-complete** — all five plans executed, the clean-build chain green on **17**
+probes, and the phase's rendered behaviours recorded as `04-RENDERED-EVIDENCE.md` M1–M9 rather than
+asserted. Two ledger entries are open and are owed to a later phase: **14** (the entrance's nav step
+leaves the header's `Download CV` carrier hidden on every first visit — pre-existing on the 04-04
+tree) and **15** (the entrance counter's measured `letter-spacing` is the `NumberTicker` primitive's
+1.92px, not the type role's `-1.536px`). The budget is at `total 61358 / ceiling 61440 / headroom 82`.

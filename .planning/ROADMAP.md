@@ -194,7 +194,7 @@ Plans:
   8. Sobre's paragraphs and photo reveal on scroll, and the "Ver experiência" CTA jumps to `#experiencia`.
   9. At 320px the hero title and the Sobre heading wrap without horizontal overflow.
 
-**Plans:** 4/5 plans executed
+**Plans:** 5/5 plans executed
 
 Plans:
 
@@ -213,7 +213,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 04-05-PLAN.md — The scoped CR-01 fix on the primitives' re-creation path, the nine rendered reads recorded as `04-RENDERED-EVIDENCE.md`, and the phase gate
+- [x] 04-05-PLAN.md — The scoped CR-01 fix on the primitives' re-creation path, the nine rendered reads recorded as `04-RENDERED-EVIDENCE.md`, and the phase gate
 
 **UI hint**: yes
 **Engineering standards**: QUALITY-02 (hero/section components compose, hooks fetch), QUALITY-03 (no `any`, no magic numbers in the flashlight radii / reveal timings), QUALITY-04 (decorative flashlight and glow layers `aria-hidden`, one real heading per section) and QUALITY-05 (320px) are all in play. QUALITY-01 and QUALITY-06 remain binding.
@@ -326,7 +326,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 1. Foundations & Design System | 5/5 | Complete    | 2026-10-16 |
 | 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
 | 3. Motion Scaffold & Reveal Primitives | 5/5 | Complete    | 2026-10-17 |
-| 4. Hero v2 & Sobre | 4/5 | In Progress|  |
+| 4. Hero v2 & Sobre | 5/5 | In Progress|  |
 | 5. Skills Physics Section | 0/? | Not started | - |
 | 6. Projetos, Experiência & Contato | 0/? | Not started | - |
 | 7. Header, i18n & Metadata | 0/? | Not started | - |
