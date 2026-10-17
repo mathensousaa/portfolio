@@ -301,6 +301,19 @@
   }
 }
 
+/* ── reduced-motion belt (D-11) — top level, after the base layer (P-6 placement) ──
+   Scoped to the reveal roots' declared marker attribute. This is a belt, not the primary
+   mechanism: content renders visible and the script applies the `from` state, so this rule
+   only has to win when the script won and the trigger then failed. The important flag is
+   what lets it defeat a transform the script has already written inline. */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal='true'] {
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+}
+
 /* ── type-role utilities (FOUND-02) — top level, never nested inside a layer (P-6) ── */
 @utility text-hero-display {
   font-family: var(--font-sans);

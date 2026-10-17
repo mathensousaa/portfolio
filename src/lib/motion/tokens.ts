@@ -1,0 +1,111 @@
+/**
+ * The motion number registry — the single home for every motion value (D-08).
+ *
+ * Directive-free and import-free: it holds plain numbers and strings only, so a
+ * Server Component and a CommonJS probe can both read it without dragging a runtime
+ * in. Deliberately NOT CSS custom properties — a GSAP tween config cannot read a CSS
+ * variable, so the numbers have to live in TypeScript.
+ *
+ * Phases 4-8 import from here; nothing retypes a value this module exports.
+ * Kept prose-lean on purpose: the budget probe charges this file's comment-stripped
+ * bytes against a budget with roughly 5 KB of headroom.
+ */
+
+/** The seven scroll-engine config values, the spec's `scrollEngine.config` verbatim (D-02). */
+export const LENIS_CONFIG = {
+  lerp: 0.09,
+  wheelMultiplier: 1,
+  touchMultiplier: 1.5,
+  smoothWheel: true,
+  syncTouch: false,
+  anchors: true,
+  autoRaf: false,
+} as const
+
+/**
+ * The spec's `scrollEngine.notes.anchors` offset, in CSS pixels.
+ *
+ * An anchor-call concern, not a constructor default: `anchors: true` above makes Lenis
+ * intercept section links with offset 0, so this value is only meaningful once a caller
+ * switches the constant to the object form or owns the interception itself. Phase 7
+ * (HEADER-04) must reconcile the two — do not silently pick one here.
+ */
+export const LENIS_ANCHOR_OFFSET = -56
+
+/** The spec's `scrollEngine.notes.anchors` duration, in seconds. Same anchor-call concern as the offset. */
+export const LENIS_ANCHOR_DURATION = 1.2
+
+/**
+ * The GSAP ticker's documented lag-smoothing defaults, restored by the provider's
+ * cleanup so the Strict Mode double-invoke leaves the global ticker as it found it.
+ */
+export const LAG_SMOOTHING_MS = 500
+
+/** The second half of the ticker's documented lag-smoothing defaults. */
+export const LAG_SMOOTHING_FRAMES = 33
+
+/** `heading.reveal` — the only variant with a two-level stagger, because it splits lines and chars. */
+export const HEADING_REVEAL = {
+  duration: 1,
+  charStagger: 0.02,
+  lineStagger: 0.08,
+  trigger: 'top 82%, once',
+} as const
+
+/** `heading.serifAccent` — the italic accent word's own tween. `delay` is the spec's numeric 0.15s. */
+export const SERIF_ACCENT_REVEAL = {
+  duration: 1.1,
+  stagger: 0.035,
+  delay: 0.15,
+  skewY: 4,
+} as const
+
+/** `paragraph.reveal` — splits lines only, so its stagger applies to lines. */
+export const PARAGRAPH_REVEAL = {
+  duration: 0.9,
+  stagger: 0.06,
+} as const
+
+/** `eyebrow.reveal` — splits chars, and is the one variant that tweens with the `ui` ease. */
+export const EYEBROW_REVEAL = {
+  duration: 0.5,
+  stagger: 0.02,
+} as const
+
+/** `timeline.entry.reveal` — no split declared; the rail fill owns its trigger. */
+export const TIMELINE_ENTRY_REVEAL = {
+  duration: 0.7,
+  stagger: 0.08,
+} as const
+
+/** `hero.display`'s unmask duration in milliseconds. The hero title is never split (see `SplitReveal`). */
+export const HERO_DISPLAY_UNMASK_MS = 900
+
+/** The spec's blur cap in CSS pixels. Blur is desktop-only and never exceeds this. */
+export const BLUR_CAP_PX = 6
+
+/** The viewport width at which the spec's blur becomes permitted, in CSS pixels. */
+export const BLUR_MIN_VIEWPORT_PX = 1024
+
+/** The only value ever written to `will-change`, and only for the duration of an active tween. */
+export const WILL_CHANGE_DURING_TWEEN = 'transform'
+
+/** The reveal roots' marker attribute. Paired with {@link REVEAL_ATTRIBUTE_VALUE}. */
+export const REVEAL_ATTRIBUTE = 'data-reveal'
+
+/** The marker attribute's value — a static literal, never interpolated into a selector. */
+export const REVEAL_ATTRIBUTE_VALUE = 'true'
+
+/** The reduced-motion media query, resolved once in the provider and reused by the CSS belt. */
+export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
+
+/**
+ * Applied once through `ScrollTrigger.defaults` so every trigger, now and in Phases 4-8,
+ * rereads its recorded start values when the trigger positions are recomputed.
+ */
+export const SCROLLTRIGGER_DEFAULTS = {
+  invalidateOnRefresh: true,
+} as const
+
+/** The spec's `performanceBudget.jsBudget` — the motion layer's ceiling, in bytes. */
+export const MOTION_BUDGET_BYTES = 60 * 1024

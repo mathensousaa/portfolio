@@ -5,11 +5,13 @@ import { notFound } from 'next/navigation'
 import { setRequestLocale } from 'next-intl/server'
 import { hasLocale } from 'next-intl'
 import '@/globals.css'
+import 'lenis/dist/lenis.css'
 import { GoogleAnalytics } from '@next/third-parties/google'
 import { GA_ID } from '@/config/environment'
 import { GrainOverlay } from '@/components/grain-overlay'
 import { routing } from '@/i18n/routing'
 import { ThemeProvider } from '@/components/theme-provider'
+import { MotionProvider } from '@/providers/motion-provider'
 import { Inter, Source_Serif_4, JetBrains_Mono } from 'next/font/google'
 import { cn } from '@/lib/utils'
 
@@ -88,7 +90,7 @@ export default async function RootLayout({
             disableTransitionOnChange
           >
             <NextIntlClientProvider messages={messages}>
-              {children}
+              <MotionProvider>{children}</MotionProvider>
               <GrainOverlay />
             </NextIntlClientProvider>
           </ThemeProvider>

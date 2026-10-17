@@ -1,0 +1,121 @@
+'use client'
+
+import * as React from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { SplitText } from 'gsap/SplitText'
+import Lenis from 'lenis'
+
+import {
+  LAG_SMOOTHING_FRAMES,
+  LAG_SMOOTHING_MS,
+  LENIS_CONFIG,
+  REDUCED_MOTION_QUERY,
+  SCROLLTRIGGER_DEFAULTS,
+} from '@/lib/motion/tokens'
+
+/**
+ * The phase's two plugins, registered once at module scope (D-04).
+ *
+ * Deliberately an explicit two-name allowlist: every other plugin name in the spec's
+ * `wiring[0]` line belongs to a phase that actually tweens with it, and registering a
+ * plugin with no tween pays bundle bytes against the motion budget for zero function.
+ */
+gsap.registerPlugin(ScrollTrigger, SplitText)
+
+/** Applied once so every trigger — here and in Phases 4-8 — rereads its recorded start values. */
+ScrollTrigger.defaults(SCROLLTRIGGER_DEFAULTS)
+
+/**
+ * Recomputes every trigger's start and end positions.
+ *
+ * The scroll-trigger defaults above are what make the recomputation reread the tweens'
+ * recorded `from` values, not just the DOM geometry.
+ */
+function refreshTriggers() {
+  ScrollTrigger.refresh()
+}
+
+function subscribeToReducedMotion(onStoreChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION_QUERY)
+  query.addEventListener('change', onStoreChange)
+  return () => query.removeEventListener('change', onStoreChange)
+}
+
+function getReducedMotionSnapshot() {
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches
+}
+
+/** The server snapshot is the non-reduced value, so SSR renders visible and hydration cannot mismatch. */
+function getReducedMotionServerSnapshot() {
+  return false
+}
+
+const ReducedMotionContext = React.createContext(false)
+
+/**
+ * The one reduced-motion reader in the app.
+ *
+ * Resolved once, provider-owned (D-11): a leaf that reads `matchMedia` itself would
+ * desynchronise from this value the moment the OS preference toggles.
+ */
+export function usePrefersReducedMotion(): boolean {
+  return React.useContext(ReducedMotionContext)
+}
+
+/**
+ * Owns the whole motion lifecycle: the scroll engine, its frame step, and the refresh policy.
+ *
+ * The engine is destroyed — not neutralised — under reduced motion, because an instance that
+ * is merely neutralised still runs inside the ticker and still leaves its class on the
+ * document element (D-03, criterion 2).
+ */
+export function MotionProvider({ children }: { children: React.ReactNode }) {
+  const prefersReducedMotion = React.useSyncExternalStore(
+    subscribeToReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot,
+  )
+  const lenisRef = React.useRef<Lenis | null>(null)
+
+  React.useEffect(() => {
+    if (prefersReducedMotion) {
+      lenisRef.current?.destroy()
+      lenisRef.current = null
+      return
+    }
+
+    const lenis = new Lenis(LENIS_CONFIG)
+    lenisRef.current = lenis
+
+    lenis.on('scroll', ScrollTrigger.update)
+
+    const tick = (time: number) => lenis.raf(time * 1000)
+    gsap.ticker.add(tick)
+    gsap.ticker.lagSmoothing(0)
+
+    let active = true
+    document.fonts.ready.then(() => {
+      if (active) refreshTriggers()
+    })
+
+    const pendingImages = Array.from(document.images).filter((image) => !image.complete)
+    pendingImages.forEach((image) => image.addEventListener('load', refreshTriggers))
+
+    return () => {
+      active = false
+      gsap.ticker.remove(tick)
+      gsap.ticker.lagSmoothing(LAG_SMOOTHING_MS, LAG_SMOOTHING_FRAMES)
+      lenis.off('scroll', ScrollTrigger.update)
+      lenis.destroy()
+      lenisRef.current = null
+      pendingImages.forEach((image) => image.removeEventListener('load', refreshTriggers))
+    }
+  }, [prefersReducedMotion])
+
+  return (
+    <ReducedMotionContext.Provider value={prefersReducedMotion}>
+      {children}
+    </ReducedMotionContext.Provider>
+  )
+}
