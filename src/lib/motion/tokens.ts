@@ -109,3 +109,19 @@ export const SCROLLTRIGGER_DEFAULTS = {
 
 /** The spec's `performanceBudget.jsBudget` — the motion layer's ceiling, in bytes. */
 export const MOTION_BUDGET_BYTES = 60 * 1024
+
+/**
+ * The generic reveal wrapper's defaults — `Reveal`'s optional props fall back to these.
+ *
+ * Phases 4-8 read these too; `Reveal` is the one consumer today. `ease` is a registry KEY
+ * from `eases.ts`, never a raw ease string, and this module stays import-free, so the key is
+ * a literal here and the registry lookup happens at the call site. `threshold` is the
+ * viewport percentage at which the trigger fires — the spec's own `top 82%`.
+ */
+export const REVEAL_DEFAULTS = {
+  y: 24,
+  delay: 0,
+  threshold: 82,
+  duration: 0.9,
+  ease: 'entrance',
+} as const
