@@ -204,7 +204,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 04-02-PLAN.md — The six `data-nav-item` carriers and `phase-04-entrance.ts`, pinning the entrance's whole surface
+- [ ] 04-02-PLAN.md — The six `data-nav-item` carriers, `phase-04-entrance.ts`, and the F1–F5 reconciliation of `04-UI-SPEC.md` against what the phase ships
 - [ ] 04-03-PLAN.md — The flashlight's full state machine (pointer tracking, the 4s stillness gate and breath, the coarse-pointer drift with `MotionPathPlugin` superseded) plus the 520px glow and the 28px ring
 
 **Wave 3** *(blocked on Wave 2 completion)*
