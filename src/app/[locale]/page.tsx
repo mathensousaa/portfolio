@@ -3,18 +3,25 @@ import { LoadingScreen } from '@/components/sections/entrance-screen'
 import { Header } from '@/components/sections/header'
 import Hero from '@/components/sections/hero'
 import { Section } from '@/components/sections/section'
+import { getResume } from '@/lib/api/accessors'
 
 // A Server Component, and it gains no client directive: the two reveal primitives are the only
 // client leaves here, and each of them renders the element below verbatim as `children`, so no
 // shell heading enters the client module graph. The hero shell is deliberately untouched — the
 // hero title is never split (criterion 3).
-export default function Home() {
+//
+// It awaits the aggregate exactly once and passes the two slices the hero needs down as props
+// (D-01): `getResume()` is `cache()`-wrapped and server-only, so this is the one route to
+// `socialLinks` without adding a sixth accessor to the frozen Phase 2 surface (D-02).
+export default async function Home() {
+  const { profile, socialLinks } = await getResume()
+
   return (
     <>
       <LoadingScreen />
       <Header className="max-w-[1920px]" />
       <Section index={1}>
-        <Hero />
+        <Hero profile={profile} socialLinks={socialLinks} />
       </Section>
       <Section index={2}>
         <SplitReveal variant="heading">

@@ -153,3 +153,20 @@ export const REVEAL_DEFAULTS = {
   duration: 0.9,
   ease: 'entrance',
 } as const
+
+/** The hero→Sobre section handoff, transition #1 only (D-13) — Phase 8 generalizes this block. */
+export const SEAM = {
+  containerScaleTo: 0.96,
+  yPx: -40,
+  incomingFromVh: 60,
+  layersStaggerS: 0.04,
+  scrubS: 0.6,
+  scrollSpanVh: 100,
+  darkenTo: 0.35,
+  blurToPx: BLUR_CAP_PX,
+  transformOrigin: 'center top',
+  flashlightCollapseTo: 0,
+} as const
+
+/** The entrance's nav-stagger target — Phase 7's header rework keeps the same hook (D-11). */
+export const NAV_STAGGER_SELECTOR = '[data-nav-item]'

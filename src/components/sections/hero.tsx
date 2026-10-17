@@ -1,39 +1,85 @@
-import { GitHubLogoIcon, LinkedInLogoIcon } from '@radix-ui/react-icons'
+import { Github, Linkedin, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import type React from 'react'
 
-const Hero: React.FC = () => {
+import { visibleSocialLinks } from '@/lib/presentation/social-links'
+import type { Profile, SocialLink } from '@/types/entities'
+
+/**
+ * The hero — a thin directive-free Server Component that renders the data it is handed (D-01).
+ *
+ * It never fetches: `src/app/[locale]/page.tsx` awaits the aggregate once and passes `profile` +
+ * `socialLinks` down as props, so a payload change is a component-free change. The title is
+ * `Profile.name` rendered `lowercase` (D-04) — the role class sets no transform, so the `lowercase`
+ * utility is the only one applied. The lead is `messages.hero.description`, which is *chrome*, not
+ * data (D-03): `Profile` has no lead column.
+ *
+ * The title renders as three stacked layers inside one shared box — a base `<h1>` at
+ * `text-tertiary/50` carrying the accessible text, plus two `aria-hidden` absolutely-stacked copies
+ * (`text-tertiary` mid, `text-primary` core). All three share one wrapping result, so exactly one
+ * `<h1>` exists on the page and no layer can disagree with another (HERO-01).
+ */
+
+/** The closed icon lookup, keyed by `SocialLink.icon`. An unknown key renders label-only, never a glyph. */
+const SOCIAL_ICONS: Record<string, LucideIcon> = {
+  github: Github,
+  linkedin: Linkedin,
+}
+
+export default function Hero({
+  profile,
+  socialLinks,
+}: {
+  profile: Profile
+  socialLinks: SocialLink[]
+}) {
   const t = useTranslations('hero')
+  const links = visibleSocialLinks(socialLinks)
 
   return (
-    <section className="container flex min-h-svh w-full flex-col items-center justify-center bg-cover bg-center text-center text-white">
-      <h1 className="mb-1 text-4xl font-extrabold tracking-tighter text-tertiary lowercase sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl">
-        {t('title')}
-      </h1>
-      <p className="mb-6 font-serif text-sm leading-tight font-medium text-muted-foreground italic sm:text-base md:text-lg lg:text-xl">
+    <section className="container flex min-h-svh w-full flex-col items-center justify-center text-center">
+      <div data-hero-title-box className="relative w-full md:mb-[var(--hero-title-offset)]">
+        <h1 data-hero-layer="base" className="text-hero-display text-tertiary/50 lowercase">
+          {profile.name}
+        </h1>
+        <span
+          aria-hidden="true"
+          data-hero-layer="mid"
+          className="absolute inset-0 block text-hero-display text-tertiary lowercase"
+        >
+          {profile.name}
+        </span>
+        <span
+          aria-hidden="true"
+          data-hero-layer="core"
+          className="absolute inset-0 block text-hero-display text-primary lowercase"
+        >
+          {profile.name}
+        </span>
+      </div>
+      <p className="mt-6 w-full max-w-[var(--hero-lead-max-width)] text-serif-lead text-muted-foreground md:mb-[var(--hero-lead-offset)]">
         {t('description')}
       </p>
-      <div className="flex space-x-4">
-        <Link
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://github.com/mathensousaa"
-          target="_blank"
-        >
-          <GitHubLogoIcon className="h-4 w-4 text-muted-foreground" />
-          {t('github')}
-        </Link>
-        <Link
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://www.linkedin.com/in/matheus-de-sousa/"
-          target="_blank"
-        >
-          <LinkedInLogoIcon className="h-4 w-4 text-muted-foreground" />
-          {t('linkedin')}
-        </Link>
-      </div>
+      {links.length > 0 && (
+        <div className="mt-6 flex flex-wrap justify-center gap-4">
+          {links.map((link) => {
+            const Icon = link.icon ? SOCIAL_ICONS[link.icon] : undefined
+
+            return (
+              <Link
+                key={link.id}
+                href={link.url}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 px-[var(--pad-social-x)] py-[var(--pad-social-y)] text-body-compact text-muted-foreground hover:underline hover:underline-offset-4"
+              >
+                {Icon ? <Icon className="h-4 w-4" aria-hidden="true" /> : null}
+                {link.label}
+              </Link>
+            )
+          })}
+        </div>
+      )}
     </section>
   )
 }
-
-export default Hero
