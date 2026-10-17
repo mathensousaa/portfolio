@@ -136,9 +136,7 @@ function splitConfigFor(variant: SplitRevealVariant): { type?: string; mask?: Sp
 type SplitTiming = {
   duration: number
   ease: EaseName
-  /** Which split parts the reveal animates. */
-  parts: 'chars' | 'lines'
-  /** The stagger for `parts`. */
+  /** The stagger for the split parts the variant animates. */
   stagger: number
   /** The heading's second level — it is the only variant that splits both lines and chars. */
   charStagger?: number
@@ -150,33 +148,28 @@ const SPLIT_TIMING: Record<SplitRevealVariant, SplitTiming> = {
   heading: {
     duration: HEADING_REVEAL.duration,
     ease: 'entrance',
-    parts: 'lines',
     stagger: HEADING_REVEAL.lineStagger,
     charStagger: HEADING_REVEAL.charStagger,
   },
   serifAccent: {
     duration: SERIF_ACCENT_REVEAL.duration,
     ease: 'entrance',
-    parts: 'chars',
     stagger: SERIF_ACCENT_REVEAL.stagger,
     delay: SERIF_ACCENT_REVEAL.delay,
   },
   paragraph: {
     duration: PARAGRAPH_REVEAL.duration,
     ease: 'entrance',
-    parts: 'lines',
     stagger: PARAGRAPH_REVEAL.stagger,
   },
   eyebrow: {
     duration: EYEBROW_REVEAL.duration,
     ease: 'ui',
-    parts: 'chars',
     stagger: EYEBROW_REVEAL.stagger,
   },
   timelineEntry: {
     duration: TIMELINE_ENTRY_REVEAL.duration,
     ease: 'entrance',
-    parts: 'chars',
     stagger: TIMELINE_ENTRY_REVEAL.stagger,
   },
 }
@@ -229,7 +222,8 @@ export function SplitReveal({ variant = 'heading', className, children }: SplitR
       const ease = EASES[timing.ease].gsap
       const scrollTrigger = { trigger: target, ...parseTrigger(HEADING_REVEAL.trigger) }
 
-      if (!config.type) {
+      const type = config.type
+      if (!type) {
         // The spec declares no split for this row (serifAccent, timelineEntry): one plain
         // whole-element reveal, no SplitText instance and no second split call site.
         gsap.from(target, {
@@ -254,7 +248,7 @@ export function SplitReveal({ variant = 'heading', className, children }: SplitR
       }
 
       splitRef.current = SplitText.create(target, {
-        type: config.type,
+        type,
         ...(config.mask ? { mask: config.mask } : {}),
         autoSplit: true,
         onSplit(self) {
@@ -273,7 +267,13 @@ export function SplitReveal({ variant = 'heading', className, children }: SplitR
             },
           })
 
-          tl.from(self[timing.parts], {
+          // The parts this reveal animates are the spec row's own split type: `lines` wherever the
+          // row splits lines, `chars` otherwise. Derived from the declared type rather than declared
+          // a second time, so the two can never disagree — and so no variant carries a `parts` value
+          // the non-split branch would never read (IN-01).
+          const parts = type.includes('lines') ? 'lines' : 'chars'
+
+          tl.from(self[parts], {
             ...from,
             duration: timing.duration,
             delay: timing.delay,
