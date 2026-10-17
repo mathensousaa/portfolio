@@ -1,7 +1,7 @@
 /**
- * The flashlight leaf's committed evidence — MOTION-03 / HERO-01, the mask-writer half.
+ * The flashlight leaf's committed evidence — MOTION-03 / HERO-01, HERO-02, HERO-03.
  *
- * Five clauses, each an assertion the phase's own architecture depends on:
+ * Ten clauses, each an assertion the phase's own architecture depends on:
  *
  *   1. the section-local constants module declares exactly the geometry the approved spec's
  *      `animations` rows state — the idle mid/core radii, the pointer mid/core radii and the two
@@ -20,6 +20,21 @@
  *      file cannot regress the tree-wide clause the spec's "via rAF" wording tempts an implementer
  *      to break.
  *
+ * The five clauses this plan appends pin the pointer/breath/drift surface and the cursor overlay:
+ *
+ *   6. the glow, ring and flashlight timing tokens are the spec's own values, and the two 4s facts
+ *      are **two distinct tokens** — `idleStillnessGateMs` is the ROADMAP's "after 4s of stillness"
+ *      and `breathDurationMs` is the spec's `hero.flashlight.idle.params.breathDuration` (A1). The
+ *      two are read from two different sources at run time, so neither can silently move the other.
+ *   7. the pointer listener is a symmetric pair — one `addEventListener('pointermove'` with one
+ *      `removeEventListener('pointermove'` — and the leaf opens exactly one `matchMedia`, with the
+ *      reduced-motion value coming from `usePrefersReducedMotion(` (T-4-09, D-15).
+ *   8. the coarse-pointer drift is a looping two-axis tween with `repeat`/`yoyo` (or `keyframes`),
+ *      and `MotionPathPlugin` — D-08's superseded plugin — is registered **nowhere** under `src/`.
+ *   9. the overlay leaf carries `pointer-events-none` and `aria-hidden`, reads `POINTER_QUERY` and
+ *      both `RING_FPS_*` tokens, and subscribes to the shared ticker with a paired removal.
+ *  10. the app-root layout mounts the overlay exactly once and stays a Server Component.
+ *
  * It reads files as **text** with `node:fs` and never imports anything under `src/` (Pitfall 10):
  * the motion layer carries `'use client'` and imports React and GSAP, so requiring it fails under
  * the CommonJS probe program. It runs under `--conditions=react-server` for consistency with the
@@ -33,6 +48,12 @@ import { join, sep } from 'node:path'
 const CONSTANTS_FILE = 'src/components/sections/hero-constants.ts'
 /** The client leaf this probe asserts on. */
 const LEAF_FILE = 'src/components/sections/hero-flashlight.tsx'
+/** The cursor overlay leaf this plan adds (HERO-03). */
+const OVERLAY_FILE = 'src/components/sections/hero-pointer-overlay.tsx'
+/** The app-root layout the overlay is mounted from. */
+const LAYOUT_FILE = 'src/app/[locale]/layout.tsx'
+/** The roadmap, read as data for the stillness gate's own 4s fact (A1) — never transcribed. */
+const ROADMAP_FILE = '.planning/ROADMAP.md'
 /** The source tree the negative checks are scoped to. */
 const SRC_DIR = 'src'
 /** The approved spec, read as data at run time (never transcribed). */
@@ -43,6 +64,17 @@ const FRAME_SOURCE = 'requestAnimationFrame('
 
 /** The mask keys a tween config must never carry. */
 const MASK_KEYS: readonly string[] = ['maskImage', 'webkitMaskImage', 'backgroundImage']
+
+/**
+ * The plugin D-08 superseded. It is registered nowhere and imported nowhere under `src/`: its
+ * minified artifact is 9690 B gzipped against the motion budget's headroom, and `phase-03-raf.ts`
+ * asserts the provider's registered plugin set is exactly `{ScrollTrigger, SplitText}` by set
+ * equality. This clause is the second, independent guard, so registering it turns two probes RED.
+ */
+const SUPERSEDED_PLUGIN = 'MotionPathPlugin'
+
+/** The plugin module specifiers the provider already registers (phase-03-raf's two-name set). */
+const REGISTERED_PLUGIN_MODULES: readonly string[] = ['gsap/ScrollTrigger', 'gsap/SplitText']
 
 /** @throws always — a named assertion failure, so the RED output reads as evidence. */
 function fail(message: string): never {
@@ -220,6 +252,39 @@ function tweenConfigKeys(source: string): string[] {
   return keys
 }
 
+/** Every `gsap/…` module specifier a source text imports — the leaf's own plugin imports. */
+function gsapPluginModules(source: string): string[] {
+  const out: string[] = []
+  const pattern = /\bfrom\s+'([^']+)'|\bimport\s+'([^']+)'/g
+  let match: RegExpExecArray | null
+  while ((match = pattern.exec(source)) !== null) {
+    const specifier = match[1] ?? match[2]
+    if (specifier.startsWith('gsap/')) out.push(specifier)
+  }
+  return out
+}
+
+/**
+ * The coarse-pointer drift tween: the first `gsap.to` / `from` / `fromTo` call whose argument text
+ * carries `xPercent` or `keyframes`, with its config keys and its raw argument text. Returns null
+ * when no such call exists — which is the failure the drift clause reports.
+ */
+function driftTween(source: string): { keys: string[]; args: string } | null {
+  const head = /\bgsap\s*\.\s*(?:to|from|fromTo)\s*\(/g
+  let match: RegExpExecArray | null
+  while ((match = head.exec(source)) !== null) {
+    const openParen = match.index + match[0].length - 1
+    const close = matchingDelimiter(source, openParen, '(', ')')
+    if (close < 0) continue
+    const args = source.slice(openParen + 1, close)
+    if (!args.includes('xPercent') && !args.includes('keyframes')) continue
+    const keys: string[] = []
+    for (const body of topLevelObjectBodies(args)) keys.push(...objectKeys(body))
+    return { keys, args }
+  }
+  return null
+}
+
 /** Every `.ts`/`.tsx` file under `src/`, with forward-slash paths, in a stable sorted order. */
 function sourceFiles(): string[] {
   const walk = (dir: string): string[] => {
@@ -236,9 +301,9 @@ function sourceFiles(): string[] {
 }
 
 /** The spec's `animations` rows, read as data. */
-function readAnimations(): { id: string; params?: Record<string, string> }[] {
+function readAnimations(): { id: string; description?: string; params?: Record<string, string> }[] {
   const parsed = JSON.parse(read(SPEC_JSON)) as {
-    animations: { id: string; params?: Record<string, string> }[]
+    animations: { id: string; description?: string; params?: Record<string, string> }[]
   }
   if (!Array.isArray(parsed.animations)) {
     fail(`the spec's animations collection is not an array of rows — the probe resolves rows by id`)
@@ -248,13 +313,28 @@ function readAnimations(): { id: string; params?: Record<string, string> }[] {
 
 /** One animation row by its `id`, never a dotted lookup. */
 function animationById(
-  animations: { id: string; params?: Record<string, string> }[],
+  animations: { id: string; description?: string; params?: Record<string, string> }[],
   id: string,
 ): Record<string, string> {
   const row = animations.find((animation) => animation.id === id)
   if (!row) fail(`the spec carries no animations row with id "${id}"`)
   if (!row.params) fail(`the spec's "${id}" row carries no params block`)
   return row.params
+}
+
+/**
+ * One row's own `description` — the field the spec keeps prose figures in. The glow's `offset` is
+ * stated there ("tracking the cursor, offset -260px") and not in `params`, so a params-only read
+ * would make this clause RED on the correct implementation.
+ */
+function animationDescription(
+  animations: { id: string; description?: string; params?: Record<string, string> }[],
+  id: string,
+): string {
+  const row = animations.find((animation) => animation.id === id)
+  if (!row) fail(`the spec carries no animations row with id "${id}"`)
+  if (typeof row.description !== 'string') fail(`the spec's "${id}" row carries no description`)
+  return row.description
 }
 
 /** The single capture of a pattern against a spec string, or a named failure. */
@@ -363,6 +443,142 @@ export async function run(): Promise<void> {
     )
   }
 
+  // 6. The glow, ring and flashlight timing tokens are the spec's own values, and the two 4s facts
+  // are two distinct tokens read from two distinct sources (A1).
+  const glow = animationById(animations, 'hero.glowCursor')
+  const ring = animationById(animations, 'hero.cursorRing')
+
+  const glowSize = capture(glow.size, /(\d+)px/, 'hero.glowCursor.params.size')
+  const glowAlpha = capture(glow.background, /tertiary\/([\d.]+)/, 'hero.glowCursor.params.background alpha')
+  const glowStop = capture(glow.background, /transparent\s+(\d+)%/, 'hero.glowCursor.params.background stop')
+  const glowOffset = capture(
+    animationDescription(animations, 'hero.glowCursor'),
+    /offset\s+(-?\d+)px/,
+    'hero.glowCursor.description offset',
+  )
+  const ringSize = capture(ring.size, /(\d+)px/, 'hero.cursorRing.params.size')
+  const ringBorder = capture(ring.border, /([\d.]+)px/, 'hero.cursorRing.params.border')
+  const ringOffset = capture(ring.offset, /(-?\d+)px/, 'hero.cursorRing.params.offset')
+  // The breath's own 4s fact: the spec's `hero.flashlight.idle.params.breathDuration`.
+  const breathSeconds = capture(idle.breathDuration, /([\d.]+)s/, 'hero.flashlight.idle.params.breathDuration')
+  // The stillness gate's own 4s fact: the ROADMAP's "after 4s of stillness" — a different source.
+  const gateSeconds = capture(read(ROADMAP_FILE), /after (\d+)s of stillness/, 'the ROADMAP stillness gate')
+
+  const surfaceTokens: { label: string; needle: string }[] = [
+    { label: 'the glow size', needle: `sizePx: ${glowSize}` },
+    { label: 'the glow alpha', needle: `alpha: ${glowAlpha}` },
+    { label: 'the glow offset', needle: `offsetPx: ${glowOffset}` },
+    { label: 'the glow stop', needle: `stopPercent: ${glowStop}` },
+    { label: 'the ring size', needle: `sizePx: ${ringSize}` },
+    { label: 'the ring border', needle: `borderPx: ${ringBorder}` },
+    { label: 'the ring offset', needle: `offsetPx: ${ringOffset}` },
+    { label: 'the breath duration', needle: `breathDurationMs: ${Number(breathSeconds) * 1000}` },
+    { label: 'the stillness gate', needle: `idleStillnessGateMs: ${Number(gateSeconds) * 1000}` },
+  ]
+  const surfaceMissing = surfaceTokens.filter((entry) => !constants.includes(entry.needle))
+  if (surfaceMissing.length > 0) {
+    fail(
+      `${CONSTANTS_FILE} does not declare the spec's cursor and stillness tokens: ${surfaceMissing
+        .map((entry) => `${entry.label} (expected "${entry.needle}")`)
+        .join(', ')}`,
+    )
+  }
+  if (breathSeconds === gateSeconds && !constants.includes('breathDurationMs:')) {
+    fail('the two 4s facts collapsed into one token — the gate and the cycle are two facts (A1)')
+  }
+
+  // 7. The pointer listener is a symmetric pair, and the reduced-motion value comes from the one
+  // provider-owned reader rather than from a second `matchMedia`.
+  for (const [needle, expected] of [
+    ["addEventListener('pointermove'", 1],
+    ["removeEventListener('pointermove'", 1],
+    ['usePrefersReducedMotion(', 1],
+    ['matchMedia(', 1],
+    [SUPERSEDED_PLUGIN, 0],
+  ] as const) {
+    const measured = count(leaf, needle)
+    if (measured !== expected) {
+      fail(
+        `${LEAF_FILE} must carry "${needle}" exactly ${expected} time(s) — measured ${measured} (T-4-09: every subscription is paired with its removal; D-15: the pointer gate is the leaf's only matchMedia)`,
+      )
+    }
+  }
+
+  // 8. The coarse-pointer drift loops without a plugin, and D-08's plugin is registered nowhere.
+  const drift = driftTween(leaf)
+  if (!drift) {
+    fail(
+      `${LEAF_FILE} carries no two-axis drift tween — the coarse-pointer branch must loop over "xPercent"/"keyframes" (hero.flashlight.touch)`,
+    )
+  }
+  const driftLoops = drift.keys.includes('repeat') && drift.keys.includes('yoyo')
+  const driftKeyframes = drift.keys.includes('keyframes') || drift.args.includes('keyframes')
+  if (!driftLoops && !driftKeyframes) {
+    fail(
+      `the drift tween must loop with "repeat" + "yoyo" or a "keyframes" array — measured keys ${JSON.stringify(drift.keys)}`,
+    )
+  }
+  const pluginOffenders = gsapPluginModules(leaf).filter(
+    (specifier) => !REGISTERED_PLUGIN_MODULES.includes(specifier),
+  )
+  if (pluginOffenders.length > 0 || leaf.includes('gsap.registerPlugin(')) {
+    fail(
+      `${LEAF_FILE} imports a plugin of its own — the phase registers exactly {ScrollTrigger, SplitText} in the provider: ${pluginOffenders.join(', ') || 'gsap.registerPlugin('}`,
+    )
+  }
+  const pluginRegistered = sourceFiles()
+    .map((file) => ({ file, count: count(stripComments(read(file)), SUPERSEDED_PLUGIN) }))
+    .filter((hit) => hit.count > 0)
+  if (pluginRegistered.length > 0) {
+    fail(
+      `D-08 is superseded — ${SUPERSEDED_PLUGIN} must be registered nowhere and imported nowhere under src/: ${pluginRegistered
+        .map((hit) => `${hit.file}:${hit.count}`)
+        .join(', ')}`,
+    )
+  }
+
+  // 9. The overlay leaf: a decorative root, the pointer gate, the frame gate, and a paired ticker
+  // subscription that starts no frame source of its own.
+  const overlay = stripComments(read(OVERLAY_FILE))
+  for (const needle of [
+    'pointer-events-none',
+    'aria-hidden',
+    'POINTER_QUERY',
+    'RING_FPS_FLOOR',
+    'RING_FPS_SAMPLE_MS',
+    'usePrefersReducedMotion(',
+    'HERO_GLOW',
+    'HERO_RING',
+  ]) {
+    if (!overlay.includes(needle)) {
+      fail(`${OVERLAY_FILE} does not carry "${needle}" — the overlay's gate or its geometry is missing`)
+    }
+  }
+  if (count(overlay, 'gsap.ticker.add(') !== 1 || count(overlay, 'gsap.ticker.remove(') !== 1) {
+    fail(
+      `${OVERLAY_FILE} must subscribe to the shared ticker exactly once with one paired removal — measured ${count(overlay, 'gsap.ticker.add(')} add / ${count(overlay, 'gsap.ticker.remove(')} remove`,
+    )
+  }
+  if (count(overlay, FRAME_SOURCE) !== 0) {
+    fail(`${OVERLAY_FILE} starts a frame source of its own — the sample and the writes ride the shared ticker`)
+  }
+
+  // 10. The overlay is mounted once from the app root, which stays a Server Component.
+  const layout = stripComments(read(LAYOUT_FILE))
+  if (count(layout, '<HeroPointerOverlay') !== 1) {
+    fail(
+      `${LAYOUT_FILE} must mount <HeroPointerOverlay exactly once, measured ${count(layout, '<HeroPointerOverlay')}`,
+    )
+  }
+  if (count(layout, '<MotionProvider') !== 1) {
+    fail(
+      `${LAYOUT_FILE} must still mount <MotionProvider exactly once, measured ${count(layout, '<MotionProvider')}`,
+    )
+  }
+  if (layout.includes('use client')) {
+    fail(`${LAYOUT_FILE} gained a client directive — the app root must stay a Server Component`)
+  }
+
   console.log(
     `phase-04-hero constants ${JSON.stringify({
       idleMid: Number(idleMid),
@@ -372,5 +588,25 @@ export async function run(): Promise<void> {
       midStop: Number(midStop),
       coreStop: Number(coreStop),
     })} tickerPairs 1/1 maskKeyOffenders ${offenders.length} frameSources ${frameOffenders.length}`,
+  )
+  console.log(
+    `phase-04-hero surface glow ${JSON.stringify({
+      sizePx: Number(glowSize),
+      alpha: Number(glowAlpha),
+      stopPercent: Number(glowStop),
+      offsetPx: Number(glowOffset),
+    })} ring ${JSON.stringify({
+      sizePx: Number(ringSize),
+      borderPx: Number(ringBorder),
+      offsetPx: Number(ringOffset),
+    })} stillnessGateMs ${Number(gateSeconds) * 1000} breathMs ${Number(breathSeconds) * 1000} driftLoop ${JSON.stringify(
+      drift?.keys.filter((key) => ['repeat', 'yoyo', 'keyframes'].includes(key)) ?? [],
+    )} pointerPair ${count(leaf, "addEventListener('pointermove'")}/${count(
+      leaf,
+      "removeEventListener('pointermove'",
+    )} supersededPlugin ${pluginRegistered.length} overlay ${JSON.stringify({
+      pointerEvents: count(overlay, 'pointer-events-none'),
+      tickerPairs: count(overlay, 'gsap.ticker.add('),
+    })} layoutMounts ${count(layout, '<HeroPointerOverlay')}`,
   )
 }

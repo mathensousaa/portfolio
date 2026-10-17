@@ -10,6 +10,7 @@ import { GoogleAnalytics } from '@next/third-parties/google'
 import { GA_ID } from '@/config/environment'
 import { GrainOverlay } from '@/components/grain-overlay'
 import { DebugOverlay } from '@/components/motion/debug-overlay'
+import { HeroPointerOverlay } from '@/components/sections/hero-pointer-overlay'
 import { routing } from '@/i18n/routing'
 import { ThemeProvider } from '@/components/theme-provider'
 import { MotionProvider } from '@/providers/motion-provider'
@@ -106,7 +107,18 @@ export default async function RootLayout({
             disableTransitionOnChange
           >
             <NextIntlClientProvider messages={messages}>
-              <MotionProvider>{children}</MotionProvider>
+              {/*
+                The cursor overlay sits inside the motion provider and outside every section shell.
+                Both halves matter: inside the provider so its reduced-motion read is the phase's one
+                value (mounted beside the grain and debug overlays it would read the context default
+                `false` and mount under `reduce`), and outside the hero section so the seam's `scale`
+                on the hero shell cannot turn its `fixed inset-0` root into a shell-relative one. The
+                provider renders no DOM, so the placement costs no node.
+              */}
+              <MotionProvider>
+                {children}
+                <HeroPointerOverlay />
+              </MotionProvider>
               <GrainOverlay />
               <DebugOverlay />
             </NextIntlClientProvider>
