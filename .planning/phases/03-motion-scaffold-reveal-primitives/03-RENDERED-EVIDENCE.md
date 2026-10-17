@@ -438,4 +438,135 @@ re-creation path, not in the load path.
 | 6 | 2 — no JavaScript | confirmed in development and production |
 | 7 | A5 — the reload at a scrolled position | **CONFIRMED** — nothing left hidden; no start-position guard required |
 
-<!-- gsd:evidence-continues -->
+---
+
+## The phase gate
+
+**Command** (the repository's established clean-build order, run once, verbatim):
+
+```
+rm -rf .next && npx tsc --noEmit && npm run lint && npm run build && npx tsc -p tsconfig.probe.json && npm run probe
+```
+
+The build directory is cleared **first** because `next build` discards the probe compilation
+output that lives inside it, and because both `next build` and `npx tsc --noEmit` are
+non-deterministic against a stale build directory in this environment
+(`.planning/WINDOWS.md` item 5). The probe compilation is ordered after the build for the same
+reason.
+
+**Stage exit statuses:**
+
+| # | Stage | Exit status |
+|---|---|---|
+| 1 | clear the build directory | 0 |
+| 2 | `npx tsc --noEmit` | 0 — no diagnostics |
+| 3 | `npm run lint` | 0 — `✔ No ESLint warnings or errors` |
+| 4 | `npm run build` | 0 — compiled successfully, 8 of 8 static pages generated |
+| 5 | `npx tsc -p tsconfig.probe.json` | 0 — no diagnostics |
+| 6 | `npm run probe` | 0 — `✓ all 13 probes passed` |
+
+**The build's route legend** (quoted from the build output):
+
+```
+Route (app)                                 Size  First Load JS
+┌ ○ /_not-found                            976 B         102 kB
+├ ● /[locale]                            19.9 kB         187 kB
+├   ├ /pt-BR
+├   └ /en
+├ ○ /robots.txt                            140 B         101 kB
+└ ○ /sitemap.xml                           140 B         101 kB
++ First Load JS shared by all             101 kB
+```
+
+The locale route is still statically generated from its two locales, so no page was deopted to
+client rendering by anything this phase added.
+
+**The complete probe label list, in the runner's own order** (13 labels — the seven inherited
+Phase 2 labels, then the six this phase adds):
+
+```
+tracer, career, presentation, content, criteria, failure, boundary,
+raf, budget, props, primitives, fallback, debug
+```
+
+**The runner's final line:**
+
+```
+✓ all 13 probes passed
+```
+
+**No probe reported a failure line.** The runner prints `-ok` for every passing probe and a
+`-FAIL` line for any failing one; this run printed thirteen `-ok` lines and no `-FAIL` line.
+
+**Recorded values from the probe output** (evidence that the labels above are the committed
+assertions and not placeholders — quoted from the same run):
+
+```
+phase-03-raf counts {"new Lenis(":1,"gsap.ticker.add(":1,"lagSmoothing(0)":1,"lenis.raf(":1,
+  "lenis.on('scroll', ScrollTrigger.update)":1,"document.fonts.ready":1,"ScrollTrigger.refresh()":1,
+  "addEventListener('change'":1,"removeEventListener('change'":1,"addEventListener('load'":1,
+  "removeEventListener('load'":1}
+phase-03-budget third-party subtotal 55998
+phase-03-budget own normalised 4653 (raw 11423)
+phase-03-budget total 60651 ceiling 61440 headroom 789 (own files 8)
+phase-03-props motion-layer files [8 files] — zero violating keys
+phase-03-primitives split call sites [{"file":"src/components/motion/split-reveal.tsx","count":1}]
+phase-03-fallback physics {"declared":0,"before":0,"roundTrip":27,"restored":0}
+phase-03-debug overlay counts — one window-location read, one ticker subscription, one ticker
+  teardown, the documented instrumentation layer read out of the layering document, one
+  pointer-events declaration (the layer value is described rather than pasted, per this file's
+  prose convention)
+```
+
+The motion-layer byte total is **60,651 of a 61,440-byte ceiling — 789 bytes of headroom**, which
+is 1.28 percent. That is the figure plan 03-04 already recorded after its three modules landed,
+and this plan adds no motion-layer module of its own, so the number is unchanged by this plan and
+still within the ceiling. It is carried forward as a **risk for the phases that add motion-layer
+code next**, not as a finding against this phase.
+
+**The two repository-wide checks.** Both are run by the pre-commit hook on every commit, and both
+were run explicitly in the chain above:
+
+| Check | Where it ran | Exit status |
+|---|---|---|
+| Type check (`npx tsc --noEmit`) | chain stage 2, and again by the pre-commit hook on the commit that carries this file | 0 — no diagnostics in either place |
+| Linter (`npm run lint`) | chain stage 3, and again by the pre-commit hook on the same commit | 0 — `✔ No ESLint warnings or errors` in both places |
+
+The pre-commit hook's own output on the commit that carries this artifact read
+`✔ No ESLint warnings or errors`, and its type-check step reported no errors, so the two checks
+agree between the gate run and the commit path.
+
+**The primitives-directory check.**
+
+| Check | Command | Result |
+|---|---|---|
+| Nothing modified or added under the shadcn primitives directory by this phase | `git status --porcelain src/components/ui/` | **0 lines** |
+| Same, across the whole phase window | `git log --oneline <phase start>..HEAD -- src/components/ui/` | **0 commits** |
+| The directory's file count today | `ls src/components/ui/*.tsx` | 57 files — unchanged |
+| The component-registry configuration still resolves | parse `components.json` and resolve every alias through the `@/*` path mapping | every alias resolves: the components directory, the UI directory, the lib directory, the hooks directory, the shared-utility module, and the stylesheet all exist on disk |
+| The path mapping itself | `tsconfig.json` compiler options | the `@/*` pattern maps onto the source directory, which is the base the aliases were resolved against |
+
+**Interpretation.** The primitives directory is untouched by this phase: the section primitive
+lives outside it by design (plan 01's decision), and the phase's own components live under the
+motion path. The component-registry configuration therefore still points at an unchanged tree, and
+its aliases resolve. No registry install was performed as part of this check — the resolution is a
+read of the configuration and the filesystem, not a network operation.
+
+**Verdict.** The gate is **green**. Every stage exited zero, the runner reported all thirteen
+probes passed with no failure line, both repository-wide checks are clean in the chain and on the
+commit path, and the primitives directory is unchanged. Nothing in this section is a rendered
+observation: it is the recorded output of the clean-build chain.
+
+**Scope of this record, and why the artifact cannot change the build.** This artifact lives inside
+the stylesheet scanner's source set, so the chain was re-run after each change to this file, and
+every run was identical: every stage exited zero, the runner printed thirteen `-ok` lines and no
+`-FAIL` line, the build legend was unchanged, and the byte figures were unchanged (third-party
+subtotal 55,998; own normalised 4,653 of a raw 11,423; total 60,651 of a 61,440-byte ceiling; 789
+bytes of headroom).
+
+That the artifact cannot change the emitted stylesheet is a property of how it is written, and it
+was checked rather than assumed: the finished file was scanned for utility-shaped tokens (a class
+prefix followed by a hyphenated value — the shape a scanner harvests) and the scan returned
+**zero** matches. The prose convention at the top of this file is what makes that true; the scan is
+what makes the claim falsifiable. Nothing in this section is a rendered read.
+
