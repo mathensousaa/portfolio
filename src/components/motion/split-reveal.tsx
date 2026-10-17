@@ -37,6 +37,19 @@ function hasPassedStart(target: HTMLElement, threshold: number): boolean {
 }
 
 /**
+ * The spec's `trigger` token in the shape ScrollTrigger takes: `'top 82%, once'` becomes
+ * `{ start: 'top 82%', once: true }`.
+ *
+ * One parser, so D-08's declared trigger value has a consumer rather than sitting unread next to a
+ * hand-built start string. The spec declares a trigger for `heading.reveal` only, and every Phase-3
+ * variant fires at that same viewport position, so this is the primitive's trigger for all five.
+ */
+function parseTrigger(phrase: string): { start: string; once: boolean } {
+  const [start, mode] = phrase.split(',').map((part) => part.trim())
+  return { start, once: mode === 'once' }
+}
+
+/**
  * The `SplitText` reveal — a client leaf a Server Component composes directly.
  *
  * It renders the caller's `children` verbatim, exactly as `Reveal` does, so a Server
@@ -214,11 +227,7 @@ export function SplitReveal({ variant = 'heading', className, children }: SplitR
       const timing = SPLIT_TIMING[resolved]
       const from = REVEAL_FROM[resolved]
       const ease = EASES[timing.ease].gsap
-      const scrollTrigger = {
-        trigger: target,
-        start: `top ${REVEAL_DEFAULTS.threshold}%`,
-        once: true,
-      }
+      const scrollTrigger = { trigger: target, ...parseTrigger(HEADING_REVEAL.trigger) }
 
       if (!config.type) {
         // The spec declares no split for this row (serifAccent, timelineEntry): one plain

@@ -57,7 +57,6 @@ export const SERIF_ACCENT_REVEAL = {
   duration: 1.1,
   stagger: 0.035,
   delay: 0.15,
-  skewY: 4,
 } as const
 
 /** `paragraph.reveal` — splits lines only, so its stagger applies to lines. */

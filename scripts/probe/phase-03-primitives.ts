@@ -551,6 +551,13 @@ export async function run(): Promise<void> {
     )
   }
 
+  // 12. The spec's `trigger` token has a consumer (WR-02).
+  if (!splitCode.includes('HEADING_REVEAL.trigger')) {
+    fail(
+      'the split primitive never reads HEADING_REVEAL.trigger — a declared spec value that no code reads is the failure D-08 exists to prevent',
+    )
+  }
+
   console.log(
     `phase-03-primitives variants ${JSON.stringify(cvaKeys)} ids ${JSON.stringify(Object.values(specIdByVariant))}`,
   )
