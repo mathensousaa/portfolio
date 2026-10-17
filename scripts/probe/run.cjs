@@ -69,6 +69,10 @@ const PROBES = [
   { file: 'phase-03-primitives.ts', label: 'primitives', conditions: ['react-server'] },
   { file: 'phase-03-fallback.ts', label: 'fallback', conditions: ['react-server'] },
   { file: 'phase-03-debug.ts', label: 'debug', conditions: ['react-server'] },
+  // Phase 4 probes read files as text and never load the motion layer, so the `react-server`
+  // condition is inert here — recorded for consistency with the majority of the suite.
+  { file: 'phase-04-data.ts', label: 'data', conditions: ['react-server'] },
+  { file: 'phase-04-hero.ts', label: 'hero', conditions: ['react-server'] },
 ]
 
 /**

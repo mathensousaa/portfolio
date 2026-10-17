@@ -2,6 +2,7 @@ import { Github, Linkedin, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
+import { HeroFlashlight } from '@/components/sections/hero-flashlight'
 import { visibleSocialLinks } from '@/lib/presentation/social-links'
 import type { Profile, SocialLink } from '@/types/entities'
 
@@ -38,7 +39,7 @@ export default function Hero({
 
   return (
     <section className="container flex min-h-svh w-full flex-col items-center justify-center text-center">
-      <div data-hero-title-box className="relative w-full md:mb-[var(--hero-title-offset)]">
+      <HeroFlashlight>
         <h1 data-hero-layer="base" className="text-hero-display text-tertiary/50 lowercase">
           {profile.name}
         </h1>
@@ -56,7 +57,7 @@ export default function Hero({
         >
           {profile.name}
         </span>
-      </div>
+      </HeroFlashlight>
       <p className="mt-6 w-full max-w-[var(--hero-lead-max-width)] text-serif-lead text-muted-foreground md:mb-[var(--hero-lead-offset)]">
         {t('description')}
       </p>
