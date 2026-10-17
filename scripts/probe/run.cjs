@@ -64,6 +64,7 @@ const PROBES = [
   // differs between the two resolution modes: the condition is inert here. It is recorded as
   // `react-server` for consistency with the majority of the suite (Phase 2 precedent).
   { file: 'phase-03-raf.ts', label: 'raf', conditions: ['react-server'] },
+  { file: 'phase-03-budget.ts', label: 'budget', conditions: ['react-server'] },
 ]
 
 /**
