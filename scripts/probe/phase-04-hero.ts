@@ -26,6 +26,9 @@
  *      are **two distinct tokens** — `idleStillnessGateMs` is the ROADMAP's "after 4s of stillness"
  *      and `breathDurationMs` is the spec's `hero.flashlight.idle.params.breathDuration` (A1). The
  *      two are read from two different sources at run time, so neither can silently move the other.
+ *      The ring's low-end `RING_FPS_*` tokens are read from the spec's
+ *      `fallbackMatrix[cursorSystem].lowEnd` cell at run time, like every other spec-derived number,
+ *      so a spec change to that cell cannot leave the probe green.
  *   7. the pointer listener is a symmetric pair — one `addEventListener('pointermove'` with one
  *      `removeEventListener('pointermove'` — and the leaf opens exactly one `matchMedia`, with the
  *      reduced-motion value coming from `usePrefersReducedMotion(` (T-4-09, D-15).
@@ -341,6 +344,24 @@ function animationDescription(
   return row.description
 }
 
+/**
+ * One row of the spec's `fallbackMatrix`, resolved by its `system` key (the collection is an array
+ * of rows keyed by `system`, never an object). Read as data at run time so a change to a low-end
+ * cell cannot leave the probe green.
+ */
+function fallbackRow(system: string): Record<string, string> {
+  const parsed = JSON.parse(read(SPEC_JSON)) as {
+    interactionArchitecture: { fallbackMatrix: { system: string }[] }
+  }
+  const rows = parsed.interactionArchitecture?.fallbackMatrix
+  if (!Array.isArray(rows)) {
+    fail(`the spec's fallbackMatrix is not an array of rows keyed by "system"`)
+  }
+  const row = rows.find((candidate) => candidate.system === system)
+  if (!row) fail(`the spec's fallbackMatrix carries no row for "${system}"`)
+  return row as Record<string, string>
+}
+
 /** The single capture of a pattern against a spec string, or a named failure. */
 function capture(source: string | undefined, pattern: RegExp, label: string): string {
   if (typeof source !== 'string') fail(`the spec's ${label} is not a string`)
@@ -489,6 +510,33 @@ export async function run(): Promise<void> {
   }
   if (breathSeconds === gateSeconds && !constants.includes('breathDurationMs:')) {
     fail('the two 4s facts collapsed into one token — the gate and the cycle are two facts (A1)')
+  }
+
+  // The ring's low-end gate tokens are read from the spec's own low-end cell rather than
+  // transcribed: `fallbackMatrix[cursorSystem].lowEnd` reads "never mounts if frames < 50fps for 1s".
+  // Every other spec-derived number in this phase is parsed at run time; this closes the last one, so
+  // a change to the spec cell can no longer leave the probe green.
+  const cursorLowEnd = fallbackRow('cursorSystem').lowEnd
+  const fpsFloor = capture(cursorLowEnd, /(\d+)fps/, 'fallbackMatrix.cursorSystem.lowEnd fps floor')
+  const fpsSampleSeconds = capture(
+    cursorLowEnd,
+    /for (\d+)s/,
+    'fallbackMatrix.cursorSystem.lowEnd sample window',
+  )
+  const ringGateTokens: { label: string; needle: string }[] = [
+    { label: 'the ring fps floor', needle: `RING_FPS_FLOOR = ${fpsFloor}` },
+    {
+      label: 'the ring fps sample window',
+      needle: `RING_FPS_SAMPLE_MS = ${Number(fpsSampleSeconds) * 1000}`,
+    },
+  ]
+  const ringGateMissing = ringGateTokens.filter((entry) => !constants.includes(entry.needle))
+  if (ringGateMissing.length > 0) {
+    fail(
+      `${CONSTANTS_FILE} does not declare the spec's low-end ring gate: ${ringGateMissing
+        .map((entry) => `${entry.label} (expected "${entry.needle}")`)
+        .join(', ')}`,
+    )
   }
 
   // 7. The pointer listener is a symmetric pair, and the reduced-motion value comes from the one
