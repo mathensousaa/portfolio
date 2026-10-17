@@ -140,7 +140,30 @@ Plans:
   6. The motion layer stays within the ≤60KB gz budget, and no tween animates width, height, top or left (progress bars use `scaleX` on a fixed-width element).
   7. ScrollTrigger refreshes after fonts and images load, and no trigger uses `invalidateOnRefresh: false`.
 
-**Plans**: TBD
+**Plans:** 5 plans
+
+Plans:
+
+**Wave 1**
+
+- [ ] 03-01-PLAN.md — Tracer: the `lenis` install behind a blocking legitimacy checkpoint, the ease registry + motion constants, the provider that owns the one Lenis instance and the one `gsap.ticker` loop, the layout mount and the reduced-motion override
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 03-02-PLAN.md — The enforcement surface: the single-loop / destroy / refresh assertions, the ≤60 KB artifact-sum budget probe with its import allowlist, and the animated-property allowlist with its closed exception list — both negative assertions proven RED against a mutant
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 03-03-PLAN.md — The reveal primitives (`Reveal`, `SplitReveal` with its five-variant union and its spec-id/split-config maps), the six placeholder headings wrapped on the shipped shells, and the spec-bound primitives probe
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 03-04-PLAN.md — The eight-system × four-axis fallback declaration with the hero non-split fact, the typed physics-count registry, the `?debug=1` instrumentation overlay on its own documented layer, and their probes
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 03-05-PLAN.md — The browser-only reads recorded as evidence (one loop in dev and prod, reduced motion before/after a live toggle, the three readouts, the no-JS page, and the reload at a scrolled position that falsifies or confirms assumption A5) plus the phase gate
+
 **Engineering standards**: QUALITY-03 (strict TS, no magic numbers — every duration, ease and threshold is a named constant) and QUALITY-06 (the performance budget's rules are structurally enforced by this layer) are the primary standards here. QUALITY-01, QUALITY-02, QUALITY-04 and QUALITY-05 remain binding.
 
 ### Phase 4: Hero v2 & Sobre
@@ -274,7 +297,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 |-------|----------------|--------|-----------|
 | 1. Foundations & Design System | 5/5 | Complete    | 2026-10-16 |
 | 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
-| 3. Motion Scaffold & Reveal Primitives | 0/? | Not started | - |
+| 3. Motion Scaffold & Reveal Primitives | 0/5 | Not started | - |
 | 4. Hero v2 & Sobre | 0/? | Not started | - |
 | 5. Skills Physics Section | 0/? | Not started | - |
 | 6. Projetos, Experiência & Contato | 0/? | Not started | - |
