@@ -67,6 +67,13 @@ phase-03-budget own normalised 4955 (raw 13699)
 phase-03-budget total 60953 ceiling 61440 headroom 487 (own files 8)
 ```
 
+*(This is the **Phase-3 baseline** — the line as measured **before** 04-01's `tokens.ts` edit. Once `SEAM`
+and `NAV_STAGGER_SELECTOR` land, the live total moves to a value in the low 61100s — RESEARCH measured
+`61109`, the checker's independent simulation measured `≈61135` — and the **recorded live line is the
+authority**. `04-UI-SPEC.md` keeps `60953 / 487` explicitly labelled as the Phase-3 baseline with a
+forward note rather than overwriting it, because 04-02 runs after 04-01 and the figure has legitimately
+drifted.)*
+
 **487 bytes of headroom — 0.79 % of the ceiling.** RESEARCH measured three variants against the same
 comment-stripping rules, and all three bind this phase:
 
@@ -132,6 +139,28 @@ because the implementation drifted is fixed in `src/`, not in the probe.
   **invocation form** (`requestAnimationFrame(`, `autoRaf: true`) rather than the bare name, because the
   phase mandates comments that name the call sites and techniques it avoids. Expectations are **read**
   from `docs/mockup-spec.json` and `src/lib/motion/tokens.ts` at run time, never transcribed.
+- **Positive counts use the invocation form too, wherever the same task mandates both a reference and a
+  call.** `useGSAP(`, `usePrefersReducedMotion(`, `gsap.ticker.add(`, `lenis.destroy()` — never the bare
+  identifier, which measures 2 for import + call (`reveal.tsx` and `split-reveal.tsx` both measure
+  `useGSAP = 2` / `useGSAP( = 1` and `usePrefersReducedMotion = 2` / `usePrefersReducedMotion( = 1`;
+  `debug-overlay.tsx` measures `gsap.ticker.add( = 1`). A bare-name equality is RED on the correct
+  implementation and is a defect class this phase has hit twice.
+- **A pair of mandated literals is asserted as two separate counts**, never collapsed into one. The
+  pointer listener is `addEventListener('pointermove'` **and** `removeEventListener('pointermove'` — one
+  each — because T-4-09 mandates symmetric teardown; a single bare `pointermove` count of 1 is
+  unsatisfiable on the correct code.
+- **A count a legitimate implementation may exceed is asserted as a minimum, never an equality.**
+  `getBoundingClientRect(` is `>= 1` (the ticker callback and a `resize`/refresh handler both read the
+  box rect), and `data-curtain` is `>= 1` (the root's JSX attribute and, optionally, a selector). An
+  equality on either is RED on correct code.
+- **A numeric threshold is never carried by a bare `grep -c`.** `grep -c` exits 0 for any count ≥ 1, so
+  a "below N" threshold written that way can never fail for the reason stated; the count is folded into
+  a `node -e` clause (`04-05` Task 2's nine-named-commands check).
+- **Animation and section expectations are resolved from the spec's arrays by `id`.**
+  `docs/mockup-spec.json`'s `animations` and `sections` collections are **arrays of rows keyed by `id`**,
+  so a probe resolves them with `spec.animations.find(a => a.id === 'hero.flashlight.idle')` /
+  `spec.sections.find(s => s.id === 'sobre')` — never a dotted lookup (`animations['hero.flashlight.idle']`
+  and `sections[sobre]` both return `undefined`, which makes a probe RED on correct code).
 
 ---
 
@@ -319,6 +348,19 @@ settle, and they are why this file is PARTIAL rather than compliant. Each is clo
   measured letter-spacing). They are closed by `/gsd-verify-work 4` with the recorded read.
 - **Additivity.** This pass created only `.planning/phases/04-hero-v2-sobre/04-VALIDATION.md`. No
   `src/` file, no probe, and no other `.planning/` artifact was modified.
+- 2026-10-17 — **Assertion-form revision (post-checker).** The checker's first pass found the same defect
+  class twice: an `<automated>` clause counting a **bare identifier** (`useGSAP`,
+  `usePrefersReducedMotion`) where the same task mandates both an import and a call, so the clause exits
+  non-zero on the *correct* implementation. The form rules above were added, and every clause in the five
+  plans was swept for the family. The concrete measurements used: `reveal.tsx` and `split-reveal.tsx` both
+  measure `useGSAP = 2` / `useGSAP( = 1` and `usePrefersReducedMotion = 2` /
+  `usePrefersReducedMotion( = 1`; `debug-overlay.tsx` measures `gsap.ticker.add( = 1` /
+  `gsap.ticker.remove( = 1`; `motion-provider.tsx` measures `matchMedia( = 2`. The phase's plans now
+  assert `useGSAP(`, `usePrefersReducedMotion(`, `addEventListener('pointermove'` +
+  `removeEventListener('pointermove'` as a pair, `getBoundingClientRect(` and `data-curtain` as minima,
+  the spec's `animations`/`sections` **arrays** by `id`, and no numeric threshold behind a bare
+  `grep -c`. Every changed clause was executed against a synthetic correct implementation and exited 0.
+  No requirement, no wave, no probe pin and no locked decision changed in this revision.
 
 ## Validation Audit 2026-10-17
 
