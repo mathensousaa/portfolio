@@ -58,11 +58,14 @@ export default function Hero({
           {profile.name}
         </span>
       </HeroFlashlight>
-      <p className="mt-6 w-full max-w-[var(--hero-lead-max-width)] text-serif-lead text-muted-foreground md:mb-[var(--hero-lead-offset)]">
+      <p
+        data-hero-lead
+        className="mt-6 w-full max-w-[var(--hero-lead-max-width)] text-serif-lead text-muted-foreground md:mb-[var(--hero-lead-offset)]"
+      >
         {t('description')}
       </p>
       {links.length > 0 && (
-        <div className="mt-6 flex flex-wrap justify-center gap-4">
+        <div data-hero-socials className="mt-6 flex flex-wrap justify-center gap-4">
           {links.map((link) => {
             const Icon = link.icon ? SOCIAL_ICONS[link.icon] : undefined
 

@@ -238,14 +238,19 @@ export async function run(): Promise<void> {
   }
 
   // 4. The root: pointer events disabled, removed from the accessibility tree, on the documented layer.
+  // The declared layer set is closed: the instrumentation overlay's `z-90` and the entrance curtain's
+  // `z-85` (docs/CONVENTIONS.md (e)). A third, undocumented layer still fails, so the assertion keeps
+  // its value. The overlay's own utility is named directly rather than taken from the set, because the
+  // set now holds two tokens and its order is not the overlay's.
   const conventions = read(CONVENTIONS_FILE)
-  const layerTokens = [...new Set(conventions.match(/z-\d+/g) ?? [])]
-  if (layerTokens.length !== 1) {
+  const layerTokens = [...new Set(conventions.match(/z-\d+/g) ?? [])].sort()
+  const declaredLayers = ['z-85', 'z-90']
+  if (layerTokens.join(',') !== declaredLayers.join(',')) {
     fail(
-      `docs/CONVENTIONS.md (e) must record exactly one instrumentation-layer utility, measured ${JSON.stringify(layerTokens)}`,
+      `docs/CONVENTIONS.md (e) must record exactly the declared layer set ${JSON.stringify(declaredLayers)}, measured ${JSON.stringify(layerTokens)}`,
     )
   }
-  const layer = layerTokens[0]
+  const layer = 'z-90'
   if (count(overlay, layer) !== 1) {
     fail(
       `the overlay must carry the documented instrumentation layer ${layer} exactly once, measured ${count(overlay, layer)}`,

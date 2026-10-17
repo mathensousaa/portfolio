@@ -282,6 +282,23 @@
   --pad-skills-bottom: 104px;
   --hero-min-height: 900px;
   --touch-target: 44px;
+
+  /* ── hero + Sobre geometry (Phase 4, §3b) — theme values only, no duplicate @utility ── */
+  --hero-title-offset: 90px;
+  --hero-lead-offset: 50px;
+  --hero-lead-max-width: 640px;
+  --pad-social-y: 12px;
+  --pad-social-x: 14px;
+  --pad-btn-x: 22px;
+  --border-width-strong: 1.5px;
+  --border-width-hairline: 1px;
+  --sobre-row-margin-top: 96px;
+  --sobre-row-gap: 64px;
+  --sobre-text-gap: 32px;
+  --sobre-photo-min: 480px;
+  --sobre-text-min: 320px;
+  --sobre-photo-ratio: 16 / 10;
+  --dash-photo: 6 6;
 }
 
 @layer base {
@@ -301,6 +318,19 @@
   }
 }
 
+/* ── the entrance gate (D-09) — top level, after the base layer (P-6 placement) ──
+   The curtain's markup is server-rendered and always present; this gate is what decides whether it
+   paints, off the `data-entrance` attribute the locale layout's pre-paint script writes. With
+   JavaScript disabled the attribute is never written, so the curtain stays hidden and content is
+   visible immediately (the amended `noJs` row) — no flash in either direction. */
+[data-curtain] {
+  display: none;
+}
+
+html[data-entrance='play'] [data-curtain] {
+  display: block;
+}
+
 /* ── reduced-motion belt (D-11) — top level, after the base layer (P-6 placement) ──
    Scoped to the reveal roots' declared marker attribute. This is a belt, not the primary
    mechanism: content renders visible and the script applies the `from` state, so this rule
@@ -311,6 +341,18 @@
     transform: none !important;
     opacity: 1 !important;
     filter: none !important;
+  }
+
+  /* The hero's reduced-motion belt (D-10): the mid and core layers are not painted and the base
+     layer resolves to cream, so the reduced-motion and no-JS hero states are identical and legible
+     without JavaScript. */
+  [data-hero-layer='base'] {
+    color: var(--primary);
+  }
+
+  [data-hero-layer='mid'],
+  [data-hero-layer='core'] {
+    display: none;
   }
 }
 

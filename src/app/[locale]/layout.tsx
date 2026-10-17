@@ -31,6 +31,20 @@ const mono = JetBrains_Mono({
   variable: '--font-mono',
 })
 
+/**
+ * The pre-paint entrance gate (F1a).
+ *
+ * A module-level constant literal with **no interpolation of any request-derived value** — the only
+ * string it ever writes is the literal `play` or `skip`, so the `dangerouslySetInnerHTML` sink
+ * cannot be a reflection surface (T-4-02). It runs before the rest of the body paints, so a first
+ * visit has the curtain's `play` state and a repeat visit has `skip` before first paint — no flash
+ * in either direction. The read is wrapped in `try/catch` because `sessionStorage` throws in some
+ * privacy modes, and the catch defaults to `play` so a throwing storage API cannot abort first
+ * paint (T-4-03).
+ */
+const ENTRANCE_GATE_SCRIPT =
+  "try{document.documentElement.dataset.entrance=sessionStorage.getItem('portfolio_visited')?'skip':'play'}catch(_){document.documentElement.dataset.entrance='play'}"
+
 // Generate static params for all supported locales
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
@@ -83,6 +97,7 @@ export default async function RootLayout({
     <>
       <html lang={locale} className="dark" suppressHydrationWarning>
         <body className={cn(sans.variable, serif.variable, mono.variable)}>
+          <script dangerouslySetInnerHTML={{ __html: ENTRANCE_GATE_SCRIPT }} />
           <ThemeProvider
             attribute="class"
             defaultTheme="dark"

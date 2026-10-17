@@ -34,6 +34,7 @@ The working standard Phase 01 establishes and every later phase inherits. Short,
 - Grain overlay: 60, sitting under the chrome.
 - Chrome: 70. Future cursor: 80.
 - Instrumentation overlay: 90, the bare-numeric utility `z-90` (the same mechanism the grain and the chrome use). This layer is the dev-only `?debug=1` instrumentation overlay, readable only behind the query flag and never by a normal visitor. Page content must never use it.
+- Entrance curtain: 85, the bare-numeric utility `z-85`, carried by exactly one element — `entrance-screen.tsx`'s curtain root. It sits above chrome 70 so the curtain covers the nav, and below instrumentation 90 so `?debug=1` stays readable during the entrance. It is not inside the shell range 1–7, so it does not breach the rule below.
 - No other value may sit between the shell range and 60.
 - A full-viewport overlay must keep pointer events disabled.
 - The shell root must not clip its overflow.

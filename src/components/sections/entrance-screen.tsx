@@ -1,138 +1,242 @@
 'use client'
 
+import { useGSAP } from '@gsap/react'
+import gsap from 'gsap'
+import { useRef } from 'react'
+
+import { ENTRANCE, HERO_FLASHLIGHT } from '@/components/sections/hero-constants'
 import { NumberTicker } from '@/components/ui/number-ticker'
 import TextFill from '@/components/ui/text-fill'
-import gsap from 'gsap'
-import { useCallback, useEffect, useRef, useState } from 'react'
-
-interface LoadingScreenProps {
-  duration?: number
-  storageType?: 'session' | 'local'
-}
-
-// Helper functions for storage
-function isFirstVisit(storageType: 'session' | 'local' = 'session'): boolean {
-  if (typeof window === 'undefined') return true
-
-  const storage = storageType === 'session' ? sessionStorage : localStorage
-  return !storage.getItem('portfolio_visited')
-}
-
-function markAsVisited(storageType: 'session' | 'local' = 'session'): void {
-  if (typeof window === 'undefined') return
-
-  const storage = storageType === 'session' ? sessionStorage : localStorage
-  storage.setItem('portfolio_visited', 'true')
-}
+import { EASES } from '@/lib/motion/eases'
+import { HERO_DISPLAY_UNMASK_MS, NAV_STAGGER_SELECTOR } from '@/lib/motion/tokens'
+import { usePrefersReducedMotion } from '@/providers/motion-provider'
 
 /**
- * LoadingScreen - Always shows loading first, then checks storage
- * This prevents any flash of content while checking storage
+ * The entrance curtain — server-rendered markup, CSS-gated visibility, one global timeline (D-09).
+ *
+ * ── Why the markup renders unconditionally ────────────────────────────────────────────────────
+ * The curtain is a client leaf because it owns the timeline, but its markup is *not* gated on any
+ * state: it always renders and `src/globals.css` decides whether it paints, off the `data-entrance`
+ * attribute the layout's pre-paint script writes. With JavaScript disabled that attribute is never
+ * written, so the curtain stays `display: none` and content is visible immediately — the amended
+ * `noJs` row, and the reason there is no flash in either direction on a first visit.
+ *
+ * ── Why one timeline, and why it is built inside `useGSAP` ────────────────────────────────────
+ * The spec's `entranceSequence` is "one global timeline, ~2.4s": curtain wipe at 0.0s, ignite at
+ * 0.5s, title unmask at 0.7s, nav stagger at 1.1s, lead + socials at 1.3s, cue at 1.6s. It is built
+ * once inside `useGSAP({ scope, dependencies: [reducedMotion], revertOnUpdate: true })` so a Strict
+ * Mode double-invoke or a reduced-motion flip reverts it instead of leaving a second timeline
+ * behind. No frame source is started — GSAP's own ticker drives it.
+ *
+ * ── Why the session flag is written behind a guard ────────────────────────────────────────────
+ * `sessionStorage['portfolio_visited']` is written from exactly one call site, and only after a
+ * read confirms it is absent: the first run of a Strict Mode double-invoke writes it and the second
+ * reads it back, so the flag is written exactly once per session. Both the read and the write are
+ * wrapped in `try/catch`, because `sessionStorage` throws in some privacy modes.
+ *
+ * ── What this task's boundary leaves to the next plan ─────────────────────────────────────────
+ * The scroll-cue step is built against `[data-hero-cue]`, which no element carries yet — the cue
+ * itself lands with the pointer/breath expansion. The step is skipped while its target list is
+ * empty rather than firing a no-op tween.
  */
-export const LoadingScreen = ({ duration = 3, storageType = 'session' }: LoadingScreenProps) => {
-  const [phase, setPhase] = useState<'loading' | 'entry' | 'exit' | 'hidden'>('loading')
-  const [mounted, setMounted] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
-  const bgRef = useRef<HTMLDivElement>(null)
 
-  const handleEntryComplete = useCallback(() => {
-    setPhase('exit')
-  }, [])
+/** The per-session flag, read by the pre-paint gate and written here exactly once. */
+const VISITED_KEY = 'portfolio_visited'
 
-  // Always start with loading screen, then check storage
-  useEffect(() => {
-    setMounted(true)
+/** The viewport width below which the curtain is shortened (`fallbackMatrix.entranceSequence.mobile`). */
+const MOBILE_BREAKPOINT = 768
 
-    // Small delay to ensure smooth transition
-    const timer = setTimeout(() => {
-      // Check if it's the first visit
-      if (!isFirstVisit(storageType)) {
-        setPhase('hidden')
-      } else {
-        // Mark as visited and start animation
-        markAsVisited(storageType)
-        setPhase('entry')
-      }
-    }, 100) // Small delay to prevent flash
+/** Milliseconds in one second — the one conversion between the spec's ms and GSAP's s. */
+const MS_PER_SECOND = 1000
 
-    return () => clearTimeout(timer)
-  }, [storageType])
+/** The `play` value the pre-paint gate writes on a first visit. */
+const ENTRANCE_PLAY = 'play'
 
-  // Entry animation
-  useEffect(() => {
-    if (phase !== 'entry' || !containerRef.current || !mounted) return
+/** The shared title box the unmask step clips (`hero-flashlight.tsx` renders it). */
+const TITLE_BOX_SELECTOR = '[data-hero-title-box]'
+/** The three flashlight layers the ignite step fades in. */
+const HERO_LAYER_SELECTOR = '[data-hero-layer]'
+/** The hero lead and socials row the 1.3s step staggers. */
+const HERO_LEAD_SELECTOR = '[data-hero-lead]'
+const HERO_SOCIALS_SELECTOR = '[data-hero-socials]'
+/** The scroll cue the 1.6s step fades in. */
+const HERO_CUE_SELECTOR = '[data-hero-cue]'
 
-    gsap.to(containerRef.current, {
-      opacity: 1,
-      filter: 'blur(0px)',
-      transformOrigin: 'center center',
-      duration: 0.8,
-      ease: 'power2.inOut',
-    })
-  }, [phase, mounted])
-
-  // Exit animation
-  useEffect(() => {
-    if (phase !== 'exit' || !containerRef.current || !mounted) return
-    const tl = gsap.timeline({ onComplete: () => setPhase('hidden') })
-
-    if (bgRef.current) {
-      gsap.to(bgRef.current, {
-        opacity: 0,
-        filter: 'blur(4px)',
-        scale: 0.95,
-        transformOrigin: 'center center',
-        duration: 1,
-        ease: 'power2.inOut',
-      })
-    }
-
-    tl.to(containerRef.current, {
-      opacity: 0,
-      filter: 'blur(4px)',
-      scale: 0.95,
-      transformOrigin: 'center center',
-      duration: 1,
-      ease: 'power2.inOut',
-    })
-  }, [phase, mounted])
-
-  // Always show loading screen until we know what to do
-  if (!mounted || phase === 'loading') {
-    return (
-      <div className="pointer-events-none fixed inset-0 z-[999]">
-        <div className="absolute inset-0 bg-black" />
-        <div className="absolute inset-0 backdrop-blur-sm" />
-      </div>
-    )
+/** The guarded storage read — `sessionStorage` throws in some privacy modes (T-4-03). */
+function hasVisited(): boolean {
+  try {
+    return Boolean(sessionStorage.getItem(VISITED_KEY))
+  } catch {
+    return false
   }
+}
 
-  if (phase === 'hidden') return null
+/** The one `setItem` call site, guarded so a throwing storage API cannot abort the entrance. */
+function markVisited(): void {
+  try {
+    sessionStorage.setItem(VISITED_KEY, 'true')
+  } catch {
+    // Storage unavailable: the entrance still plays, it simply replays on the next navigation.
+  }
+}
+
+export const LoadingScreen = () => {
+  const curtainRef = useRef<HTMLDivElement>(null)
+  const reducedMotion = usePrefersReducedMotion()
+
+  useGSAP(
+    () => {
+      const curtain = curtainRef.current
+      if (!curtain) return
+
+      // A repeat visit skips straight to the end state: the gate wrote `skip`, the CSS gate keeps
+      // the curtain hidden, and no timeline is built at all (D-09).
+      if (document.documentElement.dataset.entrance !== ENTRANCE_PLAY) return
+
+      // Written exactly once per session, behind the read guard above (Pitfall P4).
+      if (!hasVisited()) markVisited()
+
+      if (reducedMotion) {
+        // The whole timeline is replaced by a single page fade (D-10).
+        gsap.to(curtain, {
+          autoAlpha: 0,
+          duration: ENTRANCE.reducedFadeMs / MS_PER_SECOND,
+          ease: EASES.entrance.gsap,
+        })
+        return
+      }
+
+      const mobileQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
+      let curtainSeconds =
+        (mobileQuery.matches ? ENTRANCE.curtainMobileMs : ENTRANCE.curtainMs) / MS_PER_SECOND
+
+      const timeline = gsap.timeline()
+
+      // 0.0s — the curtain wipes up.
+      timeline.to(
+        curtain,
+        {
+          clipPath: ENTRANCE.curtainClipTo,
+          duration: () => curtainSeconds,
+          ease: EASES.entrance.gsap,
+        },
+        0,
+      )
+
+      // 0.5s — the hero flashlight ignites.
+      const layers = document.querySelectorAll(HERO_LAYER_SELECTOR)
+      if (layers.length > 0) {
+        timeline.from(
+          layers,
+          {
+            autoAlpha: 0,
+            duration: HERO_FLASHLIGHT.igniteDurationMs / MS_PER_SECOND,
+            ease: EASES.ui.gsap,
+          },
+          ENTRANCE.igniteAtS,
+        )
+      }
+
+      // 0.7s — the hero title unmasks.
+      const titleBox = document.querySelector(TITLE_BOX_SELECTOR)
+      if (titleBox) {
+        timeline.from(
+          titleBox,
+          {
+            clipPath: ENTRANCE.curtainClipTo,
+            duration: HERO_DISPLAY_UNMASK_MS / MS_PER_SECOND,
+            ease: EASES.entrance.gsap,
+          },
+          ENTRANCE.unmaskAtS,
+        )
+      }
+
+      // 1.1s — the nav items stagger in. A carrier that is an ancestor of another carrier is
+      // dropped, so the group boundary and the leaves cannot compound their translate.
+      const navTargets = Array.from(document.querySelectorAll(NAV_STAGGER_SELECTOR)).filter(
+        (element) => element.querySelectorAll(NAV_STAGGER_SELECTOR).length === 0,
+      )
+      if (navTargets.length > 0) {
+        timeline.from(
+          navTargets,
+          {
+            y: ENTRANCE.navStaggerY,
+            autoAlpha: 0,
+            stagger: ENTRANCE.navStaggerS,
+            duration: HERO_FLASHLIGHT.igniteDurationMs / MS_PER_SECOND,
+            ease: EASES.ui.gsap,
+          },
+          ENTRANCE.navStaggerAtS,
+        )
+      }
+
+      // 1.3s — the hero lead and socials stagger in.
+      const leadTargets = document.querySelectorAll(
+        `${HERO_LEAD_SELECTOR}, ${HERO_SOCIALS_SELECTOR}`,
+      )
+      if (leadTargets.length > 0) {
+        timeline.from(
+          leadTargets,
+          {
+            autoAlpha: 0,
+            y: ENTRANCE.navStaggerY,
+            stagger: ENTRANCE.leadStaggerS,
+            duration: HERO_FLASHLIGHT.igniteDurationMs / MS_PER_SECOND,
+            ease: EASES.ui.gsap,
+          },
+          ENTRANCE.leadStaggerAtS,
+        )
+      }
+
+      // 1.6s — the scroll cue appears. Its element lands with the next plan's expansion.
+      const cue = document.querySelector(HERO_CUE_SELECTOR)
+      if (cue) {
+        timeline.from(
+          cue,
+          {
+            autoAlpha: 0,
+            duration: ENTRANCE.cueFadeStaggerS,
+            ease: EASES.soft.gsap,
+          },
+          ENTRANCE.cueAtS,
+        )
+      }
+
+      const onMobileChange = () => {
+        curtainSeconds =
+          (mobileQuery.matches ? ENTRANCE.curtainMobileMs : ENTRANCE.curtainMs) / MS_PER_SECOND
+        timeline.invalidate()
+      }
+      mobileQuery.addEventListener('change', onMobileChange)
+
+      return () => {
+        mobileQuery.removeEventListener('change', onMobileChange)
+      }
+    },
+    { scope: curtainRef, dependencies: [reducedMotion], revertOnUpdate: true },
+  )
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-[999]">
-      <div ref={bgRef} className="absolute inset-0 bg-black" />
-      <div
-        ref={containerRef}
-        role="presentation"
-        aria-hidden={false}
-        className="absolute z-[999] min-h-svh w-full"
-        style={{
-          opacity: 0,
-          filter: 'blur(4px)',
-        }}
-      >
-        <div className="relative grid h-full min-h-svh w-full grid-rows-[20px_1fr_20px] items-center justify-items-center gap-2 p-3 pb-20 text-center sm:p-20">
-          <div className="row-start-2 flex w-full flex-col items-center justify-center text-center">
-            <TextFill onComplete={handleEntryComplete} duration={duration}>
-              matheusousa.dev
-            </TextFill>
-            <NumberTicker
-              value={100}
-              duration={duration}
-              className="absolute right-6 bottom-6 z-50 text-3xl font-semibold tracking-tight text-primary sm:text-5xl lg:text-7xl"
-            />
-          </div>
+    <div
+      ref={curtainRef}
+      data-curtain
+      aria-hidden="true"
+      style={{ clipPath: ENTRANCE.curtainClipFrom }}
+      className="pointer-events-none fixed inset-0 z-85 bg-background"
+    >
+      <div className="relative grid h-full min-h-svh w-full grid-rows-[20px_1fr_20px] items-center justify-items-center gap-2 p-3 pb-20 text-center sm:p-20">
+        <div className="row-start-2 flex w-full flex-col items-center justify-center text-center">
+          <TextFill
+            duration={ENTRANCE.curtainMs / MS_PER_SECOND}
+            className="text-card-title-md text-foreground"
+          >
+            matheusousa.dev
+          </TextFill>
+          <NumberTicker
+            value={100}
+            duration={ENTRANCE.curtainMs / MS_PER_SECOND}
+            className="absolute right-6 bottom-6 text-card-title-md text-primary"
+          />
         </div>
       </div>
     </div>
