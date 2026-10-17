@@ -422,8 +422,10 @@ export async function run(): Promise<void> {
       `${LAYOUT_FILE}'s entrance gate carries no self-heal timer — a stalled client would leave the opaque curtain covering the page permanently (WR-02)`,
     )
   }
-  if (!layoutSource.includes('ENTRANCE_GATE_SAFETY_MS')) {
-    fail(`${LAYOUT_FILE}'s self-heal timer does not read the section-local ENTRANCE_GATE_SAFETY_MS bound`)
+  if (!layoutSource.includes('ENTRANCE_GATE_SAFETY_MS})')) {
+    fail(
+      `${LAYOUT_FILE}'s self-heal timer does not interpolate the section-local ENTRANCE_GATE_SAFETY_MS bound`,
+    )
   }
 
   let builtCssState = 'skipped (no build)'
@@ -487,9 +489,9 @@ export async function run(): Promise<void> {
   //    `router.push(pathname, { locale })`, a future in-app link to `/`) — against
   //    `entranceSequence.rules[0]` and D-09. The entrance must consult `hasVisited()` and write the
   //    gate back to `skip` so the curtain cannot repaint.
-  if (!entrance.includes('hasVisited()') || !entrance.includes('dataset.entrance')) {
+  if (!entrance.includes('hasVisited()') || !entrance.includes('dataset.entrance = ENTRANCE_SKIP')) {
     fail(
-      `${ENTRANCE_FILE}'s play/skip decision does not consult hasVisited() and clear the gate — a client-side remount would replay the entrance inside the same session (D-09)`,
+      `${ENTRANCE_FILE}'s play/skip decision does not consult hasVisited() and write the gate back to skip — a client-side remount would replay the entrance inside the same session (D-09)`,
     )
   }
 
