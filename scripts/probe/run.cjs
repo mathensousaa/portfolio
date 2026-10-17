@@ -67,6 +67,8 @@ const PROBES = [
   { file: 'phase-03-budget.ts', label: 'budget', conditions: ['react-server'] },
   { file: 'phase-03-props.ts', label: 'props', conditions: ['react-server'] },
   { file: 'phase-03-primitives.ts', label: 'primitives', conditions: ['react-server'] },
+  { file: 'phase-03-fallback.ts', label: 'fallback', conditions: ['react-server'] },
+  { file: 'phase-03-debug.ts', label: 'debug', conditions: ['react-server'] },
 ]
 
 /**
