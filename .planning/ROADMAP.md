@@ -194,7 +194,27 @@ Plans:
   8. Sobre's paragraphs and photo reveal on scroll, and the "Ver experiência" CTA jumps to `#experiencia`.
   9. At 320px the hero title and the Sobre heading wrap without horizontal overflow.
 
-**Plans**: TBD
+**Plans:** 5 plans
+
+Plans:
+
+**Wave 1**
+
+- [ ] 04-01-PLAN.md — Tracer: the hero end-to-end (the aggregate → props → a three-layer data-driven title → a lit flashlight), plus the pre-paint `data-entrance` gate, the server-rendered curtain on `z-85`, the section-local constants module with the budget routing split, and the two new probes
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 04-02-PLAN.md — The six `data-nav-item` carriers and `phase-04-entrance.ts`, pinning the entrance's whole surface
+- [ ] 04-03-PLAN.md — The flashlight's full state machine (pointer tracking, the 4s stillness gate and breath, the coarse-pointer drift with `MotionPathPlugin` superseded) plus the 520px glow and the 28px ring
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 04-04-PLAN.md — Sobre: the section, the dashed portrait slot, the CTA's Lenis fallthrough, the `Reveal` duration prop, the hero→Sobre seam, and the page-surface pin amendment
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 04-05-PLAN.md — The scoped CR-01 fix on the primitives' re-creation path, the nine rendered reads recorded as `04-RENDERED-EVIDENCE.md`, and the phase gate
+
 **UI hint**: yes
 **Engineering standards**: QUALITY-02 (hero/section components compose, hooks fetch), QUALITY-03 (no `any`, no magic numbers in the flashlight radii / reveal timings), QUALITY-04 (decorative flashlight and glow layers `aria-hidden`, one real heading per section) and QUALITY-05 (320px) are all in play. QUALITY-01 and QUALITY-06 remain binding.
 
@@ -306,7 +326,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 1. Foundations & Design System | 5/5 | Complete    | 2026-10-16 |
 | 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
 | 3. Motion Scaffold & Reveal Primitives | 5/5 | Complete    | 2026-10-17 |
-| 4. Hero v2 & Sobre | 0/? | Not started | - |
+| 4. Hero v2 & Sobre | 0/5 | Not started | - |
 | 5. Skills Physics Section | 0/? | Not started | - |
 | 6. Projetos, Experiência & Contato | 0/? | Not started | - |
 | 7. Header, i18n & Metadata | 0/? | Not started | - |
