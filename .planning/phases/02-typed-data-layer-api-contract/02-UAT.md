@@ -1,5 +1,5 @@
 ---
-status: complete
+status: diagnosed
 phase: 02-typed-data-layer-api-contract
 source: [02-VERIFICATION.md]
 started: 2026-10-16T22:19:35Z
@@ -73,10 +73,24 @@ blocked: 0
   reason: "Measured in situ by /gsd-verify-work browser automation: 0 heading elements; `Try again` hardcoded English on /pt-BR; `--tw-ring-offset-color` resolves to #fff (missing `ring-offset-background`); raw `error.message` shown instead of the typed `digest`."
   severity: cosmetic
   test: 3
-  root_cause: ""
-  artifacts: []
-  missing: []
-  debug_session: ""
+  root_cause: "AND-gate of three contributing conditions: (1) CODE — `src/app/[locale]/error.tsx` renders no heading element, uses `focus:ring-offset-2` without `ring-offset-background` (so `--tw-ring-offset-color` falls back to Tailwind's `@property` initial `#fff`), carries no brand signal, and renders the raw `{error.message}` — which by construction names the internal request URL — while the typed `digest` is never rendered; (2) CONFIG/SPEC — `01-UI-SPEC.md:507`/`:584` delegated the error surface to Phase 2 and specified nothing for it; (3) GATE — every Phase-2 gate is a source-grep or static-markup assertion, so all three omissions pass vacuously."
+  artifacts:
+    - path: "src/app/[locale]/error.tsx"
+      issue: ":45 `focus:ring-offset-2` without `ring-offset-background` (the omission is the cause — the width utility is legitimate); :31-51 no heading element; :39 renders raw `error.message`; :26 `digest` typed but never rendered; no type role, brand token, or home link"
+    - path: ".planning/phases/01-foundations-design-system/01-UI-SPEC.md"
+      issue: ":507 and :584 delegate the error surface to Phase 2 with no error-state contract (no copy row, layout, type role or brand treatment); :211-230 defines no system-state type role"
+    - path: "docs/CONVENTIONS.md"
+      issue: ":15's literal check cannot see a library-injected default, so the `#fff` ring-offset passes the token gate"
+  missing:
+    - "Add a heading element carrying a type role to the boundary (markup-only)"
+    - "Add `ring-offset-background` to error.tsx:45 (one class)"
+    - "Render `digest` (presence-gated) instead of, or alongside, the raw `error.message`"
+    - "Add a brand accent class and a plain `<a>` home link (markup-only, zero-import constraint preserved)"
+    - "NOT in scope: the hardcoded English `Try again` — deferred to Phase 7 (WINDOWS.md #4 / I18N-01)"
+  deferred_not_in_scope:
+    - clause: "LOCALISED (b)"
+      citation: ".planning/WINDOWS.md entry #4 (kind: stub, status: open) — deliberate, scoped to Phase 7 (D-06 / I18N-01); next-intl needs a provider the boundary probe does not mount"
+  debug_session: ".planning/debug/boundary-rendered-quality.md"
 
 ## Method
 
