@@ -27,7 +27,7 @@
 
 - [x] **MOTION-01**: Lenis and the GSAP ticker share a single RAF loop; reduced-motion destroys Lenis and falls back to native scroll
 - [ ] **MOTION-02**: 6 section handoffs (sticky + scrubbed ScrollTrigger, scale/blur/darken) that reverse cleanly on scroll-up
-- [ ] **MOTION-03**: Entrance sequence (curtain → flashlight ignite → title unmask → nav/lead stagger) plays once per session
+- [x] **MOTION-03**: Entrance sequence (curtain → flashlight ignite → title unmask → nav/lead stagger) plays once per session
 - [x] **MOTION-04**: SplitText reveal primitives (heading lines+chars, serif accent, paragraph lines, eyebrow chars); the hero title is never split
 - [ ] **MOTION-05**: All 16 micro-interactions from the spec (nav underline, magnetic buttons, image unmask, card hover, pill highlight, …)
 - [ ] **MOTION-06**: Every effect declares its reduced-motion / mobile / low-end / no-JS behaviour and the fallback matrix is honored
@@ -48,10 +48,10 @@
 
 ### Hero
 
-- [ ] **HERO-01**: Three masked flashlight layers (green base/mid, cream core) with 180/80 idle and 300/130 pointer radii
+- [x] **HERO-01**: Three masked flashlight layers (green base/mid, cream core) with 180/80 idle and 300/130 pointer radii
 - [ ] **HERO-02**: 4s idle breathing, rAF pointer tracking, and MotionPath auto-drift on touch devices
 - [ ] **HERO-03**: Cursor glow (520px at 22%) plus 28px ring; reduced-motion renders a static core with no breathing
-- [ ] **HERO-04**: Lead paragraph and socials (GitHub, LinkedIn) rendered from the data layer
+- [x] **HERO-04**: Lead paragraph and socials (GitHub, LinkedIn) rendered from the data layer
 
 ### About
 
@@ -157,7 +157,7 @@ Deferred to a future release. Tracked but not in the current roadmap.
 | DATA-05 | Phase 2 | Complete |
 | MOTION-01 | Phase 3 | Complete |
 | MOTION-02 | Phase 8 | Pending |
-| MOTION-03 | Phase 4 | Pending |
+| MOTION-03 | Phase 4 | Complete |
 | MOTION-04 | Phase 3 | Complete |
 | MOTION-05 | Phase 8 | Pending |
 | MOTION-06 | Phase 8 | Pending |
@@ -169,10 +169,10 @@ Deferred to a future release. Tracked but not in the current roadmap.
 | HEADER-02 | Phase 7 | Pending |
 | HEADER-03 | Phase 7 | Pending |
 | HEADER-04 | Phase 7 | Pending |
-| HERO-01 | Phase 4 | Pending |
+| HERO-01 | Phase 4 | Complete |
 | HERO-02 | Phase 4 | Pending |
 | HERO-03 | Phase 4 | Pending |
-| HERO-04 | Phase 4 | Pending |
+| HERO-04 | Phase 4 | Complete |
 | ABOUT-01 | Phase 4 | Pending |
 | ABOUT-02 | Phase 4 | Pending |
 | ABOUT-03 | Phase 4 | Pending |

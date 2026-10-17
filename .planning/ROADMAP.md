@@ -200,7 +200,7 @@ Plans:
 
 **Wave 1**
 
-- [ ] 04-01-PLAN.md — Tracer: the hero end-to-end (the aggregate → props → a three-layer data-driven title → a lit flashlight), plus the pre-paint `data-entrance` gate, the server-rendered curtain on `z-85`, the section-local constants module with the budget routing split, and the two new probes
+- [x] 04-01-PLAN.md — Tracer: the hero end-to-end (the aggregate → props → a three-layer data-driven title → a lit flashlight), plus the pre-paint `data-entrance` gate, the server-rendered curtain on `z-85`, the section-local constants module with the budget routing split, and the two new probes
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -326,7 +326,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 1. Foundations & Design System | 5/5 | Complete    | 2026-10-16 |
 | 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
 | 3. Motion Scaffold & Reveal Primitives | 5/5 | Complete    | 2026-10-17 |
-| 4. Hero v2 & Sobre | 0/5 | Not started | - |
+| 4. Hero v2 & Sobre | 1/5 | In Progress | - |
 | 5. Skills Physics Section | 0/? | Not started | - |
 | 6. Projetos, Experiência & Contato | 0/? | Not started | - |
 | 7. Header, i18n & Metadata | 0/? | Not started | - |

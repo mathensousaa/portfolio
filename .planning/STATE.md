@@ -5,61 +5,52 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 4
 current_phase_name: Hero v2 & Sobre
 status: executing
-stopped_at: Phase 3 complete, ready to plan Phase 2
-last_updated: "2026-10-17T18:47:25.035Z"
+stopped_at: Phase 4 plan 04-01 complete (tracer proven end-to-end)
+last_updated: "2026-10-17T19:12:00.000Z"
 last_activity: 2026-10-17
-last_activity_desc: Phase 3 complete, transitioned to Phase 2
-state_head: eb6461cac931774196603e30cb855fad901ac66f
+last_activity_desc: Phase 4 plan 04-01 executed — data-driven three-layer hero, flashlight mask writer, pre-paint entrance gate
+state_head: bdf209d9394f62825a843661dcc9e52961093878
 progress:
   total_phases: 8
   completed_phases: 3
   total_plans: 22
-  completed_plans: 17
+  completed_plans: 18
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 4 (Hero v2 & Sobre) — READY TO EXECUTE
-Plan: Not started
-are archived under `superseded-2026-10-16-react-query/` and are not counted)
-Status: Ready to execute
-the reverse reduced-motion toggle at a scrolled position throws and renders the locale error
-boundary. Criterion 2's live-toggle half is falsified in the scrolled case. Not verifiable until
-a gap-closure plan lands.
-Last activity: 2026-10-17 — Phase 3 complete, transitioned to Phase 2
+Phase: 4 (Hero v2 & Sobre) — EXECUTING
+Plan: 1 of the phase's plans (04-01 complete; 04-02 … 04-04 remain)
+Status: Executing — 04-01 committed, all three tasks green
+Last activity: 2026-10-17 — Phase 4 plan 04-01 executed
 
 ## Next Action
 
-Hand a **gap-closure plan** for Phase 3 before verifying it. The broken claim is
-`03-05-SUMMARY.md` coverage entry D7 / `03-RENDERED-EVIDENCE.md` read 3b: toggling the OS
-reduced-motion preference from `reduce` back to `no-preference` while the page is scrolled past
-the later reveals throws inside a scroll-trigger creation
-(`TypeError: Cannot read properties of undefined (reading 'end')` at `ScrollTrigger.refresh` via
-`ScrollTrigger.init`, reached from a `gsap.from` call during the primitives' re-creation) and the
-locale error boundary renders. Reproduces in development and in a production build; clean at
-scroll offsets up to 1500, failing at 3000 and at the bottom of a 5512-pixel document; a manual
-reload recovers. Tracked as `.planning/WINDOWS.md` entry 11 (open).
+Execute the rest of Phase 4. **04-02 / 04-03** own the pointer tracking, the radius handoff, the
+stillness gate, the breath, the touch drift, the cursor glow, the 28px ring and the scroll cue —
+`hero-flashlight.tsx`'s `writeMasks(at?)` signature and `entrance-screen.tsx`'s cue step are shaped
+so they append without restructuring. **04-04** owns the Sobre shell move out of `page.tsx`, the
+`about.*` chrome copy, the portrait placeholder, and the `phase-03-primitives` page-surface
+amendment (`6 / 5 / 1 / 0` → `5 / 4 / 1 / 0`).
 
-Everything else in the phase is closed: the gate is green on all thirteen probes, and the seven
-browser-only reads are recorded as commands plus observations in `03-RENDERED-EVIDENCE.md`.
-Research assumption **A5 is CONFIRMED** on the load path, so the reveal primitives need no
-start-position guard for a deep-linked or restored-scroll load.
+Two carry-overs from 04-01, both in `.planning/WINDOWS.md`:
 
-Still outstanding from Phase 1: the end-of-phase human check via
-`/gsd-verify-work 01` (chrome crispness on `/en`, locale-preserving nav click on
-`/pt-BR`).
+- **Entry 12:** Tailwind v4 tree-shakes `@theme inline` variables no utility references, so
+  `--dash-photo` will never emit for its intended raw-SVG `stroke-dasharray` consumer. 04-04 must
+  route it through a utility or move it out of `@theme inline`.
+- **Entry 13:** the entrance's 1.6s cue step targets `[data-hero-cue]`, which no element carries yet;
+  the cue element lands with 04-02.
 
-Still outstanding from Phase 1: the end-of-phase human check via
-`/gsd-verify-work 01` (chrome crispness on `/en`, locale-preserving nav click on
-`/pt-BR`).
+Still outstanding: Phase 3's gap-closure plan (WINDOWS entry 11), and the Phase 1/2 human checks
+(waived by the user on 2026-10-17).
 
 ## Session
 
-**Last session:** 2026-10-17T15:43:41.657Z
-**Stopped at:** Phase 3 complete, ready to plan Phase 2
-**Resume file:** None
+**Last session:** 2026-10-17T19:12:00.000Z
+**Stopped at:** Phase 4 plan 04-01 complete
+**Resume file:** .planning/phases/04-hero-v2-sobre/04-01-SUMMARY.md
 
 ## Performance Metrics
 
@@ -82,6 +73,7 @@ Still outstanding from Phase 1: the end-of-phase human check via
 | Phase 03 P03 | 24 min | 3 tasks | 6 files |
 | Phase 03 P04 | 13 min | 3 tasks | 8 files |
 | Phase 3 P05 | 21 min | 2 tasks | 1 files |
+| Phase 04 P01 | 29 min | 3 tasks | 14 files |
 
 ## Decisions
 
@@ -169,6 +161,14 @@ Still outstanding from Phase 1: the end-of-phase human check via
 - [Phase 3]: Plan 03-05 found and recorded a defect the plan did not anticipate: the reverse reduced-motion toggle (reduce then no-preference) while the page is scrolled past the later reveals throws inside a scroll-trigger creation and renders the locale error boundary, in development and in a production build. A5 itself is confirmed, so the defect is in the primitives' re-creation path, not the load path. Recorded verbatim with its threshold and a named follow-up; not repaired here because it predates this plan and lives in files this plan does not own.
 - [Phase 3]: Plan 03-05 partially falsified A7's necessity wording: removing the engine's class token from the document element changed no measurement at all (identical shell heights, identical scroll height, identical computed heights on the document element and body), so the imported stylesheet's height rule is not load-bearing on the current layout; the import stays because it is cheap and removes a latent trap, and the falsification is recorded rather than smoothed.
 - [Phase 3]: Plan 03-05 recorded that the ticker's own callback list is not reachable from page scope (the library exposes only a version namespace, and its bundle contains no instance registry), so the one-loop criterion's rendered half rests on the live trigger count not doubling plus the committed phase-03-raf probe's exactly-one-ticker-subscription assertion.
+- [Phase 4]: Plan 04-01 applied the budget routing split (D-05, D-06) rather than a widened ceiling: `src/lib/motion/tokens.ts` gained only `SEAM` and `NAV_STAGGER_SELECTOR`, and every hero/entrance/Sobre value moved to the uncharged `src/components/sections/hero-constants.ts` under the discriminator "a value exactly one section's client leaf reads is a section-local named constant, even when a tween config reads it". Measured landing: `total 61102 / ceiling 61440 / headroom 338` (RESEARCH predicted 61109/+331).
+- [Phase 4]: Plan 04-01 did NOT register `MotionPathPlugin` (D-08 superseded): 9690 B against 338 B of headroom, and `phase-03-raf` independently asserts the provider's registered plugin set is exactly `{ScrollTrigger, SplitText}` by set equality. The touch drift stays a looping `x`/`y` tween for 04-03.
+- [Phase 4]: Plan 04-01 split the title-stack ownership between the two files: `HeroFlashlight` renders the shared `data-hero-title-box` wrapper and resolves the mid/core refs by query inside it, while `hero.tsx` (the Server Component) passes all three layers as `children` — which keeps `hero.tsx` the single carrier of the one `<h1>` and the two `aria-hidden` copies, and keeps the "children render verbatim / server renders the visible state" doctrine intact.
+- [Phase 4]: Plan 04-01 wrote the mask as a raw `style` write (`mid.style.maskImage` / `webkitMaskImage`) inside ONE `gsap.ticker` subscription, because `phase-03-props`'s animated-property allowlist excludes mask keys and its exception list is set-equality locked; the origin is the title box's own `getBoundingClientRect()`, recomputed on `resize` and on ScrollTrigger's `refresh` event (never by calling `ScrollTrigger.refresh()` from the section).
+- [Phase 4]: Plan 04-01 made the curtain's visibility entirely a CSS decision off a pre-paint `<html data-entrance>` attribute written by an interpolation-free inline script, so the no-JS state is content-visible and there is no flash in either direction; the leaf additionally returns before building any timeline when the attribute reads `skip`, so a repeat visit skips to the end state as a property of the code rather than of the CSS alone.
+- [Phase 4]: Plan 04-01 wrote `sessionStorage['portfolio_visited']` from exactly one call site behind a read guard (read first, write only if absent), so a Strict Mode double-invoke writes once; both the read and the write are wrapped in `try/catch` because `sessionStorage` throws in some privacy modes.
+- [Phase 4]: Plan 04-01 added the additive `data-hero-lead` / `data-hero-socials` attributes to `hero.tsx` so the entrance's 1.3s stagger step has real targets — the plan named the step but no selector, and the attribute-only mechanism is the one the UI-SPEC's DOM contract already sanctions for `data-nav-item`.
+- [Phase 4]: Plan 04-01 recorded that Tailwind v4 tree-shakes `@theme inline` variables that no utility references, so the §3b variables with no consumer yet are absent from the emitted stylesheet. `--dash-photo` is the one that will not resolve on its own (its consumer is a raw SVG `stroke-dasharray` write, not a utility) and is carried as WINDOWS entry 12 for 04-04.
 
 ## Deferred Verification
 
