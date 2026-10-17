@@ -4,7 +4,7 @@ import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { useRef } from 'react'
 
-import { ENTRANCE, HERO_FLASHLIGHT } from '@/components/sections/hero-constants'
+import { ENTRANCE, HERO_FLASHLIGHT, MS_PER_SECOND } from '@/components/sections/hero-constants'
 import { NumberTicker } from '@/components/ui/number-ticker'
 import TextFill from '@/components/ui/text-fill'
 import { EASES } from '@/lib/motion/eases'
@@ -46,6 +46,16 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * the tween's end, every inline property GSAP wrote is removed and the carrier falls back to its
  * natural CSS state, whether or not a per-target render completed.
  *
+ * ── Why the other four steps keep a bare `from` ───────────────────────────────────────────────
+ * The ignite (the layers), unmask (the title box), lead + socials and cue steps stay `from` tweens:
+ * GSAP infers each target's end value from its computed style at init, which is exactly the inference
+ * G1 names. It is safe here **only** because none of those four target sets carries a CSS transition.
+ * The nav group is the counter-example — its `Button` carrier does (`src/components/ui/button.tsx`'s
+ * `transition-all`), which is why only that step was rebuilt as `fromTo` + `clearProps`. A future
+ * class that adds a transition to `[data-hero-layer]`, `[data-hero-title-box]`, `[data-hero-lead]`,
+ * `[data-hero-socials]` or `[data-hero-cue]` re-opens the G1 class for that step, and it must move to
+ * the `fromTo` shape.
+ *
  * ── What this task's boundary leaves to the next plan ─────────────────────────────────────────
  * The scroll-cue step is built against `[data-hero-cue]`, which no element carries yet — the cue
  * itself lands with the pointer/breath expansion. The step is skipped while its target list is
@@ -57,9 +67,6 @@ const VISITED_KEY = 'portfolio_visited'
 
 /** The viewport width below which the curtain is shortened (`fallbackMatrix.entranceSequence.mobile`). */
 const MOBILE_BREAKPOINT = 768
-
-/** Milliseconds in one second — the one conversion between the spec's ms and GSAP's s. */
-const MS_PER_SECOND = 1000
 
 /** The `play` value the pre-paint gate writes on a first visit. */
 const ENTRANCE_PLAY = 'play'

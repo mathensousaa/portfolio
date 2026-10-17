@@ -12,6 +12,9 @@
  * dragging a runtime in.
  */
 
+/** Milliseconds in one second — the one ms→s conversion shared by every phase-4 leaf (CONVENTIONS (c)). */
+export const MS_PER_SECOND = 1000
+
 /** The three masked flashlight layers' geometry, masks and idle timing (`animations[hero.flashlight.*]`). */
 export const HERO_FLASHLIGHT = {
   idleMidRadiusPx: 180,

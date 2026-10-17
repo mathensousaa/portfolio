@@ -6,10 +6,12 @@ import { useEffect, useRef, useState, type ComponentProps } from 'react'
 import {
   HERO_GLOW,
   HERO_RING,
+  MS_PER_SECOND,
   POINTER_QUERY,
   RING_FPS_FLOOR,
   RING_FPS_SAMPLE_MS,
 } from '@/components/sections/hero-constants'
+import { PERCENT_BASE } from '@/lib/motion/tokens'
 import { cn } from '@/lib/utils'
 import { usePrefersReducedMotion } from '@/providers/motion-provider'
 
@@ -54,7 +56,7 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  */
 
 /** The glow's alpha as the percentage `color-mix` needs: `HERO_GLOW.alpha` 0.22 -> `22`. */
-const GLOW_ALPHA_PERCENT = Math.round(HERO_GLOW.alpha * 100)
+const GLOW_ALPHA_PERCENT = Math.round(HERO_GLOW.alpha * PERCENT_BASE)
 
 /** The glow's background: the tertiary token at the spec's alpha, fading out at the spec's stop. */
 const GLOW_BACKGROUND = `radial-gradient(circle, color-mix(in oklab, var(--tertiary) ${GLOW_ALPHA_PERCENT}%, transparent) 0%, transparent ${HERO_GLOW.stopPercent}%)`
@@ -134,7 +136,7 @@ export function HeroPointerOverlay({ className, ...props }: HeroPointerOverlayPr
         sampledFrames += 1
         if (sampledMs >= RING_FPS_SAMPLE_MS) {
           decided = true
-          setRingReady(sampledFrames / (sampledMs / 1000) >= RING_FPS_FLOOR)
+          setRingReady(sampledFrames / (sampledMs / MS_PER_SECOND) >= RING_FPS_FLOOR)
         }
       }
       writeTransform(glowRef.current, pointerRef.current, HERO_GLOW.offsetPx)

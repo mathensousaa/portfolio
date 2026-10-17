@@ -8,6 +8,7 @@ import { useRef, type ReactNode } from 'react'
 import {
   HERO_COLLAPSE_VAR,
   HERO_FLASHLIGHT,
+  MS_PER_SECOND,
   POINTER_QUERY,
 } from '@/components/sections/hero-constants'
 import { EASES } from '@/lib/motion/eases'
@@ -147,7 +148,7 @@ export function HeroFlashlight({ children }: { children: ReactNode }) {
           {
             scale: HERO_FLASHLIGHT.breathScaleTo,
             opacity: HERO_FLASHLIGHT.breathOpacityTo,
-            duration: HERO_FLASHLIGHT.breathDurationMs / 1000,
+            duration: HERO_FLASHLIGHT.breathDurationMs / MS_PER_SECOND,
             ease: EASES.soft.gsap,
             repeat: -1,
             yoyo: true,
