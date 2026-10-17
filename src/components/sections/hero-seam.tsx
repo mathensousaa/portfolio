@@ -102,6 +102,15 @@ export function HeroSeam() {
       })
 
       // Layers first: the scroll cue fades, then the lead and socials, before the scale begins.
+      //
+      // The start values of these `autoAlpha: 0` tweens are read from the DOM at init, and the
+      // entrance's own `from` tweens (`entrance-screen.tsx`'s cue and lead + socials steps) carry
+      // GSAP's default `immediateRender: true`, so at timeline creation they write inline
+      // `opacity: 0; visibility: hidden` onto the same three nodes. The correct start value
+      // (`inherit` / `1`) is therefore only read *after* the entrance settles — via
+      // `ScrollTrigger.defaults({ invalidateOnRefresh })` plus the provider's deferred
+      // `fonts.ready` / image-load refreshes. A refresh that landed inside the entrance window
+      // (before ~1.64s) would record a start of `0` and flatten this fade group to a no-op.
       if (cue) {
         timeline.to(cue, { autoAlpha: 0, duration: SEAM.layersStaggerS })
       }
