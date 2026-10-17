@@ -508,8 +508,16 @@ export async function run(): Promise<void> {
         .join(', ')}`,
     )
   }
-  if (breathSeconds === gateSeconds && !constants.includes('breathDurationMs:')) {
-    fail('the two 4s facts collapsed into one token — the gate and the cycle are two facts (A1)')
+  // The two 4s facts must be two *distinct* tokens, each declared exactly once. The earlier
+  // `&&`-guarded form could never fail — the `surfaceTokens` block above already guarantees
+  // `breathDurationMs:` is present, so the conjunction short-circuited on every passing run. This
+  // asserts a property that can actually go RED: a token removed, renamed or duplicated.
+  for (const token of ['idleStillnessGateMs:', 'breathDurationMs:']) {
+    if (count(constants, token) !== 1) {
+      fail(
+        `${CONSTANTS_FILE} must declare ${token} exactly once — the stillness gate and the breath cycle are two distinct tokens (A1)`,
+      )
+    }
   }
 
   // The ring's low-end gate tokens are read from the spec's own low-end cell rather than
