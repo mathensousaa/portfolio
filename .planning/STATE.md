@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 4
 current_phase_name: Hero v2 & Sobre
 status: executing
-stopped_at: Phase 4 plan 04-02 complete (nav contract, entrance probe, reconciled UI-SPEC)
-last_updated: "2026-10-17T19:23:00.000Z"
+stopped_at: Phase 4 plan 04-03 complete (flashlight state machine, cursor overlay, hero surface pinned)
+last_updated: "2026-10-17T19:44:42.000Z"
 last_activity: 2026-10-17
-last_activity_desc: Phase 4 plan 04-02 executed — six data-nav-item carriers, the phase-04-entrance probe, and the F1–F5 UI-SPEC reconciliation
+last_activity_desc: Phase 4 plan 04-03 executed — the three-state flashlight (tracking, the 4s stillness gate and breath, the coarse-pointer drift), the 520px glow and the 28px ring on the shared ticker, and five appended hero-probe clauses
 progress:
   total_phases: 8
   completed_phases: 3
   total_plans: 22
-  completed_plans: 19
-state_head: e6496ba1b566b9d7f7a45b9cbe69e89f9e3142d9
+  completed_plans: 20
+state_head: 13e5c5ac870aeb1ef3d1e32e6958e98a4e811f0c
 ---
 
 # Project State
@@ -22,22 +22,25 @@ state_head: e6496ba1b566b9d7f7a45b9cbe69e89f9e3142d9
 ## Current Position
 
 Phase: 4 (Hero v2 & Sobre) — EXECUTING
-Plan: 2 of the phase's plans (04-01 and 04-02 complete; 04-03 … 04-05 remain)
-Status: Executing — 04-02 committed, all three tasks green; the clean-build gate is green on 16 probes
-Last activity: 2026-10-17 — Phase 4 plan 04-02 executed
+Plan: 3 of the phase's plans (04-01, 04-02 and 04-03 complete; 04-04 and 04-05 remain)
+Status: Executing — 04-03 committed, both tasks green; the clean-build gate is green on 16 probes
+Last activity: 2026-10-17 — Phase 4 plan 04-03 executed
 
 ## Next Action
 
-Execute the rest of Phase 4. **04-03** owns the pointer tracking, the radius handoff, the
-stillness gate, the breath, the touch drift, the cursor glow, the 28px ring and the scroll cue —
-`hero-flashlight.tsx`'s `writeMasks(at?)` signature and `entrance-screen.tsx`'s cue step are shaped
-so they append without restructuring. **04-04** owns the Sobre shell move out of `page.tsx`, the
-`about.*` chrome copy, the portrait placeholder, and the `phase-03-primitives` page-surface
-amendment (`6 / 5 / 1 / 0` → `5 / 4 / 1 / 0`). **04-05** owns the scoped CR-01 fix, the nine
+Execute the rest of Phase 4. **04-04** owns the Sobre shell move out of `page.tsx`, the `about.*`
+chrome copy, the portrait placeholder, the `Reveal` duration prop, the hero→Sobre seam
+(`hero-seam.tsx`), and the `phase-03-primitives` page-surface amendment (`6 / 5 / 1 / 0` →
+`5 / 4 / 1 / 0`). It also owns the four `hero.tsx` attribute carriers the seam queries —
+`data-hero-cue`, `data-hero-lead`, `data-hero-socials`, `data-hero-darken` — of which only the
+last three's lead/socials half already exists. **04-05** owns the scoped CR-01 fix, the nine
 rendered reads and the phase gate.
 
-04-02 landed the entrance's nav-stagger targets (six attribute-only `data-nav-item` carriers across
-six files) and the `phase-04-entrance` probe; `npm run probe` is green at **16** probes.
+04-03 landed the flashlight's three-state machine (the instantaneous 180/80 ↔ 300/130 handoff, the
+4s stillness gate and its breath, the coarse-pointer `x`/`y` drift with `MotionPathPlugin`
+registered nowhere under `src/`) and `hero-pointer-overlay.tsx` (the 520px glow and the 28px ring
+on the shared ticker, gated on `POINTER_QUERY`, reduced motion and the `RING_FPS_*` sample).
+`npm run probe` is green at **16** probes and the budget is unmoved at `61102 / 61440 / +338`.
 
 Two carry-overs remain, both in `.planning/WINDOWS.md`:
 
@@ -47,17 +50,23 @@ Two carry-overs remain, both in `.planning/WINDOWS.md`:
   placeholder row to name the SVG rect and `--border-width-hairline`; it did not change the emission
   behaviour.)
 
-- **Entry 13:** the entrance's 1.6s cue step targets `[data-hero-cue]`, which no element carries yet;
-  the cue element lands with the pointer/breath expansion in 04-03.
+- **Entry 13:** the entrance's 1.6s cue step targets `[data-hero-cue]`, which no element carries yet.
+  **04-03 does not own it** — 04-04's Task 2 declares `data-hero-cue` on the scroll cue element in
+  `hero.tsx`, alongside `data-hero-darken`. 04-02's note that the cue would land "with the
+  pointer/breath expansion in 04-02" is superseded by 04-04's plan text; the entry stays open.
+
+Two reduced-motion observations were recorded by 04-03 for 04-05's read, both pre-existing and
+invisible: the flashlight's raw mask string survives its own context revert behind the belt's
+`display: none`, and the curtain root carries an inline `opacity: 0` from the reduced 200ms fade.
 
 Still outstanding: Phase 3's gap-closure plan (WINDOWS entry 11), and the Phase 1/2 human checks
 (waived by the user on 2026-10-17).
 
 ## Session
 
-**Last session:** 2026-10-17T19:23:00.000Z
-**Stopped at:** Phase 4 plan 04-02 complete
-**Resume file:** .planning/phases/04-hero-v2-sobre/04-02-SUMMARY.md
+**Last session:** 2026-10-17T19:44:42.000Z
+**Stopped at:** Phase 4 plan 04-03 complete
+**Resume file:** .planning/phases/04-hero-v2-sobre/04-03-SUMMARY.md
 
 ## Performance Metrics
 
@@ -82,6 +91,7 @@ Still outstanding: Phase 3's gap-closure plan (WINDOWS entry 11), and the Phase 
 | Phase 3 P05 | 21 min | 2 tasks | 1 files |
 | Phase 04 P01 | 29 min | 3 tasks | 14 files |
 | Phase 04 P02 | 9 min | 3 tasks | 8 files |
+| Phase 04 P03 | 40 min | 2 tasks | 4 files |
 
 ## Decisions
 
@@ -185,6 +195,16 @@ Still outstanding: Phase 3's gap-closure plan (WINDOWS entry 11), and the Phase 
 - [Phase 4]: Plan 04-02 recorded D-08's `MotionPathPlugin` supersession at every mention in the contract with both blockers named — 9203 B over the ceiling on the artifact alone (60953 + 9690 = 70643), 9792 B over with the §3a token block (61542 + 9690 = 71232) — plus `phase-03-raf`'s set-equality plugin assertion and the closed 7-entry import allowlist.
 - [Phase 4]: Plan 04-02 bound the two previously unrowed `fallbackMatrix` axes as contract rows (`entranceSequence.lowEnd` — declared, unreachable this milestone because the curtain's decision is pre-paint; and the flashlight's `noJs` shape — the stacked three-layer render shows the topmost cream core) and left `src/lib/motion/fallback-matrix.ts` untouched, since both cells already exist and the file must stay import-free.
 - [Phase 4]: Plan 04-02 showed the entrance probe's negative clause RED against the mandated `z-85` → `z-84` mutant before trusting it (`ENTRANCE-FAIL … measured 0`), then restored — the same "prove the pin load-bearing" discipline Phase 3 used.
+- [Phase 4]: Plan 04-03 mounted `hero-pointer-overlay.tsx` **inside** `<MotionProvider>` (after `{children}`) rather than beside `<GrainOverlay />`/`<DebugOverlay />`: the plan's literal placement is outside the provider, where `usePrefersReducedMotion()` returns the context default `false`, so the overlay's mandated reduced-motion gate could never fire (measured under `reduce`: overlay 1 / glow 1 / ring 1 against the plan's own "glow and ring element counts are 0"). The provider renders no DOM, so the plan's real requirement — outside every section shell, keeping the `fixed inset-0` root viewport-relative against the seam's shell `scale` — is still met. Re-measured under `reduce`: 0 / 0 / 0.
+- [Phase 4]: Plan 04-03 declared the pointer listener pair once (`attachPointer`/`detachPointer`) so `addEventListener('pointermove'` and `removeEventListener('pointermove'` are one literal each with two call sites each. The first correct implementation removed the listener from two places and the plan's mandated count clause was RED (`x2`) — the clause's own `fails_when` documents that it counts the two literals, not the bare event name.
+- [Phase 4]: Plan 04-03 kept D-08 superseded at the tree level: `MotionPathPlugin` is registered nowhere and imported nowhere under `src/`, and the hero probe asserts it over the whole `src/` walk, so the plan's mandated mutant (registering it in the provider) turns this clause RED independently of `phase-03-raf`'s set equality. Both blockers are recorded verbatim at the drift's call site.
+- [Phase 4]: Plan 04-03 read the glow's `offsetPx` from the spec row's **`description`** (`animationDescription()`), not from `params`: `hero.glowCursor` states "offset -260px" in prose, so a params-only read was RED on the correct implementation (`HERO-FAIL … offset is not a string`).
+- [Phase 4]: Plan 04-03 used `z-80` for the overlay and deliberately left `docs/CONVENTIONS.md` untouched: `phase-03-debug` asserts the document's declared `z-` token set is exactly `['z-85','z-90']`, and CONVENTIONS (e) already names layer 80 in prose ("Future cursor: 80"). Adding the token would have been RED against a set the plan requires unchanged.
+- [Phase 4]: Plan 04-03 kept the two 4s facts as two tokens read from two sources — `breathDurationMs` from the spec's `hero.flashlight.idle.params.breathDuration`, `idleStillnessGateMs` from the ROADMAP's "after 4s of stillness" — so neither can silently move the other (A1). The probe asserts both against their own source at run time.
+- [Phase 4]: Plan 04-03 bound the flashlight's pointer listener to the hero `<section>` (`box.closest('section')`), the spec's `mousemove on hero` trigger, rather than to `window`: a window-bound listener would drag the light off the title whenever the pointer is over Sobre, since the mask origin is the title box's own rect.
+- [Phase 4]: Plan 04-03 mounted the overlay's glow and ring children whenever the pointer gate matches and gated their **visibility** on the pointer's hero ancestry with an `opacity` write, rather than conditionally rendering them: conditional rendering painted the 520px glow at the viewport's top-left for one frame before the ticker's first `transform` write.
+- [Phase 4]: Plan 04-03 did **not** claim WINDOWS entry 13: 04-04's Task 2 declares `data-hero-cue` on the scroll cue element in `hero.tsx` (alongside `data-hero-darken`), so the entry stays open for 04-04. 04-02's note that the cue would land "with the pointer/breath expansion in 04-02" is superseded by 04-04's plan text.
+- [Phase 4]: Plan 04-03 recorded two pre-existing, invisible reduced-motion artifacts for 04-05's read rather than fixing them (scope boundary): the flashlight's raw mask string survives its own GSAP context revert behind the belt's `display: none` (hydration order — the first client render uses the SSR `false` snapshot and writes the mask, then the snapshot flips and a context revert cannot undo a raw `style` write), and the curtain root carries an inline `opacity: 0` from the reduced 200 ms `autoAlpha` fade. This plan's own must_have assigns "the absence of a painted mask" to the belt, so neither is a deviation here.
 
 ## Deferred Verification
 

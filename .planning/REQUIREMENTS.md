@@ -49,8 +49,8 @@
 ### Hero
 
 - [x] **HERO-01**: Three masked flashlight layers (green base/mid, cream core) with 180/80 idle and 300/130 pointer radii
-- [ ] **HERO-02**: 4s idle breathing, rAF pointer tracking, and MotionPath auto-drift on touch devices
-- [ ] **HERO-03**: Cursor glow (520px at 22%) plus 28px ring; reduced-motion renders a static core with no breathing
+- [x] **HERO-02**: 4s idle breathing, rAF pointer tracking, and auto-drift on touch devices — delivered as a looping two-axis `x`/`y` tween; `MotionPathPlugin` is superseded (D-08) and is registered nowhere under `src/`
+- [x] **HERO-03**: Cursor glow (520px at 22%) plus 28px ring; reduced-motion renders a static core with no breathing
 - [x] **HERO-04**: Lead paragraph and socials (GitHub, LinkedIn) rendered from the data layer
 
 ### About
@@ -170,8 +170,8 @@ Deferred to a future release. Tracked but not in the current roadmap.
 | HEADER-03 | Phase 7 | Pending |
 | HEADER-04 | Phase 7 | Pending |
 | HERO-01 | Phase 4 | Complete |
-| HERO-02 | Phase 4 | Pending |
-| HERO-03 | Phase 4 | Pending |
+| HERO-02 | Phase 4 | Complete |
+| HERO-03 | Phase 4 | Complete |
 | HERO-04 | Phase 4 | Complete |
 | ABOUT-01 | Phase 4 | Pending |
 | ABOUT-02 | Phase 4 | Pending |

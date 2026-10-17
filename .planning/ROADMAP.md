@@ -205,7 +205,7 @@ Plans:
 **Wave 2** *(blocked on Wave 1 completion)*
 
 - [x] 04-02-PLAN.md — The six `data-nav-item` carriers, `phase-04-entrance.ts`, and the F1–F5 reconciliation of `04-UI-SPEC.md` against what the phase ships
-- [ ] 04-03-PLAN.md — The flashlight's full state machine (pointer tracking, the 4s stillness gate and breath, the coarse-pointer drift with `MotionPathPlugin` superseded) plus the 520px glow and the 28px ring
+- [x] 04-03-PLAN.md — The flashlight's full state machine (pointer tracking, the 4s stillness gate and breath, the coarse-pointer drift with `MotionPathPlugin` superseded) plus the 520px glow and the 28px ring
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -326,7 +326,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 1. Foundations & Design System | 5/5 | Complete    | 2026-10-16 |
 | 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
 | 3. Motion Scaffold & Reveal Primitives | 5/5 | Complete    | 2026-10-17 |
-| 4. Hero v2 & Sobre | 2/5 | In Progress | - |
+| 4. Hero v2 & Sobre | 3/5 | In Progress | - |
 | 5. Skills Physics Section | 0/? | Not started | - |
 | 6. Projetos, Experiência & Contato | 0/? | Not started | - |
 | 7. Header, i18n & Metadata | 0/? | Not started | - |
