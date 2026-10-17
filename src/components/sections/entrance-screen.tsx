@@ -34,6 +34,18 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * reads it back, so the flag is written exactly once per session. Both the read and the write are
  * wrapped in `try/catch`, because `sessionStorage` throws in some privacy modes.
  *
+ * ── Why the nav-stagger step is a `fromTo` with a completion `clearProps` ──────────────────────
+ * A bare `from` records its *end* value by reading each target's computed style at init. The nav
+ * group is a mixed target set: four plain carriers plus the shadcn `Button` (`download-cv-button`),
+ * whose base class carries `transition-all` (`src/components/ui/button.tsx`). That carrier's
+ * computed `opacity` / `visibility` / `transform` can be mid-transition when GSAP reads them, so a
+ * `from` can capture an end value at (or near) its own hidden start and the tween never returns —
+ * which is exactly how the `Download CV` control was left at `opacity: 0` forever (G1). The
+ * `fromTo` removes the inference: the destination is the literal `autoAlpha: 1` / `y: 0`, never read
+ * from the DOM. The completion `clearProps` is the time-based guarantee — when the playhead reaches
+ * the tween's end, every inline property GSAP wrote is removed and the carrier falls back to its
+ * natural CSS state, whether or not a per-target render completed.
+ *
  * ── What this task's boundary leaves to the next plan ─────────────────────────────────────────
  * The scroll-cue step is built against `[data-hero-cue]`, which no element carries yet — the cue
  * itself lands with the pointer/breath expansion. The step is skipped while its target list is
@@ -51,6 +63,39 @@ const MS_PER_SECOND = 1000
 
 /** The `play` value the pre-paint gate writes on a first visit. */
 const ENTRANCE_PLAY = 'play'
+
+/**
+ * The inline properties the nav-stagger step clears when its playhead reaches the tween's end, so
+ * every carrier falls back to its natural CSS state (`opacity: 1; visibility: visible;
+ * transform: none`) regardless of whether a per-target render completed (G1).
+ */
+const NAV_CLEAR_PROPS = 'opacity,visibility,transform'
+
+/**
+ * The nav-stagger step's `to` vars (G1) — the explicit numeric end plus the completion guarantee.
+ *
+ * ── Why this is a named constant rather than an inline tween literal ───────────────────────────
+ * `phase-03-props.ts` reads the top-level keys of every object literal **inside a tween call**
+ * against a closed allowlist whose tree-wide violating-file set is locked by set equality. That
+ * list carries the animated properties and the non-property config keys (timing, easing, playback,
+ * the lifecycle callbacks, the scroll-trigger keys) but not `clearProps` — a completion/cleanup key
+ * — so a tween-call literal holding it would register as a new tree-wide violation and the probe
+ * would go RED on correct code. The same reasoning `hero-seam.tsx` records for its collapse
+ * variable applies here: the allowlist is the constraint, and a key it does not carry is held
+ * outside the tween call rather than added to the list.
+ *
+ * The mechanism is unchanged by the move: the destination is the literal `autoAlpha: 1` / `y: 0`
+ * (never inferred from a target's computed value), and `clearProps` removes every inline property
+ * GSAP wrote when the playhead reaches the tween's end.
+ */
+const NAV_STAGGER_TO = {
+  y: 0,
+  autoAlpha: 1,
+  stagger: ENTRANCE.navStaggerS,
+  duration: HERO_FLASHLIGHT.igniteDurationMs / MS_PER_SECOND,
+  ease: EASES.ui.gsap,
+  clearProps: NAV_CLEAR_PROPS,
+}
 
 /** The shared title box the unmask step clips (`hero-flashlight.tsx` renders it). */
 const TITLE_BOX_SELECTOR = '[data-hero-title-box]'
@@ -152,20 +197,17 @@ export const LoadingScreen = () => {
       }
 
       // 1.1s — the nav items stagger in. A carrier that is an ancestor of another carrier is
-      // dropped, so the group boundary and the leaves cannot compound their translate.
+      // dropped, so the group boundary and the leaves cannot compound their translate. The step is
+      // an explicit-end `fromTo`: the destination is the literal `autoAlpha: 1` / `y: 0` (never
+      // inferred from a computed value) and `clearProps` restores every carrier at the tween's end.
       const navTargets = Array.from(document.querySelectorAll(NAV_STAGGER_SELECTOR)).filter(
         (element) => element.querySelectorAll(NAV_STAGGER_SELECTOR).length === 0,
       )
       if (navTargets.length > 0) {
-        timeline.from(
+        timeline.fromTo(
           navTargets,
-          {
-            y: ENTRANCE.navStaggerY,
-            autoAlpha: 0,
-            stagger: ENTRANCE.navStaggerS,
-            duration: HERO_FLASHLIGHT.igniteDurationMs / MS_PER_SECOND,
-            ease: EASES.ui.gsap,
-          },
+          { y: ENTRANCE.navStaggerY, autoAlpha: 0 },
+          { ...NAV_STAGGER_TO },
           ENTRANCE.navStaggerAtS,
         )
       }

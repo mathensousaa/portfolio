@@ -1,7 +1,7 @@
 /**
  * The entrance curtain's committed evidence — MOTION-03, the timeline and gate half.
  *
- * Six clauses, each a property the phase's own architecture depends on:
+ * Seven clauses, each a property the phase's own architecture depends on:
  *
  *   1. **one timeline, one context.** `entrance-screen.tsx` carries exactly one `useGSAP(` and
  *      exactly one `gsap.timeline(`, and starts no frame source of its own — zero `gsap.ticker.add(`
@@ -27,6 +27,14 @@
  *      `globals.css`, paired with the inline `dataset.entrance` write in `layout.tsx`. The built-output
  *      half asserts at least one emitted `.css` file under `.next/static/css` carries `data-entrance`,
  *      and prints its skip state — never passing silently — when no build is present.
+ *   7. **the nav-stagger step cannot leave a carrier hidden (G1).** The step is an explicit-end
+ *      `fromTo` targeting `navTargets` whose third argument declares the literal `autoAlpha: 1`
+ *      alongside a `clearProps:` entry; the `clearProps` value is read from the section-local
+ *      `NAV_CLEAR_PROPS` constant rather than transcribed, and that constant's literal is
+ *      `'opacity,visibility,transform'`. The non-ancestor leaf filter is asserted present. A bare
+ *      `from` over a mixed target set (the one carrier whose base class carries `transition-all`)
+ *      can capture its end value at the hidden start state and leave the carrier invisible — the
+ *      construct this clause exists to forbid.
  *
  * It reads files as **text** with `node:fs` and never imports anything under `src/` (Pitfall 10):
  * the curtain carries `'use client'` and imports React and GSAP, so requiring it fails under the
@@ -57,6 +65,13 @@ const CARRIER_FILES: readonly string[] = [
 
 /** The nav selector's literal — the one string the constant must equal, and the component must not inline. */
 const NAV_SELECTOR_LITERAL = "'[data-nav-item]'"
+
+/** The nav-stagger completion list's literal — the section-local `NAV_CLEAR_PROPS` must equal it. */
+const NAV_CLEAR_PROPS_LITERAL = "'opacity,visibility,transform'"
+
+/** The non-ancestor leaf filter the step must keep, so the group boundary cannot compound a translate. */
+const NAV_LEAF_FILTER = 'element.querySelectorAll(NAV_STAGGER_SELECTOR).length === 0'
+
 
 /** The frame source a timeline must never start — phrased on the invocation form, not the bare name. */
 const FRAME_SOURCE = 'requestAnimationFrame('
@@ -184,6 +199,55 @@ function callArgs(source: string, head: string): string[] {
     from = close
   }
   return out
+}
+
+/**
+ * One call's argument body split on its **top-level** commas, reusing the same delimiter walker as
+ * `callArgs` so nested objects/calls/strings never split. Returns the raw argument expressions in
+ * order, so a positional argument (the third, say) can be inspected by index.
+ */
+function splitArgs(body: string): string[] {
+  const out: string[] = []
+  let start = 0
+  let i = 0
+  while (i < body.length) {
+    const ch = body[i]
+    if (ch === '"' || ch === "'" || ch === '`') {
+      i = skipString(body, i)
+      continue
+    }
+    if (ch === '/' && body[i + 1] === '*') {
+      i = skipBlockComment(body, i)
+      continue
+    }
+    if (ch === '/' && body[i + 1] === '/') {
+      i = skipLineComment(body, i)
+      continue
+    }
+    if (ch === '(' || ch === '[' || ch === '{') {
+      const close = matchingDelimiter(body, i, ch, ch === '(' ? ')' : ch === '[' ? ']' : '}')
+      i = close < 0 ? body.length : close + 1
+      continue
+    }
+    if (ch === ',') {
+      out.push(body.slice(start, i))
+      start = i + 1
+    }
+    i++
+  }
+  out.push(body.slice(start))
+  return out
+}
+
+/** The body of the object literal assigned by `const NAME = {` in a source text, or null. */
+function constObjectBody(source: string, name: string): string | null {
+  const head = `const ${name} = `
+  const at = source.indexOf(head)
+  if (at < 0) return null
+  const brace = source.indexOf('{', at + head.length)
+  if (brace < 0) return null
+  const close = matchingDelimiter(source, brace, '{', '}')
+  return close < 0 ? null : source.slice(brace + 1, close)
 }
 
 /** Every `.css` file under `dir`, recursively, in a stable sorted order. */
@@ -351,6 +415,48 @@ export async function run(): Promise<void> {
       )
     }
     builtCssState = `${cssFiles.length} file(s) carry the gate`
+  }
+
+  // 7. The nav-stagger step is an explicit-end `fromTo` with a completion `clearProps` (G1). The
+  //    destination must be a literal, and the completion guarantee must come from the shipped
+  //    constant — never a transcription of it.
+  const navFromTo = callArgs(entrance, 'timeline.fromTo(').find((body) => body.includes('navTargets'))
+  if (!navFromTo) {
+    fail(
+      `${ENTRANCE_FILE} carries no timeline.fromTo( call targeting navTargets — the nav-stagger step must declare an explicit numeric end rather than infer it from a target's computed value`,
+    )
+  }
+  const navToArg = (splitArgs(navFromTo)[2] ?? '').trim()
+  if (!navToArg.includes('NAV_STAGGER_TO')) {
+    fail(
+      `${ENTRANCE_FILE}'s nav-stagger step must take its \`to\` vars from the section-local NAV_STAGGER_TO constant, measured "${navToArg}"`,
+    )
+  }
+  const navToBody = constObjectBody(entrance, 'NAV_STAGGER_TO')
+  if (navToBody === null) {
+    fail(
+      `${ENTRANCE_FILE} declares no NAV_STAGGER_TO object — the nav-stagger step's explicit end and completion guarantee must be shipped, not transcribed`,
+    )
+  }
+  if (!navToBody.includes('autoAlpha: 1') || !navToBody.includes('clearProps:')) {
+    fail(
+      `${ENTRANCE_FILE}'s nav-stagger step must declare an explicit numeric end (autoAlpha: 1) and a clearProps completion guarantee — a bare from over a mixed target set can leave a carrier hidden`,
+    )
+  }
+  if (!navToBody.includes('clearProps: NAV_CLEAR_PROPS')) {
+    fail(
+      `${ENTRANCE_FILE}'s nav-stagger clearProps must be read from the section-local NAV_CLEAR_PROPS constant, not transcribed`,
+    )
+  }
+  if (!entrance.includes(`const NAV_CLEAR_PROPS = ${NAV_CLEAR_PROPS_LITERAL}`)) {
+    fail(
+      `${ENTRANCE_FILE}'s NAV_CLEAR_PROPS must be the literal ${NAV_CLEAR_PROPS_LITERAL}`,
+    )
+  }
+  if (!entrance.includes(NAV_LEAF_FILTER)) {
+    fail(
+      `${ENTRANCE_FILE}'s nav-stagger step must keep the non-ancestor leaf filter (${NAV_LEAF_FILTER}) so the group boundary cannot compound its translate`,
+    )
   }
 
   const carrierCount = CARRIER_FILES.reduce(
