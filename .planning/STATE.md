@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 4
 current_phase_name: Hero v2 & Sobre
 status: executing
-stopped_at: Phase 4 plan 04-01 complete (tracer proven end-to-end)
-last_updated: "2026-10-17T19:12:00.000Z"
+stopped_at: Phase 4 plan 04-02 complete (nav contract, entrance probe, reconciled UI-SPEC)
+last_updated: "2026-10-17T19:23:00.000Z"
 last_activity: 2026-10-17
-last_activity_desc: Phase 4 plan 04-01 executed — data-driven three-layer hero, flashlight mask writer, pre-paint entrance gate
-state_head: bdf209d9394f62825a843661dcc9e52961093878
+last_activity_desc: Phase 4 plan 04-02 executed — six data-nav-item carriers, the phase-04-entrance probe, and the F1–F5 UI-SPEC reconciliation
 progress:
   total_phases: 8
   completed_phases: 3
   total_plans: 22
-  completed_plans: 18
+  completed_plans: 19
+state_head: e6496ba1b566b9d7f7a45b9cbe69e89f9e3142d9
 ---
 
 # Project State
@@ -22,35 +22,42 @@ progress:
 ## Current Position
 
 Phase: 4 (Hero v2 & Sobre) — EXECUTING
-Plan: 1 of the phase's plans (04-01 complete; 04-02 … 04-04 remain)
-Status: Executing — 04-01 committed, all three tasks green
-Last activity: 2026-10-17 — Phase 4 plan 04-01 executed
+Plan: 2 of the phase's plans (04-01 and 04-02 complete; 04-03 … 04-05 remain)
+Status: Executing — 04-02 committed, all three tasks green; the clean-build gate is green on 16 probes
+Last activity: 2026-10-17 — Phase 4 plan 04-02 executed
 
 ## Next Action
 
-Execute the rest of Phase 4. **04-02 / 04-03** own the pointer tracking, the radius handoff, the
+Execute the rest of Phase 4. **04-03** owns the pointer tracking, the radius handoff, the
 stillness gate, the breath, the touch drift, the cursor glow, the 28px ring and the scroll cue —
 `hero-flashlight.tsx`'s `writeMasks(at?)` signature and `entrance-screen.tsx`'s cue step are shaped
 so they append without restructuring. **04-04** owns the Sobre shell move out of `page.tsx`, the
 `about.*` chrome copy, the portrait placeholder, and the `phase-03-primitives` page-surface
-amendment (`6 / 5 / 1 / 0` → `5 / 4 / 1 / 0`).
+amendment (`6 / 5 / 1 / 0` → `5 / 4 / 1 / 0`). **04-05** owns the scoped CR-01 fix, the nine
+rendered reads and the phase gate.
 
-Two carry-overs from 04-01, both in `.planning/WINDOWS.md`:
+04-02 landed the entrance's nav-stagger targets (six attribute-only `data-nav-item` carriers across
+six files) and the `phase-04-entrance` probe; `npm run probe` is green at **16** probes.
+
+Two carry-overs remain, both in `.planning/WINDOWS.md`:
 
 - **Entry 12:** Tailwind v4 tree-shakes `@theme inline` variables no utility references, so
   `--dash-photo` will never emit for its intended raw-SVG `stroke-dasharray` consumer. 04-04 must
-  route it through a utility or move it out of `@theme inline`.
+  route it through a utility or move it out of `@theme inline`. (04-02 corrected the contract's
+  placeholder row to name the SVG rect and `--border-width-hairline`; it did not change the emission
+  behaviour.)
+
 - **Entry 13:** the entrance's 1.6s cue step targets `[data-hero-cue]`, which no element carries yet;
-  the cue element lands with 04-02.
+  the cue element lands with the pointer/breath expansion in 04-03.
 
 Still outstanding: Phase 3's gap-closure plan (WINDOWS entry 11), and the Phase 1/2 human checks
 (waived by the user on 2026-10-17).
 
 ## Session
 
-**Last session:** 2026-10-17T19:12:00.000Z
-**Stopped at:** Phase 4 plan 04-01 complete
-**Resume file:** .planning/phases/04-hero-v2-sobre/04-01-SUMMARY.md
+**Last session:** 2026-10-17T19:23:00.000Z
+**Stopped at:** Phase 4 plan 04-02 complete
+**Resume file:** .planning/phases/04-hero-v2-sobre/04-02-SUMMARY.md
 
 ## Performance Metrics
 
@@ -74,6 +81,7 @@ Still outstanding: Phase 3's gap-closure plan (WINDOWS entry 11), and the Phase 
 | Phase 03 P04 | 13 min | 3 tasks | 8 files |
 | Phase 3 P05 | 21 min | 2 tasks | 1 files |
 | Phase 04 P01 | 29 min | 3 tasks | 14 files |
+| Phase 04 P02 | 9 min | 3 tasks | 8 files |
 
 ## Decisions
 
@@ -169,6 +177,14 @@ Still outstanding: Phase 3's gap-closure plan (WINDOWS entry 11), and the Phase 
 - [Phase 4]: Plan 04-01 wrote `sessionStorage['portfolio_visited']` from exactly one call site behind a read guard (read first, write only if absent), so a Strict Mode double-invoke writes once; both the read and the write are wrapped in `try/catch` because `sessionStorage` throws in some privacy modes.
 - [Phase 4]: Plan 04-01 added the additive `data-hero-lead` / `data-hero-socials` attributes to `hero.tsx` so the entrance's 1.3s stagger step has real targets — the plan named the step but no selector, and the attribute-only mechanism is the one the UI-SPEC's DOM contract already sanctions for `data-nav-item`.
 - [Phase 4]: Plan 04-01 recorded that Tailwind v4 tree-shakes `@theme inline` variables that no utility references, so the §3b variables with no consumer yet are absent from the emitted stylesheet. `--dash-photo` is the one that will not resolve on its own (its consumer is a raw SVG `stroke-dasharray` write, not a utility) and is carried as WINDOWS entry 12 for 04-04.
+
+- [Phase 4]: Plan 04-02 declared the entrance's nav-stagger targets as an attribute-only DOM contract: six `data-nav-item` carriers across six files, each placed before `{...props}` so a caller prop cannot clobber it, with no class/size/weight/tracking change — so Phase 7's nav rework keeps the same hook (D-11) and the class strings are byte-intact (asserted).
+- [Phase 4]: Plan 04-02 read the entrance probe's expectations out of `docs/mockup-spec.json` at run time (`entranceSequence.steps[].at` and `.what`) rather than transcribing them, and paired the `data-entrance` source clause with a built-output clause that prints its skip state rather than passing silently when no build is present (CONVENTIONS (f)).
+- [Phase 4]: Plan 04-02 walked `.next/static/css` recursively in the probe's built-output clause: the emitted stylesheet nests under `app/[locale]/layout.css`, so a top-level-only read found zero `.css` files and would have been RED on a correct build.
+- [Phase 4]: Plan 04-02 retained `60953 / 487` as the labelled **Phase-3 baseline** in `04-UI-SPEC.md` with a forward note naming the post-edit landing (low 61100s; 04-01's live line `61102 / 338`) rather than overwriting it, because 04-02 runs after 04-01 and the live figure legitimately drifted.
+- [Phase 4]: Plan 04-02 recorded D-08's `MotionPathPlugin` supersession at every mention in the contract with both blockers named — 9203 B over the ceiling on the artifact alone (60953 + 9690 = 70643), 9792 B over with the §3a token block (61542 + 9690 = 71232) — plus `phase-03-raf`'s set-equality plugin assertion and the closed 7-entry import allowlist.
+- [Phase 4]: Plan 04-02 bound the two previously unrowed `fallbackMatrix` axes as contract rows (`entranceSequence.lowEnd` — declared, unreachable this milestone because the curtain's decision is pre-paint; and the flashlight's `noJs` shape — the stacked three-layer render shows the topmost cream core) and left `src/lib/motion/fallback-matrix.ts` untouched, since both cells already exist and the file must stay import-free.
+- [Phase 4]: Plan 04-02 showed the entrance probe's negative clause RED against the mandated `z-85` → `z-84` mutant before trusting it (`ENTRANCE-FAIL … measured 0`), then restored — the same "prove the pin load-bearing" discipline Phase 3 used.
 
 ## Deferred Verification
 
