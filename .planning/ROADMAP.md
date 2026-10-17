@@ -119,6 +119,7 @@ Plans:
 
 - [x] 02-07-PLAN.md — Gap closure for `G-02-3`: the locale error boundary's rendered surface (a headed document carrying a locked type role, a token-driven ring-offset so the white halo is gone, the server's `digest` instead of the raw error message, and a home affordance), the probe assertions that can observe all four on rendered markup, and the additive error-surface addendum that closes the contract hole the omissions shipped through
 
+**UI hint**: no
 **Engineering standards**: QUALITY-02 (one component per file; section components compose and never fetch) is delivered and verified here. QUALITY-01, QUALITY-03, QUALITY-04, QUALITY-05 and QUALITY-06 remain binding.
 
 ### Phase 3: Motion Scaffold & Reveal Primitives
