@@ -504,8 +504,38 @@ three. Any fourth shadow is a contract change.
 | Primary CTA | **None in this phase.** No shell and no file Phase 1 creates may contain a CTA. First real CTAs: `Ver experiência` → `#experiencia` (Phase 4, from ABOUT-04) and `Baixar CV` (Phase 7, from HEADER-01) |
 | Empty state heading | **Not applicable at the shell layer.** The milestone's only designed empty state is the Sobre portrait slot — recorded below so Phase 4 inherits it instead of inventing one |
 | Empty state body | Sobre Portrait slot: an aspect-ratio 16/10 box, `1px` dashed outline (`stroke-dasharray 6 6`), `--radius-photo` (4px), filled `--card`, carrying the mono label `[SUA FOTO]`. Phase 4 renders this while the image is empty or loading (spec `sections[sobre].content.photo.mockup`) |
-| Error state | **None in this phase.** No shell performs IO, so there is no failure path to design. Error presentation is the Phase 2 API client's responsibility |
+| Error state | **None in this phase.** No shell performs IO, so there is no failure path to design. Error presentation is the Phase 2 API client's responsibility — it was delivered as `src/app/[locale]/error.tsx` (the `[locale]` route-segment error boundary) and is specified in the Phase 2 addendum below |
 | Destructive confirmation | **None — and none in this milestone.** There is no destructive action anywhere in v1; `--destructive` is declared but unused |
+
+### Phase 2 addendum — the error surface (2026-10-17)
+
+Phase 2 owns the failure surface the `Error state` row delegates to it. It ships as
+`src/app/[locale]/error.tsx` — the `[locale]` route-segment error boundary, which *replaces* the page
+it fails on. Every rule below therefore binds the error **document**, not a section within it:
+
+1. **Heading — exactly one, never skipped.** The boundary renders its own `<h1>`. Because it replaces
+   the page, that heading *is* the error document's heading, so the accessibility floor's "exactly one
+   `<h1>`" holds there as one — not zero — and heading levels are never skipped when a later phase adds
+   an out-of-flow state.
+2. **Roles are reused — no role is added for an error or any out-of-flow system state.** The heading
+   wears `text-card-title-md`; the diagnostic digest wears `text-mono-tiny` (the annotation role). A
+   new state composes the roles the 13-role scale already names.
+3. **Surface tokens.** `bg-background` and `text-foreground` on the surface, `text-primary` for the
+   heading (cream headings on dark), `text-muted-foreground` for muted copy and the diagnostic,
+   `border-border` for the control edge, `ring-ring` for the focus ring. The `--tertiary` reserved list
+   is unchanged and the error surface takes no accent; the brand signal is the home affordance below.
+4. **Focus — the offset colour is mandatory beside the offset width.** A control that sets an offset
+   **width** (`focus:ring-offset-2`) must also set the offset **colour** (`ring-offset-background`).
+   The width alone draws Tailwind's `@property` initial `#fff` — a 2px white band measuring 19.756:1 on
+   the near-black page, which is why this rule exists.
+5. **Copy — no raw internals, digest only when present.** The raw error text is never rendered: it
+   names the internal request URL. The `digest` is the only diagnostic surfaced, and only when the prop
+   is present (a client-thrown error legitimately has none). The surface's user-facing strings are
+   English source pending `I18N-01` (Phase 7); the reset control's label is already recorded in
+   `.planning/WINDOWS.md`.
+6. **Home affordance.** The boundary keeps a way home — a plain `<a href="/">` link. A locale-preserving
+   variant is Phase 7's, because `next-intl`'s `Link` is an import this zero-dependency surface may not
+   take. A failure state is never a dead end.
 
 ### Shell placeholder copy (the actual contract)
 
