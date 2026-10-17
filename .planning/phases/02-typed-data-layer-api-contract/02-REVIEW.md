@@ -1,9 +1,16 @@
 ---
 phase: 02-typed-data-layer-api-contract
-reviewed: 2026-10-16T21:02:04Z
+reviewed: 2026-10-17T11:49:02Z
 depth: deep
-review_scope: full sweep of the phase's authored surface — 20 files under src/ (commits 06f98ba … e0400d8) plus the 7 retained probe scripts, tsconfig.probe.json, .env.example and the .gitignore negation
-files_reviewed: 30
+review_scope: >-
+  Re-review pass. Delta under test: gap-closure plan 02-07 (`880cb68`, `8d4e789`) — `src/app/[locale]/error.tsx`
+  (headed, token-driven, digest-only boundary), `scripts/probe/phase-02-boundary.ts` (six rendered-markup
+  assertions) and the additive `01-UI-SPEC.md` Phase 2 addendum. The full authored surface was re-walked:
+  20 files under `src/`, the 7 retained probes, the probe runner, `tsconfig.probe.json`, `.env.example` and
+  the `.gitignore` negation. `01-UI-SPEC.md` is a planning artifact and is therefore not listed in
+  `files_reviewed_list` (per the workflow's planning-artifact exclusion), but its addendum was reviewed in
+  full and is reported in the body.
+files_reviewed: 31
 files_reviewed_list:
   - ".env.example"
   - ".gitignore"
@@ -14,6 +21,7 @@ files_reviewed_list:
   - "scripts/probe/phase-02-failure.ts"
   - "scripts/probe/phase-02-presentation.ts"
   - "scripts/probe/phase-02-tracer.ts"
+  - "scripts/probe/run.cjs"
   - "src/app/[locale]/error.tsx"
   - "src/config/environment.ts"
   - "src/lib/api/accessors.ts"
@@ -36,440 +44,434 @@ files_reviewed_list:
   - "src/types/localized.ts"
   - "tsconfig.probe.json"
 findings:
-  critical: 1
+  critical: 0
   warning: 3
-  info: 7
+  info: 8
   total: 11
-severity_buckets:
-  critical: 1
-  major: 3
-  minor: 7
-  nit: 0
 status: issues_found
 ---
 
 # Phase 2: Code Review Report
 
-**Reviewed:** 2026-10-16T21:02:04Z
+**Reviewed:** 2026-10-17T11:49:02Z
 **Depth:** deep
-**Files Reviewed:** 30
+**Files Reviewed:** 31
 **Status:** issues_found
 
 ## Summary
 
-The data layer is structurally sound and unusually well-documented: the contract mirrors
-`../portfolio-api/docs/tasks/phase-1-entities.md` column-for-column (verified below), the
-`ResumeResponse` key set and order match the backend's own `getFullResume()` destructuring and
-return (`phase-4-resume-and-seed.md:22,39`), `NEXT_PUBLIC_USE_MOCK` is parsed exactly as documented
-(only the literal `'false'` selects the live branch), `.env.example`'s quoted values survive
-`@next/env` (quoted `'false'` resolves to `false`, measured), only one `fetch(` call exists under
-`src/`, and all six retained probes were re-executed from this tree and pass.
+This is a re-review of the phase's authored surface, triggered by gap-closure plan 02-07. The delta is
+small and it holds up: the three defects `G-02-3` was raised for are closed in source, in the compiled
+stylesheet and in the probe, and **no new critical defect was found in the changed surface**. The three
+warnings and eight informational items below are a narrow residual in a fixed guard, two tooling gaps
+around the phase's own harness, and the previously reported informational items re-confirmed.
 
-That said, the two guards this phase leans on for its own correctness story do not do what their
-comments and the closed security register say they do, and both were confirmed by execution rather
-than by reading:
+**Prior findings — re-confirmed vs. already fixed (all measures re-run on this tree):**
 
-1. **CR-01** — `isResumePayload` claims to prevent "the accessors would hand a page an absent value
-   instead of a failure" and is a type predicate over the entire nine-key `ResumeResponse`, but its
-   body checks one key. A 200 carrying `{"profile":{}}` resolves as a resume and the four selectors
-   return `undefined` under non-optional array types. This falsifies closed high threat T-2-21
-   ("an unvalidated body throws", "the branch rejects rather than resolves") and D-17's
-   "there is no `undefined`-in-data state".
-2. **WR-01** — `mergeSkillsWithPresentation` documents that an unresolved key "must fail loudly
-   rather than render at the origin", and closed high threat T-2-28 asserts exactly that. Because the
-   lookup is a prototype-chain bracket access compared against `undefined`, `Object.prototype`
-   member names (`toString`, `constructor`, `hasOwnProperty`, `valueOf`) do **not** throw: the merge
-   returns a view model whose `presentation` is a *function*, so `fill`/`x`/`y`/`rotation` are all
-   `undefined` — the tile renders at the origin, which is the precise failure the throw exists to
-   prevent.
+| Prior | Verdict | Evidence measured here |
+|---|---|---|
+| `CR-01` guard checks only `profile` | **FIXED** | `{"profile":{}}` now rejects — executed against the compiled client: `DataLayerError: the API answered with a body that is not a resume`. The eight arrays are strictly checked (`Array.isArray` on each). A narrower hole in the same guard survives → **WR-04** |
+| `WR-01` prototype-chain key lookup | **FIXED** | `tiles.ts:144` is `Object.hasOwn(TILE_PRESENTATION, key)`; `presentation-ok` in a full `npm run probe` run |
+| `WR-02` unbounded live request | **FIXED** | `client.ts:96` carries `AbortSignal.timeout(RESUME_TIMEOUT_MS)`; measured here at **10004 ms** against a signal-honouring non-answering stub, message `the resume request did not answer within 10000ms (…)`. The branch is still ungated → **WR-06** |
+| `WR-03` no committed probe runner | **FIXED** | `scripts/probe/run.cjs` + `"probe": "node scripts/probe/run.cjs"`; it compiles with `tsc -p tsconfig.probe.json` itself and re-runs all seven. Measured: `✓ all 7 probes passed` |
+| `IN-01` `DataLayerError.message` is a UI contract | **RESOLVED** | the raw message is no longer rendered anywhere: `grep -rn "error\.message" src/` hits only `src/components/ui/field.tsx:200` (a form-errors island, unrelated). The boundary renders `error.digest` instead, so the message template is internal again |
+| `IN-02` boundary probe asserted presence only | **MOSTLY RESOLVED** | five of the six clauses it named are now asserted on rendered markup (heading + role, ring-offset pair, digest gating, no internals, home href). `role="alert"` — named in the original finding — is still asserted nowhere → **IN-02** is re-reported, narrowed to that one clause |
+| `IN-03` `ResumeResponse` has no CV field | **re-confirmed** | still 9 keys, no CV/href member; `use-cv-download.ts:5-14` still owns a hardcoded locale→path map |
+| `IN-04` inconsistent mock mutability | **re-confirmed** | three `: T[]` tables (`social-links.ts:13`, `experiences.ts:56`, `projects.ts:19`) vs six `as const satisfies T[]` |
+| `IN-05` `server-only` + unused exports | **re-confirmed** | `server-only` only on `client.ts:1`; `API_PATH_PREFIX`/`RESUME_PATH` imported nowhere (now also `RESUME_TIMEOUT_MS`) |
+| `IN-06` `node: 'active'` with an `endDate` | **re-confirmed** | `experiences.ts:81,112,143,182` are `active`, and `:94,125,156` of those three carry an `endDate` |
+| `IN-07` non-JSON 200 misreported | **re-confirmed** | executed: a 200 with `text/html` body yields `the resume request could not reach the API (…)` |
 
-Beyond those two, the review records one robustness gap on the live branch (no request timeout, so
-a hung endpoint never becomes the rendered failure state criterion 2 claims), one reproducibility
-gap (the "retained probe harness" has no committed runner — the `@/` resolver shim exists only
-inside an inline `node -e` string in the SUMMARYs), and seven informational items. Nothing in the
-contract, the mock dataset, the locale resolver or the env parse is wrong: every value that the
-spec or the CV supplies is asserted against its source by a probe that was executed here.
+**Verification performed for this review (all re-run on this tree, not read from artifacts).**
+`npx tsc --noEmit` → exit 0; `npm run build` → exit 0 (8/8 static pages, `/[locale]` SSG for `pt-BR`/`en`);
+`npm run probe` → `✓ all 7 probes passed`; `npm run lint` → clean; `npx eslint src scripts` → **5 errors**
+(WR-05); `npx prettier --check` on the changed files (IN-09); `npx eslint
+--report-unused-disable-directives-severity error "src/app/[locale]/error.tsx"` → clean, proving the
+line-scoped bypass is load-bearing rather than a dead comment; an adversarial driver against the compiled
+`client.js` with a stubbed `fetch` (CR-01 fixed, `profile: []` accepted → WR-04, the TimeoutError branch →
+WR-06, the non-JSON 200 → IN-07); a grep of the freshly built stylesheet for the classes the boundary probe
+asserts; a diff of `8d4e789` against `01-UI-SPEC.md`; and a cross-check of `01-VERIFICATION.md`'s
+`covered_files`.
 
-**Verification performed for this review.** `npx tsc --noEmit` (green, exit 0);
-`npx tsc -p tsconfig.probe.json` (green, exit 0); all six probes executed from the compiled output
-with a reconstructed `module._resolveFilename` `@/` shim — `tracer-OK`, `presentation-OK`,
-`content-OK`, `criteria-OK` (under `node --conditions=react-server`), `failure-OK` (under that
-condition with `NEXT_PUBLIC_USE_MOCK=false NEXT_PUBLIC_API_URL=http://127.0.0.1:9`) and
-`boundary-OK` (without it); an adversarial driver against the compiled `client.js` with a stubbed
-`fetch` (CR-01) and against the compiled `tiles.js` with prototype-named skills (WR-01); an
-`@next/env` round-trip over `.env.example`'s literal syntax; and a contract diff against
-`../portfolio-api/docs/tasks/phase-1-entities.md` and `phase-4-resume-and-seed.md`.
+**Newly resolved, not re-listed as findings.** `IN-01` and `IN-02` (above). Both stay in
+`02-REVIEW-DISPOSITION.md` as `open` because that ledger only moves a row when a decision is recorded —
+flagging it here so the disposition step can close `IN-01` and re-scope `IN-02`.
 
-**Deliberate deviations re-checked and deliberately not re-litigated.** Numeric `SkillCategory.id`
-vs the spec's string slug and the omitted `isVisible` (`.planning/WINDOWS.md` items 2–3, both
-correct against the backend's `int PK` / no `is_visible` column — verified in the entity tables);
-`projects.ts` card 04's `tagline: null` and bracketed placeholder; the scratch route's deletion; the
-`grep`-false-positive family in plan verify expressions (`deferred-items.md` items 4 and 6). The
-`error.tsx` copy/typography/focus-ring/heading findings belong to `02-UI-REVIEW.md` and are
-cross-referenced, not duplicated.
+**Deliberately not re-litigated (validated, not re-reported).**
 
----
-
-## Critical Issues
-
-### CR-01: `isResumePayload` is an unsound type predicate — a partial body resolves as a typed resume and the selectors return `undefined`
-
-**File:** `src/lib/api/client.ts:32-40` (the guard), `:64-70` (its use), consumed at
-`src/lib/api/accessors.ts:20-50`
-
-**Issue:** The guard is declared `value is ResumeResponse` — a predicate over the whole nine-key
-aggregate — but its body checks a single property:
-
-```ts
-const { profile } = value as Record<string, unknown>
-return typeof profile === 'object' && profile !== null
-```
-
-`fetchResume` then does `return payload` (line 70), and the four selectors destructure keys the
-payload was never checked for (`accessors.ts:21,34,41,48`) and return them under **non-optional**
-return types (`Promise<Experience[]>`, `Promise<SkillCategory[]>`, `Promise<SideProject[]>`).
-
-Confirmed by execution against the compiled module (stubbed `fetch` returning
-`{ ok: true, status: 200, json: async () => ({ profile: { id: 1, name: 'x' } }) }`):
-
-```
-[BUG2] fetched: http://example.test/api/v1/resume
-[BUG2] getResume() resolved with keys: [ 'profile' ]
-[BUG2] getExperiences() -> undefined undefined
-[BUG2] getSkills() -> undefined undefined
-```
-
-The same holds for `{"profile":{…},"skills":null}` or `{"profile":{…},"experiences":"nope"}`: the
-guard passes, the predicate lies, and the first Phase 4–6 section that calls `.map()` or `.length`
-on the result throws a `TypeError` from inside React's render — so the visitor gets a redacted
-framework message instead of the typed `DataLayerError` this module promises.
-
-This is not a stylistic nit: it falsifies three artefacts this phase relies on.
-`client.ts:28-31` states the guard exists so "the accessors [do not] hand a page an absent value
-instead of a failure (D-17)". `02-SECURITY.md:51` closes **high** threat T-2-21 as "an unvalidated
-body throws" and "the branch rejects rather than resolves". `02-05-SUMMARY.md:377` records DATA-03's
-branch decision as "the failure probe proves the other branch fails safely". The failure probe only
-proves the *connection-refused* case; a 200 with a well-formed-but-incomplete body is the case the
-guard was written for and it does not catch it.
-
-**Fix:** check every key the accessors actually read, not one:
-
-```ts
-/** The eight array keys the selectors slice. `profile` is checked separately. */
-const RESUME_ARRAY_KEYS = [
-  'socialLinks', 'skills', 'experiences', 'projects',
-  'education', 'languages', 'volunteering', 'githubMetrics',
-] as const
-
-function isResumePayload(value: unknown): value is ResumeResponse {
-  if (typeof value !== 'object' || value === null) {
-    return false
-  }
-
-  const record = value as Record<string, unknown>
-
-  if (typeof record.profile !== 'object' || record.profile === null) {
-    return false
-  }
-
-  return RESUME_ARRAY_KEYS.every((key) => Array.isArray(record[key]))
-}
-```
-
-Element-level shape stays unvalidated — that is the D-14 boundary ("proven to fail safely, not
-proven against real data") — but a section can no longer receive `undefined` under an array type.
-If a full contract guard is preferred later, `zod@^4` is already a dependency.
+- **The `ring-offset` fix is real in the artefact that matters.** The probe asserts class strings, which
+  cannot by itself prove the utility is emitted. Checked independently against the freshly built
+  stylesheet (`.next/static/css/d5a5f4e579bd9ba2.css`, identical content hash after a clean rebuild):
+  `.ring-offset-background{--tw-ring-offset-color:var(--background)}` and
+  `.focus\:ring-offset-background:focus{…}` and `ring-offset-2:focus` are all present, so both halves of the
+  asserted pair resolve to real CSS and the "white band" clause holds.
+- **The addendum's "exactly one `<h1>`" claim is true, not merely asserted.** The document's survival set is
+  `src/app/[locale]/layout.tsx`, which renders no heading; the only other `<h1>` in `src/` is
+  `hero.tsx:11`, which lives in `page.tsx` — the subtree the boundary replaces. So the probe's isolated
+  render does reflect the error document.
+- **`01-UI-SPEC.md`'s edit really is additive and really is digest-neutral.** `8d4e789` touches one file,
+  replaces one row line and appends one dated subsection; no role is added to the 13-role scale; zero
+  `tertiary` references exist in `error.tsx`; and `01-VERIFICATION.md`'s `covered_files` list (read in full)
+  does **not** include `01-UI-SPEC.md`, so the SUMMARY's claim that Phase 1's verification cannot be staled
+  by this edit is accurate.
+- **The line-scoped ESLint bypass is not a vacuous comment.** With
+  `reportUnusedDisableDirectives` at `warn` in this config (confirmed via `--print-config`), forcing it to
+  `error` produces no diagnostic, so `@next/next/no-html-link-for-pages` genuinely fires on
+  `error.tsx:64` and the bypass is the reason `next lint` is green.
+- **`error.tsx` still declares zero imports** (`grep -c '^import'` → 0) and depends on nothing, as its
+  header claims; the boundary probes still split correctly by resolution mode (no `process.env` read in
+  `phase-02-boundary.ts`; no `server-only` chain in its import graph).
+- **The UI-owned `error.tsx` findings are cross-referenced, not duplicated.** The unlabelled digest, the
+  locale-switching `href="/"`, `py-24`/`max-w-prose`, `Try again` on the generic-label blocklist, the
+  42px control and the missing role-class gates on the digest/anchor are owned by `02-UI-REVIEW.md`
+  (priorities 1–3 and its Pillar 4/5 findings). One of them is independently relevant here and is folded
+  into `IN-08`'s fix suggestion rather than re-reported.
 
 ---
 
 ## Warnings
 
-### WR-01: `mergeSkillsWithPresentation` resolves its key through the prototype chain, so a prototype-named skill silently renders at the origin instead of throwing
+### WR-04: the `CR-01` guard still accepts an array for `profile`, so `getProfile()` can resolve with `[]` under `Promise<Profile>`
 
-**File:** `src/lib/presentation/tiles.ts:134-146` (lookup at `:137`, test at `:139`); the same
-hazard is present in the probe at `scripts/probe/phase-02-presentation.ts:95,116`
+**File:** `src/lib/api/client.ts:65-78` (the guard), its use at `:104-106`, consumed at
+`src/lib/api/accessors.ts:20-24`
 
-**Issue:** `TILE_PRESENTATION` is a plain object literal typed `Record<string, TilePresentation>`,
-and the merge decides "no entry" with `presentation === undefined`. A bracket lookup on a plain
-object falls through to `Object.prototype`, so a key naming one of its members resolves to a
-*functions* and is never `undefined`:
+**Issue:** `CR-01`'s fix closed the eight-array half of the guard completely, but the `profile` half is still
+`typeof profile === 'object' && profile !== null` — and `typeof [] === 'object'`. A 200 body whose `profile`
+is an array therefore satisfies a predicate declared `value is ResumeResponse`, and `getProfile()` hands a
+page an array under a non-optional `Promise<Profile>`.
+
+Confirmed by execution against the compiled module (stubbed `fetch`, `NEXT_PUBLIC_USE_MOCK=false`):
+
+```
+[RESOLVED] profile={} + 8 arrays (control)          -> keys=[...9 keys] profileIsArray=false
+[RESOLVED] profile=[] + 8 arrays (ADVERSARIAL)      -> keys=[...9 keys] profileIsArray=true
+[REJECTED] profile={} only (partial, must reject)   -> DataLayerError: … not a resume
+```
+
+The guard's own docstring (`:56-63`) states the contract it fails to enforce — "`profile` as a non-null
+object" — and `02-SECURITY.md`'s closed **high** threat T-2-21 rests on the branch rejecting rather than
+resolving. Note the blast radius is genuinely narrow, which is why this is a warning and not a critical: an
+*empty object* `profile` is already an accepted shape by design (the failure probe's positive control at
+`phase-02-failure.ts:40` uses `profile: {}`), and an array behaves the same way for property access — so
+the practical difference is that a Phase-4 section reading `profile.name` gets `undefined` from a value
+whose type says otherwise, without any failure surfacing. It is the same class of defect as `CR-01`, one key
+wide, not a new one.
+
+**Fix:** exclude arrays explicitly — the guard is the only place this is cheap:
 
 ```ts
-const presentation: TilePresentation | undefined = TILE_PRESENTATION[key]
-if (presentation === undefined) { throw new Error(...) }
-```
-
-Confirmed by execution against the compiled module with `{ name, icon: null }` skills:
-
-```
-[BUG1] name="toString"       -> NO THROW; presentation typeof = function; fill=undefined; x=undefined
-[BUG1] name="constructor"    -> NO THROW; presentation typeof = function; fill=undefined; x=undefined
-[BUG1] name="hasOwnProperty" -> NO THROW; presentation typeof = function; fill=undefined; x=undefined
-[BUG1] name="valueOf"        -> NO THROW; presentation typeof = function; fill=undefined; x=undefined
-[BUG1] name="RealUnknownTile" -> threw: mergeSkillsWithPresentation: no presentation entry for key "RealUnknownTile"
-```
-
-so `fill`, `x`, `y` and `rotation` all read as `undefined` and the tile is positioned at (0, 0) —
-verbatim the behaviour the docstring at `tiles.ts:126-133` and closed **high** threat T-2-28
-(`02-SECURITY.md:57`, "throws a named error when a key has no entry instead of dropping the tile or
-defaulting to the origin") rule out. The mock's 27 keys are all safe, so the mock path cannot show
-it; the live branch's keys come from `skill.icon ?? skill.name`, i.e. from backend data, and
-Phase 5 consumes this helper.
-
-**Fix:** test ownership, not `undefined`:
-
-```ts
-if (!Object.hasOwn(TILE_PRESENTATION, key)) {
-  throw new Error(
-    `mergeSkillsWithPresentation: no presentation entry for key "${key}" (skill "${skill.name}")`,
-  )
+if (typeof profile !== 'object' || profile === null || Array.isArray(profile)) {
+  return false
 }
-
-const presentation = TILE_PRESENTATION[key]
 ```
 
-`Object.hasOwn` is ES2022 and green under this repo's `lib` (`esnext`). Equivalent alternatives: key
-the table with `Object.create(null)`, or hold it in a `Map`. Apply the same change to the probe's
-`key in TILE_PRESENTATION` (`phase-02-presentation.ts:95,116`) — there the 27 spec keys are safe, so
-it is hardening rather than a live defect.
+Optionally assert it in `phase-02-failure.ts`'s `MALFORMED_BODIES` (`{ label: 'an array profile', body: {
+profile: [], ...FULL_AGGREGATE-with-empty-arrays } }`), which is the same shape the table already uses.
 
-### WR-02: the live branch has no request timeout, so an unresponsive API never becomes the rendered failure state
+### WR-05: the committed probe runner fails the repository's ESLint configuration, and the gate every plan and hook runs cannot see `scripts/` at all
 
-**File:** `src/lib/api/client.ts:58`
+**File:** `scripts/probe/run.cjs:29-32,144` (added by `8b31271`), with `eslint.config.mjs:12-14`,
+`package.json:10`, `.husky/pre-commit`
 
-**Issue:** `const response = await fetch(RESUME_URL)` passes no `signal`. Node's `fetch` has no
-default timeout and Next.js applies none, so the two failure shapes are not equivalent: a
-*connection-refused* endpoint rejects promptly and the error boundary renders (which is what
-`phase-02-failure.ts` measures against port 9), while an endpoint that accepts the TCP connection
-and then never responds — a plausible shape for a service behind a proxy, a paused container, or a
-black-holed route — blocks the Server Component render indefinitely. In that state criterion 2's
-"D-19: the assertion is the rendered error state, not a log line" never occurs: the visitor waits,
-and there is no `DataLayerError` for the boundary to render.
-
-**Fix:** bound the request with a named constant (CONVENTIONS (c)):
-
-```ts
-/** The live branch must fail visibly, so the request is bounded rather than left to hang. */
-const REQUEST_TIMEOUT_MS = 5000
-
-const response = await fetch(RESUME_URL, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
-```
-
-The existing `catch` already normalises the resulting `TimeoutError` into a `DataLayerError`; word
-the wrapped detail as a timeout ("the resume request did not complete within 5000 ms") since
-"could not reach the API" would be inaccurate for it (see IN-07).
-
-### WR-03: the "retained probe harness" has no committed runner — the `@/` resolver shim exists only inside a SUMMARY command string
-
-**File:** `scripts/probe/*.ts` (all seven), `package.json:5-11`, `tsconfig.probe.json`
-
-**Issue:** Every probe exports `async function run()` and nothing in the repository calls it.
-`scripts/` contains only the seven `.ts` files, `package.json`'s scripts are
-`dev`/`build`/`start`/`lint`/`prepare`, and the only recorded invocation is an inline string in the
-plans and SUMMARYs, e.g. `02-05-SUMMARY.md:138`:
+**Issue:** `npx eslint src scripts` exits 1 with five `@typescript-eslint/no-require-imports` errors, all in
+`run.cjs`:
 
 ```
-npx tsc -p tsconfig.probe.json && node --conditions=react-server -e '<@/ shim>; require('./.next/gsd-probe/scripts/probe/phase-02-criteria.js').run()'
+scripts/probe/run.cjs
+  29:23  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  30:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  31:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  32:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  144:17 error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
 ```
 
-The `<@/ shim>` is elided in every reference — the actual `module._resolveFilename` override that
-maps `@/x` to `.next/gsd-probe/src/x` is nowhere in the tree. (It was reconstructible for this
-review, which is how all six probes were re-run, but only by guessing the mapping from
-`02-01-PLAN.md:237`.) This directly weakens the phase's central evidence claim: `02-05-SUMMARY.md:96`
-argues "a probe that can be re-run on the shipped tree is worth more than a rendered read on a tree
-that no longer exists" — the probes are durable, but the ability to run them is not.
+This is masked by two facts, and both are worth stating because they are the reason it shipped:
 
-**Fix:** commit the runner and wire it as a script, so the probes are runnable from a clean clone:
+1. `npm run lint` is `next lint` with no directory arguments. Next's default set is `app`, `pages`,
+   `components`, `lib`, `src` — so `scripts/` is **never linted**. Every "lint green" claim in the phase
+   (`02-07-SUMMARY.md:84,140,331`, `02-05-SUMMARY.md`) is true and structurally blind to the entire probe
+   harness, `run.cjs` included.
+2. `eslint.config.mjs` (predating this phase — last touched in `0c33e53`/`ecb0bdf`) carries no `ignores`
+   block, so `npx eslint .` cannot stand in for it either: it walks `.next/` and reports **14,809 errors
+   across 116 generated files**. Of the 117 offending files, exactly one is source: `run.cjs`.
+
+The prose in `run.cjs:1-26` explaining why each probe needs its own process is good documentation, and the
+probe *sources* are type-checked (`tsconfig.json`'s `include: ["**/*.ts"]` pulls in 7 files under
+`scripts/probe/`, verified with `tsc --noEmit --listFiles`). The lint gap is the tooling hole, not a design
+one — but the phase's own evidence-bearing code is the least-gated code in the repository, and the first
+`eslint .` in CI (which needs the `.next` ignore regardless) fails on a file this phase added.
+
+**Fix:** two changes, in order of preference — (a) give the config a home for Node scripts and for build
+output:
 
 ```js
-// scripts/probe/run.cjs — install the @/ resolver, then dispatch one probe by name.
-const Module = require('module')
-const path = require('path')
-const root = process.cwd()
-const resolve = Module._resolveFilename
-Module._resolveFilename = function (request, ...rest) {
-  return request.startsWith('@/')
-    ? resolve.call(this, path.join(root, '.next/gsd-probe/src', request.slice(2)), ...rest)
-    : resolve.call(this, request, ...rest)
-}
-require(`./phase-02-${process.argv[2]}.js`).run().then(
-  () => console.log(`${process.argv[2]}-ok`),
-  (error) => { console.error(error); process.exitCode = 1 },
-)
+const eslintConfig = [
+  { ignores: [".next/**", "node_modules/**", "next-env.d.ts"] },
+  ...compat.extends("next/core-web-vitals", "next/typescript", "prettier"),
+  {
+    files: ["scripts/**/*.cjs"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
+];
 ```
 
-```json
-"probe": "tsc -p tsconfig.probe.json && node --conditions=react-server scripts/probe/run.cjs"
+then widen the script — `"lint": "next lint && eslint scripts"` (or `eslint .` once the ignores above
+land). Or (b) rename `run.cjs` → `run.mjs` and use ESM `import`s, which satisfies the rule as configured
+with no config change (it would need `createRequire` or top-level `await import` for the dynamic probe
+load at `:144`, so (a) is cheaper).
+
+### WR-06: the `WR-02` timeout classification has no committed assertion — its only evidence is a manual measurement
+
+**File:** `src/lib/api/client.ts:114-119` (the added branch), with `scripts/probe/phase-02-failure.ts`
+(the probe that owns this branch) and `scripts/probe/run.cjs:56-61`
+
+**Issue:** `WR-02`'s fix added a second classification to the catch — `error.name === 'TimeoutError'` →
+`the resume request did not answer within ${RESUME_TIMEOUT_MS}ms` — and its disposition cites "measured at
+10009ms against a real non-responding server". That measurement is not in the tree:
+`grep -rn "Timeout|timeout|AbortSignal" scripts/` returns **zero** hits, and
+`phase-02-failure.ts`'s five cases are three malformed 200s, one full 200, and one connection-refused
+(the dead port). So the one branch this fix exists to add is the one branch no committed probe can fail.
+
+I re-verified the branch works — the fix is real, not a claim: with a stub that honours `init.signal` and
+never answers, `fetchResume()` rejects after **10004 ms** with
+`DataLayerError: the resume request did not answer within 10000ms (http://127.0.0.1:9/api/v1/resume)`.
+The gap is the *gate*, and it is the same class the phase treats as load-bearing everywhere else
+(`T-2-41`: "a clause with no executable gate is the vacuity class this phase exists to eliminate") and the
+same class `WR-03` was raised for. A future edit that collapses the two `detail` branches back into one
+string — the exact regression `WR-02`'s commentary at `client.ts:114-115` warns against — is invisible.
+
+**Fix:** add a sixth case to `phase-02-failure.ts` that covers the classification deterministically,
+without paying 10 s of probe wall-clock. The catch matches on the error's `name`, so a stub that rejects
+with a correctly-named error exercises the branch the abort produces:
+
+```ts
+// Case 6: the timeout classification. `AbortSignal.timeout` rejects with a DOMException whose name is
+// `TimeoutError`; stubbing that name covers the branch without waiting RESUME_TIMEOUT_MS.
+globalThis.fetch = (async () => {
+  throw Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' })
+}) as typeof globalThis.fetch
+
+const timedOut = await callLiveBranch()
+assertTypedRejection('a hung endpoint', timedOut)
+
+if (!(timedOut as { rejection: Error }).rejection.message.includes('did not answer within')) {
+  throw new Error('a TimeoutError must be reported as a timeout, not as an unreachable API')
+}
 ```
+
+(If the end-to-end abort is preferred, keep the real `AbortSignal.timeout` but make `RESUME_TIMEOUT_MS`
+injectable so the probe does not add 10 s to every `npm run probe`.)
 
 ---
 
 ## Info
 
-### IN-01: the typed error's message is a user-visible string, so `DataLayerError`'s format is a UI contract
+### IN-02: the boundary probe still does not assert `role="alert"` — the one clause of the original presence-only finding that no assertion covers
 
-**File:** `src/lib/api/client.ts:17-25` with `src/app/[locale]/error.tsx:39`
+**File:** `scripts/probe/phase-02-boundary.ts:159-184` (the six assertions) with
+`src/app/[locale]/error.tsx:47`
 
-**Issue:** Cross-reference, not a new defect: `02-UI-REVIEW.md` priority fix 1 and
-`02-SECURITY.md:101-106` both cover `error.tsx` rendering `{error.message}`, which for a
-`DataLayerError` is `` `${detail} (${url})` ``. The engineering consequence neither records is the
-coupling: because that template is rendered, changing `DataLayerError`'s message format is a UI
-change, and the `digest` — the one production-safe handle, typed at `error.tsx:26` — is dropped.
-**Fix:** when the boundary is revised (Phase 7 owns its copy), render `digest` instead of
-`error.message` and treat the error-message template as internal.
+**Issue:** The original `IN-02` said the probe's whole assertion was
+`markup.includes('data-error-boundary')` and that it "cannot detect the regression the surface exists to
+prevent, i.e. the message, `role="alert"` or the reset control disappearing". Four of those five clauses are
+now covered — the message is covered by `assertNoInternals` (inverted), the digest by
+`assertDigestPresence`, the control by `assertRingOffset` (which fails when no `<button>` matches at all),
+the marker unchanged — and `assertHeading`/`assertHomeAffordance` add two more. `role="alert"` is not
+covered by anything: `grep -rn "role=" scripts/probe/` returns zero hits.
 
-### IN-02: the boundary probe asserts only the marker string, not that any failure content renders
+That attribute is not decoration. `role="alert"` is the boundary's implicit `aria-live="assertive"`, and
+it is the only mechanism by which a screen-reader user is told the document changed when the page is
+replaced by a failure state — which is precisely the "failure must be a *rendered* state, not just a
+rendered DOM" claim `D-17`/`D-19` and the addendum's rule 1 both lean on. Deleting it keeps every gate
+green, which is the vacuity class the fix was built to eliminate.
 
-**File:** `scripts/probe/phase-02-boundary.ts:33-37`
+**Fix:** one line, in the same shape as the existing assertions:
 
-**Issue:** The probe's whole assertion is `markup.includes('data-error-boundary')`. That can fail
-(the marker could be deleted) so it is not vacuous, but it is satisfied by an empty `<div>` carrying
-the attribute — it cannot detect the regression the surface exists to prevent, i.e. the message,
-`role="alert"` or the reset control disappearing. The other five probes assert content, not
-presence.
-**Fix:** assert the visible contract too, e.g. `markup.includes('role="alert"')`,
-`markup.includes(EXPECTED_URL)` (the error message the probe already constructs) and
-`markup.includes('<button')`.
+```ts
+/** The failure must be announced, not merely painted (`error.tsx:47`). */
+const ALERT_ROLE = 'role="alert"'
 
-### IN-03: `ResumeResponse` carries no CV/resume field, so D-12's "`ResumeResponse` surfaces the CV download" is not met by the contract
+function assertAlertRole(markup: string): void {
+  if (!markup.includes(ALERT_ROLE)) {
+    fail(`the rendered boundary must announce the failure with ${ALERT_ROLE}: ${markup}`)
+  }
+}
+```
+
+### IN-03: `ResumeResponse` carries no CV/resume field, so `D-12`'s "`ResumeResponse` surfaces the CV download" is not met by the contract
 
 **File:** `src/types/entities.ts:202-212` with `src/hooks/use-cv-download.ts:5-14`
 
-**Issue:** `02-CONTEXT.md:100-103` (D-12) says `ResumeResponse` surfaces the CV download and the spec
-marks `data.resume.href` as `"TODO"` with the note "wire to ResumeResponse / static PDF in
-/public". The shipped contract has no such field and the plan explicitly forbids adding one
-(`02-02-PLAN.md:172`: "do not create a second PDF mapping, a new PDF, or a download accessor"), so
-the download is reachable only through the hook's hardcoded locale→path map. That reading is
-defensible and recorded, so this is not a code defect against the plans — but D-12's literal wording
-is unmet, and a later phase reading only CONTEXT would look for the field.
-**Fix:** record the reinterpretation where D-12 lives (or add the field when the download is wired),
-so the contract's absence is a decision rather than a gap.
+**Issue:** Unchanged from the prior pass. `02-CONTEXT.md:100-103` (`D-12`) says the aggregate surfaces the
+CV download; the shipped contract has nine keys and no href/filename member, so the download is reachable
+only through the hook's hardcoded locale→path map. The plan explicitly forbids adding a field
+(`02-02-PLAN.md:172`), so this is a recorded decision rather than a code defect against the plans — but
+`D-12`'s literal wording stays unmet, and a later phase reading only `CONTEXT` will look for the field.
+
+**Fix:** record the reinterpretation where `D-12` lives (or add the field when the download is wired and
+the two locales' PDFs are known to exist).
 
 ### IN-04: mock tables are inconsistently mutable, and the mutable ones are process-wide shared singletons
 
-**File:** `src/lib/mock/social-links.ts:13`, `src/lib/mock/experiences.ts:56`,
-`src/lib/mock/projects.ts:19` (declared `: T[]`) vs `src/lib/mock/education.ts:15`,
-`languages.ts:13`, `volunteering.ts:13`, `github-metrics.ts:17`, `skills.ts:34` and
-`src/lib/presentation/nav.ts:25` (declared `as const satisfies T[]`)
+**File:** `src/lib/mock/social-links.ts:13`, `experiences.ts:56`, `projects.ts:19` (declared `: T[]`) vs
+`education.ts:15,38`, `languages.ts:13,28`, `volunteering.ts:13,23`, `github-metrics.ts:17`, `skills.ts:34,373`,
+`profile.ts:20,33` and `src/lib/presentation/nav.ts:25,35` (declared `as const satisfies T`)
 
-**Issue:** Two styles for the same kind of export. The `: T[]` modules are mutable arrays exported
-from module scope and returned by reference on every call (`getMockResume()` builds a fresh object
-but shares every array), so a section that sorts or splices one in place mutates the dataset for the
-life of the process — while the presentation layer holds itself to the opposite standard
-(`tiles.ts:130-132`, asserted non-mutating by `phase-02-presentation.ts:160-170`). Nothing is
-actually mutating them today.
-**Fix:** use `as const satisfies T[]` (or an explicit `readonly T[]`) for all nine resource tables,
-or return copies from `getMockResume()`.
+**Issue:** Unchanged. Two styles for the same kind of export. The `: T[]` modules are mutable arrays at
+module scope, returned by reference on every call (`getMockResume()` builds a fresh object but shares every
+array), so a section that sorts or splices one in place mutates the dataset for the life of the process —
+while the presentation layer holds itself to the opposite standard (`tiles.ts:131-132`, asserted
+non-mutating by `phase-02-presentation.ts`). Nothing mutates them today.
 
-### IN-05: `accessors.ts` omits the `server-only` marker the phase's own pattern map mandates, and three client exports have no consumer
+**Fix:** use `as const satisfies T[]` (or an explicit `readonly T[]`) for the three mutable tables, or
+return copies from `getMockResume()`.
 
-**File:** `src/lib/api/accessors.ts:1-10`, `src/lib/api/client.ts:8-10`,
-`scripts/probe/phase-02-failure.ts:24-25`
+### IN-05: `accessors.ts` omits the `server-only` marker the phase's own pattern map mandates, and four client exports have no consumer
 
-**Issue:** `02-PATTERNS.md:465-467` requires `import 'server-only'` at the top of *every*
-`src/lib/api/*` module so a client import fails at build time. Only `client.ts:1` carries it; the
-accessors are protected transitively (they import `fetchResume`). There is no hole today, but the
-guardrail the pattern describes is implicit in one file rather than stated. Separately,
-`API_PATH_PREFIX` and `RESUME_PATH` (`client.ts:8-9`) are exported and imported by nothing, while
-`phase-02-failure.ts:24-25` re-declares `/api/v1/resume` because the plan forbids that probe from
-importing the transport module — a deliberate duplication that now exists in two places.
-**Fix:** add `import 'server-only'` to `accessors.ts`; either drop the two unused exports or note
-why they are public.
+**File:** `src/lib/api/accessors.ts:1-3`, `src/lib/api/client.ts:8-10,19`,
+`scripts/probe/phase-02-failure.ts:34-35`
+
+**Issue:** `02-PATTERNS.md:465-467` requires `import 'server-only'` at the top of *every* `src/lib/api/*`
+module so a client import fails at build time. Only `client.ts:1` carries it (verified: the only
+non-comment hit under `src/`); the accessors are protected transitively, not by their own marker.
+Separately, three exports have no importer anywhere: `API_PATH_PREFIX`, `RESUME_PATH` (used internally at
+`:10`) and `RESUME_TIMEOUT_MS` (used at `:96,118`) — while `phase-02-failure.ts:35` re-declares
+`/api/v1/resume` because the plan forbids that probe from importing the transport module, so the path now
+exists in two places.
+
+**Fix:** add `import 'server-only'` to `accessors.ts`; drop the unimported exports (keep `RESUME_URL` and
+the class) or note why they are public.
 
 ### IN-06: four experience rows claim `node: 'active'` while three of them carry an `endDate`
 
 **File:** `src/lib/mock/experiences.ts:81,112,143,182` (vs `:94,125,156`)
 
-**Issue:** Only CI&T is a current role (`endDate: null`); 8 Figure Agency, Vello and ABDOU all have
-an `endDate` yet still ship `node: 'active'`, so a timeline that renders the node state from this
-field shows four live nodes for three finished roles. The values are **spec-verbatim** — verified
-directly: `docs/mockup-spec.json` `data.experiences.items[*].node` is
-`active, active, active, active, past, past` — so this is not a transcription error and D-08
-requires copying the spec. Recorded so Phase 7's timeline resolves it (node state from `endDate`, or
-from the spec) instead of inheriting a silent contradiction between `node` and `endDate`.
-**Fix:** decide the semantic owner of `node` when the experience section is built; if `endDate`
-should win, derive `node` rather than ship it.
+**Issue:** Unchanged, still spec-verbatim. Only CI&T is a current role (`endDate: null`, `:66`); 8 Figure
+Agency, Vello and ABDOU carry an `endDate` yet still ship `node: 'active'`, so a timeline rendering node
+state from this field shows four live nodes for three finished roles. The values match
+`docs/mockup-spec.json` (`data.experiences.items[*].node` = `active, active, active, active, past, past`),
+so this is faithful to the source, not a transcription error.
+
+**Fix:** decide the semantic owner of `node` when the experience section is built; if `endDate` wins,
+derive `node` rather than ship both.
 
 ### IN-07: a non-JSON 200 body is reported as "could not reach the API"
 
-**File:** `src/lib/api/client.ts:71-77`
+**File:** `src/lib/api/client.ts:116-119`
 
-**Issue:** The catch-all converts *any* non-`DataLayerError` into
-`'the resume request could not reach the API'`. That message is right for a socket-level failure and
-wrong for the two cases that already reached the API: `response.json()` throwing on a malformed or
-HTML body (a 200 from a proxy/captive portal is the common shape), and a body that fails the guard
-(handled earlier, at `:66-68`). Debugging a real deployment then starts from a false premise.
-**Fix:** distinguish the parse failure explicitly, e.g. wrap the `response.json()` call and throw
-`new DataLayerError(RESUME_URL, 'the API answered with a body that is not JSON')`.
+**Issue:** Re-confirmed by execution: a 200 whose body is HTML (a proxy or captive portal answering for the
+API) makes `response.json()` throw a `SyntaxError`, which the catch-all classifies as
+`the resume request could not reach the API`. The request *did* reach an API; the classification sends
+debugging in the wrong direction. (The new TimeoutError branch shows the classification can be sharpened
+cheaply.)
+
+**Fix:** wrap the parse and reject with its own detail, e.g. `throw new DataLayerError(RESUME_URL, 'the API
+answered with a body that is not JSON')` around `response.json()`.
+
+### IN-08: the third clause of `assertDigestPresence` is unreachable — it can never be the clause that fails
+
+**File:** `scripts/probe/phase-02-boundary.ts:119-135` (the clause at `:130-134`)
+
+**Issue:** The function's three checks are, in order: `digestMarkup.includes(SENTINEL_DIGEST)` must be true,
+`cleanMarkup.includes(SENTINEL_DIGEST)` must be false, and then `digestMarkup === cleanMarkup` must be
+false. The third is logically implied by the first two — if one string contains a value the other does
+not, the strings cannot be equal — so it is unreachable: it can never produce the failure message it
+carries, and its presence suggests a differential check more independent than it is. The comment above it
+("the digest is presence-gated, not unconditional") describes what the first two clauses already prove.
+
+**Fix:** either delete the clause, or make it observe something the other two cannot — e.g. assert the
+digest's rendered shape (which would also close `02-UI-REVIEW.md`'s Pillar 4 gap that no gate watches the
+digest's role class):
+
+```ts
+const DIGEST_ROLE = 'text-mono-tiny'
+const expectedDigest = `<p class="${DIGEST_ROLE} text-muted-foreground">${SENTINEL_DIGEST}</p>`
+
+if (!digestMarkup.includes(expectedDigest)) {
+  fail(`the digest must render inside the annotation role, alone in its paragraph: ${digestMarkup}`)
+}
+```
+
+### IN-09: three committed probe files do not satisfy the repository's own Prettier configuration, and nothing checks them
+
+**File:** `scripts/probe/run.cjs`, `scripts/probe/phase-02-criteria.ts`,
+`scripts/probe/phase-02-failure.ts` (with `.prettierrc`, `package.json:13-17`)
+
+**Issue:** `npx prettier --check` on the changed surface reports three files unformatted:
+
+```
+[warn] scripts/probe/phase-02-criteria.ts
+[warn] scripts/probe/phase-02-failure.ts
+[warn] scripts/probe/run.cjs
+[warn] Code style issues found in 3 files.
+```
+
+`error.tsx` and `phase-02-boundary.ts` are clean, so the 02-07 delta is conformant — this is pre-existing
+drift in the harness. It persists because Prettier is enforced only by the `lint-staged` rule
+`"src/**/*.{ts,js,jsx,tsx}"`, and no `format`/`format:check` script exists, so `scripts/` is never
+formatted and never verified. Eight files is a small surface for a rule the repo already ships.
+
+**Fix:** `npx prettier --write "scripts/**/*"` once, and extend the `lint-staged` pattern to
+`"{src,scripts}/**/*.{ts,tsx,cjs}"` (or add `"format:check": "prettier --check ."` and run it in the
+pre-commit hook beside `tsc --noEmit`).
 
 ---
 
 ## Category coverage statement (explicit)
 
-- **Bugs — issues found.** CR-01 (the boundary guard's unsound predicate, proven by execution),
-  WR-01 (prototype-chain key resolution in the merge, proven by execution), WR-02 (unbounded live
-  request), IN-06 (`node`/`endDate` contradiction), IN-07 (misclassified failure). No defect was
-  found in the contract's field names, types or nullability, in `ResolveLocalized`, in the
-  `NEXT_PUBLIC_USE_MOCK` parse, in the aggregate's key set/order, in the 27 tile positions, or in
-  the mock content's fidelity to the spec/CV.
-- **Security — one critical and one major issue found, both already-declared mitigations that do not
-  hold.** Closed **high** threat T-2-21 ("an unvalidated body throws") is defeated by CR-01; closed
-  **high** threat T-2-28 ("instead of … defaulting to the origin") is defeated by WR-01. Both are
-  mitigated by input the live branch would receive from a network peer, and both were confirmed by
-  executing the shipped code. Otherwise the surface is clean: exactly one `fetch(` under `src/`,
-  `server-only` on the transport module, no injection sink (`eval`/`dangerouslySetInnerHTML`/shell),
-  no hardcoded secret (the only env reads are the three `NEXT_PUBLIC_*`/`GA_ID` constants, all
-  defaulted), no authn/authz surface, and the one information-disclosure path (the API URL reaching
-  `error.message` → the DOM) is documented and accepted at `02-SECURITY.md:101-106` — subject to
-  IN-01's coupling note.
-- **Code quality — issues found.** WR-03 (evidence that cannot be re-run from the tree), IN-02
-  (presence-only probe assertion), IN-03 (decision/contract divergence), IN-04 (inconsistent
-  mutability + shared singletons), IN-05 (implicit module guardrail, unused exports). Convention
-  compliance is otherwise good: no `?:` and no `any` anywhere under `src/types/`, `metadata` is
-  `Record<string, unknown>` in all three places it appears, named constants are used for the path
-  prefix, the switch parse, the tile box/size and the bullet-id stride, and the UI-SPEC's
-  typography/spacing findings on `error.tsx` are owned by `02-UI-REVIEW.md`.
+- **Bugs — one narrow defect found, and it is in code the last pass scored as fixed.** `WR-04` (a proven,
+  executable counterexample to the `CR-01` guard's own documented `profile` clause). `WR-06` is a
+  verification gap around a fix that demonstrably works. Nothing else was found: the contract's field
+  names, types and nullability are unchanged and still match `phase-1-entities.md`; the aggregate's key set
+  and order still match the backend's `getFullResume()`; `NEXT_PUBLIC_USE_MOCK`'s parse is unchanged and
+  still safe-by-default; `resolveLocalized`, the 27 tile positions and the nine selector projections are
+  unchanged; and the 02-07 delta introduced no defect in `error.tsx` (zero imports, zero literals, zero
+  `tertiary` use, digest-only diagnostics, `href="/"` behind a load-bearing one-line bypass).
+- **Security — no critical, no warning, one residual validation gap.** `WR-04` is the only trust-boundary
+  item: it re-opens one clause of closed **high** threat T-2-21 for the `profile` key alone, at
+  essentially the same blast radius the deliberately-loose `D-14` boundary already accepts for
+  `profile: {}`. Everything else on the surface holds: exactly one `fetch(` under `src/` (`client.ts:96`),
+  `server-only` on the transport module, no injection sink (`eval`/`dangerouslySetInnerHTML`/shell), no
+  hardcoded secret (the only env reads are `GA_ID`, `NEXT_PUBLIC_BASE_URL`, `NEXT_PUBLIC_USE_MOCK`,
+  `NEXT_PUBLIC_API_URL`, all defaulted), no authn/authz surface, no path-traversal surface (the one
+  `readFileSync` is a fixed relative path under `process.cwd()`), and the raw error text — which named the
+  internal request URL — **no longer renders**, which is a net security improvement over the prior pass.
+- **Code quality — issues found, all low severity.** `WR-05` (a new committed file fails the repo's ESLint
+  config, and `next lint` cannot see `scripts/` at all), `IN-02` (one contract attribute still ungated),
+  `IN-08` (an unreachable assertion in the new probe), `IN-09` (Prettier drift in the harness), plus
+  `IN-03`–`IN-07` re-confirmed. Convention compliance in the changed surface is good: named constants for
+  every asserted string in the probe, a rule-scoped bypass with an inline reason, and `error.tsx` still
+  free of imports and literals.
 
 ## What this review explicitly cleared (checked and rejected)
 
-- **Contract fidelity to the authority.** Every column of `phase-1-entities.md` §1.1–1.9 was
-  compared against `src/types/entities.ts`: nullability matches for `subtitle`, `phone`,
-  `avatarUrl`, `metadata`, `icon` (×2), `companyDescription`, `companyLogoUrl`, `location`,
-  `endDate`, `scopeLine`, `parentId`, `tagline`, `description`, `imageUrl`, `url`, `githubUrl`,
-  `institutionLogoUrl`, `endYear`, `flagIcon`, `organizationLogoUrl`, `description`; `techStack` is
-  `string[]` (Postgres array); `metricValue` is `unknown` (jsonb); `Language` correctly carries **no**
-  `isVisible` (the backend's `languages` table has no `is_visible` column) and `SkillCategory`
-  correctly carries none either — the two `WINDOWS.md` deviations are faithful, not sloppy.
-- **The aggregate's key set and order** match `getFullResume()`'s destructuring and return verbatim
-  (`phase-4-resume-and-seed.md:22,39`), and both probes assert it independently.
-- **`NEXT_PUBLIC_USE_MOCK`'s parse is right in both directions.** `USE_MOCK` is
-  `process.env.NEXT_PUBLIC_USE_MOCK !== 'false'` (`environment.ts:8`), so unset, `''`, `'1'`,
-  `'FALSE'` and malformed values all stay on the mock branch — the safe default. `.env.example`'s
-  `KEY = 'value'` spacing is not a hazard: an `@next/env` round-trip over the literal file syntax
-  yields `NEXT_PUBLIC_USE_MOCK === 'false'` (quotes stripped), so a human who copies the example and
-  edits it to `'false'` does flip the branch. `USE_MOCK` is also read once at module scope, so two
-  renders in one process cannot disagree (DATA-03).
-- **`.env.example` is tracked** (`git ls-files` lists it; the `!.env.example` negation at
-  `.gitignore:` after `.env*` works).
-- **The single-fetch invariant holds:** `grep -rn 'fetch(' src/` → one hit
-  (`client.ts:58`); zero under `src/components/` and `src/app/`; `server-only` on `client.ts:1`;
-  `getResume` the only `cache(` site; four `await getResume()` projections.
-- **`resolveLocalized` is correct as designed.** Its no-fallback behaviour is deliberate and the
-  presentation probe's anti-fallback read (`phase-02-presentation.ts:246-264`) genuinely fails if a
-  fallback is introduced — the assertion is weak against the *current* implementation but is a real
-  contract test.
-- **The six probes are runnable and each can fail.** All six were compiled (`tsc -p
-  tsconfig.probe.json`, exit 0) and executed here; `phase-02-content.ts` compares against
-  `docs/mockup-spec.json` rather than a transcription, so its 27-tile set equality, per-category
-  counts (5/3/7/4/4/4), per-index slug/label/order and the merge over the real 27 all track the
-  source. No probe was found that could not fail (IN-02 records the one whose assertion is narrower
-  than it appears).
-- **`error.tsx`'s UI defects are out of this review's scope** and are owned by `02-UI-REVIEW.md`
-  (copy, typography, `rounded-sm`, the un-tokenized `ring-offset` halo, the heading-less document).
-  They are not re-listed here.
+- **The 02-07 delta has no new defect.** `git show --stat 880cb68` touches only `error.tsx` and the
+  boundary probe; `8d4e789` only `01-UI-SPEC.md`; `src/app/[locale]/layout.tsx` is untouched and the
+  build, typecheck, lint and all seven probes pass on this tree.
+- **The probe's ring-offset assertion is not vacuous** — verified against the compiled stylesheet, not
+  just the class string (see the Summary).
+- **The probe's "exactly one `<h1>`" claim is factually true of the rendered document**, not only of the
+  isolated boundary render (see the Summary).
+- **The probe is honest about its own blind spot.** It asserts markup, not computed style; the SUMMARY
+  records the in-situ browser read as *not performed* rather than passed (`02-07-SUMMARY.md:87,274-277`),
+  and `02-UI-REVIEW.md` performed the compiled-stylesheet read this pass. No overclaim found.
+- **The six assertions can each fail.** Each was traced to a source clause it depends on, and the SUMMARY
+  records the RED output from running the extended probe against the unfixed component
+  (`02-07-SUMMARY.md:147-156`), which matches the component's pre-fix markup in `880cb68`. The one
+  exception is the redundant third clause of `assertDigestPresence`, recorded as `IN-08`.
+- **`02-07-SUMMARY.md`'s verification claims are accurate as written.** `tsc --noEmit`, `npm run lint`,
+  `npm run build` and `npm run probe` all exit 0 here. The `lint` claim's *scope* is the issue, not its
+  truth (`WR-05`).
+- **The `01-UI-SPEC.md` addendum's six rules match the shipped component** — heading role and level,
+  reused roles with no addition to the 13-role scale, the surface tokens, the ring-offset colour rule, the
+  digest-only copy rule, and the home affordance all correspond to what `error.tsx` renders.
+- **`error.tsx`'s UI defects are out of this review's scope** and are owned by `02-UI-REVIEW.md` (the
+  unlabelled digest, the locale-switching home link, the generic `Try again` label, `py-24`/`max-w-prose`,
+  the control's edge contrast, the missing role-class gates). They are cross-referenced, not re-listed.
 
 ---
 
-_Reviewed: 2026-10-16T21:02:04Z_
+_Reviewed: 2026-10-17T11:49:02Z_
 _Reviewer: the agent (gsd-code-reviewer)_
 _Depth: deep_
