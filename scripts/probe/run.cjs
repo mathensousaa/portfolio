@@ -60,6 +60,10 @@ const PROBES = [
     env: { NEXT_PUBLIC_USE_MOCK: 'false', NEXT_PUBLIC_API_URL: DEAD_API_URL },
   },
   { file: 'phase-02-boundary.ts', label: 'boundary', conditions: [] },
+  // Phase 3 probes read files as text and never load the motion layer, so no module they resolve
+  // differs between the two resolution modes: the condition is inert here. It is recorded as
+  // `react-server` for consistency with the majority of the suite (Phase 2 precedent).
+  { file: 'phase-03-raf.ts', label: 'raf', conditions: ['react-server'] },
 ]
 
 /**
