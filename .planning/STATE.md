@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 3
 current_phase_name: Motion Scaffold & Reveal Primitives
 status: executing
-stopped_at: Completed 03-02-PLAN.md
-last_updated: "2026-10-17T14:33:44.497Z"
+stopped_at: Completed 03-03-PLAN.md
+last_updated: "2026-10-17T14:59:00.000Z"
 last_activity: 2026-10-17
 last_activity_desc: Phase 3 execution started
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 17
-  completed_plans: 14
-state_head: 911f475401f04a7946dce665ff699a74e48d9d3c
+  completed_plans: 15
+state_head: 7642ca2cad3ccfea37c290902f6db0f5d7c075ae
 ---
 
 # Project State
@@ -47,8 +47,8 @@ Still outstanding from Phase 1: the end-of-phase human check via
 
 ## Session
 
-**Last session:** 2026-10-17T14:33:44.474Z
-**Stopped at:** Completed 03-02-PLAN.md
+**Last session:** 2026-10-17T14:59:00.000Z
+**Stopped at:** Completed 03-03-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -69,6 +69,7 @@ Still outstanding from Phase 1: the end-of-phase human check via
 | Phase 02 P07 | 28 min | 2 tasks | 3 files |
 | Phase 3 P01 | 6 min | 3 tasks | 7 files |
 | Phase 03 P02 | 18 min | 3 tasks | 4 files |
+| Phase 03 P03 | 24 min | 3 tasks | 6 files |
 
 ## Decisions
 
@@ -141,6 +142,11 @@ Still outstanding from Phase 1: the end-of-phase human check via
 - [Phase 03]: [Phase 3]: Plan 03-02 declared the animated-property exception list as exactly two pre-existing entries — src/components/ui/text-fill.tsx (its tween drives an SVG clip-rectangle height) and src/components/ui/number-ticker.tsx (its tween target is a local numeric proxy object) — as debt, deliberately not fixed, with the tree-wide violating-file set compared to it by set equality rather than containment.
 - [Phase 03]: [Phase 3]: Plan 03-02 built the phase-03-props extraction as a documented parser over the balanced call arguments (gsap.to/from/fromTo/set/timeline heads plus a timeline variable's own method calls bound from gsap.timeline( in the same file, so Array.from( can never be mistaken for a tween), never a regular expression over whole files.
 - [Phase 03]: [Phase 3]: Plan 03-02 took three RED captures beyond the plan's two mandated mutants — the raf one-loop count, the raf sixth-ease closure, and the props tree-wide set equality from outside the motion layer — so every new probe is shown load-bearing, not only the two the plan named.
+- [Phase 03]: Plan 03-03 shipped the split primitive's `from` state as `{ y: REVEAL_DEFAULTS.y, opacity: 0 }` for every variant — the same shape `Reveal` uses — rather than the spec's per-variant `yPercent`/`rotation` blocks, because Task 2's file list excludes `tokens.ts` and its acceptance enumerates only duration/stagger/delay/skew as token-sourced; the serif accent's skew is read from `SERIF_ACCENT_REVEAL.skewY` and every timing number still comes from the token module.
+- [Phase 03]: Plan 03-03 gave the two variants whose spec row declares no split (`serifAccent`, `timelineEntry`) a plain whole-element `gsap.from` branch instead of a `SplitText` instance, so the map's "no split type" is a runtime fact as well as a declaration while the tree still holds exactly one split call site.
+- [Phase 03]: Plan 03-03 renamed the split callback's local timeline binding from `timeline` to `tl`, because the plan's own verify alternation `return (gsap|tween|tl|animation)` cannot match `timeline` — the letter sequence `tl` does not occur inside that word, so a correct implementation returning a `timeline`-named binding was red on the gate.
+- [Phase 03]: Plan 03-03 recorded that the motion-layer budget headroom is now 2,301 bytes (3.7% of the 61,440-byte ceiling, below the five-percent line) with Plan 04 still to add three motion-layer modules — a carried risk for Plan 04, not a finding against Plan 03, which stays within the ceiling.
+- [Phase 03]: Plan 03-03 built `phase-03-primitives` to extract the `cva` variant key set from source text (locating the `cva(` head and walking the balanced object literals) rather than counting by search, and to phrase the hero-absence clause on the reference form (`SplitReveal`/`SplitText` in the hero file) rather than on a count of the word "hero", because the mandated reason comment names the hero by design.
 
 ## Deferred Verification
 
