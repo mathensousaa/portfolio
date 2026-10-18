@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 5
 current_phase_name: Skills Physics Section
 status: executing
-stopped_at: Completed 05-03-PLAN.md
-last_updated: "2026-10-18T02:15:28.000Z"
+stopped_at: Completed 05-04-PLAN.md
+last_updated: "2026-10-18T02:44:00.000Z"
 last_activity: 2026-10-18
-last_activity_desc: Phase 5 plan 05-03 executed — matter-js 0.20.0 installed behind the recorded OK legitimacy audit, the pure config-injected DOM-free pile engine built (27 bodies, three static walls, a hand-built mouse, no Runner), the injected EngineConfig and the in-process engine clauses landed, with the suite green at 19 probes and the byte line unmoved
+last_activity_desc: Phase 5 plan 05-04 executed — the guarded dynamic import and the IntersectionObserver load at 200px, the fixed-delta accumulator on the shared gsap.ticker, the jump-free handover and the staggered drop, drag/throw/hover through the leaf-owned mouse, the pause/resume/destroy lifecycle and the once-per-session exit impulse landed, with the suite green at 20 probes and the byte line unmoved
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 29
-  completed_plans: 27
-state_head: 8d45f91e9242689d2520d7c941af9a91942d5c57
+  completed_plans: 28
+state_head: d092f2ac6b23d5f5f03a2b7687a8c323ab346862
 ---
 
 # Project State
@@ -22,57 +22,60 @@ state_head: 8d45f91e9242689d2520d7c941af9a91942d5c57
 ## Current Position
 
 Phase: 5 (Skills Physics Section) — EXECUTING
-Plan: 05-03 complete (2/2 tasks) — 05-04 … 05-05 remaining
-Status: Executing — 05-03 committed (`0e24375`, `8d45f91`), both tasks green; the canonical clean-build chain is green on **19** probes with the byte line unmoved from the phase-start baseline
-Last activity: 2026-10-18 — Phase 5 plan 05-03 executed
+Plan: 05-04 complete (3/3 tasks) — 05-05 remaining
+Status: Executing — 05-04 committed (`d8b7c97`, `c825fda`, `d092f2a`), all three tasks green; the canonical clean-build chain is green on **20** probes with the byte line unmoved from the phase-start baseline
+Last activity: 2026-10-18 — Phase 5 plan 05-04 executed
 
 ## Next Action
 
-**Phase 5 plan 05-03 has landed: the pile engine exists and is proven in process.**
-The next step is `/gsd-execute-phase 5` for plan 05-04 — the guarded dynamic import, the
-`IntersectionObserver` load trigger at 200px, the fixed-delta accumulator on the shared
-`gsap.ticker`, the pointer→world wiring, the once-per-session impulse and the pause/resume/destroy
-lifecycle. 05-04 drives the engine 05-03 built rather than restructuring it: `src/lib/physics/pile-engine.ts`
-exports `createEngine`, the handle's `step`/`setBounds`/`impulse`/`clampReleaseVelocities`/`getBodies`/
-`getBodyCount`/`destroy` and the `mouse` object; `skills-constants.ts` already holds the whole injected
-`SKILLS_ENGINE_CONFIG`. Then 05-05 reads the rendered evidence.
+**Phase 5 plan 05-04 has landed: the pile is real and the engine's lifecycle is complete.**
+The next step is `/gsd-execute-phase 5` for plan 05-05 — the rendered evidence. 05-05 reads what
+05-04 wired: M-3 (zero engine-chunk requests at 767px, under `reducedMotion: 'reduce'` and with
+`javaScriptEnabled: false`), M-3b (a pill press dims to 40 % and removes no body), M-4/M-4c (the
+static pile and the hint bounce at 767px; the hidden list with no JS), M-5 (tap-to-highlight is the
+pills), M-7 (every reduced-motion surface) and M-9 (the ≥45 fps figure under a 4× CPU throttle,
+framed as main-thread capacity rather than a display frame rate). All land in
+`.planning/phases/05-skills-physics-section/05-RENDERED-EVIDENCE.md`.
 
-**05-03 installed the milestone's one new runtime dependency and built the phase's highest-risk layer.**
-`matter-js` 0.20.0 (runtime) and `@types/matter-js` 0.20.2 (dev) are installed behind the seam's **`OK`**
-verdict for both — so **no checkpoint** was inserted (the `lenis` precedent's checkpoint existed only
-because `lenis` returned `SUS`). The measured cost of `node_modules/matter-js/build/matter.min.js` is
-**83,476 B raw / 25,919 B gzip -9**, recorded as an **unmeasured dependency** — never added to
-`DECLARED_ARTIFACTS` or the closed import allowlist (D-02). `src/lib/physics/pile-engine.ts` is a
-**pure, config-injected, DOM-free** module: it imports `matter-js` and types only (never `@/lib/motion`,
-never `@/components/`), owns no number, and builds 27 bodies plus **three** static walls (left / right /
-floor, **no ceiling**) from the box's inner rect minus `FLOOR_INSET_PX`. Four matter-js facts shape it,
-each read from the package's own source: `Matter.Runner` is banned (its `_onNextFrame` *is* a raw
-`requestAnimationFrame`); the velocity unit is px per `1000/60` ms, so the spec's `1200px/s` cap is **20**
-matter units; `enableSleeping` is `true` so the declared `sleepThreshold: 60` has a reader (the A2
-assumption-delta decision); and the mouse is a plain object the leaf owns, because `Mouse.create(element)`
-would install `wheel`/`touchmove` listeners that `preventDefault()` and freeze Lenis and native touch
-scrolling. `Mouse.setScale` is not used — the leaf computes world coordinates itself (a recorded
-substitution of the UI-SPEC's mechanism, not its intent).
+**05-04 built the phase's payoff half.** "The engine is never loaded" is now a **structure**: one
+module-level `shouldLoadEngine({ reducedMotion, viewportPx })` (`!reducedMotion && viewportPx >=
+768`) and the tree's only `import('@/lib/physics/pile-engine')` inside its braces, asserted by
+**character offset** between the guard's opening brace and its matching brace, with the literal
+counted zero times elsewhere under `src/`. The built output confirms it — the solver compiles to a
+separate 83,145 B async chunk that is absent from the route's initial chunk list. One
+`IntersectionObserver` at `ENGINE_LOAD_MARGIN_PX` (200px) fires the load **once** behind a guard
+while **staying connected** for pause/resume/impulse (the reconciliation of the UI-SPEC's "firing
+once" with its own next row). The engine is stepped from the provider's **existing** `gsap.ticker`
+through a fixed-delta accumulator mirroring `Runner.tick` without `Matter.Runner` — the frame delta
+clamped to `MAX_FRAME_DELTA_MS`, the time buffer to `deltaMs + MATTER_BASE_DELTA_MS *
+TIME_BUFFER_MARGIN`, at most `MAX_UPDATES_PER_FRAME` fixed steps per frame. The handover is
+jump-free: all 27 transforms from the bodies' seeded rest positions **and** the static `left`/`bottom`
+zeroed in one synchronous block, then the drop lifts each tile to `y = -BODY_SIZE_PX` 30 ms apart
+from a cursor advanced by the same step loop — never 27 `gsap.delayedCall`s. Drag and throw are
+matter-js's own `MouseConstraint` over a mouse object the leaf owns (never `Mouse.create`, whose
+`wheel`/`touchmove` listeners `preventDefault()`), with world-unit coordinates, one release clamp in
+**matter units** (20), the hover lift composed into the same per-frame transform string, and
+`TILE_Z.dragged`/`TILE_Z.rest` written on grab and release. The lifecycle pauses on the observer's
+`ratio === 0` and on `visibilitychange`, resumes, and destroys on a resize below 768px and on
+unmount — restoring every tile's seeded inline styles. **A paused engine is not a live engine**, so
+`setPhysicsBodyCount(0)` on pause and `BODY_COUNT` only while running is what makes the `?debug=1`
+readout's third figure true. The once-per-session impulse fires only when the engine is live (the
+effect-local `engineApi` handle, never a second predicate call) and only when the box left the
+viewport **upward**, and writes its flag only after it fires.
 
-**The probe proves the engine in process, and the budget did not move.** `phase-05-pile` now requires
-`@/lib/physics/pile-engine`, builds a synthetic 27-seed engine and asserts `getBodyCount() === 27`, the
-four non-throwing calls, the impulse's non-zero `force.y`, and — behaviourally — that the walls hold over
-600 steps while an above-box seed falls (no ceiling). The engine's own source is asserted by text
-(exactly three `isStatic: true`, zero `Matter.Runner`/`requestAnimationFrame(`/`Matter.Render`/`<canvas`/
-`Mouse.create(`/`@/lib/motion`). **The byte line is unmoved: `total 61355 / ceiling 61440 / headroom 85`**,
-equal to the phase-start baseline; `src/lib/motion/tokens.ts` gained nothing and `matter-js` is not
-measured by the probe.
+**The budget did not move and the suite is green at 20 probes.**
+`total 61355 / ceiling 61440 / headroom 85`, equal to the phase-start baseline;
+`src/lib/motion/tokens.ts` and `src/lib/motion/physics-registry.ts` are byte-untouched. Full detail:
+`.planning/phases/05-skills-physics-section/05-04-SUMMARY.md`.
 
-**The suite is green at 19 probes**, the canonical chain
-(`rm -rf .next && npx tsc --noEmit && npm run lint && npm run build && npx tsc -p tsconfig.probe.json && npm run probe`)
-passes, and `/en` and `/pt-BR` both prerender. Full detail:
-`.planning/phases/05-skills-physics-section/05-03-SUMMARY.md`.
+**One recorded substitution of mechanism, not intent:** the engine handle exposes no position
+setter and `pile-engine.ts` is outside 05-04's file set, so the drop's teleport is a transcription of
+`Body.setPosition` + `Body.setAngle` from `matter-js@0.20.0` `src/body/Body.js:484-544`, validated in
+process before committing. The alternative (a second `import('matter-js')` from the section) was
+rejected because it would put the solver in the leaf's bundle and give the phase two lazy boundaries.
 
-**Left for 05-05:** the rendered reads — the drop, the settled pile, a drag and throw, and the ≥45 fps
-figure under a 4× CPU throttle (`FPS_FLOOR` is declared and unverified; `05-RESEARCH.md` §The 45 fps claim
-gives the exact command and the honest fallback). Also still owed from 05-01/05-02: the 1440 px box
-draw-in, the 27 logos monochrome at 1440 px, the pill dim, the bounce, and the 767 / 768 / 320 px
-aggregate read. All are `05-RENDERED-EVIDENCE.md`'s.
+**Left for 05-05:** the rendered reads listed above. `FPS_FLOOR` remains declared and read by
+nothing — asserting it from source would be a false assertion, and 05-05's M-9 is its consumer.
 
 ---
 
@@ -176,8 +179,8 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-18T02:15:28.000Z
-**Stopped at:** Completed 05-03-PLAN.md
+**Last session:** 2026-10-18T02:44:00.000Z
+**Stopped at:** Completed 05-04-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -211,6 +214,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | Phase 05 P01 | 9 min | 2 tasks | 15 files |
 | Phase 05 P02 | 14 min | 2 tasks | 8 files |
 | Phase 05 P03 | 13 min | 2 tasks | 6 files |
+| Phase 05 P04 | 24 min | 3 tasks | 4 files |
 
 ## Decisions
 
@@ -368,6 +372,19 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 5]: Plan 05-03 proved the walls **behaviourally**, not by counting `isStatic`: a second synthetic engine starts one seed above the box, steps 600 times, and asserts no body escapes the floor or the walls while the above-box seed falls — proving there is **no ceiling** (a ceiling would trap the tiles the drop spawns above the box).
 - [Phase 5]: Plan 05-03 landed the `tsconfig.probe.json` `include` change in the same commit as the engine module, because including `pile-engine.ts` makes the whole probe suite depend on its types (`run.cjs` aborts on a non-zero `tsc`). The engine's own `npx tsc --noEmit` is therefore the primary gate (T-5-20, `accept`).
 - [Phase 5]: Plan 05-03 installed with **pnpm**, not npm: this repo is pnpm-managed (`pnpm-lock.yaml`, a `.pnpm` store layout, a `.npmrc` with `public-hoist-pattern`), and `npm install matter-js` crashed inside arborist (`Link.matches`) on that layout. The same legitimate packages were installed from the same registry — no alternative package was substituted — and the plan's verify intent (matter-js under `dependencies`, `@types/matter-js` under `devDependencies`) is satisfied. `package-lock.json` in the plan's file list is `pnpm-lock.yaml` in fact.
+- [Phase 5]: Plan 05-04 made "the engine is never loaded" a **structure**: one module-level `shouldLoadEngine({ reducedMotion, viewportPx })` (`!reducedMotion && viewportPx >= PHYSICS_MIN_VIEWPORT_PX`) and the tree's only `import('@/lib/physics/pile-engine')` inside its braces — asserted by **character offset** between the guard's opening brace and its matching brace, with the literal counted zero times in every other file under `src/`. The built output confirms the boundary: the solver compiles to a separate 83,145 B async chunk absent from the route's initial chunk list.
+- [Phase 5]: Plan 05-04 kept the `IntersectionObserver` **connected** after the load and made it drive the pause/resume/impulse signal — the load fires once behind a `loaded` guard while the same instance keeps reporting the ratio. That is the reconciliation of the UI-SPEC's "firing once" with its own next row ("the same observer's `ratio === 0`"), and it is why `observer.disconnect()` appears once, in the destroy path, rather than in the callback (a callback-side disconnect would have killed pause/resume).
+- [Phase 5]: Plan 05-04 made `startLoop` require a live `engineApi`: **a paused engine is not a live engine**, so `setPhysicsBodyCount(0)` runs on pause and destroy and `BODY_COUNT` only while running. Without that guard the observer's first callback — which fires before the chunk resolves — would have reported 27 bodies with no engine, making the `?debug=1` readout's third figure a lie.
+- [Phase 5]: Plan 05-04 transcribed `Body.setPosition` + `Body.setAngle` into the leaf (`teleportBody`) for the drop, because the engine handle exposes no position setter and `pile-engine.ts` is outside the plan's file set. The transcription is read from `matter-js@0.20.0` `src/body/Body.js:484-544` and validated in process (position/vertices/bounds in sync, no velocity added, repeatable, falls and settles, the 27-tile staggered drop ends inside the box). The alternative — a second `import('matter-js')` from the section — was rejected: it would put the solver in the leaf's bundle and give the phase two lazy boundaries (D-01/D-09).
+- [Phase 5]: Plan 05-04 typed the dynamic import's module **structurally** (`{ createEngine: (config: EngineConfig) => PileEngine }`) rather than as `typeof import('@/lib/physics/pile-engine')`, because the type-level form is a second occurrence of the pinned dynamic-import literal — the plan's own clause is on the text, so the idiomatic module type would have been RED on a correct leaf.
+- [Phase 5]: Plan 05-04 landed the once-per-session impulse in **Task 2**, not Task 3: Task 2's `<verify>` runs `phase-05-fallback`, which asserts the impulse's read → apply → write order, so the impulse had to exist by Task 2's commit. Task 3 contributed the drag/hover/liveness/stacking clauses and the pointer wiring. Recorded as a Rule 3 deviation against a self-inconsistent task boundary.
+- [Phase 5]: Plan 05-04 used `MAX_FRAME_DELTA_MS` (the phase's declared `1000/30`) as the accumulator's frame clamp rather than `Matter.Runner`'s `1000/15`: the declared constant is what the phase owns, and coining a second one for a value no spec row carries would have been invention. The constant therefore left the "declared and read by nothing" list.
+- [Phase 5]: Plan 05-04 declared the document/window subscriptions as **one** `attachViewport`/`detachViewport` pair (both `visibilitychange` and `resize`) plus the four pointer pairs — five paired closures with the leaf's `addEventListener(`/`removeEventListener(` counts equal at 7/7, and no sixth pair.
+- [Phase 5]: Plan 05-04 kept the destroy-below-768 path **one-way**: `destroy()` disconnects the observer, so growing the viewport back leaves the static pile rather than resurrecting the engine. That is `dragSystem.lifecycle[2]`'s own reading and keeps the lifecycle free of a reload path (T-5-27's resize-loop mitigation).
+- [Phase 5]: Plan 05-04 left the leaf's `data-tile-slot` marker on the positioned wrapper and resolved the hovered tile by the **key** from `closest('[data-tile-key]')` (which lands on the inner tile root), looking the slot up in the pair table: no DOM query is ever built from a payload string, and the pointer can influence only the engine's own world coordinates (T-5-24).
+- [Phase 5]: Plan 05-04 kept the mandated `closest('[data-tile-key]')` literal by narrowing with `instanceof HTMLElement` rather than `closest<HTMLElement>(...)`: the type argument means the literal `closest(` never appears, so the plan's own probe clause was RED on a correct leaf (the same probe-form trap 04-04, 05-01 and 05-02 each hit).
+- [Phase 5]: Plan 05-04 recorded that the mouse object's `absolute` / `mousedownPosition` / `mouseupPosition` / `offset` / `scale` fields are never written — `MouseConstraint.update` reads only `position` and `button`, and `_triggerEvents` only `sourceEvents.*`. Writing them would be values nothing reads (the failure class `phase-03-primitives.ts` clause 12 catches), so the omission is deliberate and recorded rather than "fixed" later.
+- [Phase 5]: Plan 05-04 recorded that two probes now share the label `fallback` (`phase-03-fallback` and `phase-05-fallback`): the plan mandates `label: 'fallback'` and "append, never replace", so the runner prints `fallback-ok` twice. The label is only a message prefix in `run.cjs`; the entry count (19 → 20) is what the phase's gates read.
 
 ## Deferred Verification
 

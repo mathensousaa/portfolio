@@ -260,7 +260,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 05-04-PLAN.md — The client lifecycle: the single guarded dynamic import, the 200px `IntersectionObserver` load/pause/resume, the fixed-delta step on the provider's one ticker, the jump-free handover and staggered drop, drag/throw through a hand-built mouse, the hover lift, the once-per-session impulse, the full teardown — plus `phase-05-fallback`
+- [x] 05-04-PLAN.md — The client lifecycle: the single guarded dynamic import, the 200px `IntersectionObserver` load/pause/resume, the fixed-delta step on the provider's one ticker, the jump-free handover and staggered drop, drag/throw through a hand-built mouse, the hover lift, the once-per-session impulse, the full teardown — plus `phase-05-fallback`
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -355,7 +355,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
 | 3. Motion Scaffold & Reveal Primitives | 5/5 | Complete    | 2026-10-17 |
 | 4. Hero v2 & Sobre | 7/7 | In Progress|  |
-| 5. Skills Physics Section | 3/5 | In Progress|  |
+| 5. Skills Physics Section | 4/5 | In Progress|  |
 | 6. Projetos, Experiência & Contato | 0/? | Not started | - |
 | 7. Header, i18n & Metadata | 0/? | Not started | - |
 | 8. Custom Cursor, Cross-section Motion & Hardening | 0/? | Not started | - |
