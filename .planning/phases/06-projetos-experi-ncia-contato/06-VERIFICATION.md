@@ -47,6 +47,7 @@ human_verification:
   - test: "Decide whether the card arrow's hover colour change running at 250ms (not the spec's `microInteractions.reducedMotion` sentence of 120ms) under reduced motion is acceptable"
     expected: "A decision: accept the recorded limit or move `--card-hover-duration` on `[data-card-arrow]` under the reduce override"
     why_human: "A spec-fallback-sentence divergence, not a ROADMAP criterion; the load-bearing half (colour survives, transforms drop) holds"
+covered_digest: "v3:sha256:8b54bd17241ebcf85116d5ae0ab1876f972f3b4654332b42a9b51a34debf9425"
 ---
 
 # Phase 6: Projetos, Experiência & Contato — Verification Report
