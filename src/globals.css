@@ -335,7 +335,6 @@
   --projects-stack-height: 960px;
   --project-card-height: 560px;
   --project-card-count: 4;
-  --projects-stack-flow-height: calc(var(--project-card-height) * var(--project-card-count));
   --project-card-padding-y: 36px;
   --project-card-padding-x: clamp(20px, 3vw, 48px);
   --project-card-gap: 28px;
