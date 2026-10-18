@@ -127,8 +127,9 @@ const readScale = (box: HTMLElement): number =>
  *
  * It is a single `transform` on the world layer — never per-tile arithmetic — which is what lets
  * the engine's world constants (96px bodies, 1280 × 520 bounds) be the spec's numbers verbatim. The
- * function is module-level so the mount effect and the engine's resize path share **one** write
- * site rather than two.
+ * function is module-level so there is **one** write site; the mount effect is its only caller (its
+ * `resize` listener runs on every axis, including the reduced-motion and below-768 ones where the
+ * engine effect returns early or has destroyed its own listener).
  */
 const writeScale = (box: HTMLElement, world: HTMLElement): void => {
   world.style.transform = `scale(${readScale(box)})`
@@ -316,21 +317,24 @@ export function GravityBox({
   const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null)
 
   /**
-   * The one world-layer scale write (UI-SPEC §The world layer).
+   * The one world-layer scale write (UI-SPEC §The world layer) — and its **only** owner.
    *
-   * A plain effect, not `useGSAP`: there is no tween to revert. It re-runs `writeScale` on every
-   * resize so `k` tracks the rendered box width.
+   * A plain effect, not `useGSAP`: there is no tween to revert. Its `resize` listener re-runs
+   * `writeScale` so `k` tracks the rendered box width on **every** axis — including reduced motion
+   * (where the engine effect returns before it attaches anything) and below 768px (where the engine
+   * effect's own listener is detached by `destroy()`). The engine effect does not duplicate the
+   * write; its `resize` handler owns the bounds and the destroy instead.
    */
   useEffect(() => {
     const box = boxRef.current
     const world = worldRef.current
     if (!box || !world) return
 
-    const onResize = () => writeScale(box, world)
+    const onViewportResize = () => writeScale(box, world)
 
     writeScale(box, world)
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+    window.addEventListener('resize', onViewportResize)
+    return () => window.removeEventListener('resize', onViewportResize)
   }, [])
 
   /**
@@ -668,16 +672,20 @@ export function GravityBox({
      * The two document/window subscriptions, declared as **one pair** so both ends are symmetric
      * (the `hero-flashlight.tsx:226-229` shape): `visibilitychange` on `document` — a hidden tab is
      * an off-screen pile — and `resize` on `window`.
+     *
+     * This `resize` listener is the **engine's** (`onEngineResize`: bounds + below-768 destroy) and
+     * is deliberately distinct from the mount effect's `onViewportResize`, which owns the `k` write.
+     * The two are named differently so the two `resize` subscriptions cannot be confused.
      */
     const attachViewport = (): void => {
       document.addEventListener('visibilitychange', onVisibilityChange)
-      window.addEventListener('resize', onResize)
+      window.addEventListener('resize', onEngineResize)
     }
 
     /** The symmetric half of {@link attachViewport}. */
     const detachViewport = (): void => {
       document.removeEventListener('visibilitychange', onVisibilityChange)
-      window.removeEventListener('resize', onResize)
+      window.removeEventListener('resize', onEngineResize)
     }
 
     /** Pause when the tab is hidden; resume only while the box is still on screen. */
@@ -690,16 +698,19 @@ export function GravityBox({
     }
 
     /**
-     * `dragSystem.lifecycle[3]`: recompute `k` and re-apply the bounds — and **never re-drop the
-     * tiles**, so the pile keeps its current arrangement. Below `PHYSICS_MIN_VIEWPORT_PX` the engine
-     * is destroyed instead: physics does not run there and the static pile is the state.
+     * `dragSystem.lifecycle[3]`: re-apply the bounds — and **never re-drop the tiles**, so the pile
+     * keeps its current arrangement. Below `PHYSICS_MIN_VIEWPORT_PX` the engine is destroyed
+     * instead: physics does not run there and the static pile is the state.
+     *
+     * The `k` write is **not** duplicated here: the mount effect's `onViewportResize` owns it on
+     * every axis. This handler cannot be the only `k` writer — it is detached by `destroy()` below
+     * 768px, and the whole engine effect returns early under reduced motion.
      */
-    const onResize = (): void => {
+    const onEngineResize = (): void => {
       if (window.innerWidth < PHYSICS_MIN_VIEWPORT_PX) {
         destroy()
         return
       }
-      writeScale(box, world)
       if (engineApi === null) return
       engineApi.setBounds(SKILLS_ENGINE_CONFIG.bounds)
     }
