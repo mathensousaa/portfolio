@@ -119,6 +119,13 @@ const ABSENT_IN_TILE: readonly string[] = ['<button', '<a ', 'tabIndex']
 /** The code forms that must appear nowhere in the world layer or the tile. */
 const ABSENT_IN_LEAF: readonly string[] = ['<button', '<a ', 'tabIndex']
 
+/**
+ * The three `if (reducedMotion) return` guards the leaf carries — the engine effect, the box-draw
+ * effect and the hint-bounce effect. Pinned by count so deleting the bounce effect's own guard (and
+ * leaving the tween reachable under `reduce`) cannot pass.
+ */
+const REDUCED_MOTION_GUARDS = 3
+
 /** @throws always — a named assertion failure, so the RED output reads as evidence. */
 function fail(message: string): never {
   throw new Error(message)
@@ -429,15 +436,24 @@ export async function run(): Promise<void> {
   if (!leaf.includes('EASES[HINT_BOUNCE_EASE]')) {
     fail(`${LEAF_FILE}'s bounce ease is not the registry lookup (D-05)`)
   }
-  const guardAt = leaf.indexOf('if (reducedMotion) return')
   const bounceAt = leaf.indexOf('gsap.to(hint')
-  if (guardAt === -1) fail(`${LEAF_FILE}'s hint bounce is not guarded on reducedMotion`)
   if (bounceAt === -1) fail(`${LEAF_FILE} creates no hint tween`)
+  // The bounce effect's **own** guard — the last `if (reducedMotion) return` at or before the tween
+  // — not the first in the file. A file-wide `indexOf` finds the engine effect's guard, so deleting
+  // the bounce effect's own guard left the clause green and the tween would start under reduce.
+  const guardAt = leaf.lastIndexOf('if (reducedMotion) return', bounceAt)
+  if (guardAt === -1) fail(`${LEAF_FILE}'s hint bounce is not guarded on reducedMotion`)
   if (guardAt > bounceAt) {
     fail(`${LEAF_FILE}'s reducedMotion guard does not precede the hint tween — it would start under reduce`)
   }
+  const guards = count(leaf, 'if (reducedMotion) return')
+  if (guards !== REDUCED_MOTION_GUARDS) {
+    fail(
+      `${LEAF_FILE} carries ${guards} reducedMotion guards, expected ${REDUCED_MOTION_GUARDS} — the hint bounce's own guard must exist`,
+    )
+  }
 
   console.log(
-    `phase-05-a11y tile {ariaHidden:${tileRoot.includes('aria-hidden="true"')},focusable:0,conditionalLogo:${tile.includes('logoPath === null')}} world {ariaHidden:${worldLayer.includes('aria-hidden="true"')},focusable:0} section {h2:${headings},headingId:${section.includes('id="skills-heading"')},srOnly:${section.includes('sr-only')},groups:${count(section, '<ul') - 1}} icons {slugs:${ICON_SLUGS.filter((slug) => icons.includes(slug)).length},hasOwn:${icons.includes('Object.hasOwn')}} pills {badge:${pills.includes("'@/components/ui/badge'")},group:${pills.includes('role="group"')},buttons:${count(pills, '<button')},pressed:${count(pills, 'aria-pressed')},controls:${count(pills, 'aria-controls')}} dim {dimOpacity:${count(leaf, 'TILE_DIM_OPACITY')},dataCategory:${leaf.includes('dataset.category')},composite:${leaf.includes('Composite')}} hint {hook:${section.includes('data-hint')},loop:${leaf.includes('repeat: -1') && leaf.includes('yoyo: true')},reverted:${leaf.includes('.revert()')}} utilities ${JSON.stringify([...new Set(tokens)].sort())}`,
+    `phase-05-a11y tile {ariaHidden:${tileRoot.includes('aria-hidden="true"')},focusable:0,conditionalLogo:${tile.includes('logoPath === null')}} world {ariaHidden:${worldLayer.includes('aria-hidden="true"')},focusable:0} section {h2:${headings},headingId:${section.includes('id="skills-heading"')},srOnly:${section.includes('sr-only')},groups:${count(section, '<ul') - 1}} icons {slugs:${ICON_SLUGS.filter((slug) => icons.includes(slug)).length},hasOwn:${icons.includes('Object.hasOwn')}} pills {badge:${pills.includes("'@/components/ui/badge'")},group:${pills.includes('role="group"')},buttons:${count(pills, '<button')},pressed:${count(pills, 'aria-pressed')},controls:${count(pills, 'aria-controls')}} dim {dimOpacity:${count(leaf, 'TILE_DIM_OPACITY')},dataCategory:${leaf.includes('dataset.category')},composite:${leaf.includes('Composite')}} hint {hook:${section.includes('data-hint')},loop:${leaf.includes('repeat: -1') && leaf.includes('yoyo: true')},reverted:${leaf.includes('.revert()')},guards:${guards}} utilities ${JSON.stringify([...new Set(tokens)].sort())}`,
   )
 }
