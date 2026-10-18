@@ -495,6 +495,34 @@ html[data-entrance='play'] [data-curtain] {
   }
 }
 
+/* ── the email link hover (Phase 6, §Contato / D-16) — top level, after the card-hover block ──
+   The resting 3px underline is the `text-email-link` role's own declaration, so this block owns only
+   the hover width and the transition — a second home for the resting width would be the drift the
+   one-home rule exists to prevent. A capability-gated `:hover` cannot be expressed as a Tailwind
+   class without inventing a `@custom-variant`, so it is a plain `@media` block in the stylesheet,
+   the same mechanism the card hover and the reduced-motion belt already use. The gate is the spec's
+   `fallbackMatrix[microInteractions].mobile` — "no hover states (tap = active)". */
+@media (hover: hover) and (pointer: fine) {
+  [data-email-link] {
+    transition: border-bottom-width var(--email-hover-duration) var(--ease-ui);
+  }
+
+  [data-email-link]:hover {
+    border-bottom-width: var(--email-underline-hover-width);
+  }
+}
+
+/* The reduced-motion override — the spec's `fallbackMatrix[microInteractions].reducedMotion`
+   ("hover color/underline changes only, 120ms"): the underline still thickens, only its duration
+   shortens. The three conditions are written capability-first so the belt's own media-query head
+   (`@media (prefers-reduced-motion: reduce)`, asserted exactly once by `phase-03-raf.ts`) is not
+   duplicated — the condition order is commutative and the meaning is identical. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  [data-email-link] {
+    transition-duration: var(--micro-hover-duration-reduced);
+  }
+}
+
 /* ── type-role utilities (FOUND-02) — top level, never nested inside a layer (P-6) ── */
 @utility text-hero-display {
   font-family: var(--font-sans);

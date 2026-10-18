@@ -23,6 +23,8 @@
     "src/components/skills/skills-constants.ts",
     "src/components/projects/projects-constants.ts",
     "src/components/experience/experience-constants.ts",
+    "src/components/sections/contact-constants.ts",
+    "src/components/sections/footer-constants.ts",
     "src/lib/physics/pile-engine.ts"
   ]
 }

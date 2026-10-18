@@ -1,5 +1,8 @@
 import { useTranslations } from 'next-intl'
 
+import { Reveal } from '@/components/motion/reveal'
+import { BackToTop } from '@/components/sections/back-to-top'
+
 /**
  * The footer's content — a directive-free Server Component that **owns the `<footer>` landmark**.
  *
@@ -12,12 +15,16 @@ import { useTranslations } from 'next-intl'
  * footer is a landmark, not a headed section (A3).
  *
  * **It declares no `EYEBROW_SEPARATOR`** — the footer has no eyebrow, so a copy here would be the
- * drift `phase-04-about.ts:211-218` exists to prevent.
+ * drift the one-declaration rule exists to prevent.
  *
  * The back-to-top anchor carries `href="#top"` **unconditionally**, because the hero shell renders
  * `id="top"` (`section.tsx:15,47`): the browser's own anchor jump is the no-JS and reduced-motion
- * behaviour, and `preventDefault()` is only ever called when the engine actually handled the scroll.
- * Plan 06-04 adds that `useLenis()` client leaf; at this boundary the anchor is a plain link.
+ * behaviour, and `preventDefault()` is only ever called when the engine actually handled the scroll
+ * (the `BackToTop` leaf, D-16).
+ *
+ * **The row is wrapped in one generic `Reveal`, never a `SplitReveal`.** A split over a row
+ * containing the back-to-top link would break the link's own text into character spans, and the
+ * placeholder the eyebrow wrap existed for was deleted with the page's four wraps (conflict #9).
  *
  * All three lines are `text-mono-tiny` / `text-muted-foreground` — 7.63:1 on `--background`.
  */
@@ -26,20 +33,16 @@ export function Footer() {
 
   return (
     <footer>
-      <div
-        data-footer-row
-        className="flex flex-col gap-[var(--footer-row-gap)] md:flex-row md:items-center md:justify-between"
-      >
-        <p className="text-mono-tiny text-muted-foreground">{t('copyright')}</p>
-        <p className="text-mono-tiny text-muted-foreground">{t('domain')}</p>
-        <a
-          href="#top"
-          data-back-to-top
-          className="inline-flex min-h-[var(--touch-target)] items-center text-mono-tiny text-muted-foreground"
+      <Reveal>
+        <div
+          data-footer-row
+          className="flex flex-col gap-[var(--footer-row-gap)] md:flex-row md:items-center md:justify-between"
         >
-          {t('backToTop')}
-        </a>
-      </div>
+          <p className="text-mono-tiny text-muted-foreground">{t('copyright')}</p>
+          <p className="text-mono-tiny text-muted-foreground">{t('domain')}</p>
+          <BackToTop />
+        </div>
+      </Reveal>
     </footer>
   )
 }
