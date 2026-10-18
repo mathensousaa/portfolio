@@ -74,6 +74,8 @@ export function Projects({ projects }: { projects: SideProject[] }) {
             key={project.id}
             project={project}
             variant={toProjectVariant(project.metadata?.variant)}
+            openProjectLabel={t('openProject', { name: project.name })}
+            imagePlaceholderLabel={t('imagePlaceholder')}
           />
         ))}
       </ProjectStack>

@@ -1,0 +1,42 @@
+import { ArrowUpRight } from 'lucide-react'
+
+import { servableProjectUrl } from '@/lib/presentation/project-links'
+import { cn } from '@/lib/utils'
+
+/**
+ * The card's arrow — a directive-free leaf (no hooks, so no `'use client'`).
+ *
+ * **The element type is chosen by the presence of a servable `url`.** A card with a non-null,
+ * servable `url` renders a real `<a>` with `target="_blank"`, `rel="noreferrer"` and the resolved
+ * `aria-label`; a card with `url: null` renders the **same 48px ring** as a `<span>` with **no**
+ * `href` — never `href=""`. In the shipped payload card 04 is `url: null`, so the arrow set is
+ * **3 `<a>` + 1 `<span>`** (A9).
+ *
+ * The `href` is the **guarded** value (`servableProjectUrl`), never the raw prop, so a stored
+ * `javascript:` URL can never reach an `href` (T-6-01).
+ */
+
+/** The shared 48px ring — both branches carry it, so the non-link card reads identically. */
+const RING_CLASS =
+  'inline-flex flex-none items-center justify-center w-[var(--project-card-arrow-size)] h-[var(--project-card-arrow-size)] min-w-[var(--touch-target)] min-h-[var(--touch-target)] rounded-[var(--radius-pill)] border-[length:var(--project-card-arrow-border)] border-current'
+
+export function CardArrow({ url, label }: { url: string | null; label: string }) {
+  const href = servableProjectUrl(url)
+
+  return href === null ? (
+    <span data-card-arrow className={cn(RING_CLASS)}>
+      <ArrowUpRight aria-hidden="true" data-card-arrow-icon className="h-5 w-5" />
+    </span>
+  ) : (
+    <a
+      data-card-arrow
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={label}
+      className={cn(RING_CLASS)}
+    >
+      <ArrowUpRight aria-hidden="true" data-card-arrow-icon className="h-5 w-5" />
+    </a>
+  )
+}

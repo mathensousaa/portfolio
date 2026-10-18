@@ -1,5 +1,8 @@
 import { cva } from 'class-variance-authority'
 
+import { CardArrow } from '@/components/projects/card-arrow'
+import { CardPill } from '@/components/projects/card-pill'
+import { ProjectImageSlot } from '@/components/projects/project-image-slot'
 import {
   PROJECT_CARD_HEIGHT_CLASS,
   PROJECT_CARD_RESET_CLASS,
@@ -28,6 +31,10 @@ import type { SideProject } from '@/types/entities'
  * **The fill is a closed `cva` variant set** over the spec's four card variants, each resolving to
  * the `PROJECT_CARD_VARIANTS` semantic tokens. No hex and no oklch literal appears here
  * (CONVENTIONS (b)).
+ *
+ * The arrow, the tech pill and the image slot are the plan's three leaves: the arrow's element type
+ * is chosen by a servable `url`, the pill is a non-interactive `<span>`, and the image slot's tinted
+ * placeholder is the shipped state.
  */
 
 /** The closed 4-key card variant — the spec's `components.projectCard.variants` index. */
@@ -58,9 +65,13 @@ const cardVariants = cva(
 export function ProjectCard({
   project,
   variant,
+  openProjectLabel,
+  imagePlaceholderLabel,
 }: {
   project: SideProject
   variant: ProjectCardVariant
+  openProjectLabel: string
+  imagePlaceholderLabel: string
 }) {
   const tokens = PROJECT_CARD_VARIANTS[variant]
   // Cards 02–04 rise over a previous card and take `--shadow-project-card` at `lg+`.
@@ -85,6 +96,7 @@ export function ProjectCard({
       <div className={cn('flex items-start gap-[var(--project-card-gap)]', tokens.body)}>
         <p className="text-eyebrow">{number}</p>
         <p className={cn('min-w-0 flex-1 text-card-title-lg', tokens.title)}>{project.name}</p>
+        <CardArrow url={project.url} label={openProjectLabel} />
       </div>
       <div className="flex flex-col gap-[var(--project-card-gap)] lg:flex-row">
         <div className="flex min-w-0 flex-1 flex-col gap-[var(--pill-row-gap)]">
@@ -93,13 +105,18 @@ export function ProjectCard({
           )}
           <div className="flex flex-wrap gap-[var(--pill-row-gap)]">
             {project.techStack.map((tech, index) => (
-              <span key={index} data-card-pill className="text-eyebrow">
-                {tech}
-              </span>
+              <CardPill key={index} label={tech} />
             ))}
           </div>
         </div>
-        <div className="lg:flex-[2]" />
+        <div className="lg:flex-[2]">
+          <ProjectImageSlot
+            imageUrl={project.imageUrl}
+            tint={tokens.tint}
+            placeholderLabel={imagePlaceholderLabel}
+            alt={project.name}
+          />
+        </div>
       </div>
     </Card>
   )

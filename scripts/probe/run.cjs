@@ -89,6 +89,12 @@ const PROBES = [
   // per-file `EYEBROW_SEPARATOR`, the page's identity invariants and the pre-contract typography
   // bans. It reads files as text and loads no module, so the `react-server` condition is inert here.
   { file: 'phase-06-a11y.ts', label: 'a11y', conditions: ['react-server'] },
+  // Phase 6's projects stack: the geometry against the spec read at run time, the closed 4-key
+  // variant map, the `next/image` double guard's order, the trigger budget and the scoped token
+  // rules. It additionally requires `src/components/projects/projects-constants.ts` in process,
+  // which is directive-free and runtime-import-free, and is therefore in `tsconfig.probe.json`'s
+  // `include`. The `react-server` condition is inert here (no module it resolves differs).
+  { file: 'phase-06-projects.ts', label: 'projects', conditions: ['react-server'] },
 ]
 
 /**
