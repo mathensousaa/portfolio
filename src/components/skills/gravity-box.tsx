@@ -835,7 +835,11 @@ export function GravityBox({
       const dashRect = box.querySelector<SVGRectElement>('[data-box-dash]')
       if (!revealRect || !dashRect) return
 
-      const perimeter = 2 * (BOX_WIDTH + BOX_HEIGHT)
+      // The reveal rect's **own** path length, never `2 * (BOX_WIDTH + BOX_HEIGHT)`: the rect is
+      // lifted one stroke-width above the viewBox top, so its true perimeter is
+      // `2 * (BOX_WIDTH + BOX_HEIGHT + BOX_STROKE_PX)` — 3604, not 3600. Reading it off the element
+      // keeps the dash maths and the drawn rect from diverging if either changes.
+      const perimeter = revealRect.getTotalLength()
 
       const swapRects = () => {
         revealRect.style.opacity = '0'
