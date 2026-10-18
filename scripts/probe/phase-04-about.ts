@@ -22,8 +22,10 @@
  *      `style.setProperty` — a raw write, never a tween-config key (T-4-14).
  *   5. `tokens.ts`'s `SEAM.blurToPx` is the module's own `BLUR_CAP_PX` reference rather than a
  *      second `6` literal, and `SEAM.darkenTo` is 0.35 (D-14).
- *   6. `phase-03-primitives.ts`'s page-surface clause expects `5 / 4 / 1 / 0` — the assertion is
- *      kept, not loosened, so a sixth wrap still fails.
+ *   6. `phase-03-primitives.ts`'s page-surface clause expects `4 / 3 / 1 / 0` — the assertion is
+ *      kept, not loosened, so a fifth wrap still fails. Phase 5 moved the `[ skills ]` heading
+ *      reveal out of `page.tsx` into `src/components/sections/skills.tsx`, amending both probes in
+ *      one commit.
  *   7. the `sobre.reveal.scroll` row's third param — its `80ms` stagger — and its two offsets have
  *      *consumers* in `about.tsx`, and the offsets lie inside the row's own declared range. The
  *      four leaves' delays are the spec's 0 / 80 / 160 / 240ms progression.
@@ -380,8 +382,8 @@ export async function run(): Promise<void> {
   // ── 6. The page-surface pin is amended, not loosened ──────────────────────────────────────
   const primitives = stripComments(read(PRIMITIVES_FILE))
   const amended: readonly [RegExp, string][] = [
-    [/splitWraps\s*!==\s*5/, 'splitWraps !== 5'],
-    [/headingWraps\s*!==\s*4/, 'headingWraps !== 4'],
+    [/splitWraps\s*!==\s*4/, 'splitWraps !== 4'],
+    [/headingWraps\s*!==\s*3/, 'headingWraps !== 3'],
     [/eyebrowWraps\s*!==\s*1/, 'eyebrowWraps !== 1'],
     [/revealWraps\s*!==\s*0/, 'revealWraps !== 0'],
   ]
@@ -499,6 +501,6 @@ export async function run(): Promise<void> {
     `phase-04-about about {h2:${count(about, '<h2')},reveals:${count(about, '<Reveal')}} portrait {image:1,placeholder:3} cta {href:${content.cta.href}} stagger ${staggerConsumers}/3 offsets ${offsetFloor}-${offsetCeiling}`,
   )
   console.log(
-    `phase-04-about seam {triggers:${count(seam, 'scrollTrigger:')},scrub:"SEAM.scrubS",refresh:${count(seam, 'ScrollTrigger.refresh(')},pin:${count(seam, 'pin:')}} carriers ${HERO_CARRIERS.length} blurCap ${/blurToPx:\s*BLUR_CAP_PX/.test(tokens)} darken 0.35 pageSurface 5/4/1/0`,
+    `phase-04-about seam {triggers:${count(seam, 'scrollTrigger:')},scrub:"SEAM.scrubS",refresh:${count(seam, 'ScrollTrigger.refresh(')},pin:${count(seam, 'pin:')}} carriers ${HERO_CARRIERS.length} blurCap ${/blurToPx:\s*BLUR_CAP_PX/.test(tokens)} darken 0.35 pageSurface 4/3/1/0`,
   )
 }

@@ -1,0 +1,220 @@
+/**
+ * The skills section's section-local constants — the uncharged half of the Phase 5 token split
+ * (D-01, D-04).
+ *
+ * A value that exactly one section's client leaf reads is a section-local named constant, even
+ * when a GSAP tween config or a matter-js option reads it; `src/lib/motion/tokens.ts` holds only
+ * values shared across sections or phases, and its own header warns that it is charged against the
+ * motion budget's headroom. `scripts/probe/phase-03-budget.ts:65-69` sums exactly three
+ * motion-layer paths (`src/lib/motion`, `src/components/motion`,
+ * `src/providers/motion-provider.tsx`) and `:76-84` closes a seven-entry import allowlist that does
+ * not contain `matter-js` — so the engine, its configuration and every number this phase
+ * introduces live under `src/components/skills/` and `src/lib/physics/`, both outside the charged
+ * set. This is the `hero-constants.ts` precedent (Phase 4 D-05/D-06).
+ *
+ * Runtime-import-free, exactly like `tokens.ts` and `eases.ts`: it must not import `matter-js`,
+ * `gsap` or React. `tsconfig.probe.json`'s `include` gains this file (C4), so its transitive
+ * imports enter the probe program — the only module edge below is a re-export from
+ * `@/lib/presentation/tiles`, which is itself directive-free and import-light (a type-only import
+ * only). A runtime dependency here would break every probe.
+ */
+
+/**
+ * The spec's `data.skillTiles.boxWidth` (1280) and `data.skillTiles.tileSize` (96), re-exported
+ * from their single home in `@/lib/presentation/tiles` — never retyped, so the world constants
+ * cannot drift from the table they describe (§3b's "never retyped" rule).
+ */
+export { BOX_WIDTH, TILE_SIZE } from '@/lib/presentation/tiles'
+
+/**
+ * Milliseconds in one second.
+ *
+ * Declared locally rather than reused from `hero-constants.ts:16`: §3b's reuse list names
+ * `tokens.ts`, but that value's only home today is a hero-named module, and importing a hero
+ * section's constants into the skills section would couple two unrelated sections.
+ */
+export const MS_PER_SECOND = 1000
+
+/** The spec's `sections[skills].physicsBox.height` — the world layer's height and the engine's floor. */
+export const BOX_HEIGHT = 520
+
+/** The spec's `physicsBox.floorInset` (2px) — the engine's wall inset (the CSS twin is `--floor-inset`). */
+export const FLOOR_INSET_PX = 2
+
+/** The draw tween's duration, in seconds (`dragSystem.gsapPresentation[0]`, "1.2s"; ROADMAP criterion 1). */
+export const BOX_DRAW_DURATION_S = 1.2
+
+/** The draw tween's ease — a **registry key** into `eases.ts`, never a raw ease string (D-05). */
+export const BOX_DRAW_EASE = 'ui'
+
+/**
+ * The draw tween's property-key home (D-06).
+ *
+ * `attr` / `stroke-dasharray` / `stroke-dashoffset` are in neither
+ * `scripts/probe/phase-03-props.ts`'s `ANIMATED_PROPERTY_ALLOWLIST` nor its
+ * `NON_PROPERTY_CONFIG_KEYS`, and that probe set-equality-locks the tree-wide violating-file set to
+ * exactly two pre-existing entries. The tween config is therefore **assembled** from these
+ * identifiers, so no literal key appears inside a `gsap.*(` call's arguments and the probe extracts
+ * zero keys (the `NAV_STAGGER_TO` precedent, 04-06).
+ */
+export const BOX_DRAW_ATTR_KEY = 'attr'
+
+/** The two attribute names the draw tween writes, as `stroke-dasharray` / `stroke-dashoffset` (D-06). */
+export const BOX_DRAW_ATTR_NAMES = {
+  dashArray: 'stroke-dasharray',
+  dashOffset: 'stroke-dashoffset',
+} as const
+
+/**
+ * The section's one new `ScrollTrigger` — the locked reveal threshold
+ * (`REVEAL_DEFAULTS.threshold` = 82), not the spec's "40 % visible" prose (UI-SPEC conflict #15).
+ */
+export const BOX_DRAW_TRIGGER = {
+  start: 'top 82%',
+  once: true,
+} as const
+
+/** The first-drop sequence's stagger (`dragSystem.matter.firstDrop.stagger`, 30ms). */
+export const FIRST_DROP_STAGGER_MS = 30
+
+/** The engine-load margin (`dragSystem.lifecycle[0]`, "200px from the viewport"). */
+export const ENGINE_LOAD_MARGIN_PX = 200
+
+/** The physics floor's viewport gate (`01-UI-SPEC.md:646` — "no physics below 768px"). */
+export const PHYSICS_MIN_VIEWPORT_PX = 768
+
+/** The body count (`dragSystem.matter.bodies`; `performanceBudget.rules` — "27 bodies max"). */
+export const BODY_COUNT = 27
+
+/** The body edge length in world units (`dragSystem.matter.bodySize`, 96px). */
+export const BODY_SIZE_PX = 96
+
+/** The matter-js material and solver options — `dragSystem.matter` verbatim. */
+export const MATTER_CONFIG = {
+  restitution: 0.15,
+  friction: 0.6,
+  frictionAir: 0.02,
+  sleepThreshold: 60,
+  gravityY: 1,
+} as const
+
+/** The release-velocity cap in world units (`dragSystem.gsap.throwVelocityCap`, 1200px/s). */
+export const THROW_VELOCITY_CAP_PX_S = 1200
+
+/** The grab stiffness — matter-js's `MouseConstraint` default (0.1), declared rather than left implicit. */
+export const MOUSE_STIFFNESS = 0.1
+
+/** The frame-rate floor the throttled-profile check reads (ROADMAP criterion 8, ≥45fps). */
+export const FPS_FLOOR = 45
+
+/**
+ * The device-pixel-ratio cap (`performanceBudget.rules` — "DPR capped at 2").
+ *
+ * **Declared and deliberately not applied**: this implementation renders DOM elements moved by
+ * `transform`, never a canvas, so the cap has no rendering subject (UI-SPEC conflict #10). Capping a
+ * value nothing reads would be a false assertion, and introducing a canvas purely to give the rule
+ * a subject would add a second rendering path for no benefit.
+ */
+export const DPR_CAP = 2
+
+/** The pill-driven dim's opacity (criterion 3 · D-14; the CSS twin is `--tile-dim-opacity`). */
+export const TILE_DIM_OPACITY = 0.4
+
+/** The hover lift, in world units (`dragSystem.gsapPresentation[2]` — the translate only, conflict #7). */
+export const TILE_HOVER_LIFT_PX = -2
+
+/** The box's own stacking context (UI-SPEC §3d) — never a global page layer. */
+export const TILE_Z = {
+  rest: 1,
+  dragged: 2,
+} as const
+
+/** The hint bounce's amplitude (`animations[skills.hint.bounce].params.property`, translateY 0 → 6px). */
+export const HINT_BOUNCE_PX = 6
+
+/** The hint bounce's duration (`animations[skills.hint.bounce].params.duration`, 1.8s). */
+export const HINT_BOUNCE_DURATION_S = 1.8
+
+/** The hint bounce's ease — the registry's only symmetric in-out curve for the spec's `ease-in-out` (conflict #9). */
+export const HINT_BOUNCE_EASE = 'handoff'
+
+/** The exit impulse's magnitude (`sectionHandoff.transitions[2].extra[0]` gives no magnitude). */
+export const IMPULSE_FORCE_Y = -0.06
+
+/** The once-per-session impulse flag (`entrance-screen.tsx:32`'s `sessionStorage` pattern). */
+export const IMPULSE_SESSION_KEY = 'portfolio_pile_impulsed'
+
+/**
+ * The three closed tile fills (`components.tile.fills` verbatim) mapped to their semantic tokens
+ * (§3c) — never a hex or oklch literal (CONVENTIONS (b)).
+ *
+ * `TILE_FILLS` is the closed set the tile's `cva` variants key off (CONVENTIONS (a)); the tokens
+ * named here are exactly the three the spec's fill map resolves to.
+ */
+export const TILE_FILLS = {
+  cream: { surface: '--primary', text: '--primary-foreground' },
+  ink: { surface: '--primary-foreground', text: '--primary' },
+  deep: { surface: '--green-deep', text: '--primary' },
+} as const
+
+/**
+ * The 22 non-null `Skill.icon` slugs, in the spec's own tile order (`data.skillTiles.tiles[].slug`).
+ *
+ * The five `slug: null` tiles (`AWS`, `RAG`, `Agents`, `CI/CD`, `LLMs`) are deliberately absent —
+ * they render the concept label with no logo slot at all.
+ */
+export const SKILL_ICON_SLUGS: readonly string[] = [
+  'typescript',
+  'python',
+  'postgresql',
+  'react',
+  'nodedotjs',
+  'docker',
+  'nextdotjs',
+  'mongodb',
+  'nestjs',
+  'terraform',
+  'graphql',
+  'fastapi',
+  'django',
+  'redis',
+  'supabase',
+  'tailwindcss',
+  'express',
+  'langchain',
+  'rabbitmq',
+  'javascript',
+  'vuedotjs',
+  'n8n',
+]
+
+/** The pill row's accessible name (UI-SPEC A4). */
+export const PILL_GROUP_LABEL_ID = 'skills-categories'
+
+/** The visually-hidden list's id — the pills' `aria-controls` target (UI-SPEC A2). */
+export const HIDDEN_LIST_ID = 'skills-list'
+
+/** matter-js's base step, in milliseconds (one 60Hz frame) — the accumulator's unit. */
+export const MATTER_BASE_DELTA_MS = 1000 / 60
+
+/** The largest frame delta the accumulator will consume, in milliseconds (one 30Hz frame). */
+export const MAX_FRAME_DELTA_MS = 1000 / 30
+
+/** The maximum number of fixed steps one frame may run, so a long stall cannot spiral. */
+export const MAX_UPDATES_PER_FRAME = 2
+
+/** The accumulator's time-buffer margin (the classic fixed-timestep overshoot allowance). */
+export const TIME_BUFFER_MARGIN = 1.5
+
+/** Degrees → radians, for the engine's `Body.setAngle` writes. */
+export const DEGREES_TO_RADIANS = Math.PI / 180
+
+/**
+ * The release cap in matter units.
+ *
+ * The spec's `1200px/s` is pixels per `1000/60` ms once matter-js consumes it, so a literal `1200`
+ * caps nothing — matter's own velocity unit is per fixed step. This is the derived, usable value
+ * (`1200 × (1000/60) / 1000` === 20).
+ */
+export const THROW_VELOCITY_CAP_MATTER_UNITS =
+  (THROW_VELOCITY_CAP_PX_S * MATTER_BASE_DELTA_MS) / MS_PER_SECOND

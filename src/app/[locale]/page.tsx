@@ -4,6 +4,7 @@ import { LoadingScreen } from '@/components/sections/entrance-screen'
 import { Header } from '@/components/sections/header'
 import Hero from '@/components/sections/hero'
 import { Section } from '@/components/sections/section'
+import { Skills } from '@/components/sections/skills'
 import { getResume } from '@/lib/api/accessors'
 
 // A Server Component, and it gains no client directive: the two reveal primitives are the only
@@ -15,7 +16,7 @@ import { getResume } from '@/lib/api/accessors'
 // (D-01): `getResume()` is `cache()`-wrapped and server-only, so this is the one route to
 // `socialLinks` without adding a sixth accessor to the frozen Phase 2 surface (D-02).
 export default async function Home() {
-  const { profile, socialLinks } = await getResume()
+  const { profile, socialLinks, skills } = await getResume()
 
   return (
     <>
@@ -28,11 +29,7 @@ export default async function Home() {
         <About avatarUrl={profile.avatarUrl} />
       </Section>
       <Section index={3}>
-        <SplitReveal variant="heading">
-          <h2 id="skills-heading" className="text-mono-tiny text-tertiary-foreground">
-            [ skills ]
-          </h2>
-        </SplitReveal>
+        <Skills skillCategories={skills} />
       </Section>
       <Section index={4}>
         <SplitReveal variant="heading">

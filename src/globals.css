@@ -299,6 +299,30 @@
   --sobre-text-min: 320px;
   --sobre-photo-ratio: 16 / 10;
   --dash-photo: 6 6;
+
+  /* ── skills physics section (Phase 5, §3a) — theme values only, no duplicate @utility ──
+     `--stroke-box` and `--gradient-floor-shadow` are `--primary-foreground` (ink) at a spec
+     alpha, so the derived-colour set stays at four ("No fifth variable") and no new `--shadow-*`
+     token is introduced — the floor shadow is a spec-literal decorative gradient. */
+  --box-width: 1280px;
+  --box-aspect: 1280 / 520;
+  --box-margin-top: 40px;
+  --box-radius: 0 0 32px 32px;
+  --stroke-width-box: 2px;
+  --dash-box: 6 6;
+  --stroke-box: color-mix(in oklab, var(--primary-foreground) 38%, transparent);
+  --floor-inset: 2px;
+  --floor-shadow-height: 34px;
+  --floor-shadow-inset: 40px;
+  --gradient-floor-shadow: radial-gradient(ellipse 50% var(--floor-shadow-height) at 50% 100%, color-mix(in oklab, var(--primary-foreground) 22%, transparent) 0%, transparent 70%);
+  --tile-padding: 6px;
+  --tile-gap: 7px;
+  --tile-logo-size: 40px;
+  --tile-label-opacity: 0.72;
+  --pill-padding-y: 8px;
+  --pill-padding-x: 14px;
+  --pill-row-gap: 12px;
+  --tile-dim-opacity: 0.4;
 }
 
 @layer base {

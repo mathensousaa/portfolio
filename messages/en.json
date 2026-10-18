@@ -22,6 +22,12 @@
     "cta": "See experience",
     "portraitPlaceholder": "[YOUR PHOTO]"
   },
+  "skills": {
+    "eyebrow": "skills & stack",
+    "heading": "skills",
+    "headingAccent": "& stack",
+    "hint": "drag, throw and stack ↓"
+  },
   "header": {
     "logo": "Matheus de Sousa"
   },

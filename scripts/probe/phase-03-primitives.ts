@@ -539,11 +539,15 @@ export async function run(): Promise<void> {
     }
   }
 
-  // 11. The demo surface: five split wraps (four heading, one eyebrow) and no generic wrap.
+  // 11. The demo surface: four split wraps (three heading, one eyebrow) and no generic wrap.
   //
   // Sobre's content now lives in `src/components/sections/about.tsx`, which owns its own reveals,
   // so the page carries one fewer `SplitReveal` than it used to while the "one ScrollTrigger per
-  // section" property is unchanged. The assertion is kept, not loosened: a sixth wrap still fails.
+  // section" property is unchanged. Phase 5's skills section moved the last of the page's own
+  // reveals out in the same way: the `[ skills ]` placeholder's `SplitReveal variant="heading"`
+  // left `page.tsx` for `src/components/sections/skills.tsx` (which keeps the `<h2
+  // id="skills-heading">` element and its heading reveal). The assertion is kept, not loosened:
+  // a fifth wrap still fails.
   //
   // Shell 7's footer carries the `SplitReveal` and nothing else, so the section holds exactly one
   // ScrollTrigger — the spec's `performanceBudget.rules` ("one ScrollTrigger per section"). An outer
@@ -555,9 +559,9 @@ export async function run(): Promise<void> {
   const headingWraps = countMatches(pageSource, /variant=["']heading["']/g)
   const eyebrowWraps = countMatches(pageSource, /variant=["']eyebrow["']/g)
   const revealWraps = count(pageSource, '<Reveal')
-  if (splitWraps !== 5 || headingWraps !== 4 || eyebrowWraps !== 1 || revealWraps !== 0) {
+  if (splitWraps !== 4 || headingWraps !== 3 || eyebrowWraps !== 1 || revealWraps !== 0) {
     fail(
-      `the demo surface must carry 5 split wraps (4 heading, 1 eyebrow) and 0 generic wraps — one ScrollTrigger per section, measured ${splitWraps} split / ${headingWraps} heading / ${eyebrowWraps} eyebrow / ${revealWraps} generic`,
+      `the demo surface must carry 4 split wraps (3 heading, 1 eyebrow) and 0 generic wraps — one ScrollTrigger per section, measured ${splitWraps} split / ${headingWraps} heading / ${eyebrowWraps} eyebrow / ${revealWraps} generic`,
     )
   }
 

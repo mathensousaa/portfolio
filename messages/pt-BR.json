@@ -22,6 +22,12 @@
     "cta": "Ver experiência",
     "portraitPlaceholder": "[SUA FOTO]"
   },
+  "skills": {
+    "eyebrow": "skills & stack",
+    "heading": "skills",
+    "headingAccent": "& stack",
+    "hint": "arraste, jogue e empilhe ↓"
+  },
   "header": {
     "logo": "Matheus de Sousa"
   },
