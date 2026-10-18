@@ -44,6 +44,13 @@
  *      `HINT_BOUNCE_PX` / `HINT_BOUNCE_DURATION_S` / `HINT_BOUNCE_EASE` through the registry
  *      lookup, `repeat: -1` / `yoyo: true`, created only inside the `reducedMotion`-guarded branch
  *      and reverted on cleanup (SKILLS-01; T-5-33).
+ *  12. The section's **eyebrow** — SKILLS-01 names "eyebrow (02)" and no clause above asserted it:
+ *      the eyebrow `<p>`'s text template starts with the spec's own `sections[skills].index`
+ *      literal followed by the section's `EYEBROW_SEPARATOR` constant (declared once, the locked
+ *      `' — '`), the node is a `<p>` carrying the eyebrow role classes (never a heading), and the
+ *      copy arrives from the `skills` chrome namespace through `t('eyebrow')` / `t('heading')` /
+ *      `t('headingAccent')` / `t('hint')` rather than inline. Without this group a section that
+ *      rendered `03`, dropped the separator or inlined the copy left every probe green.
  *
  * It reads every file as **text** with `node:fs` and never imports a React leaf under `src/`
  * (Pitfall 10): `skill-tile.tsx` is directive-free but renders JSX, and `gravity-box.tsx` carries
@@ -66,6 +73,8 @@ const LEAF_FILE = 'src/components/skills/gravity-box.tsx'
 const SECTION_FILE = 'src/components/sections/skills.tsx'
 /** The directory the bare-colour-token clause is scoped to. */
 const SKILLS_DIR = 'src/components/skills'
+/** The approved spec, read as data at run time (never transcribed) — the eyebrow's index home. */
+const SPEC_JSON = 'docs/mockup-spec.json'
 
 /** The 22 non-null `Skill.icon` slugs the spec's tiles carry (`data.skillTiles.tiles[].slug`). */
 const ICON_SLUGS: readonly string[] = [
@@ -453,7 +462,54 @@ export async function run(): Promise<void> {
     )
   }
 
+  // ── 12. The eyebrow: the spec's index literal, the locked separator and the chrome keys ────
+  // SKILLS-01 names "eyebrow (02)" explicitly, and no clause above asserted it — the section's
+  // heading is pinned but its eyebrow was not, so `02` → `03`, a dropped separator or an inlined
+  // copy all left the suite green. The index is read out of the spec at run time, never transcribed
+  // (the `phase-04-about.ts` eyebrow precedent).
+  const spec = JSON.parse(read(SPEC_JSON)) as {
+    sections?: Array<{ id?: string; index?: string }>
+  }
+  const skillsRow = spec.sections?.find((row) => row.id === 'skills')
+  if (!skillsRow) fail(`${SPEC_JSON} carries no sections[] row with id "skills"`)
+  const specIndex = skillsRow.index
+  if (specIndex !== '02') {
+    fail(`the spec's skills index is not "02" — measured ${JSON.stringify(specIndex)}`)
+  }
+
+  const eyebrowNeedle = '{`' + specIndex + '${EYEBROW_SEPARATOR}'
+  if (!section.includes(eyebrowNeedle)) {
+    fail(
+      `${SECTION_FILE}'s eyebrow text does not start with the spec's index literal "${specIndex}" followed by the EYEBROW_SEPARATOR constant`,
+    )
+  }
+  if (count(section, 'EYEBROW_SEPARATOR =') !== 1) {
+    fail(
+      `${SECTION_FILE} must declare EYEBROW_SEPARATOR exactly once, measured ${count(section, 'EYEBROW_SEPARATOR =')}`,
+    )
+  }
+  if (!/EYEBROW_SEPARATOR = ' — '/.test(section)) {
+    fail(`${SECTION_FILE}'s EYEBROW_SEPARATOR is not the locked literal ' — ' (space, em dash, space)`)
+  }
+  const eyebrowTag = openingTagAround(section, '${EYEBROW_SEPARATOR}')
+  if (!eyebrowTag.startsWith('<p')) {
+    fail(
+      `${SECTION_FILE}'s eyebrow is not a <p> — the section may carry exactly one heading (SKILLS-07)`,
+    )
+  }
+  for (const role of ['text-eyebrow', 'text-tertiary-foreground']) {
+    if (!eyebrowTag.includes(role)) {
+      fail(`${SECTION_FILE}'s eyebrow node does not carry the ${role} role class`)
+    }
+  }
+  if (!section.includes("useTranslations('skills')")) {
+    fail(`${SECTION_FILE} does not read the "skills" chrome namespace`)
+  }
+  for (const key of ["t('eyebrow')", "t('heading')", "t('headingAccent')", "t('hint')"]) {
+    if (!section.includes(key)) fail(`${SECTION_FILE} does not render the ${key} chrome key`)
+  }
+
   console.log(
-    `phase-05-a11y tile {ariaHidden:${tileRoot.includes('aria-hidden="true"')},focusable:0,conditionalLogo:${tile.includes('logoPath === null')}} world {ariaHidden:${worldLayer.includes('aria-hidden="true"')},focusable:0} section {h2:${headings},headingId:${section.includes('id="skills-heading"')},srOnly:${section.includes('sr-only')},groups:${count(section, '<ul') - 1}} icons {slugs:${ICON_SLUGS.filter((slug) => icons.includes(slug)).length},hasOwn:${icons.includes('Object.hasOwn')}} pills {badge:${pills.includes("'@/components/ui/badge'")},group:${pills.includes('role="group"')},buttons:${count(pills, '<button')},pressed:${count(pills, 'aria-pressed')},controls:${count(pills, 'aria-controls')}} dim {dimOpacity:${count(leaf, 'TILE_DIM_OPACITY')},dataCategory:${leaf.includes('dataset.category')},composite:${leaf.includes('Composite')}} hint {hook:${section.includes('data-hint')},loop:${leaf.includes('repeat: -1') && leaf.includes('yoyo: true')},reverted:${leaf.includes('.revert()')},guards:${guards}} utilities ${JSON.stringify([...new Set(tokens)].sort())}`,
+    `phase-05-a11y tile {ariaHidden:${tileRoot.includes('aria-hidden="true"')},focusable:0,conditionalLogo:${tile.includes('logoPath === null')}} world {ariaHidden:${worldLayer.includes('aria-hidden="true"')},focusable:0} section {h2:${headings},headingId:${section.includes('id="skills-heading"')},srOnly:${section.includes('sr-only')},groups:${count(section, '<ul') - 1}} icons {slugs:${ICON_SLUGS.filter((slug) => icons.includes(slug)).length},hasOwn:${icons.includes('Object.hasOwn')}} pills {badge:${pills.includes("'@/components/ui/badge'")},group:${pills.includes('role="group"')},buttons:${count(pills, '<button')},pressed:${count(pills, 'aria-pressed')},controls:${count(pills, 'aria-controls')}} dim {dimOpacity:${count(leaf, 'TILE_DIM_OPACITY')},dataCategory:${leaf.includes('dataset.category')},composite:${leaf.includes('Composite')}} hint {hook:${section.includes('data-hint')},loop:${leaf.includes('repeat: -1') && leaf.includes('yoyo: true')},reverted:${leaf.includes('.revert()')},guards:${guards}} eyebrow {index:${specIndex},separator:${/EYEBROW_SEPARATOR = ' — '/.test(section)},p:${eyebrowTag.startsWith('<p')}} utilities ${JSON.stringify([...new Set(tokens)].sort())}`,
   )
 }

@@ -43,6 +43,16 @@
  *  11. `TILE_Z.dragged` has a reader: written once on grab and restored to `TILE_Z.rest` on both
  *      release paths (`pointerup` and `pointercancel` share one release handler), without waiting for
  *      the teardown.
+ *  12. The **pause / resume / destroy lifecycle** (SKILLS-04, ROADMAP criterion 6). Criterion 6 names
+ *      three behaviours no clause above asserts: the loop pauses when the box leaves the viewport
+ *      (the observer's `onScreen` else-branch), pauses when the **tab is hidden** (the `document`
+ *      `visibilitychange` pair gating on `document.hidden`), and the engine is **destroyed below
+ *      768px** (`onEngineResize` reading `PHYSICS_MIN_VIEWPORT_PX`). The teardown both paths run is
+ *      asserted clause-by-clause (`stopLoop` / `detachViewport` / `observer.disconnect` /
+ *      `engineApi?.destroy` / `setPhysicsBodyCount(0)` / `restoreTile`), and the effect cleanup is
+ *      asserted to call `destroy()`. Without this group, deleting the `visibilitychange` pair at
+ *      **both** ends — which leaves clause 8's add/remove symmetry intact — or deleting the
+ *      below-768 destroy left every probe green.
  *
  * It reads every file as **text** with `node:fs` and never imports a React leaf under `src/`
  * (Pitfall 10): `gravity-box.tsx` carries `'use client'` and imports React and GSAP, so requiring it
@@ -152,6 +162,19 @@ function sourceFiles(dir: string): string[] {
     else if (/\.(ts|tsx)$/.test(entry.name)) out.push(full.split(sep).join('/'))
   }
   return out.sort()
+}
+
+/**
+ * The source of one `const NAME = …` declaration up to its first blank-line boundary.
+ *
+ * The lifecycle clauses are asserted on the handler's **own body** rather than file-wide, so a
+ * `stopLoop()` that exists only in the destroy path cannot satisfy "the hidden tab pauses".
+ */
+function declarationBody(source: string, declaration: string): string {
+  const at = source.indexOf(declaration)
+  if (at < 0) fail(`${LEAF_FILE} declares no ${declaration}`)
+  const end = source.indexOf('\n\n', at)
+  return source.slice(at, end < 0 ? source.length : end)
 }
 
 /** The cells of one row of the shipped `FALLBACK_MATRIX`, read out of the source text. */
@@ -376,7 +399,81 @@ export async function run(): Promise<void> {
     }
   }
 
+  // ── 12. The pause / resume / destroy lifecycle (SKILLS-04, criterion 6) ────────────────────
+  // Criterion 6's three named behaviours — pause off-screen, pause on a hidden tab, destroy below
+  // 768px — had no committed assertion: only the observer's *existence* was pinned, and the
+  // `visibilitychange` pair could be deleted at both ends without breaking clause 8's symmetry.
+  if (!leaf.includes('let onScreen = false')) {
+    fail(`${LEAF_FILE} does not track the box's on-screen state`)
+  }
+  if (!leaf.includes('onScreen = entry.intersectionRatio > 0')) {
+    fail(`${LEAF_FILE}'s on-screen state is not read from the observer's intersectionRatio`)
+  }
+
+  // The observer's off-screen branch: `onScreen` false must stop the loop (the pause half).
+  const screenAt = leaf.indexOf('onScreen = entry.intersectionRatio > 0')
+  const elseAt = leaf.indexOf('} else {', screenAt)
+  if (elseAt < 0) fail(`${LEAF_FILE}'s observer carries no off-screen branch`)
+  const pauseAt = leaf.indexOf('stopLoop()', elseAt)
+  if (pauseAt < 0 || pauseAt - elseAt > 300) {
+    fail(`${LEAF_FILE}'s off-screen branch does not stop the loop as its first statement`)
+  }
+
+  // The tab-hidden pair: one add, one symmetric remove, on `document`.
+  for (const literal of [
+    "document.addEventListener('visibilitychange', onVisibilityChange)",
+    "document.removeEventListener('visibilitychange', onVisibilityChange)",
+  ]) {
+    if (count(leaf, literal) !== 1) {
+      fail(`${LEAF_FILE} carries ${count(leaf, literal)} "${literal}" — expected exactly 1`)
+    }
+  }
+  for (const name of ['attachViewport', 'detachViewport']) {
+    if (!leaf.includes(`const ${name} = `)) fail(`${LEAF_FILE} does not declare ${name}`)
+  }
+
+  // The handler's own body — never a file-wide search, so a `stopLoop()` that exists only in the
+  // destroy path cannot satisfy "a hidden tab pauses".
+  const visibilityBody = declarationBody(leaf, 'const onVisibilityChange = ')
+  for (const needle of ['if (document.hidden)', 'stopLoop()', 'if (onScreen) startLoop()']) {
+    if (!visibilityBody.includes(needle)) {
+      fail(
+        `${LEAF_FILE}'s onVisibilityChange does not carry "${needle}" — a hidden tab must pause and a visible on-screen tab must resume`,
+      )
+    }
+  }
+
+  // The below-768 destroy: the engine's own resize handler reads the boundary and tears down.
+  const resizeBody = declarationBody(leaf, 'const onEngineResize = ')
+  if (!resizeBody.includes('window.innerWidth < PHYSICS_MIN_VIEWPORT_PX')) {
+    fail(`${LEAF_FILE}'s onEngineResize does not test the PHYSICS_MIN_VIEWPORT_PX boundary`)
+  }
+  if (!resizeBody.includes('destroy()')) {
+    fail(`${LEAF_FILE}'s onEngineResize does not destroy the engine below the viewport boundary`)
+  }
+
+  // The teardown both paths share, and the effect cleanup that makes "destroyed on unmount" true.
+  const destroyBody = declarationBody(leaf, 'const destroy = ')
+  for (const needle of [
+    'stopLoop()',
+    'detachViewport()',
+    'observer.disconnect()',
+    'engineApi?.destroy()',
+    'setPhysicsBodyCount(0)',
+    'restoreTile(',
+  ]) {
+    if (!destroyBody.includes(needle)) {
+      fail(`${LEAF_FILE}'s destroy path is missing ${needle} — the teardown must be symmetric`)
+    }
+  }
+  const cleanupAt = leaf.indexOf('return () => {', leaf.indexOf('observer.observe(box)'))
+  if (cleanupAt < 0) fail(`${LEAF_FILE}'s engine effect carries no cleanup`)
+  const cleanupCallAt = leaf.indexOf('destroy()', cleanupAt)
+  if (cleanupCallAt < 0 || cleanupCallAt - cleanupAt > 60) {
+    fail(`${LEAF_FILE}'s effect cleanup does not call destroy() — unmount must tear the engine down`)
+  }
+
   console.log(
-    `phase-05-fallback dragSystem ${JSON.stringify(shipped)} llms ${JSON.stringify(llms)} tiles ${tableKeys.length} registry ${before} setItem ${setItem} order ${JSON.stringify({ getAt, impulseAt, setAt })} listeners ${JSON.stringify({ adds, removes })} clamps ${clamps} predicates ${predicates} stacking ${JSON.stringify({ raised, restored })}`,
+    `phase-05-fallback dragSystem ${JSON.stringify(shipped)} llms ${JSON.stringify(llms)} tiles ${tableKeys.length} registry ${before} setItem ${setItem} order ${JSON.stringify({ getAt, impulseAt, setAt })} listeners ${JSON.stringify({ adds, removes })} clamps ${clamps} predicates ${predicates} stacking ${JSON.stringify({ raised, restored })} lifecycle ${JSON.stringify({ onScreen: leaf.includes('onScreen = entry.intersectionRatio > 0'), visibilityPair: count(leaf, "document.addEventListener('visibilitychange', onVisibilityChange)") === 1 && count(leaf, "document.removeEventListener('visibilitychange', onVisibilityChange)") === 1, hiddenPause: visibilityBody.includes('if (document.hidden)') && visibilityBody.includes('stopLoop()'), belowBoundaryDestroy: resizeBody.includes('destroy()') })}`,
   )
 }
