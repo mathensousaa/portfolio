@@ -1,5 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl'
 
+import { Timeline } from '@/components/experience/timeline'
+import { TimelineEntry } from '@/components/experience/timeline-entry'
 import { SplitReveal } from '@/components/motion/split-reveal'
 import { DEFAULT_LOCALE, isValidLocale, type Locale } from '@/i18n/locales'
 import type { Experience as ExperienceEntity } from '@/types/entities'
@@ -22,8 +24,14 @@ import type { Experience as ExperienceEntity } from '@/types/entities'
  * `--green-deep` (10.13:1), the pair `01-UI-SPEC.md:347` blesses as Phase 6's company-name colour
  * (D-15).
  *
- * Plan 06-03 replaces the minimal-but-real timeline below with the rail, the fill, the node states,
- * the scrubbed trigger and the ABDOU sub-role; the `data-timeline` hook is the seam it fills.
+ * Plan 06-03 mounts `<Timeline>` here: the six `<TimelineEntry>` elements are its `children`, so the
+ * server renders the content and the leaf holds only the rail, the fill, the one scrubbed trigger
+ * and the DOM queries (D-05, D-11). The `<h2>` and the eyebrow are **siblings** of the timeline
+ * container, so no heading can ever meet the rail (A15).
+ *
+ * `transitions[4]`'s handoff choreography — the rail's `62% → 100%` continuation and the last
+ * node's `1 → 1.3 → 1` pulse — is **Phase 8's** (§Spec conflicts #1). Phase 6 ships the fill over
+ * the section's **own** scroll (0 → 1) and the node states, which is what ROADMAP criterion 4 names.
  */
 
 /**
@@ -33,15 +41,6 @@ import type { Experience as ExperienceEntity } from '@/types/entities'
  * copy would be the drift this constant exists to prevent (`about.tsx:33`'s precedent).
  */
 export const EYEBROW_SEPARATOR = ' — '
-
-/**
- * The entry's internal line rhythm, in pixels.
- *
- * A named constant rather than a bare literal (CONVENTIONS (c)). It is a **resolved default owned by
- * this section until plan 06-03 moves the entry into its own component** — the UI-SPEC fixes the
- * timeline's row gap (`--timeline-entry-gap`) but gives an entry's internal rhythm no token.
- */
-const ENTRY_LINE_GAP_PX = 8
 
 export function Experience({ experiences }: { experiences: ExperienceEntity[] }) {
   const t = useTranslations('experience')
@@ -67,30 +66,15 @@ export function Experience({ experiences }: { experiences: ExperienceEntity[] })
       <p className="text-serif-lead text-muted-on-cream">{t('hint')}</p>
 
       {/*
-        The timeline container. The `<ol>` is the accessible content: a screen-reader visitor reads the
-        six roles in reverse-chronological order from it, and the rail, the fill and the nodes 06-03
-        adds are `aria-hidden` decorative layers over it.
+        The timeline container. The `<ol>` is the accessible content: a screen-reader visitor reads
+        the six roles in reverse-chronological order from it, and the rail, the fill and the nodes
+        are `aria-hidden` decorative layers over it (A4).
       */}
-      <div data-timeline className="mt-[var(--timeline-entry-gap)]">
-        <ol
-          aria-label={t('timelineLabel')}
-          className="flex flex-col gap-[var(--timeline-entry-gap)] pl-[var(--timeline-entry-inset)]"
-        >
-          {experiences.map((experience) => (
-            <li
-              key={experience.id}
-              data-timeline-entry
-              className="flex flex-col"
-              style={{ gap: ENTRY_LINE_GAP_PX }}
-            >
-              <p className="text-eyebrow text-green-deep">{experience.companyName}</p>
-              <p className="text-card-title-md text-primary-foreground">{experience.role}</p>
-              <p className="text-mono-tiny text-muted-on-cream">{experience.period[locale]}</p>
-              <p className="text-mono-tiny text-muted-on-cream">{experience.meta[locale]}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
+      <Timeline label={t('timelineLabel')}>
+        {experiences.map((experience) => (
+          <TimelineEntry key={experience.id} experience={experience} locale={locale} />
+        ))}
+      </Timeline>
     </>
   )
 }
