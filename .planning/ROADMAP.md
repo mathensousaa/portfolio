@@ -299,7 +299,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 06-02-PLAN.md — Projetos: the CSS-`sticky` stack (container flow height 2240px, four cards at 560px / 32px radius / offsets 0-130-260-390 / local z-index 1-4), the closed 4-key variant map, the card's anatomy (arrow, badge-composing pill, double-guarded image slot), the capability-gated hover block, and `phase-06-projects.ts`
+- [x] 06-02-PLAN.md — Projetos: the CSS-`sticky` stack (container flow height 2240px, four cards at 560px / 32px radius / offsets 0-130-260-390 / local z-index 1-4), the closed 4-key variant map, the card's anatomy (arrow, badge-composing pill, double-guarded image slot), the capability-gated hover block, and `phase-06-projects.ts`
 
 **Wave 3** *(blocked on Wave 1 completion)*
 
@@ -378,6 +378,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 3. Motion Scaffold & Reveal Primitives | 5/5 | Complete    | 2026-10-17 |
 | 4. Hero v2 & Sobre | 7/7 | In Progress|  |
 | 5. Skills Physics Section | 5/5 | Complete    | 2026-10-18 |
-| 6. Projetos, Experiência & Contato | 1/5 | In Progress|  |
+| 6. Projetos, Experiência & Contato | 2/5 | In Progress|  |
 | 7. Header, i18n & Metadata | 0/? | Not started | - |
 | 8. Custom Cursor, Cross-section Motion & Hardening | 0/? | Not started | - |

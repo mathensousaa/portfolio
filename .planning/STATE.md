@@ -5,15 +5,15 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 6
 current_phase_name: Projetos, Experiencia & Contato
 status: executing
-stopped_at: Completed 06-01-PLAN.md
-last_updated: "2026-10-18T21:39:25.888Z"
+stopped_at: Completed 06-02-PLAN.md
+last_updated: "2026-10-18T22:02:00.000Z"
 last_activity: 2026-10-18
-last_activity_desc: 06-01 executed — the page move landed, both probe pins amended in one commit, 21 probes green
+last_activity_desc: 06-02 executed — the CSS-sticky card stack and the card's anatomy landed, 22 probes green
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 34
-  completed_plans: 30
+  completed_plans: 31
 state_head: 15ce6b6fb7142ff2eac0b04ac2dc197efe96a236
 ---
 
@@ -22,48 +22,57 @@ state_head: 15ce6b6fb7142ff2eac0b04ac2dc197efe96a236
 ## Current Position
 
 Phase: 6 (Projetos, Experiencia & Contato) — IN PROGRESS
-Plan: 1 of 5 complete (06-01)
-Status: Executing — 06-01 landed; 06-02 (the sticky stack) is next
-Last activity: 2026-10-18 — 06-01 executed: the page move, both probe pins amended in one commit, 21 probes green
+Plan: 2 of 5 complete (06-01, 06-02)
+Status: Executing — 06-02 landed; 06-03 (the cream timeline) is next
+Last activity: 2026-10-18 — 06-02 executed: the CSS-sticky card stack, the card's anatomy, 22 probes green
 
 ## Next Action
 
-**06-01 landed Phase 6's architectural proof and its one contract-level coupling.**
-`src/app/[locale]/page.tsx`'s last three placeholder headings and its footer moved into four real
-directive-free Server Components — `src/components/sections/{projects,experience,contact,footer}.tsx` —
-fed by the page's existing single `await getResume()`. The page now carries **no reveal wrapper at
-all**, which is what takes `phase-03-primitives.ts`'s page-surface tuple to `0/0/0/0`. **Both committed
-pins were amended in the same commit** (`81d2ae3`): the primitives clause's four literals, its
-`fail(...)` prose and its comment block, plus `phase-04-about.ts` clause 6's four `[RegExp, string]`
-pairs, its clause comment, its header record at `:25-28` and its `pageSurface` log string. Neither was
-loosened — the tuple is still an equality and the `eyebrowWraps` / `revealWraps` captures are retained.
-The phase's value homes landed beneath them: the 39 §3a variables in `src/globals.css` (uncharged, no
-new palette colour, no new `--shadow-*`) and the four **English-named** chrome namespaces in both
-message files. `scripts/probe/phase-06-a11y.ts` was appended to `run.cjs` (20 → 21) and enforces the
-move's shell shapes.
+**06-02 landed the mockup's signature stack — and the phase's one structural trap is closed.**
+Four bespoke cards (`src/components/projects/project-card.tsx`, a `cva` composed on `Card`, never
+forked) pin by CSS `position: sticky` inside `src/components/projects/project-stack.tsx`, whose **flow**
+height is the four cards' own sum — `min-height: calc(var(--project-card-height)*var(--project-card-count))`
+= **2240px** — and **never** `height: var(--projects-stack-height)` (960px, the *assembled footprint*
+whose only consumer is `phase-06-projects`). Each card carries its own pinned `top` (0 / 130 / 260 /
+390px) and its own local z-index as a **class** (`PROJECT_CARD_Z_CLASS`, because an inline `z-index`
+cannot be overridden by the reduced-motion fallback). The section's **one** new `ScrollTrigger`
+(`start: 'top 82%'`, `once: true`) has no `scrub`, no `pin`, never touches a card's `top` or `transform`,
+and drives only the pill stagger. The card's anatomy is complete: a scheme-guarded arrow
+(`servableProjectUrl` in `src/lib/presentation/project-links.ts` — the phase's one new input-validation
+decision, T-6-01) that degrades to the same 48px ring, a non-interactive `badgeVariants`-composing pill,
+and an image slot whose tinted placeholder is the shipped state behind the verbatim `next/image` double
+guard. The hover is capability-gated CSS in `src/globals.css`; `tsconfig.probe.json`'s `include` gained
+the constants module; `scripts/probe/phase-06-projects.ts` (twelve clause groups) was appended to
+`run.cjs` (21 → 22).
 
 **The canonical chain is green: `tsc --noEmit` clean, `next lint` clean, `npm run build` green with
-`/en` and `/pt-BR` prerendered, and `✓ all 21 probes passed`.** The byte line did **not** move:
+`/en` and `/pt-BR` prerendered, and `✓ all 22 probes passed`.** The byte line did **not** move:
 `phase-03-budget total 61355 ceiling 61440 headroom 85`, equal to
-`.planning/phases/06-projetos-experi-ncia-contato/06-budget-baseline.txt`. `phase-04-data` stays green
-(one `await getResume()`, the order-sensitive `<Hero>` prop pair, zero client directives),
-`phase-03-raf`'s plugin set is still exactly `["ScrollTrigger","SplitText"]`, and `phase-03-props`
-still reports exactly its two declared exception entries. `src/components/ui/`, `docs/CONVENTIONS.md`,
+`.planning/phases/06-projetos-experi-ncia-contato/06-budget-baseline.txt`. Both locale documents carry
+`data-project-stack`, four cards, `lg:sticky` and the flow-height calc, and the emitted stylesheet
+carries every §3a variable this plan consumes. `phase-03-raf`'s plugin set is still exactly
+`["ScrollTrigger","SplitText"]` and its reduced-motion belt media-query head is still exactly 1;
+`phase-03-props` still reports exactly its two declared exception entries (the pill stagger's vars are
+hoisted out of the `gsap.*(` call, so it extracts zero keys); `phase-04-data`, `phase-03-primitives` and
+`phase-04-about` stay green. `src/components/ui/`, `src/lib/motion/`, `docs/CONVENTIONS.md`,
 `package.json` and `pnpm-lock.yaml` are byte-untouched.
 
-**Two recorded plan-side notes for later plans.** (1) `06-01-PLAN.md`'s inline page-move clause counted
-`socialLinks={socialLinks}` **globally** and was RED on the mandated tree, because the plan also
-mandates `<Contact email={profile.email} socialLinks={socialLinks} />` — two occurrences. It was fixed
-to scope the assertion to the `<Hero>` element (its stated intent) rather than changing correct code;
-`PLAN.md` itself was not edited. (2) `06-budget-baseline.txt` was already seeded by `plan-phase`
-(`9edc8ba`) with exactly this byte line, so the baseline clause's `existsSync` guard left it untouched
-and re-validated its format. Full detail:
-`.planning/phases/06-projetos-experi-ncia-contato/06-01-SUMMARY.md`.
+**Two recorded plan-side notes for later plans.** (1) The plan mandated the reduced-motion hover block
+as `@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine)`, whose leading head
+**is** the string `phase-03-raf.ts` asserts exactly once — so the mandated order turned a HOLD probe red
+on correct code. The conditions are commutative, so the block is written capability-first
+(`@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce)`); the HOLD was not
+edited. Any later plan adding a `prefers-reduced-motion` media query must do the same. (2) A raw
+substring count on a `data-*` marker counts each element **twice** in the prerendered HTML (the RSC
+payload duplicates attribute names, and `data-card-arrow` is a substring of `data-card-arrow-icon`) —
+assert `>=` or divide, never an exact equality. Full detail:
+`.planning/phases/06-projetos-experi-ncia-contato/06-02-SUMMARY.md`.
 
 **Fillable stubs carried forward, each with the hook its filling plan needs:** the Projetos stack
-container renders number + title + serif description only (06-02 fills it inside `data-project-stack`),
-and the Experiência timeline renders company + role + period + meta only (06-03 fills it inside
-`data-timeline`). No `TODO` marker and no fabricated content. `WINDOWS.md` was not appended to: this
+container's 06-01 stub is now **filled** (the four cards carry their variants, offsets, arrow, pills and
+tinted image slot inside the unchanged `data-project-stack` hook); the Experiência timeline still renders
+company + role + period + meta only (06-03 fills it inside `data-timeline`). No `TODO` marker and no
+fabricated content. `WINDOWS.md` was not appended to: this
 environment has no `gsd_run` on `PATH` and the Code Mode `gsd` tool surface exposes only
 `gsd_invoke_command` / `gsd_read_state` / `gsd_write_state`, so `windows append` is unavailable — the
 same limitation Phase 5 recorded.
@@ -223,8 +232,8 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-18T21:39:25.850Z
-**Stopped at:** Completed 06-01-PLAN.md
+**Last session:** 2026-10-18T22:02:00.000Z
+**Stopped at:** Completed 06-02-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -261,6 +270,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | Phase 05 P04 | 24 min | 3 tasks | 4 files |
 | Phase 05 P05 | 26 min | 2 tasks | 2 files |
 | Phase 6 P01 | 10min | 2 tasks | 12 files |
+| Phase 6 P02 | 16min | 2 tasks | 12 files |
 
 ## Decisions
 
@@ -440,6 +450,11 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 5]: Plan 05-05 recorded the shell-3 `ScrollTrigger` count as **two** (the heading's pre-existing element-level `SplitReveal` reveal plus the section's one new box-draw trigger), derived from the DOM's reveal wrappers (`revealWrappersInShell: 1`, measured) plus the probe-asserted single new call site, with the page-wide total (11) reported as the only directly read number — the page does not expose its `ScrollTrigger` instances, so the per-shell split is not per-instance introspection.
 - [Phase 5]: Plan 05-05 left the byte line **unmoved** (`total 61355 / ceiling 61440 / headroom 85`, equal to the phase-start baseline) and confirmed all six must-not-touch paths byte-untouched against the **named** phase base `448b7d752a603fb11d87c609d0cb14c7d054552b`; `FPS_FLOOR` stays on the declared-but-unread list because M-9 is its carrier and asserting a 45 fps floor from source would be a false assertion.
 - [Phase 06-projetos-experi-ncia-contato]: Plan 06-01 named the four new chrome namespaces in English (projects/experience/contact/footer), not D-04's Portuguese parenthetical - the UI-SPEC's conflict #11 reading, recorded in each section header.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-02 wrote the reduced-motion hover block's media conditions capability-first (`(hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce)`) instead of the plan's order, because the plan's leading head `@media (prefers-reduced-motion: reduce)` is the string `phase-03-raf.ts` (a HOLD) asserts exactly once - the mandated order turned a HOLD probe red on correct code. The conditions are commutative; the HOLD was not edited.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-02 wrote the pill stagger's `will-change` hint on the **pill elements** (the tween's targets), never on the stack container: a `will-change: transform` on an ancestor of a sticky element is research Pitfall 2's hazard, and the container is the sticky containing block.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-02 resolved `openProjectLabel` and `imagePlaceholderLabel` in `projects.tsx` (the only file that owns `useTranslations('projects')`) and passed them down, because `ProjectCard` and `CardArrow` are directive-free leaves with no hooks - which is what gives card 04's sentinel-text arrow an accessible name.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-02 added `shadow-none` to the card's `cva` base so the `Card` primitive's `shadow-sm` is actually overridden at rest; the rising cards take `--shadow-project-card` only at `lg+` and card 01 carries no shadow at all.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-02 recorded that Tailwind v4 prunes `@theme inline` variables per-variable - a variable is emitted only when a generated utility or a plain-CSS rule references it, which is why `--projects-stack-height` is deliberately absent from the emitted stylesheet and the plan's built-css clause does not list it.
 
 ## Deferred Verification
 

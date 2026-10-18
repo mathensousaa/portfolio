@@ -73,9 +73,9 @@
 ### Projects
 
 - [x] **PROJ-01**: Dark section — eyebrow (03), "Selected Projects" with serif italic, and the year range
-- [ ] **PROJ-02**: 4 stacked sticky cards (560px, 32px radius) rising over each other, using the 4 colour variants
-- [ ] **PROJ-03**: Card anatomy — number, title, arrow circle, serif description, 3 tech pills, image via `next/image`
-- [ ] **PROJ-04**: Hover details — card lift, arrow fill, image scale, and pill stagger
+- [x] **PROJ-02**: 4 stacked sticky cards (560px, 32px radius) rising over each other, using the 4 colour variants
+- [x] **PROJ-03**: Card anatomy — number, title, arrow circle, serif description, 3 tech pills, image via `next/image`
+- [x] **PROJ-04**: Hover details — card lift, arrow fill, image scale, and pill stagger
 
 ### Experience
 
@@ -185,9 +185,9 @@ Deferred to a future release. Tracked but not in the current roadmap.
 | SKILLS-06 | Phase 5 | Complete |
 | SKILLS-07 | Phase 5 | Complete |
 | PROJ-01 | Phase 6 | Complete |
-| PROJ-02 | Phase 6 | Pending |
-| PROJ-03 | Phase 6 | Pending |
-| PROJ-04 | Phase 6 | Pending |
+| PROJ-02 | Phase 6 | Complete |
+| PROJ-03 | Phase 6 | Complete |
+| PROJ-04 | Phase 6 | Complete |
 | EXP-01 | Phase 6 | Complete |
 | EXP-02 | Phase 6 | Pending |
 | EXP-03 | Phase 6 | Pending |
