@@ -44,6 +44,26 @@ export function Skills({ skillCategories }: { skillCategories: SkillCategory[] }
     .sort((a, b) => a.displayOrder - b.displayOrder)
   const tiles = mergeSkillsWithPresentation(skills)
 
+  /**
+   * The six pill descriptors — built **once**, here.
+   *
+   * The Server Component is the only place the group-id format is written, so each pill's
+   * `aria-controls` and the hidden list's group id cannot drift, and the pill labels are the
+   * payload's own bilingual `SkillCategory.label` (data, not chrome — no `messages` key names a
+   * category). The client island receives the array and holds only the pressed id (D-15, SKILLS-07).
+   */
+  const categoryGroups = skillCategories.map((category) => {
+    const controlsId = `${HIDDEN_LIST_ID}-${category.id}`
+
+    return {
+      id: category.id,
+      label: category.label[locale],
+      controlsId,
+      labelId: `${controlsId}-label`,
+      skills: category.skills,
+    }
+  })
+
   return (
     <>
       {/* The spec's `sections[skills].index` literal, the locked separator, then the localized word.
@@ -57,33 +77,38 @@ export function Skills({ skillCategories }: { skillCategories: SkillCategory[] }
         </h2>
       </SplitReveal>
 
-      <GravityBox tiles={tiles} />
+      <GravityBox tiles={tiles} categories={categoryGroups} />
 
-      <p className="text-serif-lead text-tertiary-foreground">{t('hint')}</p>
+      {/*
+        The hint line — `text-serif-lead` / `text-tertiary-foreground` (role 10). Its `data-hint`
+        attribute is the **one** hook the client island needs to reach this node: the hint is a
+        sibling of the leaf's root, so `gravity-box.tsx` resolves it with `document.querySelector`
+        (the `hero-pointer-overlay.tsx` / `entrance-screen.tsx` precedent). The attribute is unique
+        in the tree.
+      */}
+      <p className="text-serif-lead text-tertiary-foreground" data-hint>
+        {t('hint')}
+      </p>
 
       {/*
         The accessible content path (D-15, SKILLS-07): the tiles are decorative and `aria-hidden`,
         so a visually-hidden plain list carries all 27 skill names, grouped under the six
         categories' own bilingual labels. It is server-rendered markup hidden by CSS, present on
-        every axis, and never conditionally mounted. The pills (plan 05-02) point their
-        `aria-controls` at each group's id.
+        every axis, and never conditionally mounted — so it is the content with JavaScript disabled
+        too. Each group's id is the pill's `aria-controls` target, and both sides are built from
+        the one `categoryGroups` array above.
       */}
       <ul id={HIDDEN_LIST_ID} className="sr-only">
-        {skillCategories.map((category) => {
-          const groupId = `${HIDDEN_LIST_ID}-${category.id}`
-          const labelId = `${HIDDEN_LIST_ID}-${category.id}-label`
-
-          return (
-            <li key={category.id}>
-              <p id={labelId}>{category.label[locale]}</p>
-              <ul id={groupId} aria-labelledby={labelId}>
-                {category.skills.map((skill) => (
-                  <li key={skill.id}>{skill.name}</li>
-                ))}
-              </ul>
-            </li>
-          )
-        })}
+        {categoryGroups.map((group) => (
+          <li key={group.id}>
+            <p id={group.labelId}>{group.label}</p>
+            <ul id={group.controlsId} aria-labelledby={group.labelId}>
+              {group.skills.map((skill) => (
+                <li key={skill.id}>{skill.name}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
       </ul>
     </>
   )

@@ -2,12 +2,12 @@
  * The skills section's accessibility evidence — SKILLS-07's structural half (D-15) plus the
  * colour-token discipline CONVENTIONS (b) binds.
  *
- * Six clause groups:
+ * Eleven clause groups:
  *
  *   1. `src/components/skills/skill-tile.tsx` carries `aria-hidden="true"` on its root, is a
  *      `<div>` (zero `<button`, zero `<a `, zero `tabIndex`), and renders its logo slot
- *      **conditionally** on `skill.icon`. A tile is never focusable, so `aria-hidden` on a
- *      focusable element is impossible by construction rather than by convention.
+ *      **conditionally** on the resolved logo path. A tile is never focusable, so `aria-hidden` on
+ *      a focusable element is impossible by construction rather than by convention.
  *   2. `src/components/skills/gravity-box.tsx` carries `aria-hidden="true"` on the world layer
  *      node and no focusable descendant at all.
  *   3. `src/components/sections/skills.tsx` carries exactly **one** `<h2` and it keeps the
@@ -16,20 +16,40 @@
  *   4. The visually-hidden list exists (`sr-only`, `id={HIDDEN_LIST_ID}`) and maps over the six
  *      categories, one nested `<ul` per group. The assertion is on the map site and the id
  *      reference, never on a literal count that a payload change would turn red.
- *   5. **No bare `text-tertiary` / `bg-tertiary` class** in `src/components/skills/` — matched with
- *      a trailing boundary so the permitted `text-tertiary-foreground` surface token cannot match
- *      (UI-SPEC A8: `--tertiary` is never a focus ring).
+ *   5. **No bare `text-tertiary` / `bg-tertiary` class** in `src/components/skills/` — counted with
+ *      a trailing `-` boundary through an `indexOf` loop, so the permitted
+ *      `text-tertiary-foreground` surface token cannot match (UI-SPEC A8: `--tertiary` is never a
+ *      focus ring).
  *   6. The fill variants name only `--primary` / `--primary-foreground` / `--green-deep`, and the
  *      tile carries no hex and no oklch literal (CONVENTIONS (b)).
+ *   7. `src/components/skills/tile-icons.ts` carries all 22 slugs, exports `tileIconPath`, resolves
+ *      membership with **`Object.hasOwn`** (never an equality test on the indexed value), and is
+ *      path data only — zero colour literal, zero remote reference, zero markup-injection form. The
+ *      tile then calls the lookup once and renders exactly one logo element (SKILLS-02, criterion 8;
+ *      T-5-08/T-5-09).
+ *   8. `src/components/skills/category-pills.tsx` composes the **exported** `Badge` primitive from
+ *      `@/components/ui/badge` (the import specifier and the component name — never the internal
+ *      `badgeVariants` helper), renders exactly one real `button` in a `role="group"` named by
+ *      `PILL_GROUP_LABEL_ID`, with one `aria-pressed` and one `aria-controls`, holds the 44px
+ *      touch-target floor, and passes `null` on a second press so the highlight is reversible
+ *      (SKILLS-01, SKILLS-07; A4/A5/A6).
+ *   9. The hidden list is wired from the server-built group ids (`HIDDEN_LIST_ID`, `controlsId`,
+ *      `sr-only`, `category.skills`, `t('hint')`) — the Server Component is the only place the id
+ *      format is written, so the pills and the list cannot drift (SKILLS-07, D-15).
+ *  10. The dim is a raw per-tile `style.opacity` write keyed off the tile's own `data-category`
+ *      compared against `String(activeCategoryId)`, reading `TILE_DIM_OPACITY`; the leaf names no
+ *      composite (so no body can be removed), and no `gsap.*(` call carries an `opacity` key
+ *      (D-14, SKILLS-05; T-5-11).
+ *  11. The hint bounce is one looping transform-only tween on `[data-hint]` assembled from
+ *      `HINT_BOUNCE_PX` / `HINT_BOUNCE_DURATION_S` / `HINT_BOUNCE_EASE` through the registry
+ *      lookup, `repeat: -1` / `yoyo: true`, created only inside the `reducedMotion`-guarded branch
+ *      and reverted on cleanup (SKILLS-01; T-5-33).
  *
  * It reads every file as **text** with `node:fs` and never imports a React leaf under `src/`
  * (Pitfall 10): `skill-tile.tsx` is directive-free but renders JSX, and `gravity-box.tsx` carries
  * `'use client'` and imports React and GSAP. It runs under `--conditions=react-server` for
  * consistency with the majority of the suite; the condition is inert here because no module it
  * resolves differs between the two resolution modes.
- *
- * The 6-pill / 6-`aria-pressed` / 6-`aria-controls` / 27-item clauses are plan 05-02's additions —
- * asserting them now would be RED on correct code.
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, sep } from 'node:path'
@@ -38,6 +58,8 @@ import { join, sep } from 'node:path'
 const TILE_FILE = 'src/components/skills/skill-tile.tsx'
 /** The icon data module: the 22 monochrome Simple Icons paths and the prototype-safe lookup. */
 const ICONS_FILE = 'src/components/skills/tile-icons.ts'
+/** The pill row: six controlled buttons composing the exported `Badge` primitive. */
+const PILLS_FILE = 'src/components/skills/category-pills.tsx'
 /** The client leaf: the box, the world layer and the static pile. */
 const LEAF_FILE = 'src/components/skills/gravity-box.tsx'
 /** The Server Component section: the one `<h2>` and the visually-hidden list. */
@@ -110,6 +132,23 @@ function count(text: string, needle: string): number {
   return text.split(needle).length - 1
 }
 
+/**
+ * Counts occurrences of `needle` that are **not** followed by `-`.
+ *
+ * The trailing boundary is what lets `text-tertiary` be counted while the permitted
+ * `text-tertiary-foreground` surface token (UI-SPEC A8) is not. An `indexOf` loop rather than a
+ * regex: the needle is a literal, so no escape has to be reasoned about.
+ */
+function bareOccurrences(text: string, needle: string): number {
+  let at = 0
+  let found = 0
+  while ((at = text.indexOf(needle, at)) !== -1) {
+    if (text[at + needle.length] !== '-') found++
+    at += needle.length
+  }
+  return found
+}
+
 function skipString(text: string, start: number): number {
   const quote = text[start]
   let i = start + 1
@@ -175,6 +214,36 @@ function sourceFiles(dir: string): string[] {
   return out.sort()
 }
 
+/**
+ * The argument text of every `gsap.<method>(` call in a source, with balanced parentheses.
+ *
+ * A per-call read, never a whole-file grep: the phase asserts that no `gsap.*(` call carries an
+ * `opacity` key, and a file-wide search for the word would go RED on the dim's own raw
+ * `style.opacity` write.
+ */
+function gsapCallArguments(source: string): string[] {
+  const out: string[] = []
+  const head = /gsap\.[a-zA-Z]+\(/g
+  let match = head.exec(source)
+
+  while (match !== null) {
+    let depth = 1
+    let i = match.index + match[0].length
+    const start = i
+
+    while (i < source.length && depth > 0) {
+      if (source[i] === '(') depth++
+      else if (source[i] === ')') depth--
+      i++
+    }
+
+    out.push(source.slice(start, i - 1))
+    match = head.exec(source)
+  }
+
+  return out
+}
+
 export async function run(): Promise<void> {
   // ── 1. The tile: aria-hidden on the root, no focusability, a conditional logo slot ───────
   const tile = stripComments(read(TILE_FILE))
@@ -229,8 +298,12 @@ export async function run(): Promise<void> {
   // ── 5. No bare text-tertiary / bg-tertiary class under src/components/skills/ ────────────
   for (const file of sourceFiles(SKILLS_DIR)) {
     const source = stripComments(read(file))
-    if (/\btext-tertiary(?!-)/.test(source) || /\bbg-tertiary(?!-)/.test(source)) {
-      fail(`${file} carries a bare text-tertiary / bg-tertiary class — --tertiary is never a focus ring (UI-SPEC A8)`)
+    for (const needle of ['text-tertiary', 'bg-tertiary']) {
+      if (bareOccurrences(source, needle) > 0) {
+        fail(
+          `${file} carries a bare ${needle} class — --tertiary is never a focus ring (UI-SPEC A8)`,
+        )
+      }
     }
   }
 
@@ -276,7 +349,95 @@ export async function run(): Promise<void> {
     }
   }
 
+  // ── 8. The six pills: the exported Badge primitive, real buttons, a reversible toggle ────
+  const pills = stripComments(read(PILLS_FILE))
+
+  if (!pills.includes("'@/components/ui/badge'")) {
+    fail(
+      `${PILLS_FILE} does not import the exported Badge primitive from @/components/ui/badge (CONVENTIONS (a))`,
+    )
+  }
+  if (!pills.includes('Badge')) fail(`${PILLS_FILE} does not compose the Badge primitive`)
+  if (!pills.includes('outline')) fail(`${PILLS_FILE} does not use the outline variant`)
+  if (!pills.includes('role="group"')) fail(`${PILLS_FILE}'s row is not a role="group" (UI-SPEC A4)`)
+  if (!pills.includes('PILL_GROUP_LABEL_ID')) {
+    fail(`${PILLS_FILE}'s group carries no accessible name (UI-SPEC A4)`)
+  }
+  if (!pills.includes('controlsId')) fail(`${PILLS_FILE} carries no aria-controls target`)
+  if (!pills.includes('var(--touch-target)')) {
+    fail(`${PILLS_FILE} does not hold the 44px touch-target floor (UI-SPEC A6)`)
+  }
+  if (!pills.includes('var(--radius-pill)')) fail(`${PILLS_FILE} is not the 999px pill shape`)
+  if (!pills.includes('text-eyebrow')) fail(`${PILLS_FILE} does not carry the role-9 pill label`)
+  if (!pills.includes('currentColor')) fail(`${PILLS_FILE} does not carry the currentColor border`)
+  for (const form of ['<button', 'aria-pressed', 'aria-controls'] as const) {
+    if (count(pills, form) !== 1) {
+      fail(
+        `${PILLS_FILE} carries ${count(pills, form)} ${form} — expected exactly 1 in a single map site`,
+      )
+    }
+  }
+  if (!pills.includes('use client')) fail(`${PILLS_FILE} is not a client leaf`)
+  if (!pills.includes('? null :')) {
+    fail(
+      `${PILLS_FILE}'s pressed state is not reversible — a second press must clear the highlight (D-15)`,
+    )
+  }
+
+  // ── 9. The hidden list, wired from the server-built group ids (SKILLS-07, D-15) ──────────
+  for (const needle of ['HIDDEN_LIST_ID', 'controlsId', 'sr-only', 'category.skills', "t('hint')"]) {
+    if (!section.includes(needle)) {
+      fail(`${SECTION_FILE} does not wire ${needle} into the hidden list`)
+    }
+  }
+
+  // ── 10. The dim: a raw per-tile opacity write, and never a body removal (D-14) ───────────
+  if (count(leaf, 'TILE_DIM_OPACITY') < 1) fail(`${LEAF_FILE} never reads TILE_DIM_OPACITY`)
+  if (!leaf.includes('dataset.category')) {
+    fail(`${LEAF_FILE}'s dim does not read the tile's own data-category`)
+  }
+  if (!leaf.includes('String(activeCategoryId)')) {
+    fail(`${LEAF_FILE}'s dim does not compare against the active id`)
+  }
+  if (leaf.includes('Composite')) {
+    fail(`${LEAF_FILE} names the engine's composite — no body may ever be removed (D-14, T-5-11)`)
+  }
+  if (!leaf.includes('<CategoryPills')) fail(`${LEAF_FILE} does not render the pill row`)
+  for (const args of gsapCallArguments(leaf)) {
+    if (/\bopacity\b/.test(args)) {
+      fail(
+        `${LEAF_FILE} passes an opacity key into a gsap.*( call — the dim is a raw style write and the bounce is transform-only`,
+      )
+    }
+  }
+
+  // ── 11. The hint bounce: one looping transform-only tween, guarded and reverted ──────────
+  if (!section.includes('data-hint')) {
+    fail(`${SECTION_FILE}'s hint carries no data-hint hook`)
+  }
+  for (const needle of [
+    'HINT_BOUNCE_PX',
+    'HINT_BOUNCE_DURATION_S',
+    'HINT_BOUNCE_EASE',
+    "'[data-hint]'",
+    'repeat: -1',
+    'yoyo: true',
+    '.revert()',
+  ]) {
+    if (!leaf.includes(needle)) fail(`${LEAF_FILE}'s hint bounce is missing ${needle}`)
+  }
+  if (!leaf.includes('EASES[HINT_BOUNCE_EASE]')) {
+    fail(`${LEAF_FILE}'s bounce ease is not the registry lookup (D-05)`)
+  }
+  const guardAt = leaf.indexOf('if (reducedMotion) return')
+  const bounceAt = leaf.indexOf('gsap.to(hint')
+  if (guardAt === -1) fail(`${LEAF_FILE}'s hint bounce is not guarded on reducedMotion`)
+  if (bounceAt === -1) fail(`${LEAF_FILE} creates no hint tween`)
+  if (guardAt > bounceAt) {
+    fail(`${LEAF_FILE}'s reducedMotion guard does not precede the hint tween — it would start under reduce`)
+  }
+
   console.log(
-    `phase-05-a11y tile {ariaHidden:${tileRoot.includes('aria-hidden="true"')},focusable:0,conditionalLogo:${tile.includes('logoPath === null')}} world {ariaHidden:${worldLayer.includes('aria-hidden="true"')},focusable:0} section {h2:${headings},headingId:${section.includes('id="skills-heading"')},srOnly:${section.includes('sr-only')},groups:${count(section, '<ul') - 1}} icons {slugs:${ICON_SLUGS.filter((slug) => icons.includes(slug)).length},hasOwn:${icons.includes('Object.hasOwn')}} utilities ${JSON.stringify([...new Set(tokens)].sort())}`,
+    `phase-05-a11y tile {ariaHidden:${tileRoot.includes('aria-hidden="true"')},focusable:0,conditionalLogo:${tile.includes('logoPath === null')}} world {ariaHidden:${worldLayer.includes('aria-hidden="true"')},focusable:0} section {h2:${headings},headingId:${section.includes('id="skills-heading"')},srOnly:${section.includes('sr-only')},groups:${count(section, '<ul') - 1}} icons {slugs:${ICON_SLUGS.filter((slug) => icons.includes(slug)).length},hasOwn:${icons.includes('Object.hasOwn')}} pills {badge:${pills.includes("'@/components/ui/badge'")},group:${pills.includes('role="group"')},buttons:${count(pills, '<button')},pressed:${count(pills, 'aria-pressed')},controls:${count(pills, 'aria-controls')}} dim {dimOpacity:${count(leaf, 'TILE_DIM_OPACITY')},dataCategory:${leaf.includes('dataset.category')},composite:${leaf.includes('Composite')}} hint {hook:${section.includes('data-hint')},loop:${leaf.includes('repeat: -1') && leaf.includes('yoyo: true')},reverted:${leaf.includes('.revert()')}} utilities ${JSON.stringify([...new Set(tokens)].sort())}`,
   )
 }
