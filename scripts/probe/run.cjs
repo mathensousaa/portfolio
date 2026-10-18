@@ -84,7 +84,7 @@ const PROBES = [
   // The fallback probe re-asserts the row `phase-03-fallback` already compares full-text — but for
   // the pile's own axes (SKILLS-04/SKILLS-06): the engine is never loaded, the registry reads 0, the
   // impulse's guard order and the tree-wide frame-source bans. Appended, never replacing an entry.
-  { file: 'phase-05-fallback.ts', label: 'fallback', conditions: ['react-server'] },
+  { file: 'phase-05-fallback.ts', label: 'pile-fallback', conditions: ['react-server'] },
 ]
 
 /**

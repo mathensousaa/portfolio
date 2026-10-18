@@ -67,6 +67,8 @@ const SRC_DIR = 'src'
 const NO_RENDER_PATHS: readonly string[] = ['src/lib/physics', 'src/components/skills']
 /** The approved spec, read as data at run time (never transcribed). */
 const SPEC_JSON = 'docs/mockup-spec.json'
+/** The committed probe runner, whose `PROBES` list is the suite's own manifest. */
+const RUNNER_FILE = 'scripts/probe/run.cjs'
 
 /** The 19 §3a variables `globals.css` must carry, by name. */
 const CSS_VARIABLES: readonly string[] = [
@@ -654,6 +656,26 @@ export async function run(): Promise<void> {
 
   for (const needle of ABSENT_ACROSS_SRC) {
     assertAbsent(`a hand-rolled frame source across ${SRC_DIR}/`, sourceFiles(SRC_DIR), needle)
+  }
+
+  // ── 14. The runner carries the three Phase-5 probes, with distinct labels ────────────────
+  // The append (19 → 20) is otherwise observable only from the runner's stdout, and the runner
+  // reports failures by label — so two entries sharing `fallback` make a Phase-5 fallback failure
+  // print an ambiguous name and a label-based retention check prove nothing.
+  const runner = read(RUNNER_FILE)
+  for (const entry of ['phase-05-pile.ts', 'phase-05-a11y.ts', 'phase-05-fallback.ts']) {
+    if (!runner.includes(entry)) {
+      fail(`${RUNNER_FILE} does not list ${entry} — the Phase-5 append must be source-asserted`)
+    }
+  }
+  const fallbackLabels = count(runner, "label: 'fallback'")
+  if (fallbackLabels !== 1) {
+    fail(
+      `${RUNNER_FILE} carries ${fallbackLabels} 'fallback' labels, expected exactly 1 (the Phase-5 entry is 'pile-fallback')`,
+    )
+  }
+  if (!runner.includes("label: 'pile-fallback'")) {
+    fail(`${RUNNER_FILE} does not give the Phase-5 fallback probe a distinct label`)
   }
 
   console.log(
