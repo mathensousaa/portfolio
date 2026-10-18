@@ -270,6 +270,33 @@ export async function run(): Promise<void> {
     }
   }
 
+  {
+    // The Experiência heading is the spec's **single word** `experi` + the serif italic accent
+    // `ência` → `experiência` (`06-UI-SPEC.md:729`). Projetos (`Selected Projects`) and Contato
+    // (`vamos conversar?`) are two words and legitimately take the space; only this section is one
+    // word, so a JSX space literal between the two interpolations would render the broken word
+    // `experi ência` / `experi ence` (CR-01). The heading's own region is what is scoped, so the
+    // two-word sections stay unasserted.
+    const experienceSource = stripComments(read(EXPERIENCE_FILE))
+    const headingAt = experienceSource.indexOf('id="experiencia-heading"')
+    if (headingAt < 0) {
+      fail(`${EXPERIENCE_FILE} carries no experiencia-heading to scope the single-word clause (CR-01)`)
+    }
+    const headingClose = experienceSource.indexOf('</h2>', headingAt)
+    if (headingClose < 0) fail(`${EXPERIENCE_FILE}'s experiencia-heading is never closed (CR-01)`)
+    const heading = experienceSource.slice(headingAt, headingClose)
+    if (heading.indexOf("{' '}") !== -1 || heading.indexOf('{" "}') !== -1) {
+      fail(
+        `${EXPERIENCE_FILE}'s experiencia-heading separates the spec's single word with a JSX space literal — it must render the one word, not "experi ence" (CR-01, 06-UI-SPEC.md:729)`,
+      )
+    }
+    if (heading.indexOf('headingAccent') === -1) {
+      fail(
+        `${EXPERIENCE_FILE}'s experiencia-heading does not render the accent half — the single-word clause would be vacuous (CR-01)`,
+      )
+    }
+  }
+
   // ── 3. EYEBROW_SEPARATOR once per headed file plus the exact literal; none in the footer ──
   const separatorCounts: Record<string, number> = {}
 

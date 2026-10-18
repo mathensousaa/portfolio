@@ -57,7 +57,7 @@ export function Experience({ experiences }: { experiences: ExperienceEntity[] })
       <p className="text-eyebrow text-muted-on-cream">{`04${EYEBROW_SEPARATOR}${t('eyebrow')}`}</p>
       <SplitReveal variant="heading">
         <h2 id="experiencia-heading" className="text-section-display-md text-primary-foreground">
-          {t('heading')}{' '}
+          {t('heading')}
           <span className="font-serif text-tertiary italic">{t('headingAccent')}</span>
         </h2>
       </SplitReveal>
