@@ -1,0 +1,290 @@
+/**
+ * The skills pile's fallback evidence — SKILLS-04, SKILLS-06 and the ROADMAP criteria 4 and 5
+ * observables, bound to the approved spec and to the tree the leaf actually ships.
+ *
+ * Seven clause groups:
+ *
+ *   1. `FALLBACK_MATRIX.dragSystem`'s four cells are consumed **unchanged**: each is compared by
+ *      exact equality against `docs/mockup-spec.json`'s
+ *      `interactionArchitecture.fallbackMatrix` row for `dragSystem`, read as data at run time.
+ *      `src/lib/motion/fallback-matrix.ts` and `src/lib/motion/physics-registry.ts` both carry
+ *      **zero** import statements — the declaration surface stays a declaration.
+ *   2. The SSR output **is** the static layer: the Server Component's one merge feeds the leaf, and
+ *      the tile slot renders the seeded inline `left` / `bottom` / `rotate()` / `zIndex` from
+ *      `TILE_PRESENTATION` with **no** `opacity` applied to it by the server path.
+ *   3. `getPhysicsBodyCount()` reads **0** on every non-engine axis — required in process and read
+ *      directly — with `PHASE_3_PHYSICS_BODY_COUNT` still the declared `0` and the module-scope count
+ *      still seeded from it (the registry is **called, never edited**).
+ *   4. The once-per-session impulse has exactly **one** `sessionStorage.setItem(` call site and its
+ *      text order is **read → apply → write**: the `getItem` offset precedes the `setItem` offset
+ *      and the `impulse(` call lies between them, so the flag is written only when the impulse
+ *      actually fired (D-16, ROADMAP criterion 4).
+ *   5. The static pile's identity with `TILE_PRESENTATION`: the table's key set equals `TILE_ORDER`
+ *      and `LLMs` keeps its seeded `x: 330, y: 372, rotation: −14` on **every** static path
+ *      (UI-SPEC conflict #6).
+ *   6. Zero `requestAnimationFrame(` and zero `Matter.Runner` / `Runner.create` across all of
+ *      `src/`, re-asserted so this phase cannot regress the one-RAF-loop rule.
+ *   7. The reduced-motion axes write nothing: `shouldLoadEngine` is the leaf's only gate and the leaf
+ *      opens **no** `matchMedia` for the preference — the provider's `usePrefersReducedMotion()` is
+ *      the single reader.
+ *
+ * It reads every file as **text** with `node:fs` and never imports a React leaf under `src/`
+ * (Pitfall 10): `gravity-box.tsx` carries `'use client'` and imports React and GSAP, so requiring it
+ * fails under the CommonJS probe program. The two modules it *does* require —
+ * `@/lib/motion/physics-registry` and `@/lib/presentation/tiles` — are directive-free and
+ * import-free (the registry is in `tsconfig.probe.json`'s `include`; `tiles.ts` is emitted as a
+ * dependency of `skills-constants.ts`, which is also in the include). It runs under
+ * `--conditions=react-server` for consistency with the majority of the suite; the condition is
+ * inert here because no module it resolves differs between the two resolution modes.
+ */
+import { readFileSync, readdirSync, existsSync } from 'node:fs'
+import { join, sep } from 'node:path'
+
+import { PHASE_3_PHYSICS_BODY_COUNT, getPhysicsBodyCount } from '@/lib/motion/physics-registry'
+import { TILE_ORDER, TILE_PRESENTATION } from '@/lib/presentation/tiles'
+
+/** The approved spec, read as data at run time (never transcribed). */
+const SPEC_JSON = 'docs/mockup-spec.json'
+/** The fallback declaration surface this phase consumes one row of. */
+const FALLBACK_FILE = 'src/lib/motion/fallback-matrix.ts'
+/** The physics-count registry: called by the leaf, never edited by this phase. */
+const PHYSICS_FILE = 'src/lib/motion/physics-registry.ts'
+/** The Server Component section: the one merge. */
+const SECTION_FILE = 'src/components/sections/skills.tsx'
+/** The phase's one client leaf: the static pile, the engine and the impulse. */
+const LEAF_FILE = 'src/components/skills/gravity-box.tsx'
+/** The source tree the tree-wide negative checks are scoped to. */
+const SRC_DIR = 'src'
+
+/** The fallback row this phase consumes, and the four axes it must carry verbatim. */
+const DRAG_SYSTEM = 'dragSystem'
+const DRAG_AXES: readonly string[] = ['reducedMotion', 'mobile', 'lowEnd', 'noJs']
+
+/** The code forms that must appear nowhere under `src/` (the one-RAF-loop rule). */
+const ABSENT_ACROSS_SRC: readonly string[] = [
+  'requestAnimationFrame(',
+  'Matter.Runner',
+  'Runner.create',
+]
+
+/** One row of the spec's `fallbackMatrix`. */
+type SpecFallbackRow = { system: string; [axis: string]: string }
+
+/** @throws always — a named assertion failure, so the RED output reads as evidence. */
+function fail(message: string): never {
+  throw new Error(message)
+}
+
+function read(relativePath: string): string {
+  return readFileSync(join(process.cwd(), relativePath), 'utf8')
+}
+
+function count(text: string, needle: string): number {
+  return text.split(needle).length - 1
+}
+
+function skipString(text: string, start: number): number {
+  const quote = text[start]
+  let i = start + 1
+  while (i < text.length) {
+    if (text[i] === '\\') {
+      i += 2
+      continue
+    }
+    if (text[i] === quote) return i + 1
+    i++
+  }
+  return i
+}
+
+/** Removes block and line comments while respecting string literals. */
+function stripComments(text: string): string {
+  let out = ''
+  let i = 0
+  while (i < text.length) {
+    const ch = text[i]
+    if (ch === '"' || ch === "'" || ch === '`') {
+      const end = skipString(text, i)
+      out += text.slice(i, end)
+      i = end
+      continue
+    }
+    if (ch === '/' && text[i + 1] === '*') {
+      const end = text.indexOf('*/', i + 2)
+      i = end < 0 ? text.length : end + 2
+      out += ' '
+      continue
+    }
+    if (ch === '/' && text[i + 1] === '/') {
+      const end = text.indexOf('\n', i)
+      i = end < 0 ? text.length : end
+      continue
+    }
+    out += ch
+    i++
+  }
+  return out
+}
+
+/** Every `.ts`/`.tsx` file under a directory, with forward-slash paths, in sorted order. */
+function sourceFiles(dir: string): string[] {
+  if (!existsSync(dir)) return []
+  const out: string[] = []
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) out.push(...sourceFiles(full))
+    else if (/\.(ts|tsx)$/.test(entry.name)) out.push(full.split(sep).join('/'))
+  }
+  return out.sort()
+}
+
+/** The cells of one row of the shipped `FALLBACK_MATRIX`, read out of the source text. */
+function matrixRow(source: string, system: string): Record<string, string> {
+  const head = `${system}: {`
+  const start = source.indexOf(head)
+  if (start < 0) fail(`${FALLBACK_FILE} declares no "${system}" row`)
+  const end = source.indexOf('}', start)
+  if (end < 0) fail(`${FALLBACK_FILE}'s "${system}" row has no closing brace`)
+  const body = source.slice(start + head.length, end)
+
+  const cells: Record<string, string> = {}
+  for (const axis of DRAG_AXES) {
+    const match = new RegExp(`${axis}:\\s*'([^']*)'`).exec(body)
+    if (!match) fail(`${FALLBACK_FILE}'s "${system}" row carries no "${axis}" cell`)
+    cells[axis] = match[1]
+  }
+  return cells
+}
+
+export async function run(): Promise<void> {
+  const spec = JSON.parse(read(SPEC_JSON)) as {
+    interactionArchitecture?: { fallbackMatrix?: SpecFallbackRow[] }
+  }
+  const specRow = spec.interactionArchitecture?.fallbackMatrix?.find(
+    (row) => row.system === DRAG_SYSTEM,
+  )
+  if (!specRow) fail(`${SPEC_JSON} carries no fallbackMatrix row for "${DRAG_SYSTEM}"`)
+
+  // ── 1. The dragSystem row, verbatim, and the declaration surface's import-freedom ────────────
+  const fallbackSource = stripComments(read(FALLBACK_FILE))
+  const shipped = matrixRow(fallbackSource, DRAG_SYSTEM)
+  for (const axis of DRAG_AXES) {
+    const expected = specRow[axis]
+    if (typeof expected !== 'string' || expected.trim().length === 0) {
+      fail(`the spec declares no value for ${DRAG_SYSTEM}.${axis}`)
+    }
+    if (shipped[axis] !== expected) {
+      fail(
+        `${DRAG_SYSTEM}.${axis}: expected the spec's "${expected}", measured ${JSON.stringify(shipped[axis])}`,
+      )
+    }
+  }
+
+  const registrySource = stripComments(read(PHYSICS_FILE))
+  for (const [file, source] of [
+    [FALLBACK_FILE, fallbackSource],
+    [PHYSICS_FILE, registrySource],
+  ] as const) {
+    if (count(source, 'import ') > 0 || count(source, 'require(') > 0) {
+      fail(`${file} carries an import — the declaration surface must stay import-free`)
+    }
+  }
+
+  // ── 2. The SSR output is the static layer ───────────────────────────────────────────────────
+  const section = stripComments(read(SECTION_FILE))
+  if (count(section, 'mergeSkillsWithPresentation(') !== 1) {
+    fail(`${SECTION_FILE} does not call mergeSkillsWithPresentation exactly once`)
+  }
+
+  const leaf = stripComments(read(LEAF_FILE))
+  for (const needle of [
+    'data-tile-slot',
+    'left: tile.presentation.x',
+    'bottom: tile.presentation.y',
+    'transform: `rotate(${tile.presentation.rotation}deg)`',
+    'zIndex: TILE_Z.rest',
+  ]) {
+    if (!leaf.includes(needle)) {
+      fail(`${LEAF_FILE} does not render the static pile from TILE_PRESENTATION (missing ${needle})`)
+    }
+  }
+
+  const slotAt = leaf.indexOf('data-tile-slot')
+  const slotEnd = leaf.indexOf('>', slotAt)
+  if (slotAt < 0 || slotEnd < 0) fail(`${LEAF_FILE} carries no tile-slot element`)
+  if (leaf.slice(slotAt, slotEnd).includes('opacity')) {
+    fail(`${LEAF_FILE}'s tile slot carries an opacity — the server path must render the pile visible`)
+  }
+
+  // ── 3. The registry reads 0 on every non-engine axis ───────────────────────────────────────
+  if (PHASE_3_PHYSICS_BODY_COUNT !== 0) {
+    fail(`the declared physics body count must stay 0, measured ${PHASE_3_PHYSICS_BODY_COUNT}`)
+  }
+  if (!registrySource.includes('= PHASE_3_PHYSICS_BODY_COUNT')) {
+    fail(`${PHYSICS_FILE}'s module-scope count is not seeded from the declared constant`)
+  }
+  const before = getPhysicsBodyCount()
+  if (before !== 0) {
+    fail(`getPhysicsBodyCount() reads ${before} on a non-engine axis, expected 0`)
+  }
+
+  // ── 4. The impulse: one write site, and the read → apply → write order (D-16) ───────────────
+  const setItem = count(leaf, 'sessionStorage.setItem(')
+  if (setItem !== 1) {
+    fail(`${LEAF_FILE} carries ${setItem} sessionStorage.setItem( call sites, expected exactly 1`)
+  }
+  const getAt = leaf.indexOf('sessionStorage.getItem(')
+  const setAt = leaf.indexOf('sessionStorage.setItem(')
+  const impulseAt = leaf.indexOf('impulse(')
+  if (getAt < 0) fail(`${LEAF_FILE} never reads the impulse's session flag`)
+  if (!(getAt < setAt)) fail(`${LEAF_FILE} writes the impulse flag before it reads it`)
+  if (!(impulseAt > getAt && impulseAt < setAt)) {
+    fail(`${LEAF_FILE} does not apply the impulse between the flag read and the flag write`)
+  }
+  for (const needle of ['IMPULSE_FORCE_Y', 'IMPULSE_SESSION_KEY']) {
+    if (!leaf.includes(needle)) fail(`${LEAF_FILE} does not name ${needle}`)
+  }
+
+  // ── 5. The static pile's identity with TILE_PRESENTATION ───────────────────────────────────
+  const tableKeys = Object.keys(TILE_PRESENTATION)
+  if (JSON.stringify(tableKeys) !== JSON.stringify([...TILE_ORDER])) {
+    fail(
+      `TILE_PRESENTATION's key set does not equal TILE_ORDER (${tableKeys.length} vs ${TILE_ORDER.length})`,
+    )
+  }
+  const llms = TILE_PRESENTATION.LLMs
+  if (
+    llms.fill !== 'cream' ||
+    llms.x !== 330 ||
+    llms.y !== 372 ||
+    llms.rotation !== -14
+  ) {
+    fail(`TILE_PRESENTATION.LLMs is not the seeded mid-air tile: ${JSON.stringify(llms)}`)
+  }
+
+  // ── 6. No hand-rolled frame source and no Matter.Runner, tree-wide ──────────────────────────
+  for (const needle of ABSENT_ACROSS_SRC) {
+    const offenders = sourceFiles(SRC_DIR)
+      .map((file) => ({ file, hits: count(stripComments(read(file)), needle) }))
+      .filter((hit) => hit.hits > 0)
+    if (offenders.length > 0) {
+      fail(
+        `expected zero occurrences of "${needle}" across ${SRC_DIR}/, found ${offenders
+          .map((hit) => `${hit.file}:${hit.hits}`)
+          .join(', ')}`,
+      )
+    }
+  }
+
+  // ── 7. The reduced-motion axes write nothing ───────────────────────────────────────────────
+  if (!leaf.includes('shouldLoadEngine')) {
+    fail(`${LEAF_FILE} does not carry the one load predicate`)
+  }
+  if (leaf.includes('matchMedia')) {
+    fail(`${LEAF_FILE} opens its own matchMedia — the preference read is the provider's alone`)
+  }
+
+  console.log(
+    `phase-05-fallback dragSystem ${JSON.stringify(shipped)} llms ${JSON.stringify(llms)} tiles ${tableKeys.length} registry ${before} setItem ${setItem} order ${JSON.stringify({ getAt, impulseAt, setAt })}`,
+  )
+}

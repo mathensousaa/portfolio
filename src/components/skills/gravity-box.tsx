@@ -21,6 +21,8 @@ import {
   HINT_BOUNCE_DURATION_S,
   HINT_BOUNCE_EASE,
   HINT_BOUNCE_PX,
+  IMPULSE_FORCE_Y,
+  IMPULSE_SESSION_KEY,
   MATTER_BASE_DELTA_MS,
   MAX_FRAME_DELTA_MS,
   MAX_UPDATES_PER_FRAME,
@@ -35,7 +37,7 @@ import { EASES } from '@/lib/motion/eases'
 import { setPhysicsBodyCount } from '@/lib/motion/physics-registry'
 import { WILL_CHANGE_DURING_TWEEN } from '@/lib/motion/tokens'
 import type { EngineConfig, PileEngine } from '@/lib/physics/pile-engine'
-import { BOX_WIDTH, type TileViewModel } from '@/lib/presentation/tiles'
+import { BOX_WIDTH, TILE_PRESENTATION, type TileViewModel } from '@/lib/presentation/tiles'
 import { usePrefersReducedMotion } from '@/providers/motion-provider'
 
 /**
@@ -222,6 +224,27 @@ function teleportBody(body: PileBody, position: { x: number; y: number }, angle:
   }
 }
 
+/**
+ * Restore one tile slot's seeded inline styles (D-11/D-12).
+ *
+ * The engine's handover replaces the static `left`/`bottom` with per-frame `transform` writes, so
+ * the destroy path has to put the server's own state back: `left` / `bottom` / `rotate()` /
+ * `zIndex` from `TILE_PRESENTATION`, which is what the Server Component rendered and what
+ * `phase-02-presentation.ts` already compares entry by entry against the spec.
+ *
+ * Membership is tested with `Object.hasOwn`, never with an equality test on the indexed value: the
+ * table inherits `Object.prototype`, so a prototype-named key would resolve to a function
+ * (`tiles.ts:138-148`).
+ */
+function restoreTile(node: HTMLElement, key: string): void {
+  if (!Object.hasOwn(TILE_PRESENTATION, key)) return
+  const presentation = TILE_PRESENTATION[key]
+  node.style.left = `${presentation.x}px`
+  node.style.bottom = `${presentation.y}px`
+  node.style.transform = `rotate(${presentation.rotation}deg)`
+  node.style.zIndex = String(TILE_Z.rest)
+}
+
 export function GravityBox({
   tiles,
   categories,
@@ -267,6 +290,14 @@ export function GravityBox({
    * **The reduced-motion axis returns before anything is created** — no observer, no request, no
    * engine — so the server's static pile is the state a reduced-motion visitor keeps.
    *
+   * **The pause/resume/destroy lifecycle lives here and nowhere else** (D-11) — never a
+   * module-level singleton engine, which would outlive the effect that destroyed it (the
+   * `LenisContext` reasoning). The *same* observer's ratio and `document.visibilitychange` pause;
+   * the reverse resumes; a `resize` below `PHYSICS_MIN_VIEWPORT_PX` and the effect's cleanup
+   * destroy. **A paused engine is not a live engine**, which is what makes the `?debug=1` readout
+   * true: the registry reads `27` only while the pile is actually running and `0` the moment the
+   * box leaves the viewport, the tab hides, or the engine is destroyed.
+   *
    * **The handover is one-way, idempotent and jump-free** (Pitfall P5): on start the leaf writes all
    * 27 `transform`s from the bodies' seeded rest positions **and** zeroes the static `left`/`bottom`
    * in the **same synchronous block**, so frame 0 is pixel-identical to the server-rendered pile and
@@ -286,6 +317,7 @@ export function GravityBox({
     let pairs: TilePair[] = []
     let running = false
     let loaded = false
+    let onScreen = false
     let timeBuffer = 0
     let dropElapsed = 0
     let spawnCursor = 0
@@ -311,7 +343,9 @@ export function GravityBox({
      * tiles carry no `will-change` at all.
      */
     const startLoop = (): void => {
-      if (running) return
+      // An engine that has not loaded yet is not a live engine: the guard keeps `running` and the
+      // `?debug=1` body count honest while the chunk is still in flight.
+      if (running || engineApi === null) return
       running = true
       world.style.willChange = WILL_CHANGE_DURING_TWEEN
       gsap.ticker.add(step)
@@ -393,6 +427,106 @@ export function GravityBox({
       startLoop()
     }
 
+    /**
+     * The destroy path — the full symmetric teardown matter-js does not provide.
+     *
+     * It runs from the effect's cleanup **and** from the resize-below-768 path, and it is
+     * idempotent so a second call is a no-op: the ticker entry goes, the `document`/`window`
+     * subscriptions go, the observer disconnects, `engineApi.destroy()` runs matter-js's own
+     * `Composite.remove` / `Composite.clear` / `Engine.clear`, the registry reads `0` (a destroyed
+     * engine is not a live engine), the world layer drops its `will-change`, and every tile returns
+     * to the seeded inline styles the Server Component rendered.
+     */
+    const destroy = (): void => {
+      stopLoop()
+      detachViewport()
+      observer.disconnect()
+      engineApi?.destroy()
+      engineApi = null
+      setPhysicsBodyCount(0)
+      world.style.willChange = ''
+      for (const pair of pairs) restoreTile(pair.node, pair.key)
+      pairs = []
+    }
+
+    /**
+     * The two document/window subscriptions, declared as **one pair** so both ends are symmetric
+     * (the `hero-flashlight.tsx:226-229` shape): `visibilitychange` on `document` — a hidden tab is
+     * an off-screen pile — and `resize` on `window`.
+     */
+    const attachViewport = (): void => {
+      document.addEventListener('visibilitychange', onVisibilityChange)
+      window.addEventListener('resize', onResize)
+    }
+
+    /** The symmetric half of {@link attachViewport}. */
+    const detachViewport = (): void => {
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      window.removeEventListener('resize', onResize)
+    }
+
+    /** Pause when the tab is hidden; resume only while the box is still on screen. */
+    const onVisibilityChange = (): void => {
+      if (document.hidden) {
+        stopLoop()
+        return
+      }
+      if (onScreen) startLoop()
+    }
+
+    /**
+     * `dragSystem.lifecycle[3]`: recompute `k` and re-apply the bounds — and **never re-drop the
+     * tiles**, so the pile keeps its current arrangement. Below `PHYSICS_MIN_VIEWPORT_PX` the engine
+     * is destroyed instead: physics does not run there and the static pile is the state.
+     */
+    const onResize = (): void => {
+      if (window.innerWidth < PHYSICS_MIN_VIEWPORT_PX) {
+        destroy()
+        return
+      }
+      writeScale(box, world)
+      if (engineApi === null) return
+      engineApi.setBounds(SKILLS_ENGINE_CONFIG.bounds)
+    }
+
+    /**
+     * The once-per-session upward impulse (D-16) — the exit transition.
+     *
+     * Its text order is **read → apply → write**, so the guard order is greppable rather than merely
+     * conventional: the flag is read first (defaulting to "already fired" when storage throws, so a
+     * throwing store can never replay the impulse), the impulse is applied only if it has not fired,
+     * and the flag is written **only after** the impulse actually fired — so a non-physics session
+     * never consumes it.
+     *
+     * The liveness test is the effect-local `engineApi` handle, **never** a second call to the load
+     * predicate: `shouldLoadEngine({ reducedMotion, viewportPx })` is the *load* gate and is pinned
+     * to exactly one occurrence in this leaf; the handle is non-null only once the guarded import
+     * has resolved and the world has been built, which is the precise "the engine is live" fact.
+     *
+     * `impulse(IMPULSE_FORCE_Y)` wakes every body and applies the force at the body's own position,
+     * which yields **zero torque**: the pile jiggles upward without spinning.
+     */
+    const fireExitImpulse = (): void => {
+      const api = engineApi
+      if (api === null) return
+
+      let alreadyFired = true
+      try {
+        alreadyFired = Boolean(sessionStorage.getItem(IMPULSE_SESSION_KEY))
+      } catch {
+        alreadyFired = true
+      }
+      if (alreadyFired) return
+
+      api.impulse(IMPULSE_FORCE_Y)
+
+      try {
+        sessionStorage.setItem(IMPULSE_SESSION_KEY, 'true')
+      } catch {
+        // Storage unavailable: the pile is already jiggling and the flag is simply not recorded.
+      }
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -409,10 +543,15 @@ export function GravityBox({
             }
           }
 
-          if (entry.intersectionRatio === 0) {
-            stopLoop()
+          onScreen = entry.intersectionRatio > 0
+          if (onScreen) {
+            if (!document.hidden) startLoop()
           } else {
-            startLoop()
+            stopLoop()
+            // The exit transition: the box has left the viewport **upward** (the visitor scrolled
+            // past it) and the engine is live. Scrolling back up leaves `rect.top > 0`, so it never
+            // consumes the session flag (D-16).
+            if (engineApi !== null && box.getBoundingClientRect().top < 0) fireExitImpulse()
           }
         }
       },
@@ -420,13 +559,10 @@ export function GravityBox({
     )
 
     observer.observe(box)
+    attachViewport()
 
     return () => {
-      observer.disconnect()
-      stopLoop()
-      engineApi?.destroy()
-      engineApi = null
-      pairs = []
+      destroy()
     }
   }, [reducedMotion])
 
