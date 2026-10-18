@@ -132,6 +132,15 @@ limit of the 2240px flow height rather than a defect in the tree. A container ta
 04 travel would be `2240 + 390`, which the spec's `containerHeight` does not name. `phase-06-projects`'s
 flow-height clause and this read agree on the same 2240px fact.
 
+**Disposition (code-review fix pass — WR-06).** **Recorded, not changed.** The extra pin travel for
+the last card is `transitions[3]`'s `+15%` extension, deferred to **Phase 8 (MOTION-02)**, so widening
+the container to `2240 + 390` would pre-empt that handoff and invent a height the spec's
+`containerHeight` (960px) does not name — and the verifier already adjudicated this as a recorded
+limit rather than a criterion-1 gap (06-VERIFICATION HV #4). The `0 / 130 / 260 / 390` composition
+criterion 1 names *is* reached (y = 4740). The limit is now stated in `project-stack.tsx`'s own header
+comment, so the code carries it as well as this file. The re-taken read for the fix pass confirms the
+container still computes to 2240px with card 04's travel at 0 (unchanged from R-1).
+
 ## R-1b — the `lg` / reduce fallback is four cards in flow
 
 **Command.**

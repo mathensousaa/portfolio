@@ -35,6 +35,17 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * **assembled footprint**, never this container's height: a 960px container would leave card 04 ten
  * pixels of travel and the stack would silently collapse while every probe stayed green.
  *
+ * ── The recorded limit: card 04 has no sticky travel (WR-06) ─────────────────────────────────
+ * Card 04's travel is `containerHeight − cardHeight − itsOwnOffset` = `2240 − 560 − 1680` = **0**,
+ * so it reaches its declared `top: 390px` at exactly one scroll offset and leaves in the same
+ * frame: cards 01–03 pin with 1680 / 1120 / 560px of travel and card 04 arrives and departs
+ * together. The `0 / 130 / 260 / 390` composition the spec names **is** reached, so this is a
+ * recorded limit of the 2240px flow height, not a broken criterion (R-1; 06-VERIFICATION HV #4).
+ * The last card's extra pin travel is `transitions[3]`'s `+15%` extension, which is **Phase 8's**
+ * (MOTION-02) — so the height is deliberately left at the four cards' own sum rather than widened
+ * by `var(--project-card-offset-3)`, because widening it here would pre-empt that handoff and
+ * invent a container height the spec's `containerHeight` (960px) does not name.
+ *
  * ── Why the container never clips ───────────────────────────────────────────────────────────
  * No `overflow-hidden` sits on the container or the shell root — clipping any ancestor between a
  * sticky element and its scrollport destroys the sticky containing block (CONVENTIONS (e)).
