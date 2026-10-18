@@ -14,14 +14,27 @@ import {
   BOX_DRAW_EASE,
   BOX_DRAW_TRIGGER,
   BOX_HEIGHT,
+  BODY_COUNT,
+  BODY_SIZE_PX,
+  ENGINE_LOAD_MARGIN_PX,
+  FIRST_DROP_STAGGER_MS,
   HINT_BOUNCE_DURATION_S,
   HINT_BOUNCE_EASE,
   HINT_BOUNCE_PX,
+  MATTER_BASE_DELTA_MS,
+  MAX_FRAME_DELTA_MS,
+  MAX_UPDATES_PER_FRAME,
+  PHYSICS_MIN_VIEWPORT_PX,
+  SKILLS_ENGINE_CONFIG,
   TILE_DIM_OPACITY,
+  TILE_SIZE,
   TILE_Z,
+  TIME_BUFFER_MARGIN,
 } from '@/components/skills/skills-constants'
 import { EASES } from '@/lib/motion/eases'
+import { setPhysicsBodyCount } from '@/lib/motion/physics-registry'
 import { WILL_CHANGE_DURING_TWEEN } from '@/lib/motion/tokens'
+import type { EngineConfig, PileEngine } from '@/lib/physics/pile-engine'
 import { BOX_WIDTH, type TileViewModel } from '@/lib/presentation/tiles'
 import { usePrefersReducedMotion } from '@/providers/motion-provider'
 
@@ -29,12 +42,9 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * The skills pile — the phase's one client leaf (`'use client'` is the first directive, never
  * inherited from a parent).
  *
- * It owns five things and nothing else: the pill row's state, the pill-driven dim, the hint's
- * looping bounce, the dashed box's plugin-free draw-in (D-05/D-07), the world layer's single
- * `transform: scale(k)` write, and the static pile the Server Component renders. The engine, its
- * load predicate and its pause/resume/destroy lifecycle are the expansion plans' work
- * (05-03/05-04) — this leaf leaves the ticker and observer seams structured so they append without
- * restructuring.
+ * It owns the pill row's state, the pill-driven dim, the hint's looping bounce, the dashed box's
+ * plugin-free draw-in (D-05/D-07), the world layer's single `transform: scale(k)` write, the static
+ * pile the Server Component renders, and the pile engine's whole lifecycle (D-09/D-10/D-11/D-12).
  *
  * **The pill row is rendered above the box, never inside it.** The box element carries
  * `overflow: hidden`, so a row placed within it would be clipped. `activeCategoryId` has exactly
@@ -57,11 +67,161 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * never created under reduce, and it is reverted (not merely killed) on cleanup, so no residual
  * transform and no ticker entry survives an unmount or a preference flip (T-5-33).
  *
+ * **The engine is one effect-local instance and one lazy boundary** (D-09/D-11). `shouldLoadEngine`
+ * is the single predicate and the guarded `import('@/lib/physics/pile-engine')` below is the single
+ * call site in the whole tree, so "the engine is never loaded" on a non-physics axis is a structure
+ * rather than a claim. The engine is never a module-level singleton — that would outlive the effect
+ * that destroyed it (the `LenisContext` reasoning, `motion-provider.tsx:96-108`). The engine is
+ * stepped from the provider's **existing** `gsap.ticker` through a fixed-delta accumulator that
+ * mirrors `Matter.Runner.tick` without `Matter.Runner` (whose `_onNextFrame` *is* a raw
+ * `requestAnimationFrame`, banned tree-wide by `phase-03-raf.ts`).
+ *
  * **No `requestAnimationFrame`, no `Matter.Runner`, no `gsap.registerPlugin`.** The plugin set is
  * registered once by the provider and `scripts/probe/phase-03-raf.ts` locks it to exactly
  * `{ScrollTrigger, SplitText}`; the draw here uses `ScrollTrigger` (already registered) and a plain
  * `gsap.fromTo` tween.
  */
+
+/** The engine-load gate's argument: the provider's preference read and the live viewport width. */
+type EngineGate = { reducedMotion: boolean; viewportPx: number }
+
+/**
+ * The one load predicate (D-09) — a module-level pure function, read by exactly one call site.
+ *
+ * `reducedMotion` is the provider's `usePrefersReducedMotion()` value (the only reduced-motion
+ * reader in the app — this leaf opens no `matchMedia` of its own) and `viewportPx` is
+ * `window.innerWidth`. `PHYSICS_MIN_VIEWPORT_PX` (768) is the phase's own boundary: at 768px a tile
+ * renders at 51.8px, comfortably above the 44px touch floor, which is why physics may run from 768px
+ * upward and not below it.
+ */
+const shouldLoadEngine = ({ reducedMotion, viewportPx }: EngineGate): boolean =>
+  !reducedMotion && viewportPx >= PHYSICS_MIN_VIEWPORT_PX
+
+/** `k = renderedBoxWidth / BOX_WIDTH`, capped at 1 so the composition never magnifies past the mockup. */
+const readScale = (box: HTMLElement): number =>
+  Math.min(box.getBoundingClientRect().width / BOX_WIDTH, 1)
+
+/**
+ * The world layer's **one** scale write (UI-SPEC §The world layer).
+ *
+ * It is a single `transform` on the world layer — never per-tile arithmetic — which is what lets
+ * the engine's world constants (96px bodies, 1280 × 520 bounds) be the spec's numbers verbatim. The
+ * function is module-level so the mount effect and the engine's resize path share **one** write
+ * site rather than two.
+ */
+const writeScale = (box: HTMLElement, world: HTMLElement): void => {
+  world.style.transform = `scale(${readScale(box)})`
+}
+
+/**
+ * The engine module the guarded dynamic import resolves to.
+ *
+ * It is typed **structurally** rather than as `typeof import('@/lib/physics/pile-engine')`: the
+ * probe pins the dynamic-import literal to exactly one occurrence in this leaf, and a `typeof
+ * import(...)` type would be a second occurrence of the same text (D-09's clause is on the text, so
+ * the module's one factory is named here instead).
+ */
+type EngineModule = { createEngine: (config: EngineConfig) => PileEngine }
+
+/** One body the engine built, as the handle hands it back. */
+type PileBody = ReturnType<PileEngine['getBodies']>[number]
+
+/** One body's DOM partner: the positioned slot node and the body it mirrors. */
+type TilePair = {
+  key: string
+  node: HTMLElement
+  body: PileBody
+  /**
+   * The body's seeded centre `x`, captured **before the first step** — the drop's spawn `x`.
+   *
+   * The spawn `y` is `-BODY_SIZE_PX` (above the box) and the spawn rotation is the seeded rotation,
+   * which is already the body's angle: gravity applies no torque about a body's own centre, so the
+   * angle half of `Body.setAngle` has no delta to apply at the spawn.
+   */
+  spawnX: number
+}
+
+/**
+ * `@types/matter-js` does not declare matter-js's internal Verlet history (`positionPrev` /
+ * `anglePrev`), so the two fields the spawn teleport must shift are reached through a narrow
+ * structural narrowing of the body the engine handed back. This is the file's only cast and it
+ * names exactly two properties — never `any`.
+ */
+type BodyHistory = {
+  positionPrev: { x: number; y: number }
+  anglePrev: number
+}
+
+/**
+ * The spawn teleport — `Body.setPosition` and `Body.setAngle`, transcribed from the package.
+ *
+ * The engine's handle exposes `step` / `setBounds` / `impulse` / `clampReleaseVelocities` /
+ * `getBodies` / `getBodyCount` / `destroy` and **no** position setter, and the leaf must not
+ * static-import `matter-js` (that would put the solver in the section's own bundle and destroy the
+ * single lazy boundary D-09 proves). So the two writes matter-js itself performs are transcribed
+ * here from `matter-js@0.20.0` `src/body/Body.js:484-544` — the package's own source, not recalled:
+ *
+ *   - `Body.setPosition`: shifts `positionPrev` by the same delta (`updateVelocity` left `false`, so
+ *     the teleport adds **no** velocity), translates every part's `position` and `vertices` by the
+ *     delta and rebuilds each part's AABB from the translated vertices;
+ *   - `Body.setAngle`: rotates every part's `vertices` and `axes` about the body centre by the angle
+ *     delta and rebuilds the AABB again.
+ *
+ * A `Bodies.rectangle` body is a **single** part (its own `parts[0]`), so `Body.setAngle`'s
+ * `i > 0` branch — which rotates a compound part's own centre about the parent's — has no subject
+ * here and is not transcribed.
+ */
+function teleportBody(body: PileBody, position: { x: number; y: number }, angle: number): void {
+  const deltaX = position.x - body.position.x
+  const deltaY = position.y - body.position.y
+  const deltaAngle = angle - body.angle
+  const cos = Math.cos(deltaAngle)
+  const sin = Math.sin(deltaAngle)
+
+  const history = body as unknown as BodyHistory
+  history.positionPrev.x += deltaX
+  history.positionPrev.y += deltaY
+  history.anglePrev += deltaAngle
+
+  for (const part of body.parts) {
+    part.position.x += deltaX
+    part.position.y += deltaY
+    part.angle += deltaAngle
+
+    for (const vertex of part.vertices) {
+      // `Vertices.translate` then `Vertices.rotate` about the spawn centre, in one pass.
+      const localX = vertex.x + deltaX - position.x
+      const localY = vertex.y + deltaY - position.y
+      vertex.x = position.x + (localX * cos - localY * sin)
+      vertex.y = position.y + (localX * sin + localY * cos)
+    }
+
+    for (const axis of part.axes) {
+      // `Axes.rotate`: the edge normals turn with the hull, so the narrow phase stays correct.
+      const axisX = axis.x * cos - axis.y * sin
+      axis.y = axis.x * sin + axis.y * cos
+      axis.x = axisX
+    }
+
+    // `Bounds.update(part.bounds, part.vertices, body.velocity)` with the velocity inflation it
+    // would add: the AABB is rebuilt from the translated, rotated vertices.
+    let minX = part.vertices[0].x
+    let minY = part.vertices[0].y
+    let maxX = minX
+    let maxY = minY
+    for (const vertex of part.vertices) {
+      minX = Math.min(minX, vertex.x)
+      minY = Math.min(minY, vertex.y)
+      maxX = Math.max(maxX, vertex.x)
+      maxY = Math.max(maxY, vertex.y)
+    }
+    part.bounds.min.x = minX
+    part.bounds.min.y = minY
+    part.bounds.max.x = maxX
+    part.bounds.max.y = maxY
+  }
+}
+
 export function GravityBox({
   tiles,
   categories,
@@ -78,25 +238,197 @@ export function GravityBox({
   /**
    * The one world-layer scale write (UI-SPEC §The world layer).
    *
-   * `k = renderedBoxWidth / BOX_WIDTH`, capped at 1 so the composition can never magnify past the
-   * mockup. It is written as a single `transform` on the world layer — never as per-tile
-   * arithmetic — which is what lets the engine's world constants (96px bodies, 1280 × 520 bounds)
-   * be the spec's numbers verbatim. A plain effect, not `useGSAP`: there is no tween to revert.
+   * A plain effect, not `useGSAP`: there is no tween to revert. It re-runs `writeScale` on every
+   * resize so `k` tracks the rendered box width.
    */
   useEffect(() => {
     const box = boxRef.current
     const world = worldRef.current
     if (!box || !world) return
 
-    const writeScale = () => {
-      const k = Math.min(box.getBoundingClientRect().width / BOX_WIDTH, 1)
-      world.style.transform = `scale(${k})`
+    const onResize = () => writeScale(box, world)
+
+    writeScale(box, world)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  /**
+   * The engine's load, step and handover (D-09/D-10/D-12) — the phase's one lazy boundary.
+   *
+   * **One observer, three responsibilities.** The `IntersectionObserver` is created with
+   * `rootMargin: ENGINE_LOAD_MARGIN_PX` (200px) and fires the load once; it then **stays connected**
+   * and the *same instance* drives the pause/resume signal. That is the reconciliation of the
+   * UI-SPEC's "firing once" with its own next row ("the same observer's `ratio === 0`"): the *load*
+   * fires once behind the `loaded` guard, while the observer stays connected for the lifecycle. The
+   * load is deliberately **not** the section's `ScrollTrigger`, so it stays independent of the
+   * Phase 8 handoff trigger.
+   *
+   * **The reduced-motion axis returns before anything is created** — no observer, no request, no
+   * engine — so the server's static pile is the state a reduced-motion visitor keeps.
+   *
+   * **The handover is one-way, idempotent and jump-free** (Pitfall P5): on start the leaf writes all
+   * 27 `transform`s from the bodies' seeded rest positions **and** zeroes the static `left`/`bottom`
+   * in the **same synchronous block**, so frame 0 is pixel-identical to the server-rendered pile and
+   * no intermediate state can paint. matter-js positions a body's *centre* and the DOM writes its
+   * *top-left*, hence the `− TILE_SIZE / 2` on both axes. The drop then lifts each tile to a spawn
+   * point above the box, `FIRST_DROP_STAGGER_MS` apart, driven by a cursor advanced from the same
+   * step loop's accumulated delta — never 27 `gsap.delayedCall`s (27 ticker entries to tear down,
+   * and a drop that would ignore pause) — after which gravity owns them.
+   */
+  useEffect(() => {
+    const box = boxRef.current
+    const world = worldRef.current
+    if (!box || !world) return
+    if (reducedMotion) return
+
+    let engineApi: PileEngine | null = null
+    let pairs: TilePair[] = []
+    let running = false
+    let loaded = false
+    let timeBuffer = 0
+    let dropElapsed = 0
+    let spawnCursor = 0
+
+    /**
+     * The only per-frame DOM write: one `transform` per tile and nothing else.
+     *
+     * `performanceBudget.rules` permits only `transform` / `opacity` / `filter`, so no
+     * `left`/`top`/`width`/`height` is ever animated. matter-js positions a body's *centre* and the
+     * DOM writes its *top-left*, hence the `− TILE_SIZE / 2` on both axes.
+     */
+    const writeTransform = (pair: TilePair): void => {
+      const left = pair.body.position.x - TILE_SIZE / 2
+      const top = pair.body.position.y - TILE_SIZE / 2
+      pair.node.style.transform = `translate3d(${left}px, ${top}px, 0) rotate(${pair.body.angle}rad)`
     }
 
-    writeScale()
-    window.addEventListener('resize', writeScale)
-    return () => window.removeEventListener('resize', writeScale)
-  }, [])
+    /**
+     * The engine's running window. `will-change: transform` is carried by the **world layer** — one
+     * element, not 27 — only while the engine runs and dropped on pause and on destroy; that is the
+     * engine's reading of `performanceBudget.rules`' "applied only during the active tween, then
+     * removed" (the rule has no tween to hook, so the running state is the equivalent window). The
+     * tiles carry no `will-change` at all.
+     */
+    const startLoop = (): void => {
+      if (running) return
+      running = true
+      world.style.willChange = WILL_CHANGE_DURING_TWEEN
+      gsap.ticker.add(step)
+      setPhysicsBodyCount(BODY_COUNT)
+    }
+
+    /** The symmetric half of {@link startLoop} — a paused engine is not a live engine. */
+    const stopLoop = (): void => {
+      if (!running) return
+      running = false
+      gsap.ticker.remove(step)
+      world.style.willChange = ''
+      setPhysicsBodyCount(0)
+    }
+
+    /**
+     * The fixed-delta accumulator, mirroring `Matter.Runner.tick`'s semantics without
+     * `Matter.Runner`: the frame delta is clamped to `MAX_FRAME_DELTA_MS`, the time buffer to
+     * `deltaMs + MATTER_BASE_DELTA_MS * TIME_BUFFER_MARGIN`, and at most
+     * `MAX_UPDATES_PER_FRAME` fixed `MATTER_BASE_DELTA_MS` steps run per frame — so
+     * `Engine.update` never receives more than `Engine._deltaMax` and a stalled frame cannot
+     * spiral.
+     */
+    const step = (_time: number, deltaTime: number): void => {
+      const api = engineApi
+      if (api === null) return
+
+      const deltaMs = Math.min(deltaTime, MAX_FRAME_DELTA_MS)
+      timeBuffer = Math.min(
+        timeBuffer + deltaMs,
+        deltaMs + MATTER_BASE_DELTA_MS * TIME_BUFFER_MARGIN,
+      )
+
+      let updates = 0
+      while (
+        timeBuffer >= MATTER_BASE_DELTA_MS * TIME_BUFFER_MARGIN &&
+        updates < MAX_UPDATES_PER_FRAME
+      ) {
+        api.step(MATTER_BASE_DELTA_MS)
+        timeBuffer -= MATTER_BASE_DELTA_MS
+        updates += 1
+      }
+
+      advanceDrop(deltaMs)
+      for (const pair of pairs) writeTransform(pair)
+    }
+
+    /** Advance the spawn cursor by the frame's own delta, then lift every tile whose turn it is. */
+    const advanceDrop = (deltaMs: number): void => {
+      dropElapsed += deltaMs
+      while (spawnCursor < pairs.length && dropElapsed >= spawnCursor * FIRST_DROP_STAGGER_MS) {
+        const pair = pairs[spawnCursor]
+        teleportBody(pair.body, { x: pair.spawnX, y: -BODY_SIZE_PX }, pair.body.angle)
+        spawnCursor += 1
+      }
+    }
+
+    /** Build the engine, take the static pile over in one synchronous block, and start the loop. */
+    const startEngine = (mod: EngineModule): void => {
+      const api = mod.createEngine(SKILLS_ENGINE_CONFIG)
+      engineApi = api
+
+      const bodiesByKey = new Map(api.getBodies().map((body) => [body.label, body]))
+      pairs = []
+      for (const node of world.querySelectorAll<HTMLElement>('[data-tile-slot]')) {
+        const body = bodiesByKey.get(node.dataset.tileSlot ?? '')
+        if (body === undefined) continue
+        pairs.push({ key: body.label, node, body, spawnX: body.position.x })
+      }
+
+      for (const pair of pairs) {
+        // Frame 0, in ONE synchronous block: the transform from the body's current (seeded rest)
+        // position AND the static offsets zeroed — so the handover paints no intermediate state.
+        pair.node.style.left = '0px'
+        pair.node.style.bottom = '0px'
+        writeTransform(pair)
+      }
+
+      startLoop()
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && !loaded) {
+            const viewportPx = window.innerWidth
+            if (shouldLoadEngine({ reducedMotion, viewportPx })) {
+              loaded = true
+              void import('@/lib/physics/pile-engine')
+                .then((mod) => startEngine(mod))
+                .catch(() => {
+                  // The static pile stays. A failed chunk fetch is invisible by design: no retry, no
+                  // error UI and no `setPhysicsBodyCount` call.
+                })
+            }
+          }
+
+          if (entry.intersectionRatio === 0) {
+            stopLoop()
+          } else {
+            startLoop()
+          }
+        }
+      },
+      { rootMargin: `${ENGINE_LOAD_MARGIN_PX}px` },
+    )
+
+    observer.observe(box)
+
+    return () => {
+      observer.disconnect()
+      stopLoop()
+      engineApi?.destroy()
+      engineApi = null
+      pairs = []
+    }
+  }, [reducedMotion])
 
   /**
    * The box draw-in — plugin-free, 1200ms (D-07).
@@ -295,6 +627,7 @@ export function GravityBox({
           {tiles.map((tile) => (
             <div
               key={tile.key}
+              data-tile-slot={tile.key}
               className="absolute"
               style={{
                 left: tile.presentation.x,

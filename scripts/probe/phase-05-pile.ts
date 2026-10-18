@@ -29,6 +29,16 @@
  *      subject", UI-SPEC conflict #10) is a proven fact rather than a claim; and
  *      `requestAnimationFrame(` appears **zero** times across all of `src/`, re-asserted so this
  *      phase cannot regress the one-RAF-loop rule.
+ *  13. **The one guarded dynamic import** (D-09) — the leaf carries exactly **one**
+ *      `import('@/lib/physics/pile-engine')` call site, the literal appears **zero** times in every
+ *      other file under `src/`, the guard text `if (shouldLoadEngine({ reducedMotion, viewportPx }))`
+ *      appears exactly once, and the import's character offset lies **between** the guard's opening
+ *      brace and its matching brace — so "the engine is never loaded" on a non-physics axis is a
+ *      structure rather than a claim. The same group asserts the one `IntersectionObserver` at
+ *      `ENGINE_LOAD_MARGIN_PX` (200px), the one `observer.disconnect()`, the **one** `gsap.ticker.add(`
+ *      / `gsap.ticker.remove(` pair, `setPhysicsBodyCount(BODY_COUNT)` when the engine starts, the
+ *      absence of a leaf-owned `matchMedia`, and it re-asserts the tree-wide
+ *      `requestAnimationFrame(` clause (D-10, SKILLS-04).
  *
  * It reads every file as **text** with `node:fs` and never imports a React leaf under `src/`
  * (Pitfall 10): the section files carry `'use client'` and import React and GSAP, so requiring them
@@ -534,6 +544,94 @@ export async function run(): Promise<void> {
   }
   if (!engineSource.includes("from 'matter-js'")) {
     fail(`${ENGINE_FILE} does not name matter-js as its import source`)
+  }
+
+  // ── 13. The one guarded dynamic import, the one observer and the one ticker pair (D-09/D-10) ─
+  // "The engine is never loaded" on a non-physics axis is a **structure** here, not an observation:
+  // one predicate, one call site, and the call site syntactically inside the predicate's braces.
+  const ENGINE_IMPORT = "import('@/lib/physics/pile-engine')"
+  const LOAD_GUARD = 'if (shouldLoadEngine({ reducedMotion, viewportPx }))'
+
+  const importSites = count(leaf, ENGINE_IMPORT)
+  if (importSites !== 1) {
+    fail(`${LEAF_FILE} carries ${importSites} engine dynamic-import call sites, expected exactly 1`)
+  }
+
+  for (const file of sourceFiles(SRC_DIR)) {
+    if (file === LEAF_FILE) continue
+    if (count(stripComments(read(file)), ENGINE_IMPORT) > 0) {
+      fail(
+        `${file} carries a second engine dynamic-import call site — the engine has exactly one loader (D-09)`,
+      )
+    }
+  }
+
+  const guards = count(leaf, LOAD_GUARD)
+  if (guards !== 1) {
+    fail(`${LEAF_FILE} carries ${guards} load guards, expected exactly 1 ("${LOAD_GUARD}")`)
+  }
+
+  const guardAt = leaf.indexOf(LOAD_GUARD)
+  const guardOpen = leaf.indexOf('{', guardAt + LOAD_GUARD.length)
+  if (guardOpen < 0) fail(`${LEAF_FILE}'s load guard carries no block`)
+  const guardClose = matchingDelimiter(leaf, guardOpen, '{', '}')
+  if (guardClose < 0) fail(`${LEAF_FILE}'s load guard has no matching closing brace`)
+
+  const importAt = leaf.indexOf(ENGINE_IMPORT)
+  if (!(importAt > guardOpen && importAt < guardClose)) {
+    fail(
+      `${LEAF_FILE}'s engine import is not inside the load guard's braces — the engine would load unconditionally`,
+    )
+  }
+
+  const gateAt = leaf.indexOf('const shouldLoadEngine = ')
+  if (gateAt < 0) fail(`${LEAF_FILE} does not declare shouldLoadEngine as a named constant`)
+  const gateEnd = leaf.indexOf('\n\n', gateAt)
+  const gate = leaf.slice(gateAt, gateEnd < 0 ? leaf.length : gateEnd)
+  if (!gate.includes('!reducedMotion')) {
+    fail(`${LEAF_FILE}'s shouldLoadEngine does not open with the !reducedMotion conjunct`)
+  }
+  if (!gate.includes('>=')) fail(`${LEAF_FILE}'s shouldLoadEngine does not compare with >=`)
+  if (!gate.includes('PHYSICS_MIN_VIEWPORT_PX')) {
+    fail(`${LEAF_FILE}'s shouldLoadEngine does not read PHYSICS_MIN_VIEWPORT_PX`)
+  }
+  if (count(gate, '&&') !== 1) {
+    fail(`${LEAF_FILE}'s shouldLoadEngine is not a single !reducedMotion && conjunction`)
+  }
+  if (count(leaf, 'usePrefersReducedMotion(') < 1) {
+    fail(`${LEAF_FILE} does not read the provider's usePrefersReducedMotion()`)
+  }
+
+  const observers = count(leaf, 'new IntersectionObserver(')
+  if (observers !== 1) {
+    fail(`${LEAF_FILE} carries ${observers} IntersectionObserver constructions, expected exactly 1`)
+  }
+  if (!leaf.includes('rootMargin') || !leaf.includes('ENGINE_LOAD_MARGIN_PX')) {
+    fail(`${LEAF_FILE}'s observer does not set its rootMargin from ENGINE_LOAD_MARGIN_PX (200px)`)
+  }
+
+  const disconnects = count(leaf, 'observer.disconnect()')
+  if (disconnects !== 1) {
+    fail(`${LEAF_FILE} disconnects its observer ${disconnects} time(s), expected exactly 1`)
+  }
+
+  const tickerAdds = count(leaf, 'gsap.ticker.add(')
+  const tickerRemoves = count(leaf, 'gsap.ticker.remove(')
+  if (tickerAdds !== 1 || tickerRemoves !== 1) {
+    fail(
+      `${LEAF_FILE}'s ticker pair is not exactly one add / one remove: add x${tickerAdds} remove x${tickerRemoves}`,
+    )
+  }
+
+  if (count(leaf, 'setPhysicsBodyCount(BODY_COUNT)') < 1) {
+    fail(`${LEAF_FILE} never registers the live body count (setPhysicsBodyCount(BODY_COUNT))`)
+  }
+  if (leaf.includes('matchMedia')) {
+    fail(`${LEAF_FILE} opens its own matchMedia — the reduced-motion read is the provider's alone`)
+  }
+
+  for (const needle of ABSENT_ACROSS_SRC) {
+    assertAbsent(`a hand-rolled frame source across ${SRC_DIR}/`, sourceFiles(SRC_DIR), needle)
   }
 
   console.log(
