@@ -103,6 +103,14 @@ const PROBES = [
   // runtime-import-free, and is therefore in `tsconfig.probe.json`'s `include`. The `react-server`
   // condition is inert here (no module it resolves differs).
   { file: 'phase-06-timeline.ts', label: 'timeline', conditions: ['react-server'] },
+  // Phase 6's conversion surface: the email built from the payload with no placeholder surviving,
+  // the data-driven actions row with its tabnabbing pair, the hook's unchanged failure path, the
+  // back-to-top's three fallback properties, the `--ease-ui` mirror's equality and the zero
+  // `bg-tertiary` accounting. It additionally requires both section-local constants modules in
+  // process, which are directive-free and runtime-import-free, and are therefore in
+  // `tsconfig.probe.json`'s `include`. The `react-server` condition is inert here (no module it
+  // resolves differs). Appended, never replacing an entry.
+  { file: 'phase-06-contact.ts', label: 'contact', conditions: ['react-server'] },
 ]
 
 /**
