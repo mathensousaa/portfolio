@@ -36,12 +36,49 @@ import { join, sep } from 'node:path'
 
 /** One tile: the `cva` fill variants, the 96px box, the conditional logo slot. */
 const TILE_FILE = 'src/components/skills/skill-tile.tsx'
+/** The icon data module: the 22 monochrome Simple Icons paths and the prototype-safe lookup. */
+const ICONS_FILE = 'src/components/skills/tile-icons.ts'
 /** The client leaf: the box, the world layer and the static pile. */
 const LEAF_FILE = 'src/components/skills/gravity-box.tsx'
 /** The Server Component section: the one `<h2>` and the visually-hidden list. */
 const SECTION_FILE = 'src/components/sections/skills.tsx'
 /** The directory the bare-colour-token clause is scoped to. */
 const SKILLS_DIR = 'src/components/skills'
+
+/** The 22 non-null `Skill.icon` slugs the spec's tiles carry (`data.skillTiles.tiles[].slug`). */
+const ICON_SLUGS: readonly string[] = [
+  'typescript',
+  'python',
+  'postgresql',
+  'react',
+  'nodedotjs',
+  'docker',
+  'nextdotjs',
+  'mongodb',
+  'nestjs',
+  'terraform',
+  'graphql',
+  'fastapi',
+  'django',
+  'redis',
+  'supabase',
+  'tailwindcss',
+  'express',
+  'langchain',
+  'rabbitmq',
+  'javascript',
+  'vuedotjs',
+  'n8n',
+]
+
+/** The code forms that must appear nowhere in the icon module's code (T-5-09). */
+const ABSENT_IN_ICONS: readonly string[] = [
+  'fill="#',
+  'http',
+  'dangerouslySetInnerHTML',
+  'innerHTML',
+  '=== undefined',
+]
 
 /** The colour utilities a tile fill may name — the §3c token pairs, plus the two type roles. */
 const ALLOWED_UTILITIES: readonly string[] = [
@@ -151,8 +188,8 @@ export async function run(): Promise<void> {
       fail(`${TILE_FILE} carries ${form} — a tile is never focusable (UI-SPEC A1)`)
     }
   }
-  if (!/skill\.icon\s*(\?|&&)/.test(tile)) {
-    fail(`${TILE_FILE} does not render its logo slot conditionally on skill.icon (UI-SPEC conflict #4)`)
+  if (!tile.includes('logoPath === null')) {
+    fail(`${TILE_FILE} does not render its logo slot conditionally on the resolved logo path (UI-SPEC conflict #4)`)
   }
 
   // ── 2. The world layer: aria-hidden on its own node, no focusable descendant ─────────────
@@ -207,7 +244,39 @@ export async function run(): Promise<void> {
     fail(`${TILE_FILE} carries a hex / oklch / rgb literal — CONVENTIONS (b) requires semantic tokens only`)
   }
 
+  // ── 7. The 22 monochrome logos and the prototype-safe lookup (SKILLS-02, criterion 8) ────
+  const icons = stripComments(read(ICONS_FILE))
+
+  for (const slug of ICON_SLUGS) {
+    if (!icons.includes(slug)) fail(`${ICONS_FILE} carries no entry for the "${slug}" slug`)
+  }
+  if (!icons.includes('tileIconPath')) fail(`${ICONS_FILE} exports no tileIconPath`)
+  if (!icons.includes('Object.hasOwn')) {
+    fail(
+      `${ICONS_FILE} does not resolve membership with Object.hasOwn — a prototype-named slug would pass a truthiness test and hand a function to React (T-5-08)`,
+    )
+  }
+  for (const form of ABSENT_IN_ICONS) {
+    if (count(icons, form) !== 0) {
+      fail(`${ICONS_FILE} carries ${form} — the icon set is path data only (T-5-09)`)
+    }
+  }
+  if (count(tile, 'tileIconPath(') !== 1) {
+    fail(`${TILE_FILE} calls tileIconPath( ${count(tile, 'tileIconPath(')} time(s), expected exactly 1`)
+  }
+  if (!tile.includes('fill="currentColor"')) {
+    fail(`${TILE_FILE}'s logo does not fill with currentColor (criterion 8)`)
+  }
+  if (!tile.includes('focusable="false"')) {
+    fail(`${TILE_FILE}'s logo is not focusable="false" (UI-SPEC A9)`)
+  }
+  for (const form of ['<svg', '<path'] as const) {
+    if (count(tile, form) !== 1) {
+      fail(`${TILE_FILE} carries ${count(tile, form)} ${form} element(s), expected exactly 1`)
+    }
+  }
+
   console.log(
-    `phase-05-a11y tile {ariaHidden:${tileRoot.includes('aria-hidden="true"')},focusable:0,conditionalLogo:${/skill\.icon\s*(\?|&&)/.test(tile)}} world {ariaHidden:${worldLayer.includes('aria-hidden="true"')},focusable:0} section {h2:${headings},headingId:${section.includes('id="skills-heading"')},srOnly:${section.includes('sr-only')},groups:${count(section, '<ul') - 1}} utilities ${JSON.stringify([...new Set(tokens)].sort())}`,
+    `phase-05-a11y tile {ariaHidden:${tileRoot.includes('aria-hidden="true"')},focusable:0,conditionalLogo:${tile.includes('logoPath === null')}} world {ariaHidden:${worldLayer.includes('aria-hidden="true"')},focusable:0} section {h2:${headings},headingId:${section.includes('id="skills-heading"')},srOnly:${section.includes('sr-only')},groups:${count(section, '<ul') - 1}} icons {slugs:${ICON_SLUGS.filter((slug) => icons.includes(slug)).length},hasOwn:${icons.includes('Object.hasOwn')}} utilities ${JSON.stringify([...new Set(tokens)].sort())}`,
   )
 }

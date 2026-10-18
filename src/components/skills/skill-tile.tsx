@@ -1,5 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
+import { tileIconPath } from '@/components/skills/tile-icons'
 import { TILE_SIZE, type TileViewModel } from '@/lib/presentation/tiles'
 import { cn } from '@/lib/utils'
 
@@ -38,6 +39,11 @@ export type SkillTileProps = VariantProps<typeof skillTileVariants> & {
 
 export function SkillTile({ tile, fill }: SkillTileProps) {
   const { skill, presentation } = tile
+  // The logo is a **closed-set lookup**, resolved once: `tileIconPath` returns `null` for a `null`
+  // icon and for any slug without an own entry, so the five `icon: null` tiles (`AWS`, `RAG`,
+  // `Agents`, `CI/CD`, `LLMs`) render label-only — never an empty 40px box and never a fallback
+  // glyph (UI-SPEC conflict #4, `04-UI-SPEC.md:558`; SKILLS-02).
+  const logoPath = tileIconPath(skill.icon)
 
   return (
     <div
@@ -50,17 +56,25 @@ export function SkillTile({ tile, fill }: SkillTileProps) {
       // home rather than as a literal inside a class string.
       style={{ width: TILE_SIZE, height: TILE_SIZE }}
     >
-      {/*
-        The logo slot is **conditionally rendered** and, at this boundary, deliberately absent:
-        the 22 monochrome Simple Icons paths arrive in plan 05-02. Until then every tile renders
-        its label, and the five `icon: null` tiles (`AWS`, `RAG`, `Agents`, `CI/CD`, `LLMs`) render
-        the concept label instead — never an empty 40px box and never a fallback glyph (UI-SPEC
-        conflict #4, `04-UI-SPEC.md:558`).
-      */}
-      {skill.icon ? (
-        <span className="text-mono-tiny opacity-[var(--tile-label-opacity)]">{skill.name}</span>
-      ) : (
+      {logoPath === null ? null : (
+        // Monochrome by construction: `fill: currentColor` is the only colour the logo carries, so
+        // it inherits its tile's own token and no brand colour ever enters the tree (criterion 8;
+        // `currentColor` bars `--tertiary` too).
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          viewBox="0 0 24 24"
+          className="size-[var(--tile-logo-size)]"
+          fill="currentColor"
+        >
+          <path d={logoPath} />
+        </svg>
+      )}
+      {skill.icon === null ? (
+        // The concept label — the five tiles the spec leaves without a slug (conflict #4).
         <span className="text-eyebrow">{skill.name}</span>
+      ) : (
+        <span className="text-mono-tiny opacity-[var(--tile-label-opacity)]">{skill.name}</span>
       )}
     </div>
   )
