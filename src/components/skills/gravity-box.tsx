@@ -267,6 +267,40 @@ function restoreTile(node: HTMLElement, key: string): void {
   node.style.zIndex = String(TILE_Z.rest)
 }
 
+/**
+ * Whether a world point lies inside a body's hull — matter-js's own grab test, transcribed.
+ *
+ * `MouseConstraint.update` selects the grabbed body with `Bounds.contains(body.bounds, point)`
+ * followed by `Vertices.contains(body.vertices, point)` (`matter-js@0.20.0`
+ * `src/constraint/MouseConstraint.js`): an AABB pre-check, then a convex point-in-polygon ray cast.
+ * The leaf needs the same answer to raise the tile matter-js will actually grab, and it cannot
+ * import `matter-js` to get it — that would put the solver in the section's own bundle and give the
+ * phase a second lazy boundary (D-09) — so the two checks are transcribed here.
+ */
+function bodyContainsPoint(body: PileBody, point: { x: number; y: number }): boolean {
+  const bounds = body.bounds
+  if (
+    point.x < bounds.min.x ||
+    point.x > bounds.max.x ||
+    point.y < bounds.min.y ||
+    point.y > bounds.max.y
+  ) {
+    return false
+  }
+
+  const vertices = body.vertices
+  let inside = false
+  for (let i = 0, j = vertices.length - 1; i < vertices.length; j = i++) {
+    const a = vertices[i]
+    const b = vertices[j]
+    const straddles = a.y > point.y !== b.y > point.y
+    if (straddles && point.x < ((b.x - a.x) * (point.y - a.y)) / (b.y - a.y) + a.x) {
+      inside = !inside
+    }
+  }
+  return inside
+}
+
 export function GravityBox({
   tiles,
   categories,
@@ -344,6 +378,11 @@ export function GravityBox({
     let dropElapsed = 0
     let spawnCursor = 0
     let hoveredKey: string | null = null
+    // The tile node matter-js's own constraint grabbed, captured on grab and restored on release.
+    // It is tracked separately from `hoveredKey` (which is reassigned on every move) so the release
+    // restores the tile that was actually dragged, never whichever tile the pointer happens to be
+    // over at release time.
+    let grabbedNode: HTMLElement | null = null
 
     /**
      * The only per-frame DOM write: one `transform` per tile and nothing else.
@@ -375,11 +414,25 @@ export function GravityBox({
       return tile instanceof HTMLElement ? (tile.dataset.tileKey ?? null) : null
     }
 
-    /** The positioned slot node the engine writes for a key, or `null`. */
-    const slotFor = (key: string | null): HTMLElement | null => {
-      if (key === null) return null
-      for (const pair of pairs) {
-        if (pair.key === key) return pair.node
+    /**
+     * The tile pair matter-js's own `MouseConstraint` grabs for a world point.
+     *
+     * matter-js scans `Composite.allBodies` in **creation order** and takes the first body whose
+     * bounds and vertices contain the point; `event.target` instead resolves by **paint order** (the
+     * topmost node, highest `z-index`). Where tiles overlap — which is the point of a pile — the two
+     * disagree, so keying the raise off `event.target` can lift a different tile than the one being
+     * dragged. The engine's own body list is that creation order (`SKILLS_ENGINE_SEEDS` is
+     * `TILE_ORDER.map` and the DOM slots render in the same order), so a first-match scan here names
+     * the body matter-js will grab.
+     */
+    const grabbedPairAt = (point: { x: number; y: number }): TilePair | null => {
+      const api = engineApi
+      if (api === null) return null
+      for (const body of api.getBodies()) {
+        if (!bodyContainsPoint(body, point)) continue
+        for (const pair of pairs) {
+          if (pair.key === body.label) return pair
+        }
       }
       return null
     }
@@ -419,9 +472,12 @@ export function GravityBox({
       hoveredKey = tileKeyAt(event.target)
 
       // The grabbed tile is raised in the box's own stacking context: a **one-off** state write on
-      // grab and release, never a per-frame one. It is the only reader `TILE_Z.dragged` has.
-      const node = slotFor(hoveredKey)
-      if (node !== null) node.style.zIndex = String(TILE_Z.dragged)
+      // grab and release, never a per-frame one. It is the only reader `TILE_Z.dragged` has. The
+      // node is resolved from the body matter-js's own constraint grabs (see `grabbedPairAt`), not
+      // from `event.target`, so the raised tile is the tile being dragged even in a stack.
+      const grabbed = grabbedPairAt(api.mouse.position)
+      grabbedNode = grabbed === null ? null : grabbed.node
+      if (grabbedNode !== null) grabbedNode.style.zIndex = String(TILE_Z.dragged)
     }
 
     const onPointerMove = (event: PointerEvent): void => {
@@ -449,8 +505,11 @@ export function GravityBox({
       api.mouse.sourceEvents.mouseup = event
       api.clampReleaseVelocities(THROW_VELOCITY_CAP_MATTER_UNITS)
 
-      const node = slotFor(hoveredKey)
-      if (node !== null) node.style.zIndex = String(TILE_Z.rest)
+      // Restore the tile that was actually grabbed — the node captured at grab time — never
+      // `hoveredKey`, which is reassigned on every move and can point at a different tile (or at
+      // none) by the time the button comes up.
+      if (grabbedNode !== null) grabbedNode.style.zIndex = String(TILE_Z.rest)
+      grabbedNode = null
     }
 
     // The four pointer pairs, declared once each so every attach has exactly one matching detach
