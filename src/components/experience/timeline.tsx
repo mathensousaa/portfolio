@@ -84,13 +84,28 @@ export function Timeline({ label, children }: { label: string; children: ReactNo
         const railRect = rail.getBoundingClientRect()
         const railTop = railRect.top
         railHeight = railRect.height
-        offsets = nodes.map((node) => node.getBoundingClientRect().top - railTop)
+        // A node can sit at or above the rail's top edge (the rail starts below the root's top), so
+        // its offset is floored at 0: a node at the rail's top is `past` only once the fill has
+        // grown *strictly* past it, never at p = 0 (WR-02).
+        offsets = nodes.map((node) => Math.max(0, node.getBoundingClientRect().top - railTop))
         const entryRects = entries.map((entry) => entry.getBoundingClientRect())
         entryTops = entryRects.map((rect) => rect.top + window.scrollY)
         entryHeights = entryRects.map((rect) => rect.height)
       }
 
       measure()
+
+      // The node state is derived from the timeline's own smoothed progress and the current
+      // geometry. It is written by `onUpdate` and, after a refresh, by the refresh handler below —
+      // so a stale creation-time / mid-refresh write cannot persist at progress 0 (WR-02, WR-03).
+      // The comparison is strict: the fill grows downward from the rail's top edge, so a node is
+      // `past` only once the fill has grown *strictly* past it, which keeps the newest role
+      // `active` at p = 0 rather than pinning it `past` on a `>=` boundary.
+      const deriveStates = (p: number) => {
+        nodes.forEach((node, index) => {
+          node.dataset.state = p * railHeight > offsets[index] ? 'past' : 'active'
+        })
+      }
 
       const centred = entries.map(() => false)
 
@@ -139,16 +154,7 @@ export function Timeline({ label, children }: { label: string; children: ReactNo
         },
         onUpdate: () => {
           // Read the timeline's own smoothed progress, not the trigger's raw scroll fraction.
-          const p = tl.progress()
-          nodes.forEach((node, index) => {
-            // Strict comparison: node 01's rail offset is 0, so `>=` would mark the newest role
-            // permanently `past` at p = 0 and it could never read `active` on the runtime path
-            // (WR-02). The fill grows downward from the rail's top edge, so a node is `past` only
-            // once the fill has grown *strictly* past it — which is what "nodes fill when passed"
-            // means, and what keeps the runtime path's start state agreeing with the payload's
-            // newest-role-active intent.
-            node.dataset.state = p * railHeight > offsets[index] ? 'past' : 'active'
-          })
+          deriveStates(tl.progress())
 
           const scrollY = window.scrollY
           const viewportCentre = window.innerHeight / 2
@@ -170,8 +176,13 @@ export function Timeline({ label, children }: { label: string; children: ReactNo
       tl.fromTo(fill, fillFrom, fillTo, 0)
       tl.from(entries, entryFrom, 0)
 
-      // Re-read the derived geometry whenever ScrollTrigger recomputes its positions (WR-03).
-      const onRefresh = () => measure()
+      // Re-read the derived geometry whenever ScrollTrigger recomputes its positions, and re-derive
+      // the node states from the refreshed geometry — a stale creation-time / mid-refresh write
+      // would otherwise persist at progress 0 until the first scroll (WR-03, WR-02).
+      const onRefresh = () => {
+        measure()
+        deriveStates(tl.progress())
+      }
       ScrollTrigger.addEventListener('refresh', onRefresh)
 
       return () => {
