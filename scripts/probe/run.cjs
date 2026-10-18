@@ -95,6 +95,14 @@ const PROBES = [
   // which is directive-free and runtime-import-free, and is therefore in `tsconfig.probe.json`'s
   // `include`. The `react-server` condition is inert here (no module it resolves differs).
   { file: 'phase-06-projects.ts', label: 'projects', conditions: ['react-server'] },
+  // Phase 6's cream timeline: the rail geometry against the spec read at run time, the fill's
+  // `scaleY` mechanism and the absence of any `height` write, the closed 2-key node set against the
+  // contract union, the two node-state facts staying distinct, the exactly-three tertiary
+  // accounting and the colour-token rule. It additionally requires
+  // `src/components/experience/experience-constants.ts` in process, which is directive-free and
+  // runtime-import-free, and is therefore in `tsconfig.probe.json`'s `include`. The `react-server`
+  // condition is inert here (no module it resolves differs).
+  { file: 'phase-06-timeline.ts', label: 'timeline', conditions: ['react-server'] },
 ]
 
 /**
