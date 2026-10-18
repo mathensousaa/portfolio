@@ -1,32 +1,74 @@
 ---
-gsd_state_version: "1.0"
+gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
 current_phase: 6
 current_phase_name: Projetos, Experiencia & Contato
 status: executing
-stopped_at: Phase 5 complete, ready to plan Phase 2
-last_updated: "2026-10-18T21:25:45.605Z"
+stopped_at: Completed 06-01-PLAN.md
+last_updated: "2026-10-18T21:39:25.888Z"
 last_activity: 2026-10-18
-last_activity_desc: Phase 5 complete, transitioned to Phase 2
-state_head: 15ce6b6fb7142ff2eac0b04ac2dc197efe96a236
+last_activity_desc: 06-01 executed — the page move landed, both probe pins amended in one commit, 21 probes green
 progress:
   total_phases: 8
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 34
-  completed_plans: 29
+  completed_plans: 30
+state_head: 15ce6b6fb7142ff2eac0b04ac2dc197efe96a236
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 6 (Projetos, Experiencia & Contato) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-10-18 — Phase 5 complete, transitioned to Phase 2
+Phase: 6 (Projetos, Experiencia & Contato) — IN PROGRESS
+Plan: 1 of 5 complete (06-01)
+Status: Executing — 06-01 landed; 06-02 (the sticky stack) is next
+Last activity: 2026-10-18 — 06-01 executed: the page move, both probe pins amended in one commit, 21 probes green
 
 ## Next Action
+
+**06-01 landed Phase 6's architectural proof and its one contract-level coupling.**
+`src/app/[locale]/page.tsx`'s last three placeholder headings and its footer moved into four real
+directive-free Server Components — `src/components/sections/{projects,experience,contact,footer}.tsx` —
+fed by the page's existing single `await getResume()`. The page now carries **no reveal wrapper at
+all**, which is what takes `phase-03-primitives.ts`'s page-surface tuple to `0/0/0/0`. **Both committed
+pins were amended in the same commit** (`81d2ae3`): the primitives clause's four literals, its
+`fail(...)` prose and its comment block, plus `phase-04-about.ts` clause 6's four `[RegExp, string]`
+pairs, its clause comment, its header record at `:25-28` and its `pageSurface` log string. Neither was
+loosened — the tuple is still an equality and the `eyebrowWraps` / `revealWraps` captures are retained.
+The phase's value homes landed beneath them: the 39 §3a variables in `src/globals.css` (uncharged, no
+new palette colour, no new `--shadow-*`) and the four **English-named** chrome namespaces in both
+message files. `scripts/probe/phase-06-a11y.ts` was appended to `run.cjs` (20 → 21) and enforces the
+move's shell shapes.
+
+**The canonical chain is green: `tsc --noEmit` clean, `next lint` clean, `npm run build` green with
+`/en` and `/pt-BR` prerendered, and `✓ all 21 probes passed`.** The byte line did **not** move:
+`phase-03-budget total 61355 ceiling 61440 headroom 85`, equal to
+`.planning/phases/06-projetos-experi-ncia-contato/06-budget-baseline.txt`. `phase-04-data` stays green
+(one `await getResume()`, the order-sensitive `<Hero>` prop pair, zero client directives),
+`phase-03-raf`'s plugin set is still exactly `["ScrollTrigger","SplitText"]`, and `phase-03-props`
+still reports exactly its two declared exception entries. `src/components/ui/`, `docs/CONVENTIONS.md`,
+`package.json` and `pnpm-lock.yaml` are byte-untouched.
+
+**Two recorded plan-side notes for later plans.** (1) `06-01-PLAN.md`'s inline page-move clause counted
+`socialLinks={socialLinks}` **globally** and was RED on the mandated tree, because the plan also
+mandates `<Contact email={profile.email} socialLinks={socialLinks} />` — two occurrences. It was fixed
+to scope the assertion to the `<Hero>` element (its stated intent) rather than changing correct code;
+`PLAN.md` itself was not edited. (2) `06-budget-baseline.txt` was already seeded by `plan-phase`
+(`9edc8ba`) with exactly this byte line, so the baseline clause's `existsSync` guard left it untouched
+and re-validated its format. Full detail:
+`.planning/phases/06-projetos-experi-ncia-contato/06-01-SUMMARY.md`.
+
+**Fillable stubs carried forward, each with the hook its filling plan needs:** the Projetos stack
+container renders number + title + serif description only (06-02 fills it inside `data-project-stack`),
+and the Experiência timeline renders company + role + period + meta only (06-03 fills it inside
+`data-timeline`). No `TODO` marker and no fabricated content. `WINDOWS.md` was not appended to: this
+environment has no `gsd_run` on `PATH` and the Code Mode `gsd` tool surface exposes only
+`gsd_invoke_command` / `gsd_read_state` / `gsd_write_state`, so `windows append` is unavailable — the
+same limitation Phase 5 recorded.
+
+---
 
 **Phase 5 is complete: every plan has landed and every rendered behaviour the phase claims is a
 recorded measurement.** `/gsd-verify-work 5` reads
@@ -181,8 +223,8 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-18T03:20:00.000Z
-**Stopped at:** Phase 5 complete, ready to plan Phase 2
+**Last session:** 2026-10-18T21:39:25.850Z
+**Stopped at:** Completed 06-01-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -218,6 +260,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | Phase 05 P03 | 13 min | 2 tasks | 6 files |
 | Phase 05 P04 | 24 min | 3 tasks | 4 files |
 | Phase 05 P05 | 26 min | 2 tasks | 2 files |
+| Phase 6 P01 | 10min | 2 tasks | 12 files |
 
 ## Decisions
 
@@ -396,6 +439,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 5]: Plan 05-05 **falsified an expectation and fixed the cause** (Rule 1 bug, also Rule 3-blocking): M-4's 1440px axis first recorded `tilesInsideBox: 0` — the handover anchored every tile on `bottom: 0px` while `writeTransform` writes the tile's **top-left** from `body.position` (measured from the world layer's top), displacing all 27 tiles by `BOX_HEIGHT - TILE_SIZE` (424px) and clipping them out of the box's `overflow: hidden`, so the pile was **invisible at every width ≥768px** and no drag read could be taken. `startEngine` now swaps the anchor to `top: 0px` (clearing `bottom`), and `restoreTile` clears `top` as it restores the static `bottom` — both halves are needed, because an absolutely-positioned box with `top` and `bottom` both non-auto and `height: auto` stretches to its containing block. The re-take records `tilesInsideBox: 27`. 05-04 was verified only by source probes, so nothing had ever rendered the pile.
 - [Phase 5]: Plan 05-05 recorded the shell-3 `ScrollTrigger` count as **two** (the heading's pre-existing element-level `SplitReveal` reveal plus the section's one new box-draw trigger), derived from the DOM's reveal wrappers (`revealWrappersInShell: 1`, measured) plus the probe-asserted single new call site, with the page-wide total (11) reported as the only directly read number — the page does not expose its `ScrollTrigger` instances, so the per-shell split is not per-instance introspection.
 - [Phase 5]: Plan 05-05 left the byte line **unmoved** (`total 61355 / ceiling 61440 / headroom 85`, equal to the phase-start baseline) and confirmed all six must-not-touch paths byte-untouched against the **named** phase base `448b7d752a603fb11d87c609d0cb14c7d054552b`; `FPS_FLOOR` stays on the declared-but-unread list because M-9 is its carrier and asserting a 45 fps floor from source would be a false assertion.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-01 named the four new chrome namespaces in English (projects/experience/contact/footer), not D-04's Portuguese parenthetical - the UI-SPEC's conflict #11 reading, recorded in each section header.
 
 ## Deferred Verification
 

@@ -72,22 +72,22 @@
 
 ### Projects
 
-- [ ] **PROJ-01**: Dark section — eyebrow (03), "Selected Projects" with serif italic, and the year range
+- [x] **PROJ-01**: Dark section — eyebrow (03), "Selected Projects" with serif italic, and the year range
 - [ ] **PROJ-02**: 4 stacked sticky cards (560px, 32px radius) rising over each other, using the 4 colour variants
 - [ ] **PROJ-03**: Card anatomy — number, title, arrow circle, serif description, 3 tech pills, image via `next/image`
 - [ ] **PROJ-04**: Hover details — card lift, arrow fill, image scale, and pill stagger
 
 ### Experience
 
-- [ ] **EXP-01**: Cream section — eyebrow (04), serif italic heading, hint line
+- [x] **EXP-01**: Cream section — eyebrow (04), serif italic heading, hint line
 - [ ] **EXP-02**: Vertical timeline with the 6 real roles (pt-BR + en), tags, and the ABDOU sub-role
 - [ ] **EXP-03**: Scroll-linked rail fill (scrubbed) plus node states (active green / past cream) and entry reveals
 
 ### Contact
 
-- [ ] **CONTACT-01**: Green section — eyebrow (05), "vamos conversar?" with serif italic
+- [x] **CONTACT-01**: Green section — eyebrow (05), "vamos conversar?" with serif italic
 - [ ] **CONTACT-02**: Large email link (3px underline) plus 3 actions (GitHub, LinkedIn, Baixar CV)
-- [ ] **CONTACT-03**: Footer with copyright, domain, and back-to-top scrolling via Lenis
+- [x] **CONTACT-03**: Footer with copyright, domain, and back-to-top scrolling via Lenis
 
 ### Internationalization
 
@@ -184,16 +184,16 @@ Deferred to a future release. Tracked but not in the current roadmap.
 | SKILLS-05 | Phase 5 | Complete |
 | SKILLS-06 | Phase 5 | Complete |
 | SKILLS-07 | Phase 5 | Complete |
-| PROJ-01 | Phase 6 | Pending |
+| PROJ-01 | Phase 6 | Complete |
 | PROJ-02 | Phase 6 | Pending |
 | PROJ-03 | Phase 6 | Pending |
 | PROJ-04 | Phase 6 | Pending |
-| EXP-01 | Phase 6 | Pending |
+| EXP-01 | Phase 6 | Complete |
 | EXP-02 | Phase 6 | Pending |
 | EXP-03 | Phase 6 | Pending |
-| CONTACT-01 | Phase 6 | Pending |
+| CONTACT-01 | Phase 6 | Complete |
 | CONTACT-02 | Phase 6 | Pending |
-| CONTACT-03 | Phase 6 | Pending |
+| CONTACT-03 | Phase 6 | Complete |
 | I18N-01 | Phase 7 | Pending |
 | I18N-02 | Phase 7 | Pending |
 | I18N-03 | Phase 7 | Pending |
