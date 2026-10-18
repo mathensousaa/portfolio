@@ -323,6 +323,54 @@
   --pill-padding-x: 14px;
   --pill-row-gap: 12px;
   --tile-dim-opacity: 0.4;
+
+  /* ── projects / experience / contact / footer (Phase 6, §3a) — theme values only, no duplicate @utility ──
+     The three `--project-image-tint-*` values and `--timeline-track` are `--primary-foreground` (ink)
+     or `--primary` (cream) at a spec alpha through `color-mix(in oklab, …)`, so the derived-colour
+     set stays at four ("No fifth variable") and the elevation set stays closed at three — no new
+     `--shadow-*` token exists. `--projects-stack-height` is the **assembled footprint** the four
+     offsets are consistent with (`390 + 560 = 950 <= 960`), never the container's own flow height.
+     `--ease-ui` is the declared CSS mirror of `EASES.ui.css` in `src/lib/motion/eases.ts`;
+     `phase-06-contact.ts` asserts the two strings are equal, so the mirror cannot drift. */
+  --projects-stack-height: 960px;
+  --project-card-height: 560px;
+  --project-card-count: 4;
+  --projects-stack-flow-height: calc(var(--project-card-height) * var(--project-card-count));
+  --project-card-padding-y: 36px;
+  --project-card-padding-x: clamp(20px, 3vw, 48px);
+  --project-card-gap: 28px;
+  --project-card-offset-0: 0px;
+  --project-card-offset-1: 130px;
+  --project-card-offset-2: 260px;
+  --project-card-offset-3: 390px;
+  --project-card-arrow-size: 48px;
+  --project-card-arrow-border: var(--border-width-strong);
+  --project-image-tint-dark-10: color-mix(in oklab, var(--primary-foreground) 10%, transparent);
+  --project-image-tint-dark-18: color-mix(in oklab, var(--primary-foreground) 18%, transparent);
+  --project-image-tint-white-8: color-mix(in oklab, var(--primary) 8%, transparent);
+  --project-image-min-height: 160px;
+  --project-card-hover-lift: -6px;
+  --project-card-hover-image-scale: 1.04;
+  --project-card-hover-icon-shift: 4px;
+  --card-hover-duration: 250ms;
+  --micro-hover-duration-reduced: 120ms;
+  --ease-ui: cubic-bezier(0.33, 1, 0.68, 1);
+  --timeline-rail-width: 2px;
+  --timeline-rail-left: 19px;
+  --timeline-rail-top: 10px;
+  --timeline-track: color-mix(in oklab, var(--primary-foreground) 18%, transparent);
+  --timeline-node-size: 16px;
+  --timeline-node-border: 2px;
+  --timeline-entry-inset: 56px;
+  --timeline-entry-gap: 72px;
+  --timeline-node-focus-scale: 1.35;
+  --timeline-node-focus-duration: 400ms;
+  --timeline-company-shift: 4px;
+  --email-underline-hover-width: 5px;
+  --email-hover-duration: 150ms;
+  --actions-row-gap: 12px;
+  --contact-block-gap: 48px;
+  --footer-row-gap: 24px;
 }
 
 @layer base {

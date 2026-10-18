@@ -29,6 +29,34 @@
     "hint": "arraste, jogue e empilhe ↓",
     "categoriesLabel": "Filtrar skills por categoria"
   },
+  "projects": {
+    "eyebrow": "projetos",
+    "heading": "Selecionados",
+    "headingAccent": "Projetos",
+    "range": "[ANO] — [ANO]",
+    "imagePlaceholder": "[PRINT DO PROJETO]",
+    "openProject": "Ver {name}"
+  },
+  "experience": {
+    "eyebrow": "experiência",
+    "heading": "experi",
+    "headingAccent": "ência",
+    "hint": "a linha se preenche conforme você rola",
+    "timelineLabel": "Experiência profissional, mais recente primeiro",
+    "presentLabel": "Atual"
+  },
+  "contact": {
+    "eyebrow": "contato",
+    "heading": "vamos",
+    "headingAccent": "conversar?",
+    "downloadCv": "Baixar CV",
+    "actionsLabel": "Ações de contato"
+  },
+  "footer": {
+    "copyright": "© 2026 matheus de sousa",
+    "domain": "matheusousa.dev",
+    "backToTop": "voltar ao topo ↑"
+  },
   "header": {
     "logo": "Matheus de Sousa"
   },

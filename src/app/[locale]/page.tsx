@@ -1,22 +1,30 @@
-import { SplitReveal } from '@/components/motion/split-reveal'
 import { About } from '@/components/sections/about'
+import { Contact } from '@/components/sections/contact'
 import { LoadingScreen } from '@/components/sections/entrance-screen'
+import { Experience } from '@/components/sections/experience'
+import { Footer } from '@/components/sections/footer'
 import { Header } from '@/components/sections/header'
 import Hero from '@/components/sections/hero'
+import { Projects } from '@/components/sections/projects'
 import { Section } from '@/components/sections/section'
 import { Skills } from '@/components/sections/skills'
 import { getResume } from '@/lib/api/accessors'
 
-// A Server Component, and it gains no client directive: the two reveal primitives are the only
-// client leaves here, and each of them renders the element below verbatim as `children`, so no
-// shell heading enters the client module graph. The hero shell is deliberately untouched — the
-// hero title is never split (criterion 3).
+// A Server Component, and it gains no client directive: the reveal primitives are the only client
+// leaves on the page, each of them rendering the element below verbatim as `children`, so no shell
+// heading enters the client module graph.
 //
-// It awaits the aggregate exactly once and passes the two slices the hero needs down as props
-// (D-01): `getResume()` is `cache()`-wrapped and server-only, so this is the one route to
+// Phase 6 moved the last three placeholder headings and the footer out of this file and into the
+// four section components, so the page now carries **no reveal wrapper at all** — that is what takes
+// `scripts/probe/phase-03-primitives.ts`'s page-surface tuple to `0/0/0/0`, and why both committed
+// probe pins are amended in the same commit as this move (D-09). The hero shell is deliberately
+// untouched — the hero title is never split.
+//
+// It awaits the aggregate exactly once and passes the slices each section needs down as props
+// (D-05): `getResume()` is `cache()`-wrapped and server-only, so this is the one route to
 // `socialLinks` without adding a sixth accessor to the frozen Phase 2 surface (D-02).
 export default async function Home() {
-  const { profile, socialLinks, skills } = await getResume()
+  const { profile, socialLinks, skills, experiences, projects } = await getResume()
 
   return (
     <>
@@ -32,34 +40,16 @@ export default async function Home() {
         <Skills skillCategories={skills} />
       </Section>
       <Section index={4}>
-        <SplitReveal variant="heading">
-          <h2 id="projetos-heading" className="text-mono-tiny text-muted-foreground">
-            [ projetos ]
-          </h2>
-        </SplitReveal>
+        <Projects projects={projects} />
       </Section>
       <Section index={5}>
-        <SplitReveal variant="heading">
-          <h2 id="experiencia-heading" className="text-mono-tiny text-muted-on-cream">
-            [ experiencia ]
-          </h2>
-        </SplitReveal>
+        <Experience experiences={experiences} />
       </Section>
       <Section index={6}>
-        <SplitReveal variant="heading">
-          <h2 id="contato-heading" className="text-mono-tiny text-tertiary-foreground">
-            [ contato ]
-          </h2>
-        </SplitReveal>
+        <Contact email={profile.email} socialLinks={socialLinks} />
       </Section>
       <Section index={7}>
-        <footer>
-          <SplitReveal variant="eyebrow">
-            <p aria-hidden="true" className="text-mono-tiny text-muted-foreground">
-              [ footer ]
-            </p>
-          </SplitReveal>
-        </footer>
+        <Footer />
       </Section>
     </>
   )

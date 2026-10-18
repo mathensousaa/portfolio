@@ -22,10 +22,11 @@
  *      `style.setProperty` — a raw write, never a tween-config key (T-4-14).
  *   5. `tokens.ts`'s `SEAM.blurToPx` is the module's own `BLUR_CAP_PX` reference rather than a
  *      second `6` literal, and `SEAM.darkenTo` is 0.35 (D-14).
- *   6. `phase-03-primitives.ts`'s page-surface clause expects `4 / 3 / 1 / 0` — the assertion is
+ *   6. `phase-03-primitives.ts`'s page-surface clause expects `0 / 0 / 0 / 0` — the assertion is
  *      kept, not loosened, so a fifth wrap still fails. Phase 5 moved the `[ skills ]` heading
  *      reveal out of `page.tsx` into `src/components/sections/skills.tsx`, amending both probes in
- *      one commit.
+ *      one commit; Phase 6 then moved the remaining three headings and the footer out into the four
+ *      new section components, amending both probes in one commit a second time (D-09).
  *   7. the `sobre.reveal.scroll` row's third param — its `80ms` stagger — and its two offsets have
  *      *consumers* in `about.tsx`, and the offsets lie inside the row's own declared range. The
  *      four leaves' delays are the spec's 0 / 80 / 160 / 240ms progression.
@@ -380,11 +381,17 @@ export async function run(): Promise<void> {
   }
 
   // ── 6. The page-surface pin is amended, not loosened ──────────────────────────────────────
+  // `phase-03-primitives.ts`'s demo-surface clause now expects **zero** split wraps and zero generic
+  // wraps, because Phase 6 moved the three remaining headings and the footer out of `page.tsx` into
+  // the four new section components. The tuple is **kept as an equality**: all four literals read
+  // `!== 0`, none is widened to a range and none of the captures is deleted, so a fifth wrap still
+  // fails. This clause reads that file's own literals by regex, which is what makes the two pins
+  // mutually constraining — amending one alone leaves the suite RED on a correct tree.
   const primitives = stripComments(read(PRIMITIVES_FILE))
   const amended: readonly [RegExp, string][] = [
-    [/splitWraps\s*!==\s*4/, 'splitWraps !== 4'],
-    [/headingWraps\s*!==\s*3/, 'headingWraps !== 3'],
-    [/eyebrowWraps\s*!==\s*1/, 'eyebrowWraps !== 1'],
+    [/splitWraps\s*!==\s*0/, 'splitWraps !== 0'],
+    [/headingWraps\s*!==\s*0/, 'headingWraps !== 0'],
+    [/eyebrowWraps\s*!==\s*0/, 'eyebrowWraps !== 0'],
     [/revealWraps\s*!==\s*0/, 'revealWraps !== 0'],
   ]
   for (const [pattern, label] of amended) {
@@ -501,6 +508,6 @@ export async function run(): Promise<void> {
     `phase-04-about about {h2:${count(about, '<h2')},reveals:${count(about, '<Reveal')}} portrait {image:1,placeholder:3} cta {href:${content.cta.href}} stagger ${staggerConsumers}/3 offsets ${offsetFloor}-${offsetCeiling}`,
   )
   console.log(
-    `phase-04-about seam {triggers:${count(seam, 'scrollTrigger:')},scrub:"SEAM.scrubS",refresh:${count(seam, 'ScrollTrigger.refresh(')},pin:${count(seam, 'pin:')}} carriers ${HERO_CARRIERS.length} blurCap ${/blurToPx:\s*BLUR_CAP_PX/.test(tokens)} darken 0.35 pageSurface 4/3/1/0`,
+    `phase-04-about seam {triggers:${count(seam, 'scrollTrigger:')},scrub:"SEAM.scrubS",refresh:${count(seam, 'ScrollTrigger.refresh(')},pin:${count(seam, 'pin:')}} carriers ${HERO_CARRIERS.length} blurCap ${/blurToPx:\s*BLUR_CAP_PX/.test(tokens)} darken 0.35 pageSurface 0/0/0/0`,
   )
 }

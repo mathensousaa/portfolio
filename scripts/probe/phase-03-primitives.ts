@@ -539,29 +539,34 @@ export async function run(): Promise<void> {
     }
   }
 
-  // 11. The demo surface: four split wraps (three heading, one eyebrow) and no generic wrap.
+  // 11. The demo surface: zero split wraps and zero generic wraps.
   //
-  // Sobre's content now lives in `src/components/sections/about.tsx`, which owns its own reveals,
-  // so the page carries one fewer `SplitReveal` than it used to while the "one ScrollTrigger per
-  // section" property is unchanged. Phase 5's skills section moved the last of the page's own
-  // reveals out in the same way: the `[ skills ]` placeholder's `SplitReveal variant="heading"`
-  // left `page.tsx` for `src/components/sections/skills.tsx` (which keeps the `<h2
-  // id="skills-heading">` element and its heading reveal). The assertion is kept, not loosened:
-  // a fifth wrap still fails.
+  // Sobre's content lives in `src/components/sections/about.tsx`, which owns its own reveals, so the
+  // page carries one fewer `SplitReveal` than it used to while the "one ScrollTrigger per section"
+  // property is unchanged. Phase 5's skills section moved the `[ skills ]` placeholder's
+  // `SplitReveal variant="heading"` out of `page.tsx` into `src/components/sections/skills.tsx`,
+  // which keeps the `<h2 id="skills-heading">` element and its heading reveal. Phase 6 then moved
+  // the remaining three headings and the footer out into the four new section components
+  // (`projects.tsx`, `experience.tsx`, `contact.tsx` and `footer.tsx`), each of which owns its own
+  // reveals — so the demo surface now carries none, and `page.tsx` holds no reveal wrapper at all.
   //
-  // Shell 7's footer carries the `SplitReveal` and nothing else, so the section holds exactly one
-  // ScrollTrigger — the spec's `performanceBudget.rules` ("one ScrollTrigger per section"). An outer
-  // `Reveal` there would put a second trigger on the same section, which is the shape this
-  // assertion used to pin (WR-06). `Reveal` keeps its own consumer contract for later phases; the
-  // demo surface deliberately no longer exercises it.
+  // Both committed probe pins are amended in one commit with that move: this clause, and
+  // `scripts/probe/phase-04-about.ts` clause 6, which asserts this file's own literals by regex.
+  // **The assertion is kept, not loosened**: the four counts are compared for equality against zero
+  // rather than against a range, the `headingWraps` and `eyebrowWraps` captures are retained rather
+  // than deleted, and a fifth wrap still fails.
+  //
+  // Every section that needs a reveal owns exactly one, so the spec's `performanceBudget.rules`
+  // ("one ScrollTrigger per section") is unchanged. `Reveal` keeps its own consumer contract for
+  // later phases; the demo surface deliberately no longer exercises it.
   const pageSource = read(PAGE_FILE)
   const splitWraps = count(pageSource, '<SplitReveal')
   const headingWraps = countMatches(pageSource, /variant=["']heading["']/g)
   const eyebrowWraps = countMatches(pageSource, /variant=["']eyebrow["']/g)
   const revealWraps = count(pageSource, '<Reveal')
-  if (splitWraps !== 4 || headingWraps !== 3 || eyebrowWraps !== 1 || revealWraps !== 0) {
+  if (splitWraps !== 0 || headingWraps !== 0 || eyebrowWraps !== 0 || revealWraps !== 0) {
     fail(
-      `the demo surface must carry 4 split wraps (3 heading, 1 eyebrow) and 0 generic wraps — one ScrollTrigger per section, measured ${splitWraps} split / ${headingWraps} heading / ${eyebrowWraps} eyebrow / ${revealWraps} generic`,
+      `the demo surface must carry zero split wraps and zero generic wraps — one ScrollTrigger per section, measured ${splitWraps} split / ${headingWraps} heading / ${eyebrowWraps} eyebrow / ${revealWraps} generic`,
     )
   }
 
