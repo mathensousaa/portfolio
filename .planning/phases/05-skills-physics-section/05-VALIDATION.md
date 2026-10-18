@@ -53,6 +53,41 @@ plans. The rows whose **assertion form** changed are updated in place; the rest 
   against the **named phase base** revision, resolved as
   `git log --format=%H -1 -- .planning/phases/05-skills-physics-section/05-01-PLAN.md`.
 
+**Revision note (plan revision 2 — checker feedback, round 2).** Round 1's sweep rebuilt six of the seven
+`| tail -N` gates and left one standing: `05-04` Task 3's build gate
+(`rm -rf .next && npx tsc --noEmit && npm run lint && npm run build 2>&1 | tail -8`), whose exit status was
+`tail`'s while its `<fails_when>` still named the build's failure as a failing direction — the one form
+`05-04`'s own prose already called unable to fail. The rows whose **assertion form** changed are updated in
+place; the rest are untouched:
+
+- **`5-04-03`'s build gate** — `npm run build 2>&1 | tail -8` → `{ out=$(npm run build 2>&1); status=$?;
+  echo "$out" | tail -8; test $status -eq 0; }`. The `tail` is now a display step *inside* a group whose
+  last command is `test`, so the gate's exit status is the build's. Proven both ways against a failing fake
+  build: the old form exits **0** on a `Failed to compile`, the new form exits **1**.
+- **the comment-stripper, in all 12 clauses that carry it** — the predicate narrowed from "any line whose
+  first non-space char is `/` or `*`" to "lines whose trimmed prefix is `//`, `/*` or `*`"
+  (`t.slice(0,2)!=='//'&&t.slice(0,2)!=='/*'&&t.charAt(0)!=='*'`). Strictly more precise, never weaker: the
+  `//`-comment false-positive the hardening exists for is still suppressed, a needle in code is still
+  counted, and a needle on a line starting with a lone `/` — previously hidden, a false negative — is now
+  retained.
+- **the estimate figures** — `estimate_accepted` records, in the frontmatter of `05-01`…`05-04`, that the
+  `150000 / 120000 / 130000 / 150000` projections are **uncalibrated** (`confidence: low`, `sample_count: 0`
+  — no project calibration actuals) and that the plans are **not** re-sliced. Task counts (2–3) and file
+  counts (≤ 6, plus `05-01`'s plan-level 14 whose 10-file Task 1 is the indivisible tracer) sit within the
+  heavier thresholds. **No wave moved.**
+- **the `05-02` / `05-03` pair** — declared `coupling_justified`, each naming the other. Both are Wave 2 with
+  no `depends_on` edge; `05-03` **appends** `HINT_BOUNCE_*` to `src/components/skills/skills-constants.ts`
+  and `05-02`'s `gravity-box.tsx` reads them. The append is additive (the read symbols were declared in
+  `05-01`) and the read is a runtime read, so both orders produce a correct result — declared rather than
+  serialized, because a `depends_on` edge would push `05-03` to Wave 3 for no correctness gain.
+
+**The "a gate that cannot fail" family is now empty.** A full sweep of all **46** `<automated>` clauses
+across the five plans found no clause whose exit status is a pipeline's while its `<fails_when>` names a
+direction that pipeline cannot detect. Every remaining `| tail` / `| head` is either a display step inside a
+`{ … }` group that ends in `test`, or a `| node -e …` consumer that is itself the pipeline's last element and
+exits non-zero on every direction it names — verified by running the probe gate against a failing probe
+runner (`budget line absent`, exit 1).
+
 ---
 
 ## Test Infrastructure
