@@ -80,8 +80,8 @@
 ### Experience
 
 - [x] **EXP-01**: Cream section — eyebrow (04), serif italic heading, hint line
-- [ ] **EXP-02**: Vertical timeline with the 6 real roles (pt-BR + en), tags, and the ABDOU sub-role
-- [ ] **EXP-03**: Scroll-linked rail fill (scrubbed) plus node states (active green / past cream) and entry reveals
+- [x] **EXP-02**: Vertical timeline with the 6 real roles (pt-BR + en), tags, and the ABDOU sub-role
+- [x] **EXP-03**: Scroll-linked rail fill (scrubbed) plus node states (active green / past cream) and entry reveals
 
 ### Contact
 
@@ -189,8 +189,8 @@ Deferred to a future release. Tracked but not in the current roadmap.
 | PROJ-03 | Phase 6 | Complete |
 | PROJ-04 | Phase 6 | Complete |
 | EXP-01 | Phase 6 | Complete |
-| EXP-02 | Phase 6 | Pending |
-| EXP-03 | Phase 6 | Pending |
+| EXP-02 | Phase 6 | Complete |
+| EXP-03 | Phase 6 | Complete |
 | CONTACT-01 | Phase 6 | Complete |
 | CONTACT-02 | Phase 6 | Pending |
 | CONTACT-03 | Phase 6 | Complete |

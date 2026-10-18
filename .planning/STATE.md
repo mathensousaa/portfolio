@@ -5,15 +5,15 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 6
 current_phase_name: Projetos, Experiencia & Contato
 status: executing
-stopped_at: Completed 06-02-PLAN.md
-last_updated: "2026-10-18T22:02:00.000Z"
+stopped_at: Completed 06-03-PLAN.md
+last_updated: "2026-10-18T23:34:03.000Z"
 last_activity: 2026-10-18
-last_activity_desc: 06-02 executed — the CSS-sticky card stack and the card's anatomy landed, 22 probes green
+last_activity_desc: 06-03 executed — the cream timeline landed with its scaleY rail fill and derived node states, 23 probes green
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 34
-  completed_plans: 31
+  completed_plans: 32
 state_head: 15ce6b6fb7142ff2eac0b04ac2dc197efe96a236
 ---
 
@@ -22,60 +22,62 @@ state_head: 15ce6b6fb7142ff2eac0b04ac2dc197efe96a236
 ## Current Position
 
 Phase: 6 (Projetos, Experiencia & Contato) — IN PROGRESS
-Plan: 2 of 5 complete (06-01, 06-02)
-Status: Executing — 06-02 landed; 06-03 (the cream timeline) is next
-Last activity: 2026-10-18 — 06-02 executed: the CSS-sticky card stack, the card's anatomy, 22 probes green
+Plan: 3 of 5 complete (06-01, 06-02, 06-03)
+Status: Executing — 06-03 landed; 06-04 (Contato & the footer) is next
+Last activity: 2026-10-18 — 06-03 executed: the cream timeline, its scaleY rail fill and the derived node states, 23 probes green
 
 ## Next Action
 
-**06-02 landed the mockup's signature stack — and the phase's one structural trap is closed.**
-Four bespoke cards (`src/components/projects/project-card.tsx`, a `cva` composed on `Card`, never
-forked) pin by CSS `position: sticky` inside `src/components/projects/project-stack.tsx`, whose **flow**
-height is the four cards' own sum — `min-height: calc(var(--project-card-height)*var(--project-card-count))`
-= **2240px** — and **never** `height: var(--projects-stack-height)` (960px, the *assembled footprint*
-whose only consumer is `phase-06-projects`). Each card carries its own pinned `top` (0 / 130 / 260 /
-390px) and its own local z-index as a **class** (`PROJECT_CARD_Z_CLASS`, because an inline `z-index`
-cannot be overridden by the reduced-motion fallback). The section's **one** new `ScrollTrigger`
-(`start: 'top 82%'`, `once: true`) has no `scrub`, no `pin`, never touches a card's `top` or `transform`,
-and drives only the pill stagger. The card's anatomy is complete: a scheme-guarded arrow
-(`servableProjectUrl` in `src/lib/presentation/project-links.ts` — the phase's one new input-validation
-decision, T-6-01) that degrades to the same 48px ring, a non-interactive `badgeVariants`-composing pill,
-and an image slot whose tinted placeholder is the shipped state behind the verbatim `next/image` double
-guard. The hover is capability-gated CSS in `src/globals.css`; `tsconfig.probe.json`'s `include` gained
-the constants module; `scripts/probe/phase-06-projects.ts` (twelve clause groups) was appended to
-`run.cjs` (21 → 22).
+**06-03 landed the phase's most intricate mechanic — the cream timeline — and its two-fact rule.**
+`src/components/experience/timeline.tsx` (the `'use client'` leaf) holds the rail, its fill and the
+section's **one** scrubbed `ScrollTrigger`. The fill is **`scaleY` on a fixed-height rail with
+`origin-top`** (D-02's substitution): `height` is absent from `phase-03-props.ts`'s allowlist while
+`scaleY` is present, so the ordinary `tl.fromTo(fill, { scaleY: 0 }, { scaleY: 1, ease: 'none' })` form
+is correct — **no raw `style.*` write and no section-local key constant**. One scrubbed
+`gsap.timeline` holds the fill at position 0 and the six entry reveals in parallel, and its `onUpdate`
+reads **`tl.progress()`** (the smoothed playhead the fill is showing — never the trigger's raw
+`self.progress`) to write each node's `dataset.state`. The **static** node state is the server's own
+`data-state` from the payload's `node` field, so the two facts stay distinct. The rail's parent is the
+timeline container, so no heading can meet it at any width (A15). The six roles render as a semantic
+`<ol>` with the ABDOU sub-role nested inside its parent `<li>` as a decorative `<span>` plus a nested
+`<ul>`. Counts held: `data-timeline-node` 6, `data-state` 4 / 2, `data-timeline-entry` 6, `--tertiary` 3
+across two files. `tsconfig.probe.json`'s `include` gained `experience-constants.ts`;
+`scripts/probe/phase-06-timeline.ts` (ten clause groups) was appended to `run.cjs` (22 → 23).
 
 **The canonical chain is green: `tsc --noEmit` clean, `next lint` clean, `npm run build` green with
-`/en` and `/pt-BR` prerendered, and `✓ all 22 probes passed`.** The byte line did **not** move:
+`/en` and `/pt-BR` prerendered, and `✓ all 23 probes passed`.** The byte line did **not** move:
 `phase-03-budget total 61355 ceiling 61440 headroom 85`, equal to
 `.planning/phases/06-projetos-experi-ncia-contato/06-budget-baseline.txt`. Both locale documents carry
-`data-project-stack`, four cards, `lg:sticky` and the flow-height calc, and the emitted stylesheet
-carries every §3a variable this plan consumes. `phase-03-raf`'s plugin set is still exactly
-`["ScrollTrigger","SplitText"]` and its reduced-motion belt media-query head is still exactly 1;
-`phase-03-props` still reports exactly its two declared exception entries (the pill stagger's vars are
-hoisted out of the `gsap.*(` call, so it extracts zero keys); `phase-04-data`, `phase-03-primitives` and
-`phase-04-about` stay green. `src/components/ui/`, `src/lib/motion/`, `docs/CONVENTIONS.md`,
-`package.json` and `pnpm-lock.yaml` are byte-untouched.
+the rail, the fill with no `scaleY(0)` from state, six `data-timeline-node=""`, six
+`data-timeline-entry=""` and `data-state` 4 active / 2 past, and the emitted stylesheet carries every
+§3a timeline variable this plan consumes via a class plus the fill's `transform-origin`. `phase-03-raf`'s
+plugin set is still exactly `["ScrollTrigger","SplitText"]` and its reduced-motion belt media-query head
+is still exactly 1; `phase-03-props` still reports exactly its two declared exception entries (the
+experience tree's tween vars are hoisted out of every `gsap.*(` call, so it extracts zero keys);
+`phase-04-data`, `phase-03-primitives` and `phase-04-about` stay green. `src/lib/motion/`,
+`src/components/ui/`, `docs/CONVENTIONS.md`, `package.json` and `pnpm-lock.yaml` are byte-untouched.
 
-**Two recorded plan-side notes for later plans.** (1) The plan mandated the reduced-motion hover block
-as `@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine)`, whose leading head
-**is** the string `phase-03-raf.ts` asserts exactly once — so the mandated order turned a HOLD probe red
-on correct code. The conditions are commutative, so the block is written capability-first
-(`@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce)`); the HOLD was not
-edited. Any later plan adding a `prefers-reduced-motion` media query must do the same. (2) A raw
-substring count on a `data-*` marker counts each element **twice** in the prerendered HTML (the RSC
-payload duplicates attribute names, and `data-card-arrow` is a substring of `data-card-arrow-icon`) —
-assert `>=` or divide, never an exact equality. Full detail:
-`.planning/phases/06-projetos-experi-ncia-contato/06-02-SUMMARY.md`.
+**Two recorded plan-side notes for later plans.** (1) A raw substring count on a `data-*` marker counts
+each element **twice** in the prerendered HTML when the element is server-rendered `children` of a client
+component: the RSC flight payload duplicates those attribute names, so the bare name measured 12 against
+6 elements, while `data-state="active"` (which the flight serializes as `"data-state":"active"`) measured
+4. Count the attribute's full `=""` markup form — `data-timeline-node=""` — not the bare name. (2) A
+`@theme inline` variable whose only consumer is a GSAP tween (a TS constant) is legitimately pruned from
+the built stylesheet: `--timeline-node-focus-scale`, `--timeline-node-focus-duration` and
+`--timeline-company-shift` are declared in `globals.css` but absent from the emitted CSS — the same shape
+`--projects-stack-height` has. Do not assert their emission. Full detail:
+`.planning/phases/06-projetos-experi-ncia-contato/06-03-SUMMARY.md`.
 
 **Fillable stubs carried forward, each with the hook its filling plan needs:** the Projetos stack
-container's 06-01 stub is now **filled** (the four cards carry their variants, offsets, arrow, pills and
-tinted image slot inside the unchanged `data-project-stack` hook); the Experiência timeline still renders
-company + role + period + meta only (06-03 fills it inside `data-timeline`). No `TODO` marker and no
-fabricated content. `WINDOWS.md` was not appended to: this
-environment has no `gsd_run` on `PATH` and the Code Mode `gsd` tool surface exposes only
-`gsd_invoke_command` / `gsd_read_state` / `gsd_write_state`, so `windows append` is unavailable — the
-same limitation Phase 5 recorded.
+container's 06-01 stub is **filled** (the four cards carry their variants, offsets, arrow, pills and
+tinted image slot inside the unchanged `data-project-stack` hook), and the Experiência timeline stub is
+now **filled** too (the six entries carry their descriptions and tag rows, the ABDOU sub-role is nested,
+and the rail, the `scaleY` fill, the six nodes and the one scrubbed trigger all land inside the
+`data-timeline` hook). `transitions[4]`'s handoff choreography — the rail's `62% → 100%` continuation and
+the last node's `1 → 1.3 → 1` pulse — is **Phase 8's** and is recorded as deferred, not built. No `TODO`
+marker and no fabricated content. `WINDOWS.md` was not appended to: this environment has no `gsd_run` on
+`PATH` and the Code Mode `gsd` tool surface exposes only `gsd_invoke_command` / `gsd_read_state` /
+`gsd_write_state`, so `windows append` is unavailable — the same limitation Phase 5 recorded.
 
 ---
 
@@ -232,8 +234,8 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-18T22:02:00.000Z
-**Stopped at:** Completed 06-02-PLAN.md
+**Last session:** 2026-10-18T23:34:03.000Z
+**Stopped at:** Completed 06-03-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -271,6 +273,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | Phase 05 P05 | 26 min | 2 tasks | 2 files |
 | Phase 6 P01 | 10min | 2 tasks | 12 files |
 | Phase 6 P02 | 16min | 2 tasks | 12 files |
+| Phase 6 P03 | 7min | 2 tasks | 8 files |
 
 ## Decisions
 
@@ -455,6 +458,13 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 06-projetos-experi-ncia-contato]: Plan 06-02 resolved `openProjectLabel` and `imagePlaceholderLabel` in `projects.tsx` (the only file that owns `useTranslations('projects')`) and passed them down, because `ProjectCard` and `CardArrow` are directive-free leaves with no hooks - which is what gives card 04's sentinel-text arrow an accessible name.
 - [Phase 06-projetos-experi-ncia-contato]: Plan 06-02 added `shadow-none` to the card's `cva` base so the `Card` primitive's `shadow-sm` is actually overridden at rest; the rising cards take `--shadow-project-card` only at `lg+` and card 01 carries no shadow at all.
 - [Phase 06-projetos-experi-ncia-contato]: Plan 06-02 recorded that Tailwind v4 prunes `@theme inline` variables per-variable - a variable is emitted only when a generated utility or a plain-CSS rule references it, which is why `--projects-stack-height` is deliberately absent from the emitted stylesheet and the plan's built-css clause does not list it.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-03 rendered each timeline node from `TimelineEntry` (the only site holding the payload row) inside an absolutely-positioned wrapper whose `left` is `calc(var(--timeline-rail-left) + var(--timeline-rail-width)/2 - var(--timeline-node-size)/2 - var(--timeline-entry-inset))` - the `<ol>` insets every entry by `--timeline-entry-inset`, so the node must travel back by that inset and forward to the rail's centre to sit over the rail's column; no literal enters the class (CONVENTIONS (c)).
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-03 made the in-view focus change-guarded and arithmetic: the entry rects are read once at creation (`entry.getBoundingClientRect()` per entry, never per frame) and the centred test uses `window.scrollY` against the precomputed document tops, so `onUpdate` performs no layout read (T-6-19). The four focus/company tween vars carry `overwrite: 'auto'` so repeated `gsap.to` calls cannot accumulate tweens.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-03 found the company line with `entry.querySelector('p')` rather than a seventh attribute constant, because the plan declares exactly six DOM-contract attribute names and the first `<p>` in the entry is the company name.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-03 moved 06-01's `ENTRY_LINE_GAP_PX` (8) into `timeline-entry.tsx`, applied as an inline `style.gap`: the UI-SPEC fixes the timeline's row gap (`--timeline-entry-gap`) but gives an entry's internal rhythm no token, and Tailwind cannot see a dynamic class.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-03 corrected a plan-side prerender clause that counted a `data-*` marker twice: the RSC flight payload duplicates the attribute names of server-rendered `children` of a client component, so `data-timeline-node` measured 12 against 6 elements (while `data-state="active"`, serialized by the flight as `"data-state":"active"`, measured 4). The clause now counts the attribute's full `=""` markup form. No production code was changed to satisfy a bad count.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-03 corrected a plan-side built-css clause that required `--timeline-node-focus-scale`, `--timeline-node-focus-duration` and `--timeline-company-shift` in the emitted stylesheet: those three are declared in `globals.css` but have a GSAP-tween consumer (a TS constant), not a CSS one, so Tailwind's per-variable pruning legitimately omits them - the same shape `--projects-stack-height` has. The clause now lists only the eight variables this plan consumes via a class.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-03 recorded that `transitions[4]`'s handoff choreography - the rail's `62% -> 100%` continuation and the last node's `1 -> 1.3 -> 1` pulse - is Phase 8's (spec conflicts #1) and is deferred rather than built: Phase 6 ships the fill over the section's own scroll (0 -> 1) and the node states, which is what ROADMAP criterion 4 names.
 
 ## Deferred Verification
 
