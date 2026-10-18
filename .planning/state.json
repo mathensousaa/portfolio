@@ -21,12 +21,12 @@
     {
       "number": "4",
       "name": "Hero v2 & Sobre",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "5",
       "name": "Skills Physics Section",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "6",
@@ -47,7 +47,7 @@
   "next": {
     "command": "/gsd:progress --next",
     "label": "Advance to the next step",
-    "reason": "Phase 4 of 8 · executing"
+    "reason": "Phase 5 of 8 · executing"
   },
-  "updated_at": "2026-10-17T18:47:25.696Z"
+  "updated_at": "2026-10-18T01:26:14.450Z"
 }

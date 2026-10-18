@@ -1,27 +1,27 @@
 ---
-gsd_state_version: 1.0
+gsd_state_version: "1.0"
 milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
-current_phase: 4
-current_phase_name: Hero v2 & Sobre
+current_phase: 5
+current_phase_name: Skills Physics Section
 status: executing
 stopped_at: Phase 4 plan 04-07 complete (G2 disposed of explicitly — the inert -56px anchor offset recorded as WINDOWS entry 16 with Phase 7 / HEADER-04 as the owner, and an additive Deferred section in the phase's rendered evidence; 17 probes, budget unchanged)
-last_updated: "2026-10-17T21:42:12.000Z"
+last_updated: "2026-10-18T01:26:14.373Z"
 last_activity: 2026-10-17
 last_activity_desc: Phase 4 plan 04-07 executed — the G2 deferral made legible rather than silent (ledger entry 16 plus the evidence file's Deferred section), with tokens.ts, LENIS_CONFIG.anchors and 04-VERIFICATION.md all deliberately untouched
+state_head: 448b7d752a603fb11d87c609d0cb14c7d054552b
 progress:
   total_phases: 8
   completed_phases: 3
-  total_plans: 24
+  total_plans: 29
   completed_plans: 24
-state_head: 1a22d01
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 4 (Hero v2 & Sobre) — PLAN-COMPLETE, awaiting verification
+Phase: 5 (Skills Physics Section) — READY TO EXECUTE
 Plan: 04-01 … 04-07 complete (all 7 plans landed, including both gap-closure plans)
 Status: Executing — 04-07 committed, both tasks green; the clean-build gate is green on 17 probes with the budget byte-line unchanged
 Last activity: 2026-10-17 — Phase 4 plan 04-07 executed
