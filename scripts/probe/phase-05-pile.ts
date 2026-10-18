@@ -41,6 +41,8 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, sep } from 'node:path'
 
+import type { BodySeed, EngineConfig } from '@/lib/physics/pile-engine'
+
 /** The section-local constants module — required in process (C4). */
 const CONSTANTS_FILE = 'src/components/skills/skills-constants.ts'
 /** The phase's one client leaf: the box, the world layer and the static pile. */
@@ -94,6 +96,81 @@ const ABSENT_ACROSS_SRC: readonly string[] = ['requestAnimationFrame(']
 
 /** The rendering forms that must appear nowhere under the two uncharged skills paths. */
 const ABSENT_RENDER_FORMS: readonly string[] = ['Matter.Render', 'Render.create', 'Render.', '<canvas']
+
+/** The pure engine module — required in process (C4; its `include` landed in 05-03 Task 1). */
+const ENGINE_FILE = 'src/lib/physics/pile-engine.ts'
+
+/** The code forms the engine module must carry, by text (Task 2 clause f). */
+const ENGINE_PRESENT: readonly string[] = [
+  'Engine.create(',
+  'enableSleeping',
+  'Bodies.rectangle(',
+  'isStatic: true',
+  'MouseConstraint.create(',
+  'Composite.add(',
+  'Composite.remove(',
+  'Composite.clear(',
+  'Engine.clear(',
+  'Body.applyForce(',
+  'Body.getSpeed(',
+  'Body.setSpeed(',
+  'Sleeping.set(',
+  'sourceEvents',
+  'wheelDelta',
+]
+
+/** The code forms that must appear nowhere in the engine module (Task 2 clause f). */
+const ENGINE_ABSENT: readonly string[] = [
+  'Matter.Runner',
+  'Runner.create',
+  'Runner.run',
+  'requestAnimationFrame(',
+  'Matter.Render',
+  'Render.create',
+  'Render.',
+  '<canvas',
+  'devicePixelRatio',
+  'Mouse.create(',
+  '@/lib/motion',
+]
+
+/** The exactly-three static wall options the engine's bounds must carry (Task 2 clause f). */
+const ENGINE_STATIC_WALLS = 3
+
+/**
+ * A 27-seed grid config built here in the probe, so the engine is exercised without the section.
+ *
+ * `aboveBox` lifts the first seed above the box (a negative `centreY`) — the wall/ceiling probe
+ * clause, which asserts the drop can fall (no ceiling) and that no body escapes the floor or walls.
+ */
+function syntheticConfig(
+  material: EngineConfig['material'],
+  bodySize: number,
+  floorInsetPx: number,
+  aboveBox: boolean,
+): EngineConfig {
+  const seeds: BodySeed[] = []
+  for (let index = 0; index < 27; index++) {
+    const column = index % 9
+    const row = Math.floor(index / 9)
+    seeds.push({
+      key: `seed-${index}`,
+      centreX: 80 + column * 120,
+      centreY: aboveBox && index === 0 ? -200 : 120 + row * 120,
+      angleRadians: 0,
+    })
+  }
+  return {
+    bodySize,
+    bodyCount: 27,
+    material,
+    bounds: { width: 1280, height: 520 },
+    floorInsetPx,
+    mouseStiffness: 0.1,
+    enableSleeping: true,
+    seeds,
+  }
+}
 
 /** @throws always — a named assertion failure, so the RED output reads as evidence. */
 function fail(message: string): never {
@@ -343,7 +420,123 @@ export async function run(): Promise<void> {
     assertAbsent(`a hand-rolled frame source across ${SRC_DIR}/`, sourceFiles(SRC_DIR), needle)
   }
 
+  // ── 9. The injected engine configuration, and the spec's own engine values (e) ───────────
+  // `MATTER_CONFIG` field-by-field and `BODY_COUNT` / `BODY_SIZE_PX` against the spec are
+  // asserted in clause 2; the engine-half constants this plan adds are asserted here.
+  const engineValues: readonly [string, unknown, unknown][] = [
+    ['ENABLE_SLEEPING', constants.ENABLE_SLEEPING, true],
+    ['ENGINE_LOAD_MARGIN_PX', constants.ENGINE_LOAD_MARGIN_PX, 200],
+    ['PHYSICS_MIN_VIEWPORT_PX', constants.PHYSICS_MIN_VIEWPORT_PX, 768],
+    ['MOUSE_STIFFNESS', constants.MOUSE_STIFFNESS, 0.1],
+    ['IMPULSE_FORCE_Y', constants.IMPULSE_FORCE_Y, -0.06],
+    ['IMPULSE_SESSION_KEY', constants.IMPULSE_SESSION_KEY, 'portfolio_pile_impulsed'],
+    ['MAX_UPDATES_PER_FRAME', constants.MAX_UPDATES_PER_FRAME, 2],
+    ['TIME_BUFFER_MARGIN', constants.TIME_BUFFER_MARGIN, 1.5],
+  ]
+  for (const [name, actual, want] of engineValues) {
+    if (actual !== want) {
+      fail(`${CONSTANTS_FILE}'s ${name} is ${JSON.stringify(actual)}, expected ${JSON.stringify(want)}`)
+    }
+  }
+  if (Math.abs(constants.MATTER_BASE_DELTA_MS - 1000 / 60) > 1e-9) {
+    fail(`${CONSTANTS_FILE}'s MATTER_BASE_DELTA_MS is ${constants.MATTER_BASE_DELTA_MS}, expected 1000/60`)
+  }
+  if (Math.abs(constants.MAX_FRAME_DELTA_MS - 1000 / 30) > 1e-9) {
+    fail(`${CONSTANTS_FILE}'s MAX_FRAME_DELTA_MS is ${constants.MAX_FRAME_DELTA_MS}, expected 1000/30`)
+  }
+
+  const injected = constants.SKILLS_ENGINE_CONFIG
+  if (injected.seeds.length !== 27) {
+    fail(`${CONSTANTS_FILE}'s SKILLS_ENGINE_CONFIG carries ${injected.seeds.length} seeds, expected 27`)
+  }
+  if (injected.enableSleeping !== true || injected.enableSleeping !== constants.ENABLE_SLEEPING) {
+    fail(`${CONSTANTS_FILE}'s SKILLS_ENGINE_CONFIG.enableSleeping is not the declared ENABLE_SLEEPING (true)`)
+  }
+  if (injected.bodySize !== constants.BODY_SIZE_PX || injected.bodyCount !== constants.BODY_COUNT) {
+    fail(`${CONSTANTS_FILE}'s SKILLS_ENGINE_CONFIG does not carry BODY_SIZE_PX / BODY_COUNT`)
+  }
+  if (injected.bounds.width !== constants.BOX_WIDTH || injected.bounds.height !== constants.BOX_HEIGHT) {
+    fail(`${CONSTANTS_FILE}'s SKILLS_ENGINE_CONFIG bounds are not the box's own width/height`)
+  }
+
+  // ── 10. The engine, constructed and exercised in process (b, c, d) ────────────────────────
+  const { createEngine } = require('@/lib/physics/pile-engine') as typeof import('@/lib/physics/pile-engine')
+  if (typeof createEngine !== 'function') {
+    fail('the engine module does not export createEngine as a function')
+  }
+
+  const engineA = createEngine(
+    syntheticConfig(constants.MATTER_CONFIG, constants.BODY_SIZE_PX, constants.FLOOR_INSET_PX, false),
+  )
+  const measuredBodies = engineA.getBodyCount()
+  if (measuredBodies !== 27) {
+    fail(`the engine built ${measuredBodies} bodies, expected 27`)
+  }
+
+  engineA.step(constants.MATTER_BASE_DELTA_MS)
+  engineA.setBounds({ width: 800, height: 400 })
+  if (engineA.getBodyCount() !== 27) {
+    fail(`setBounds changed the body count to ${engineA.getBodyCount()} — a resize must not re-drop the bodies`)
+  }
+
+  engineA.impulse(constants.IMPULSE_FORCE_Y)
+  const forced = engineA.getBodies().filter((body) => body.force.y !== 0)
+  if (forced.length === 0) {
+    fail('impulse left a zero force.y on every body — Body.applyForce did not reach them')
+  }
+
+  engineA.clampReleaseVelocities(constants.THROW_VELOCITY_CAP_MATTER_UNITS)
+  engineA.destroy()
+
+  // ── 11. The walls hold, and there is no ceiling (d2) ──────────────────────────────────────
+  const engineB = createEngine(
+    syntheticConfig(constants.MATTER_CONFIG, constants.BODY_SIZE_PX, constants.FLOOR_INSET_PX, true),
+  )
+  const startY = engineB.getBodies()[0].position.y
+  if (!(startY < 0)) {
+    fail(`the above-box seed did not start above the box (y ${startY})`)
+  }
+
+  for (let stepIndex = 0; stepIndex < 600; stepIndex++) {
+    engineB.step(constants.MATTER_BASE_DELTA_MS)
+  }
+
+  const settled = engineB.getBodies()
+  for (const body of settled) {
+    if (body.position.y > constants.BOX_HEIGHT) {
+      fail(`a body escaped the floor: y ${body.position.y} > ${constants.BOX_HEIGHT}`)
+    }
+    if (body.position.x < 0 || body.position.x > constants.BOX_WIDTH) {
+      fail(`a body escaped a wall: x ${body.position.x} outside [0, ${constants.BOX_WIDTH}]`)
+    }
+  }
+  if (!(settled[0].position.y > startY)) {
+    fail(
+      `the above-box seed did not fall (y ${settled[0].position.y} not greater than ${startY}) — a ceiling would trap it`,
+    )
+  }
+  engineB.destroy()
+
+  // ── 12. The engine's own source, by text (f) ──────────────────────────────────────────────
+  const engineSource = stripComments(read(ENGINE_FILE))
+  for (const needle of ENGINE_PRESENT) {
+    if (!engineSource.includes(needle)) fail(`${ENGINE_FILE} is missing ${needle}`)
+  }
+  for (const needle of ENGINE_ABSENT) {
+    if (engineSource.includes(needle)) fail(`${ENGINE_FILE} carries ${needle}`)
+  }
+  const staticWalls = count(engineSource, 'isStatic: true')
+  if (staticWalls !== ENGINE_STATIC_WALLS) {
+    fail(`${ENGINE_FILE} carries ${staticWalls} static wall options, expected exactly ${ENGINE_STATIC_WALLS}`)
+  }
+  if (count(engineSource, 'floorInsetPx') < 1) {
+    fail(`${ENGINE_FILE} does not build its walls from floorInsetPx`)
+  }
+  if (!engineSource.includes("from 'matter-js'")) {
+    fail(`${ENGINE_FILE} does not name matter-js as its import source`)
+  }
+
   console.log(
-    `phase-05-pile constants {BOX_HEIGHT:${constants.BOX_HEIGHT},FLOOR_INSET_PX:${constants.FLOOR_INSET_PX},DRAW_S:${constants.BOX_DRAW_DURATION_S},EASE:${constants.BOX_DRAW_EASE},TRIGGER:"${constants.BOX_DRAW_TRIGGER.start}"} matter {restitution:${constants.MATTER_CONFIG.restitution},friction:${constants.MATTER_CONFIG.friction},frictionAir:${constants.MATTER_CONFIG.frictionAir},sleepThreshold:${constants.MATTER_CONFIG.sleepThreshold},gravityY:${constants.MATTER_CONFIG.gravityY}} bodies ${constants.BODY_COUNT} cap ${constants.THROW_VELOCITY_CAP_MATTER_UNITS} fills ${JSON.stringify(fillKeys)} merges ${merges} triggers ${triggers} scales ${scales} cssVars ${CSS_VARIABLES.length}`,
+    `phase-05-pile constants {BOX_HEIGHT:${constants.BOX_HEIGHT},FLOOR_INSET_PX:${constants.FLOOR_INSET_PX},DRAW_S:${constants.BOX_DRAW_DURATION_S},EASE:${constants.BOX_DRAW_EASE},TRIGGER:"${constants.BOX_DRAW_TRIGGER.start}"} matter {restitution:${constants.MATTER_CONFIG.restitution},friction:${constants.MATTER_CONFIG.friction},frictionAir:${constants.MATTER_CONFIG.frictionAir},sleepThreshold:${constants.MATTER_CONFIG.sleepThreshold},gravityY:${constants.MATTER_CONFIG.gravityY}} bodies ${measuredBodies} cap ${constants.THROW_VELOCITY_CAP_MATTER_UNITS} sleeping ${constants.ENABLE_SLEEPING} walls ${staticWalls} fills ${JSON.stringify(fillKeys)} merges ${merges} triggers ${triggers} scales ${scales} cssVars ${CSS_VARIABLES.length}`,
   )
 }

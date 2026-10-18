@@ -19,12 +19,19 @@
  * only). A runtime dependency here would break every probe.
  */
 
+import type { BodySeed, EngineConfig } from '@/lib/physics/pile-engine'
+import { BOX_WIDTH, TILE_SIZE, TILE_ORDER, TILE_PRESENTATION } from '@/lib/presentation/tiles'
+
 /**
  * The spec's `data.skillTiles.boxWidth` (1280) and `data.skillTiles.tileSize` (96), re-exported
  * from their single home in `@/lib/presentation/tiles` — never retyped, so the world constants
  * cannot drift from the table they describe (§3b's "never retyped" rule).
+ *
+ * `TILE_ORDER` and `TILE_PRESENTATION` are imported from the same module (not re-exported) because
+ * the engine seeds below are derived from them; the `import type` above is erased at compile time,
+ * so this module keeps its zero-runtime-dependency surface for the probe's in-process `require`.
  */
-export { BOX_WIDTH, TILE_SIZE } from '@/lib/presentation/tiles'
+export { BOX_WIDTH, TILE_SIZE }
 
 /**
  * Milliseconds in one second.
@@ -218,3 +225,50 @@ export const DEGREES_TO_RADIANS = Math.PI / 180
  */
 export const THROW_VELOCITY_CAP_MATTER_UNITS =
   (THROW_VELOCITY_CAP_PX_S * MATTER_BASE_DELTA_MS) / MS_PER_SECOND
+
+/**
+ * The engine's sleeping flag — `true`, so the spec's `sleepThreshold: 60` is a value code reads.
+ *
+ * `Engine.create` defaults `enableSleeping` to `false` and `Sleeping.update` is the threshold's
+ * only reader, so without this flag the declared spec value would be inert (the failure class
+ * `phase-03-primitives.ts` clause 12 exists to catch). The flag also lets the D-16 impulse wake a
+ * settled pile (`Sleeping.update` wakes any body whose `force` is non-zero). The assumption-delta
+ * decision (A2) is recorded in `05-03-PLAN.md`.
+ */
+export const ENABLE_SLEEPING = true
+
+/**
+ * The 27 body seeds, in `TILE_ORDER` order — the world ↔ DOM mapping applied once (D-04).
+ *
+ * `TILE_PRESENTATION` measures `y` from the box **floor** and matter-js positions a body's
+ * **centre**, so the two axes are shifted by half a tile and the vertical axis is flipped; the
+ * seeded `rotation` is degrees and is converted here, so the engine receives radians.
+ */
+const SKILLS_ENGINE_SEEDS: BodySeed[] = TILE_ORDER.map((key) => {
+  const presentation = TILE_PRESENTATION[key]
+  return {
+    key,
+    centreX: presentation.x + TILE_SIZE / 2,
+    centreY: BOX_HEIGHT - presentation.y - TILE_SIZE / 2,
+    angleRadians: presentation.rotation * DEGREES_TO_RADIANS,
+  }
+})
+
+/**
+ * The one injected `EngineConfig` (D-04) — the engine owns no number, so the spec's values are
+ * typed in exactly one place and the dependency arrow points components → lib.
+ *
+ * `bounds` is the box's inner world rect; `floorInsetPx` is the spec's 2px wall inset; `seeds`
+ * carries all 27 bodies; `material` is `MATTER_CONFIG` verbatim. The engine builds exactly
+ * `seeds.length` bodies, so `bodyCount` (27) is the declared ceiling rather than a payload length.
+ */
+export const SKILLS_ENGINE_CONFIG: EngineConfig = {
+  bodySize: BODY_SIZE_PX,
+  bodyCount: BODY_COUNT,
+  material: MATTER_CONFIG,
+  bounds: { width: BOX_WIDTH, height: BOX_HEIGHT },
+  floorInsetPx: FLOOR_INSET_PX,
+  mouseStiffness: MOUSE_STIFFNESS,
+  enableSleeping: ENABLE_SLEEPING,
+  seeds: SKILLS_ENGINE_SEEDS,
+}
