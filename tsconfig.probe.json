@@ -19,6 +19,7 @@
   },
   "include": [
     "scripts/probe/**/*.ts",
-    "src/lib/motion/physics-registry.ts"
+    "src/lib/motion/physics-registry.ts",
+    "src/components/skills/skills-constants.ts"
   ]
 }

@@ -75,6 +75,12 @@ const PROBES = [
   { file: 'phase-04-hero.ts', label: 'hero', conditions: ['react-server'] },
   { file: 'phase-04-entrance.ts', label: 'entrance', conditions: ['react-server'] },
   { file: 'phase-04-about.ts', label: 'about', conditions: ['react-server'] },
+  // Phase 5 probes read files as text and never load a React leaf, so the `react-server`
+  // condition is inert here — recorded for consistency with the majority of the suite. The pile
+  // probe additionally requires `src/components/skills/skills-constants.ts` in process, which is
+  // directive-free and runtime-import-light, and is therefore in `tsconfig.probe.json`'s `include`.
+  { file: 'phase-05-pile.ts', label: 'pile', conditions: ['react-server'] },
+  { file: 'phase-05-a11y.ts', label: 'a11y', conditions: ['react-server'] },
 ]
 
 /**
