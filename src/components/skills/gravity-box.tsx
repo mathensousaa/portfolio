@@ -91,6 +91,11 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * raised to `TILE_Z.dragged` on grab and restored to `TILE_Z.rest` on release — a one-off state
  * write, never a per-frame one.
  *
+ * The four pointer listeners live on the **box**, and the grab takes an explicit
+ * `setPointerCapture`: a mouse pointer gets **no** implicit capture (touch and pen do), so without
+ * it a `pointerup` released outside the box is dispatched to the element under the pointer and the
+ * release handler never runs — the constraint stays attached and the tile stays glued.
+ *
  * **No `requestAnimationFrame`, no `Matter.Runner`, no `gsap.registerPlugin`.** The plugin set is
  * registered once by the provider and `scripts/probe/phase-03-raf.ts` locks it to exactly
  * `{ScrollTrigger, SplitText}`; the draw here uses `ScrollTrigger` (already registered) and a plain
@@ -400,6 +405,14 @@ export function GravityBox({
     const onPointerDown = (event: PointerEvent): void => {
       const api = engineApi
       if (api === null) return
+      // Implicit pointer capture exists for touch and pen, never for a mouse. Without an explicit
+      // capture a `pointerup` released **outside** the box is dispatched to whatever element sits
+      // under the pointer, never to `box` — so `onPointerRelease` never runs, `mouse.button` stays
+      // `0`, matter-js's `MouseConstraint` stays attached, the release clamp never runs and the
+      // grabbed tile stays glued until the next in-box click. Capturing on grab routes `pointerup`
+      // and `pointercancel` back to `box` wherever the release lands, so a release anywhere ends the
+      // drag and runs the clamp; the browser drops the capture on `pointerup` itself.
+      box.setPointerCapture(event.pointerId)
       writeMousePosition(event)
       api.mouse.button = 0
       api.mouse.sourceEvents.mousedown = event
