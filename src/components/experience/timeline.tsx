@@ -119,7 +119,13 @@ export function Timeline({ label, children }: { label: string; children: ReactNo
           // Read the timeline's own smoothed progress, not the trigger's raw scroll fraction.
           const p = tl.progress()
           nodes.forEach((node, index) => {
-            node.dataset.state = p * railHeight >= offsets[index] ? 'past' : 'active'
+            // Strict comparison: node 01's rail offset is 0, so `>=` would mark the newest role
+            // permanently `past` at p = 0 and it could never read `active` on the runtime path
+            // (WR-02). The fill grows downward from the rail's top edge, so a node is `past` only
+            // once the fill has grown *strictly* past it — which is what "nodes fill when passed"
+            // means, and what keeps the runtime path's start state agreeing with the payload's
+            // newest-role-active intent.
+            node.dataset.state = p * railHeight > offsets[index] ? 'past' : 'active'
           })
 
           const scrollY = window.scrollY
