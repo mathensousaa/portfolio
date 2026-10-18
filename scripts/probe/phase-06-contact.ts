@@ -335,14 +335,44 @@ export async function run(): Promise<void> {
     fail(`${BACK_TO_TOP_FILE} names a raw ease string — the ease is a registry key (D-05)`)
   }
 
-  // ── 9. The `--ease-ui` mirror cannot drift (C6) ───────────────────────────────────────────
-  const declaredEaseUi = cssValue(stripComments(read(GLOBALS_FILE)), '--ease-ui')
+  // ── 9. The `--ease-ui` mirror and the `EMAIL_HOVER` pair cannot drift (C6, WR-05) ──────────
+  const css = stripComments(read(GLOBALS_FILE))
+  const declaredEaseUi = cssValue(css, '--ease-ui')
   const registryMatch = /ui:\s*\{[^}]*css:\s*'([^']+)'/.exec(stripComments(read(EASES_FILE)))
   if (!registryMatch) fail(`${EASES_FILE} declares no css member for the ui ease`)
   if (declaredEaseUi !== registryMatch[1]) {
     fail(
       `${GLOBALS_FILE}'s --ease-ui is "${declaredEaseUi}", not the registry's EASES.ui.css "${registryMatch[1]}" — the mirror has drifted`,
     )
+  }
+
+  // `EMAIL_HOVER` is the TypeScript twin of the stylesheet's §3a variables, so each member is
+  // compared against its own stylesheet home rather than against a copy of itself (WR-05). The
+  // resting width has one home in the `text-email-link` utility, and `underlineFromPx` is asserted
+  // equal to it — so none of the four members is a second, unguarded home.
+  assertDeepEqual(
+    `${CONTACT_CONSTANTS_FILE}'s EMAIL_HOVER.underlineToPx vs --email-underline-hover-width`,
+    `${contactConstants.EMAIL_HOVER.underlineToPx}px`,
+    cssValue(css, '--email-underline-hover-width'),
+  )
+  assertDeepEqual(
+    `${CONTACT_CONSTANTS_FILE}'s EMAIL_HOVER.durationMs vs --email-hover-duration`,
+    `${contactConstants.EMAIL_HOVER.durationMs}ms`,
+    cssValue(css, '--email-hover-duration'),
+  )
+  assertDeepEqual(
+    `${CONTACT_CONSTANTS_FILE}'s EMAIL_HOVER.reducedMs vs --micro-hover-duration-reduced`,
+    `${contactConstants.EMAIL_HOVER.reducedMs}ms`,
+    cssValue(css, '--micro-hover-duration-reduced'),
+  )
+  {
+    const utility = /@utility text-email-link \{([^}]*)\}/.exec(css)
+    if (!utility) fail(`${GLOBALS_FILE} declares no text-email-link utility`)
+    if (!utility[1].includes(`${contactConstants.EMAIL_HOVER.underlineFromPx}px`)) {
+      fail(
+        `${GLOBALS_FILE}'s text-email-link utility does not carry the resting ${contactConstants.EMAIL_HOVER.underlineFromPx}px underline — EMAIL_HOVER.underlineFromPx has drifted from its one home`,
+      )
+    }
   }
 
   // ── 10. The tertiary accounting for the conversion surface (C12, §3c) ─────────────────────

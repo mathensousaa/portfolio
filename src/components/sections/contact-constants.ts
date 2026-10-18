@@ -41,9 +41,11 @@ export const CONTACT_ACTIONS = [
  * The email underline's hover geometry — the TypeScript twin of the stylesheet's §3a variables.
  *
  * The stylesheet is the hover's home; this object is the declared pair the probe compares against
- * it, so the two cannot drift. The resting 3px width is **not** repeated here: it is the
- * `text-email-link` role's own declaration, and a second home for it would be the drift this
- * constant exists to prevent.
+ * it (`phase-06-contact.ts` clause 9), so the two cannot drift. `underlineFromPx` mirrors the
+ * resting width the `text-email-link` role declares, `underlineToPx` mirrors
+ * `--email-underline-hover-width`, `durationMs` mirrors `--email-hover-duration` and `reducedMs`
+ * mirrors `--micro-hover-duration-reduced` — each is asserted equal to its stylesheet home, so
+ * none of the four is a second, unguarded home (WR-05).
  */
 export const EMAIL_HOVER = {
   underlineFromPx: 3,
