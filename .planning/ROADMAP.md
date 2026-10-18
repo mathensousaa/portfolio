@@ -245,13 +245,13 @@ Plans:
   7. A visually hidden text list exposes all 27 skills to screen readers while every tile is `aria-hidden`, so dragging is never the only way to read the content.
   8. The pile holds ≥45fps with 27 bodies under a 4× CPU throttle, and tile SVG icons render in `currentColor` (no brand colours).
 
-**Plans:** 5 plans
+**Plans:** 1/5 plans executed
 
 Plans:
 
 **Wave 1**
 
-- [ ] 05-01-PLAN.md — Tracer: the green section end-to-end — the aggregate's `skills` slice merged once into 27 server-rendered tiles inside a plugin-free drawn dashed box, mounted from `page.tsx` with **both** committed probe pins amended in the same commit; plus the §3a variables, the `skills.*` copy, the section-local constants module, and the `phase-05-pile`/`phase-05-a11y` enforcement surface
+- [x] 05-01-PLAN.md — Tracer: the green section end-to-end — the aggregate's `skills` slice merged once into 27 server-rendered tiles inside a plugin-free drawn dashed box, mounted from `page.tsx` with **both** committed probe pins amended in the same commit; plus the §3a variables, the `skills.*` copy, the section-local constants module, and the `phase-05-pile`/`phase-05-a11y` enforcement surface
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -355,7 +355,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
 | 3. Motion Scaffold & Reveal Primitives | 5/5 | Complete    | 2026-10-17 |
 | 4. Hero v2 & Sobre | 7/7 | In Progress|  |
-| 5. Skills Physics Section | 0/5 | Planned | - |
+| 5. Skills Physics Section | 1/5 | In Progress|  |
 | 6. Projetos, Experiência & Contato | 0/? | Not started | - |
 | 7. Header, i18n & Metadata | 0/? | Not started | - |
 | 8. Custom Cursor, Cross-section Motion & Hardening | 0/? | Not started | - |
