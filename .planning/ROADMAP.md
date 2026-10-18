@@ -29,7 +29,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [ ] **Phase 2: Typed Data Layer & API Contract** - Contract types, CV-backed mock data, `NEXT_PUBLIC_USE_MOCK` client, server-first data layer, typed accessors
 - [x] **Phase 3: Motion Scaffold & Reveal Primitives** - Lenis + GSAP on one RAF loop, the 5-name ease registry, reusable reveal primitives, fallback matrix scaffold (completed 2026-10-17)
 - [ ] **Phase 4: Hero v2 & Sobre** - The entrance sequence, the three-layer masked flashlight, cursor glow, and Sobre rising over the hero
-- [ ] **Phase 5: Skills Physics Section** - The green section with the dashed box, 27 tiles and a real matter-js drag/throw/stack pile
+- [x] **Phase 5: Skills Physics Section** - The green section with the dashed box, 27 tiles and a real matter-js drag/throw/stack pile
 - [ ] **Phase 6: Projetos, Experiência & Contato** - Stacked sticky project cards, the cream timeline with a scroll-linked rail, and the green closing section + footer
 - [ ] **Phase 7: Header, i18n & Metadata** - Top nav → Flip docked pill with active-section tracking, locale-complete copy, per-locale metadata
 - [ ] **Phase 8: Custom Cursor, Cross-section Motion & Hardening** - Global cursor, the 6 handoffs, the 16 micro-interactions, and the fallback / a11y / responsive / performance bar
@@ -245,7 +245,7 @@ Plans:
   7. A visually hidden text list exposes all 27 skills to screen readers while every tile is `aria-hidden`, so dragging is never the only way to read the content.
   8. The pile holds ≥45fps with 27 bodies under a 4× CPU throttle, and tile SVG icons render in `currentColor` (no brand colours).
 
-**Plans:** 2/5 plans executed
+**Plans:** 5/5 plans complete
 
 Plans:
 
@@ -264,7 +264,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 05-05-PLAN.md — The nine rendered reads recorded as `05-RENDERED-EVIDENCE.md` (the draw, the drag, the three zero-request axes, the dim, the 767px pile, the no-JS list, the tap-to-highlight, the impulse, the 45fps read under a 4× CPU throttle, the 320px wrap) and the phase gate
+- [x] 05-05-PLAN.md — The nine rendered reads recorded as `05-RENDERED-EVIDENCE.md` (the draw, the drag, the three zero-request axes, the dim, the 767px pile, the no-JS list, the tap-to-highlight, the impulse, the 45fps read under a 4× CPU throttle, the 320px wrap) and the phase gate
 
 **UI hint**: yes
 **Engineering standards**: QUALITY-02 (`pile-engine.ts` is a pure non-React module; the section composes it), QUALITY-03 (body count, restitution, friction and timings as named constants, no `any`), QUALITY-04 (hidden text list, tiles `aria-hidden`, 44px targets) and QUALITY-06 (lazy load, pause off-screen, ≥45fps under throttle) are delivered and verified here. QUALITY-01 and QUALITY-05 remain binding.
@@ -355,7 +355,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
 | 3. Motion Scaffold & Reveal Primitives | 5/5 | Complete    | 2026-10-17 |
 | 4. Hero v2 & Sobre | 7/7 | In Progress|  |
-| 5. Skills Physics Section | 4/5 | In Progress|  |
+| 5. Skills Physics Section | 5/5 | Complete    | 2026-10-18 |
 | 6. Projetos, Experiência & Contato | 0/? | Not started | - |
 | 7. Header, i18n & Metadata | 0/? | Not started | - |
 | 8. Custom Cursor, Cross-section Motion & Hardening | 0/? | Not started | - |

@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 5
 current_phase_name: Skills Physics Section
 status: executing
-stopped_at: Completed 05-04-PLAN.md
-last_updated: "2026-10-18T02:44:00.000Z"
+stopped_at: Completed 05-05-PLAN.md
+last_updated: "2026-10-18T03:20:00.000Z"
 last_activity: 2026-10-18
-last_activity_desc: Phase 5 plan 05-04 executed — the guarded dynamic import and the IntersectionObserver load at 200px, the fixed-delta accumulator on the shared gsap.ticker, the jump-free handover and the staggered drop, drag/throw/hover through the leaf-owned mouse, the pause/resume/destroy lifecycle and the once-per-session exit impulse landed, with the suite green at 20 probes and the byte line unmoved
+last_activity_desc: Phase 5 plan 05-05 executed — the nine rendered reads (M-1…M-9) recorded as command + observed value in 05-RENDERED-EVIDENCE.md, the phase gate re-run green at 20 probes with the byte line unmoved, all six must-not-touch paths byte-untouched against the named phase base, and the handover anchor defect falsified by the reads and fixed (the pile was clipped out of the box at >=768px)
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 29
-  completed_plans: 28
-state_head: d092f2ac6b23d5f5f03a2b7687a8c323ab346862
+  completed_plans: 29
+state_head: 6d666ab85d624e346edc0b9ff4c9ccd2140d0ade
 ---
 
 # Project State
@@ -22,60 +22,62 @@ state_head: d092f2ac6b23d5f5f03a2b7687a8c323ab346862
 ## Current Position
 
 Phase: 5 (Skills Physics Section) — EXECUTING
-Plan: 05-04 complete (3/3 tasks) — 05-05 remaining
-Status: Executing — 05-04 committed (`d8b7c97`, `c825fda`, `d092f2a`), all three tasks green; the canonical clean-build chain is green on **20** probes with the byte line unmoved from the phase-start baseline
-Last activity: 2026-10-18 — Phase 5 plan 05-04 executed
+Plan: 05-05 complete (2/2 tasks) — **all five plans of Phase 5 have landed**
+Status: Executing — 05-05 committed (`5a57d4e`, `6d666ab`), both tasks green; the canonical clean-build chain is green on **20** probes with the byte line unmoved from the phase-start baseline; the phase's verification surface is `.planning/phases/05-skills-physics-section/05-RENDERED-EVIDENCE.md`
+Last activity: 2026-10-18 — Phase 5 plan 05-05 executed
 
 ## Next Action
 
-**Phase 5 plan 05-04 has landed: the pile is real and the engine's lifecycle is complete.**
-The next step is `/gsd-execute-phase 5` for plan 05-05 — the rendered evidence. 05-05 reads what
-05-04 wired: M-3 (zero engine-chunk requests at 767px, under `reducedMotion: 'reduce'` and with
-`javaScriptEnabled: false`), M-3b (a pill press dims to 40 % and removes no body), M-4/M-4c (the
-static pile and the hint bounce at 767px; the hidden list with no JS), M-5 (tap-to-highlight is the
-pills), M-7 (every reduced-motion surface) and M-9 (the ≥45 fps figure under a 4× CPU throttle,
-framed as main-thread capacity rather than a display frame rate). All land in
-`.planning/phases/05-skills-physics-section/05-RENDERED-EVIDENCE.md`.
+**Phase 5 is complete: every plan has landed and every rendered behaviour the phase claims is a
+recorded measurement.** `/gsd-verify-work 5` reads
+`.planning/phases/05-skills-physics-section/05-RENDERED-EVIDENCE.md` — **not** a SUMMARY — as the
+phase's verification surface: the nine reads (M-1…M-9, with the M-3b and M-4c sub-reads), each as one
+command plus one observed value, with its port, its build mode and its limits stated. All nine were
+taken in this environment; **none is held out.**
 
-**05-04 built the phase's payoff half.** "The engine is never loaded" is now a **structure**: one
-module-level `shouldLoadEngine({ reducedMotion, viewportPx })` (`!reducedMotion && viewportPx >=
-768`) and the tree's only `import('@/lib/physics/pile-engine')` inside its braces, asserted by
-**character offset** between the guard's opening brace and its matching brace, with the literal
-counted zero times elsewhere under `src/`. The built output confirms it — the solver compiles to a
-separate 83,145 B async chunk that is absent from the route's initial chunk list. One
-`IntersectionObserver` at `ENGINE_LOAD_MARGIN_PX` (200px) fires the load **once** behind a guard
-while **staying connected** for pause/resume/impulse (the reconciliation of the UI-SPEC's "firing
-once" with its own next row). The engine is stepped from the provider's **existing** `gsap.ticker`
-through a fixed-delta accumulator mirroring `Runner.tick` without `Matter.Runner` — the frame delta
-clamped to `MAX_FRAME_DELTA_MS`, the time buffer to `deltaMs + MATTER_BASE_DELTA_MS *
-TIME_BUFFER_MARGIN`, at most `MAX_UPDATES_PER_FRAME` fixed steps per frame. The handover is
-jump-free: all 27 transforms from the bodies' seeded rest positions **and** the static `left`/`bottom`
-zeroed in one synchronous block, then the drop lifts each tile to `y = -BODY_SIZE_PX` 30 ms apart
-from a cursor advanced by the same step loop — never 27 `gsap.delayedCall`s. Drag and throw are
-matter-js's own `MouseConstraint` over a mouse object the leaf owns (never `Mouse.create`, whose
-`wheel`/`touchmove` listeners `preventDefault()`), with world-unit coordinates, one release clamp in
-**matter units** (20), the hover lift composed into the same per-frame transform string, and
-`TILE_Z.dragged`/`TILE_Z.rest` written on grab and release. The lifecycle pauses on the observer's
-`ratio === 0` and on `visibilitychange`, resumes, and destroys on a resize below 768px and on
-unmount — restoring every tile's seeded inline styles. **A paused engine is not a live engine**, so
-`setPhysicsBodyCount(0)` on pause and `BODY_COUNT` only while running is what makes the `?debug=1`
-readout's third figure true. The once-per-session impulse fires only when the engine is live (the
-effect-local `engineApi` handle, never a second predicate call) and only when the box left the
-viewport **upward**, and writes its flag only after it fires.
+**The reads falsified one expectation and produced a fix.** M-4's 1440px axis first recorded
+`tilesInsideBox: 0`: the engine's handover anchored every tile on `bottom: 0px` while `writeTransform`
+writes the tile's **top-left** from `body.position` (which matter-js measures from the world layer's
+top), displacing all 27 tiles by `BOX_HEIGHT - TILE_SIZE` (424px) and clipping them out of the box's
+`overflow: hidden`. **At ≥768px the pile was invisible and no drag read could be taken.** The anchor is
+now swapped to `top: 0px` (with `bottom` cleared) in `startEngine`, and `restoreTile` clears `top` as it
+restores the static `bottom`; the re-take records `tilesInsideBox: 27`. 05-04 was verified only by
+source probes, so nothing had ever rendered the pile.
+
+**The reads' headline values.** The box draws plugin-free over ≈1194 ms (`stroke-dashoffset` 3600 → 0,
+the rect swap in one frame, box 1280px at 1440px); the engine chunk is requested **zero** times at
+767px, under `reducedMotion: 'reduce'` (`matchMedia` proven `true`) and with
+`javaScriptEnabled: false`, against a 1440px **positive control** that proves the URL pattern matches;
+a pressed pill dims **22** tiles to `0.4` and keeps **5**, with `bodies 27` before and after; the static
+pile holds **27 distinct seeded positions** at 767px with `LLMs` at `330/372/−14` and **zero** pointer
+listeners on any tile, while the hint's computed `transform` is a non-`none` matrix at both widths
+(paired with M-7's `none`); a tile is dragged and thrown at a post-release peak of **1347 px/s** against
+the **1200 px/s** cap (20 matter units); the once-per-session impulse writes its flag on the first exit
+and is observed as a ≈**5.0px** rise on the next resume (the same observer callback pauses the loop),
+never re-firing; and the 4×-throttled fps read holds **17.53 ms** mean frame delta against the **22.2 ms**
+budget, with the unthrottled 60 Hz control reported beside it because this Chromium build's frame source
+is cadence-capped.
 
 **The budget did not move and the suite is green at 20 probes.**
-`total 61355 / ceiling 61440 / headroom 85`, equal to the phase-start baseline;
-`src/lib/motion/tokens.ts` and `src/lib/motion/physics-registry.ts` are byte-untouched. Full detail:
-`.planning/phases/05-skills-physics-section/05-04-SUMMARY.md`.
+`total 61355 / ceiling 61440 / headroom 85`, **equal to the phase-start baseline** in
+`.planning/phases/05-skills-physics-section/05-budget-baseline.txt`. All six must-not-touch paths
+(`src/lib/motion/tokens.ts`, `src/lib/motion/physics-registry.ts`, `docs/CONVENTIONS.md`,
+`src/components/ui/`, `scripts/probe/phase-03-raf.ts`, `scripts/probe/phase-03-props.ts`) are
+byte-untouched against the **named** phase base `448b7d752a603fb11d87c609d0cb14c7d054552b`. The shell-3
+`ScrollTrigger` count is **two** (the heading's pre-existing element-level reveal plus the section's one
+new box-draw trigger), recorded with the UI-SPEC's carve-out as its authority. Full detail:
+`.planning/phases/05-skills-physics-section/05-05-SUMMARY.md`.
 
-**One recorded substitution of mechanism, not intent:** the engine handle exposes no position
-setter and `pile-engine.ts` is outside 05-04's file set, so the drop's teleport is a transcription of
-`Body.setPosition` + `Body.setAngle` from `matter-js@0.20.0` `src/body/Body.js:484-544`, validated in
-process before committing. The alternative (a second `import('matter-js')` from the section) was
-rejected because it would put the solver in the leaf's bundle and give the phase two lazy boundaries.
+**One honest qualification carried into verification.** The rendered reads were taken on the tree as
+fixed by 05-05's Task 2 commit. A reader who wants the phase's verdict on the *pre-fix* tree should read
+the evidence file's falsified-expectation section — at that commit SKILLS-03's rendered half failed.
 
-**Left for 05-05:** the rendered reads listed above. `FPS_FLOOR` remains declared and read by
-nothing — asserting it from source would be a false assertion, and 05-05's M-9 is its consumer.
+**`FPS_FLOOR` is now measured rather than declared-and-unverified.** It remains read by nothing in
+source (M-9 is its carrier, and asserting a 45 fps floor from source would be a false assertion), so it
+stays on the declared-but-unread list alongside `DPR_CAP` (deliberately unapplied — no rendering
+subject) and `SKILL_ICON_SLUGS` (05-02's recorded note). `WINDOWS.md` entry 18 is at its terminal state;
+no new entry was opened, because the handover defect was **fixed** rather than deferred, and the
+`gsd_run windows append` verb is unavailable in this environment.
 
 ---
 
@@ -179,8 +181,8 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-18T02:44:00.000Z
-**Stopped at:** Completed 05-04-PLAN.md
+**Last session:** 2026-10-18T03:20:00.000Z
+**Stopped at:** Completed 05-05-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -215,6 +217,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | Phase 05 P02 | 14 min | 2 tasks | 8 files |
 | Phase 05 P03 | 13 min | 2 tasks | 6 files |
 | Phase 05 P04 | 24 min | 3 tasks | 4 files |
+| Phase 05 P05 | 26 min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -385,6 +388,14 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 5]: Plan 05-04 kept the mandated `closest('[data-tile-key]')` literal by narrowing with `instanceof HTMLElement` rather than `closest<HTMLElement>(...)`: the type argument means the literal `closest(` never appears, so the plan's own probe clause was RED on a correct leaf (the same probe-form trap 04-04, 05-01 and 05-02 each hit).
 - [Phase 5]: Plan 05-04 recorded that the mouse object's `absolute` / `mousedownPosition` / `mouseupPosition` / `offset` / `scale` fields are never written — `MouseConstraint.update` reads only `position` and `button`, and `_triggerEvents` only `sourceEvents.*`. Writing them would be values nothing reads (the failure class `phase-03-primitives.ts` clause 12 catches), so the omission is deliberate and recorded rather than "fixed" later.
 - [Phase 5]: Plan 05-04 recorded that two probes now share the label `fallback` (`phase-03-fallback` and `phase-05-fallback`): the plan mandates `label: 'fallback'` and "append, never replace", so the runner prints `fallback-ok` twice. The label is only a message prefix in `run.cjs`; the entry count (19 → 20) is what the phase's gates read.
+- [Phase 5]: Plan 05-05 identified the engine chunk by **content** rather than by its recorded hash: two matter-js markers that survive minification (`_baseDelta` **and** `enableSleeping`) are required together, because `enableSleeping` alone also appears in the section's own `skills-constants` config chunk, which is part of the route's initial bundle — a one-marker test would have counted the config chunk as an "engine request" and made every zero-request negative vacuous. A rebuild changes the hash; a hash-pinned negative matches nothing.
+- [Phase 5]: Plan 05-05 paired every zero-request axis with a **positive control** in the same run (1440px, JS on, no reduce → **1** engine request) and made each negative axis prove it is **active** (`matchMediaReduce: true` on the reduced-motion axis; the no-JS axis reports that **no hydration signal is possible** rather than inventing one). The first reduced-motion run reported `1` request because the harness had passed `emulateMedia` as a `browser.newContext()` option — an unknown key Playwright ignored — so the axis was an ordinary 1440px session; the corrected option (`reducedMotion: 'reduce'` top-level) reports `0`.
+- [Phase 5]: Plan 05-05 read M-4's seeded-position half at **767px** and its content half at 1440px: at 1440px the engine has already replaced the static `left`/`bottom` with per-frame `transform` writes, so a seeded-position claim read at 1440px would be reading the engine's output and calling it the fallback.
+- [Phase 5]: Plan 05-05 reported M-7's `transform: none` **only as a pair** with M-4's non-`none` matrices at 1440px and 767px, and M-9's throttled figure only beside an **unthrottled control** (60.0 fps vs 57.1 fps mean; 16.67 ms vs 17.53 ms mean frame delta against the 22.2 ms budget) — this Chromium build's frame source is cadence-capped at ~60 Hz, not Phase 3's recorded 238.1–240.0 fps, so a bare throttled number would have measured the display cadence and looked like a stronger pass than it is.
+- [Phase 5]: Plan 05-05 recorded M-6's honest timing: the same observer callback that fires the impulse has already run `stopLoop()`, so the motion is **deferred to the next resume** (a ≈5.0px rise, 5 upward frames), where the engine's own `impulse()` has woken each body via `Sleeping.set`. A reader looking for the jiggle at the exit would wrongly conclude the impulse was inert; the flag semantics (written once, never re-fired, absent on a non-physics axis) are confirmed independently.
+- [Phase 5]: Plan 05-05 **falsified an expectation and fixed the cause** (Rule 1 bug, also Rule 3-blocking): M-4's 1440px axis first recorded `tilesInsideBox: 0` — the handover anchored every tile on `bottom: 0px` while `writeTransform` writes the tile's **top-left** from `body.position` (measured from the world layer's top), displacing all 27 tiles by `BOX_HEIGHT - TILE_SIZE` (424px) and clipping them out of the box's `overflow: hidden`, so the pile was **invisible at every width ≥768px** and no drag read could be taken. `startEngine` now swaps the anchor to `top: 0px` (clearing `bottom`), and `restoreTile` clears `top` as it restores the static `bottom` — both halves are needed, because an absolutely-positioned box with `top` and `bottom` both non-auto and `height: auto` stretches to its containing block. The re-take records `tilesInsideBox: 27`. 05-04 was verified only by source probes, so nothing had ever rendered the pile.
+- [Phase 5]: Plan 05-05 recorded the shell-3 `ScrollTrigger` count as **two** (the heading's pre-existing element-level `SplitReveal` reveal plus the section's one new box-draw trigger), derived from the DOM's reveal wrappers (`revealWrappersInShell: 1`, measured) plus the probe-asserted single new call site, with the page-wide total (11) reported as the only directly read number — the page does not expose its `ScrollTrigger` instances, so the per-shell split is not per-instance introspection.
+- [Phase 5]: Plan 05-05 left the byte line **unmoved** (`total 61355 / ceiling 61440 / headroom 85`, equal to the phase-start baseline) and confirmed all six must-not-touch paths byte-untouched against the **named** phase base `448b7d752a603fb11d87c609d0cb14c7d054552b`; `FPS_FLOOR` stays on the declared-but-unread list because M-9 is its carrier and asserting a 45 fps floor from source would be a false assertion.
 
 ## Deferred Verification
 
