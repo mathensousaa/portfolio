@@ -10,15 +10,18 @@
  * decision.
  *
  * A stored `javascript:` or `data:` URL is a real vector the moment the live backend is switched on
- * (`NEXT_PUBLIC_USE_MOCK=false`), so `servableProjectUrl` returns the URL only when it is non-null
- * **and** starts with `https:` or `/` (a same-origin path), and `null` otherwise. `card-arrow.tsx`
- * renders a link only when the guarded result is non-null, so an unservable scheme degrades to the
- * non-link ring rather than ever reaching an `href`.
+ * (`NEXT_PUBLIC_USE_MOCK=false`), so `servableProjectUrl` returns the URL only when it is non-null,
+ * does **not** start with `//` (a protocol-relative URL, which a browser resolves cross-origin —
+ * the exact thing the same-origin half of this guard exists to prevent), and starts with `https:`
+ * or `/` (a same-origin path) — and `null` otherwise. `card-arrow.tsx` renders a link only when the
+ * guarded result is non-null, so an unservable scheme degrades to the non-link ring rather than
+ * ever reaching an `href` (T-6-01, WR-04).
  *
  * Pure and directive-free: no IO, no React, no DOM. It never throws.
  */
 export function servableProjectUrl(url: string | null): string | null {
   if (url === null) return null
+  if (url.startsWith('//')) return null
   if (url.startsWith('https:') || url.startsWith('/')) return url
   return null
 }

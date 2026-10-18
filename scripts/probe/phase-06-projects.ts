@@ -335,10 +335,10 @@ export async function run(): Promise<void> {
 
   // ── 6. The next/image double guard's order ───────────────────────────────────────────────
   const imageSource = stripComments(read(IMAGE_FILE))
-  const guard = '!imageUrl ? false : imageUrl.startsWith(\'/\')'
+  const guard = "!imageUrl || imageUrl.startsWith('//') ? false : imageUrl.startsWith('/')"
   if (imageSource.indexOf(guard) === -1) {
     fail(
-      `${IMAGE_FILE}'s guard is not the verbatim null-then-same-origin form: "${guard}"`,
+      `${IMAGE_FILE}'s guard is not the verbatim null-then-protocol-relative-then-same-origin form: "${guard}"`,
     )
   }
   const nullAt = imageSource.indexOf('!imageUrl')

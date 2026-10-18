@@ -40,8 +40,10 @@ export function ProjectImageSlot({
 
   // A remote host is not allow-listed, and `next/image` throws for one *during render*, before any
   // `onError` can fire. So only a same-origin path may reach the `Image` at all; every other source
-  // degrades to the tinted placeholder rather than to the locale error boundary.
-  const isServable = !imageUrl ? false : imageUrl.startsWith('/')
+  // degrades to the tinted placeholder rather than to the locale error boundary. A protocol-relative
+  // `//host` path is rejected too: `startsWith('/')` alone would accept it, and the loader would
+  // resolve it cross-origin (WR-04).
+  const isServable = !imageUrl || imageUrl.startsWith('//') ? false : imageUrl.startsWith('/')
   const showPlaceholder = !isServable || failed || !loaded
 
   return (
