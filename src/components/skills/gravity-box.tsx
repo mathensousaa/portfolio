@@ -14,6 +14,7 @@ import {
   BOX_DRAW_EASE,
   BOX_DRAW_TRIGGER,
   BOX_HEIGHT,
+  BOX_STROKE_PX,
   BODY_COUNT,
   BODY_SIZE_PX,
   ENGINE_LOAD_MARGIN_PX,
@@ -938,24 +939,24 @@ export function GravityBox({
           aria-hidden="true"
           focusable="false"
           className="pointer-events-none absolute inset-0 h-full w-full"
-          viewBox="0 0 1280 520"
+          viewBox={`0 0 ${BOX_WIDTH} ${BOX_HEIGHT}`}
           preserveAspectRatio="none"
         >
           <rect
             data-box-reveal
             x="0"
-            y="-2"
-            width="1280"
-            height="522"
+            y={-BOX_STROKE_PX}
+            width={BOX_WIDTH}
+            height={BOX_HEIGHT + BOX_STROKE_PX}
             fill="none"
             className="[stroke:var(--stroke-box)] [stroke-width:var(--stroke-width-box)] opacity-0"
           />
           <rect
             data-box-dash
             x="0"
-            y="-2"
-            width="1280"
-            height="522"
+            y={-BOX_STROKE_PX}
+            width={BOX_WIDTH}
+            height={BOX_HEIGHT + BOX_STROKE_PX}
             fill="none"
             className="[stroke:var(--stroke-box)] [stroke-width:var(--stroke-width-box)] opacity-100 [stroke-dasharray:var(--dash-box)]"
           />

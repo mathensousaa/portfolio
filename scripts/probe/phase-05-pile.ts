@@ -317,6 +317,7 @@ export async function run(): Promise<void> {
   const expected: readonly [string, unknown, unknown][] = [
     ['BOX_HEIGHT', constants.BOX_HEIGHT, 520],
     ['FLOOR_INSET_PX', constants.FLOOR_INSET_PX, 2],
+    ['BOX_STROKE_PX', constants.BOX_STROKE_PX, 2],
     ['BOX_DRAW_DURATION_S', constants.BOX_DRAW_DURATION_S, 1.2],
     ['BOX_DRAW_EASE', constants.BOX_DRAW_EASE, 'ui'],
     ['BODY_COUNT', constants.BODY_COUNT, 27],
@@ -394,6 +395,27 @@ export async function run(): Promise<void> {
   }
   if (leaf.includes('mx-[') || leaf.includes('margin-inline')) {
     fail(`${LEAF_FILE}'s box wrapper carries a non-zero inline margin (UI-SPEC conflict #1 requires 0)`)
+  }
+
+  // The drawn box's own geometry must derive from the world constants rather than retyping them as
+  // SVG literals (CONVENTIONS (c); §3b's "never retyped" rule). A changed `BOX_HEIGHT` has to move
+  // the viewBox and the rects with it, or the drawn stroke silently desyncs from the world the
+  // engine builds its walls from — the box would clip or float with the suite green.
+  for (const derived of [
+    'viewBox={`0 0 ${BOX_WIDTH} ${BOX_HEIGHT}`}',
+    'width={BOX_WIDTH}',
+    'height={BOX_HEIGHT + BOX_STROKE_PX}',
+  ]) {
+    if (!leaf.includes(derived)) {
+      fail(`${LEAF_FILE}'s drawn box does not derive its geometry from the world constants (missing ${derived})`)
+    }
+  }
+  for (const literal of ['viewBox="0 0 1280 520"', 'width="1280"', 'height="522"']) {
+    if (leaf.includes(literal)) {
+      fail(
+        `${LEAF_FILE} retypes the world constants as the SVG literal ${literal} — BOX_WIDTH / BOX_HEIGHT / BOX_STROKE_PX must be the one home`,
+      )
+    }
   }
 
   // ── 5. Exactly one ScrollTrigger across the section and the leaf ─────────────────────────
@@ -635,6 +657,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-05-pile constants {BOX_HEIGHT:${constants.BOX_HEIGHT},FLOOR_INSET_PX:${constants.FLOOR_INSET_PX},DRAW_S:${constants.BOX_DRAW_DURATION_S},EASE:${constants.BOX_DRAW_EASE},TRIGGER:"${constants.BOX_DRAW_TRIGGER.start}"} matter {restitution:${constants.MATTER_CONFIG.restitution},friction:${constants.MATTER_CONFIG.friction},frictionAir:${constants.MATTER_CONFIG.frictionAir},sleepThreshold:${constants.MATTER_CONFIG.sleepThreshold},gravityY:${constants.MATTER_CONFIG.gravityY}} bodies ${measuredBodies} cap ${constants.THROW_VELOCITY_CAP_MATTER_UNITS} sleeping ${constants.ENABLE_SLEEPING} walls ${staticWalls} fills ${JSON.stringify(fillKeys)} merges ${merges} triggers ${triggers} scales ${scales} cssVars ${CSS_VARIABLES.length}`,
+    `phase-05-pile constants {BOX_HEIGHT:${constants.BOX_HEIGHT},FLOOR_INSET_PX:${constants.FLOOR_INSET_PX},STROKE_PX:${constants.BOX_STROKE_PX},DRAW_S:${constants.BOX_DRAW_DURATION_S},EASE:${constants.BOX_DRAW_EASE},TRIGGER:"${constants.BOX_DRAW_TRIGGER.start}"} matter {restitution:${constants.MATTER_CONFIG.restitution},friction:${constants.MATTER_CONFIG.friction},frictionAir:${constants.MATTER_CONFIG.frictionAir},sleepThreshold:${constants.MATTER_CONFIG.sleepThreshold},gravityY:${constants.MATTER_CONFIG.gravityY}} bodies ${measuredBodies} cap ${constants.THROW_VELOCITY_CAP_MATTER_UNITS} sleeping ${constants.ENABLE_SLEEPING} walls ${staticWalls} fills ${JSON.stringify(fillKeys)} merges ${merges} triggers ${triggers} scales ${scales} cssVars ${CSS_VARIABLES.length}`,
   )
 }

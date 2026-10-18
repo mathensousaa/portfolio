@@ -48,6 +48,16 @@ export const BOX_HEIGHT = 520
 /** The spec's `physicsBox.floorInset` (2px) — the engine's wall inset (the CSS twin is `--floor-inset`). */
 export const FLOOR_INSET_PX = 2
 
+/**
+ * The dashed stroke's width (`physicsBox.border`'s `2px`; the CSS twin is `--stroke-width-box`).
+ *
+ * The SVG rects sit one stroke-width **above** the viewBox top so their top stroke falls outside the
+ * SVG root's default `overflow: hidden` clip — this is `border-top: none` expressed in SVG. The drawn
+ * box's own geometry (`y` and `height`) therefore derives from this value plus `BOX_WIDTH` /
+ * `BOX_HEIGHT`, so the drawn stroke and the world the engine builds its walls from cannot desync.
+ */
+export const BOX_STROKE_PX = 2
+
 /** The draw tween's duration, in seconds (`dragSystem.gsapPresentation[0]`, "1.2s"; ROADMAP criterion 1). */
 export const BOX_DRAW_DURATION_S = 1.2
 
