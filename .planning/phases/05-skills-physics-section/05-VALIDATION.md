@@ -108,16 +108,23 @@ runner (`budget line absent`, exit 1).
 The motion-layer budget probe (`scripts/probe/phase-03-budget.ts`) sums exactly three paths —
 `src/lib/motion`, `src/components/motion`, `src/providers/motion-provider.tsx` — plus five pinned
 third-party artifacts, and asserts the gzip-9 sum is **≤ the ceiling parsed from the spec's own
-sentence**. The authoritative line **today, on the live tree** is:
+sentence**. The authoritative **rule is baseline-relative**: the probe's gzip output is
+zlib-version-sensitive, so an absolute literal drifts between environments. The phase therefore captures
+the byte line **once, at phase start**, into `.planning/phases/05-skills-physics-section/05-budget-baseline.txt`
+(05-01 Task 1's baseline-capture clause), and every downstream clause asserts only that the `total` has
+**not moved** from that captured line — plus the spec-derived `ceiling` `61440` (`60KB` × 1024, parsed from
+`docs/mockup-spec.json`'s `jsBudget` sentence). The **Phase-3/4-era recorded value on the authoring
+machine** was:
 
 ```text
 phase-03-budget total 61358 ceiling 61440 headroom 82 (own files 8)
 ```
 
-**82 bytes of headroom — 0.13 % of the ceiling, and 4× tighter than the `61102 / 338 B` figure
-`05-UI-SPEC.md` §3e still quotes.** That UI-SPEC figure is now stale and is reconciled to the live
-`61358 / 82` in the same commit as this file (`docs(05): add the validation strategy and reconcile the UI
-contract`). The live probe line is the authority.
+That line is **context, never an assertion target**: on the machine this fix was authored, the same frozen
+charged paths print `total 61352 ceiling 61440 headroom 88`, because that Node reports a non-stock
+`zlib 1.3.0.1-motley-780819f`. The `61102 / 338 B` figure `05-UI-SPEC.md` §3e quotes is even older and is
+likewise context. The baseline captured at phase start is the authority — an absolute literal is the wrong
+assertion form because it will drift again.
 
 **Two consequences the verification strategy enforces:**
 
@@ -135,9 +142,10 @@ contract`). The live probe line is the authority.
 
 **Per-task gate (binding).** Any task that touches `src/lib/motion`, `src/components/motion` or
 `src/providers/motion-provider.tsx` — or that adds an import to the allowlist — **must** run
-`npm run probe` and record the `phase-03-budget` byte line (`total 61358 / ceiling 61440 / headroom 82`)
-in the task's evidence. **The line must be unchanged.** A moved byte line means a file landed in a
-charged path and D-04's routing rule was broken. The ceiling is **never** widened to accommodate code.
+`npm run probe` and record the `phase-03-budget` byte line in the task's evidence. **Its `total` must equal
+the phase-start baseline** in `.planning/phases/05-skills-physics-section/05-budget-baseline.txt` (and its
+`ceiling` must be the spec-derived `61440`). A moved `total` means a file landed in a charged path and
+D-04's routing rule was broken. The ceiling is **never** widened to accommodate code.
 
 ### The two-probe amendment trap — a first-class verification concern
 
@@ -169,8 +177,9 @@ arrive from the **same** single `await` — a second `await getResume()` is a RE
 
 - **After every task commit:** the one probe that task owns, invoked with an absolute path, plus
   `npx tsc --noEmit && npm run lint` (the husky pre-commit hook runs both).
-- **After every plan wave:** `npm run probe` (full suite) — **and the `phase-03-budget` byte line must be
-  unchanged** (`total 61358 ceiling 61440 headroom 82`).
+- **After every plan wave:** `npm run probe` (full suite) — **and the `phase-03-budget` byte line's `total`
+  must equal the phase-start baseline** in `.planning/phases/05-skills-physics-section/05-budget-baseline.txt`
+  (ceiling `61440`).
 - **Before `/gsd-verify-work`:** the full clean-build chain must be green, with the rendered criteria
   recorded as evidence (command + observed value in `05-RENDERED-EVIDENCE.md`) rather than asserted from
   a SUMMARY.
