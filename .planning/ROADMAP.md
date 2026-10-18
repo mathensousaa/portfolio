@@ -287,7 +287,7 @@ Plans:
   6. The footer carries the copyright and domain, and back-to-top scrolls smoothly to the top through Lenis.
   7. Scrolling the whole page top to bottom and back leaves all three sections legible — no stuck overlap, no unreadable text, and at 320px no heading collides with the timeline rail and nothing overflows horizontally.
 
-**Plans:** 4/5 plans executed
+**Plans:** 5/5 plans executed
 **UI hint**: yes
 **Engineering standards**: QUALITY-02 (cards, timeline nodes and pills are separate single-purpose files; the sections compose them and never fetch), QUALITY-01 (project cards and buttons are shadcn primitives/variants, not forked copies), QUALITY-03 (card heights, radii and stagger timings as tokens/constants) and QUALITY-05 (320px, heading vs rail collision) are delivered and verified here. QUALITY-04 and QUALITY-06 remain binding.
 
@@ -311,7 +311,7 @@ Plans:
 
 **Wave 5** *(blocked on Waves 2-4 completion)*
 
-- [ ] 06-05-PLAN.md — The a11y probe's cross-section clauses (the `<ol>` shape, the rail's parentage, the decorative set, the colour prohibitions) and the eight rendered reads R-1…R-8 recorded as `06-RENDERED-EVIDENCE.md`, then the clean-build phase gate
+- [x] 06-05-PLAN.md — The a11y probe's cross-section clauses (the `<ol>` shape, the rail's parentage, the decorative set, the colour prohibitions) and the eight rendered reads R-1…R-8 recorded as `06-RENDERED-EVIDENCE.md`, then the clean-build phase gate
 
 ### Phase 7: Header, i18n & Metadata
 
@@ -378,6 +378,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 3. Motion Scaffold & Reveal Primitives | 5/5 | Complete    | 2026-10-17 |
 | 4. Hero v2 & Sobre | 7/7 | In Progress|  |
 | 5. Skills Physics Section | 5/5 | Complete    | 2026-10-18 |
-| 6. Projetos, Experiência & Contato | 3/5 | In Progress|  |
+| 6. Projetos, Experiência & Contato | 5/5 | Complete |  |
 | 7. Header, i18n & Metadata | 0/? | Not started | - |
 | 8. Custom Cursor, Cross-section Motion & Hardening | 0/? | Not started | - |

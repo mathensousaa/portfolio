@@ -5,15 +5,15 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 6
 current_phase_name: Projetos, Experiencia & Contato
 status: executing
-stopped_at: Completed 06-04-PLAN.md
-last_updated: "2026-10-18T22:28:00.000Z"
+stopped_at: Completed 06-05-PLAN.md
+last_updated: "2026-10-18T22:52:00.000Z"
 last_activity: 2026-10-18
-last_activity_desc: 06-04 executed — the Contato conversion surface and the footer landmark landed, 24 probes green
+last_activity_desc: 06-05 executed — the a11y cross-section clauses and the eight rendered reads landed, 24 probes green, byte line unmoved
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 34
-  completed_plans: 33
+  completed_plans: 34
 state_head: 15ce6b6fb7142ff2eac0b04ac2dc197efe96a236
 ---
 
@@ -21,10 +21,53 @@ state_head: 15ce6b6fb7142ff2eac0b04ac2dc197efe96a236
 
 ## Current Position
 
-Phase: 6 (Projetos, Experiencia & Contato) — IN PROGRESS
-Plan: 4 of 5 complete (06-01, 06-02, 06-03, 06-04)
-Status: Executing — 06-04 landed; 06-05 (the a11y clauses and the eight rendered reads) is next
-Last activity: 2026-10-18 — 06-04 executed: the green conversion surface and the dark footer landmark, 24 probes green
+Phase: 6 (Projetos, Experiencia & Contato) — PLAN-COMPLETE
+Plan: 5 of 5 complete (06-01, 06-02, 06-03, 06-04, 06-05)
+Status: Executing — Phase 6 is plan-complete; `/gsd-verify-work 6` is the next action
+Last activity: 2026-10-18 — 06-05 executed: the cross-section a11y clauses and the eight rendered reads, 24 probes green
+
+## Next Action
+
+**Phase 6 is plan-complete: all five plans executed, the clean-build chain green at 24 probes, the
+byte line unmoved at `total 61355`, and the phase's rendered behaviours recorded as
+`06-RENDERED-EVIDENCE.md` R-1 … R-8 rather than asserted.** The next action is
+**`/gsd-verify-work 6`**, which reads that evidence file as the phase's rendered surface.
+
+**06-05 completed the phase's enforcement surface.** `scripts/probe/phase-06-a11y.ts` grew from five
+clause groups to ten — the ordered list's shape, the rail's ancestor chain excluding the `<h2>`, the
+decorative `aria-hidden` set, the unfocusable node with the zero-`ring-tertiary` walk over 16 files, and
+the colour-token prohibitions with four positive controls — with every plan-06-01 group byte-unchanged
+and a trailing-boundary match for the bare tokens.
+
+**The eight rendered reads were all taken** (none held out) on one production server at port 3611:
+R-1 the stack at 1440px (container computed height **2240px**, `overflow: visible` on shell and
+container, the four offsets resolving to 0/130/260/390 at scrollY 4740, the 950px assembled footprint
+inside the declared 960px); R-1b the `lg`/reduce fallback (four cards in flow, `z-index: auto`, no inline
+`position`/`top`/`transform`); R-2 the rail scrub (`scaleY` 0 → 0.66 monotonic downward and decreasing
+on scroll-up, ancestors DIV → SECTION → BODY with no `<h2>`); R-3 the hover (−6px lift, ink arrow, 4px
+icon shift, 1.04 image scale, the pill stagger trace); R-3b its reduce override; R-4 the email's 3px →
+5px underline at 150ms / 120ms; R-5 the back-to-top landing at 0 on all three engine axes; R-6 the 320px
+backstop (`scrollWidth` 320, `overflow-x: visible`, `overflow-wrap: anywhere`, 280 ≤ 280); R-7 the no-JS
+axis (4 cards, 6 + 1 `<li>`, 4 placeholders, 0 `img`); R-8 zero `next/image` mounts.
+
+**Three expectations were falsified by measurement and are recorded verbatim** rather than smoothed.
+(1) R-1: card 04's sticky travel is **0px** — the container's 2240px flow height is exactly `4 × 560`,
+so the card's natural position at the container's end is already its declared `top: 390px`; the
+composition 0/130/260/390 is a knife edge at one scroll offset and card 04 reads 340 at the container's
+end-of-view. (2) R-2: node 01 never reads `active` on the runtime path, because its rail offset is 0 and
+the rule is `p * railHeight >= offsets[i]` — while the static path renders it `active` from the payload
+(R-7 confirms `[active ×4, past ×2]`). (3) R-3b: the reduce override sets only the **card's**
+`transition-duration`, so the arrow's colour change survives at 0.25s rather than 120ms. No source file
+was changed for any of the three.
+
+**One plan-side clause was RED on the code the plan itself mandates and is recorded as a deviation.**
+Group (e) asserts zero `text-muted-foreground` in `back-to-top.tsx`, but that leaf renders the footer's
+third line on `--background`, where `06-UI-SPEC.md:327` and §3c mandate the token at 7.63:1 and A14's
+own wording scopes the ban to "the Experiência and Contato trees". The prohibition is therefore
+surface-scoped (cream tree + green tree), the back-to-top leaf keeps the `text-muted-on-cream` ban, and
+`footer.tsx` keeps its positive control. Full detail:
+`.planning/phases/06-projetos-experi-ncia-contato/06-05-SUMMARY.md`.
+
 
 ## Next Action
 
@@ -479,6 +522,13 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 06-projetos-experi-ncia-contato]: Plan 06-04 scoped the probe's `text-muted-foreground` prohibition to the green tree (`contact.tsx`, the CV leaf, the two constants modules), not to the whole contact tree: the plan's own must_haves mandate that token on the footer's third line, which `back-to-top.tsx` renders, and section 3c names `--muted-foreground` / `--background` at 7.63:1 for "Footer copyright, domain, back-to-top". The prohibition is surface-scoped, not tree-scoped; `footer.tsx` keeps its positive control.
 - [Phase 06-projetos-experi-ncia-contato]: Plan 06-04 recorded that the tree-wide `SplitReveal variant="eyebrow"` consumer count is now **0** (spec conflicts #9): the footer's row takes one generic `Reveal`, because a split over a row containing the back-to-top link would break the link's own text into character spans, and the placeholder the eyebrow wrap existed for was deleted by D-09. The variant keeps its declaration and its `SPLIT_CONFIG_BY_VARIANT` entry for Phase 7/8's use, and no probe pins that count (the pin is scoped to `PAGE_FILE`), so nothing was loosened.
 - [Phase 06-projetos-experi-ncia-contato]: Plan 06-04 declared `CONTACT_ACTIONS` as a descriptor list read by the probe only - the same "declared spec value with a probe consumer" shape `RAIL_FILL_SAMPLE_PERCENT` and `--projects-stack-height` have. The row itself is built by mapping `visibleSocialLinks(...)` and appending the CV leaf unconditionally, so a descriptor list that drove rendering would have to branch on `source`, which the plan's own action forbids.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-05 scoped the a11y probe's `text-muted-foreground` prohibition to the cream and green **surfaces**, not to the plan's named tree: group (e) lists `back-to-top.tsx`, but that leaf renders the footer's third line on `--background` where `06-UI-SPEC.md:327` and section 3c mandate the token at 7.63:1 and A14's own wording scopes the ban to "the Experiencia and Contato trees". The clause holds both panels to zero, leaves the back-to-top leaf out of that one prohibition (it keeps the `text-muted-on-cream` ban) and keeps `footer.tsx`'s positive control. No source file was changed.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-05 recorded three expectations FALSIFIED by measurement verbatim rather than rewriting the clauses that produced them: R-1's card 04 has **0px** of sticky travel (the container's 2240px flow height is exactly 4 x 560, so the card's natural position at the container's end is already its declared `top: 390px`; the 0/130/260/390 composition is a knife edge at scrollY 4740 and card 04 reads 340 at 4790); R-2's node 01 never reads `active` on the runtime path (its rail offset is 0 and the rule is `p * railHeight >= offsets[i]`, so `0 >= 0` holds at every progress - while the static path renders it `active` from the payload, confirmed by R-7's `[active x4, past x2]`); and R-3b's arrow keeps `0.25s` rather than the spec's 120ms (the reduce override sets only `[data-project-card]`'s `transition-duration`). No source file was changed for any of the three; the evidence document is this plan's only writable file.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-05 added `tagOffset(source, tag)` to `phase-06-a11y.ts` because a balanced `<Timeline` / `</Timeline>` delimiter walk matched `<TimelineEntry` as a second opening tag (it starts with `<Timeline`) and never returned to depth zero - RED on a correct `experience.tsx`. The boundary check (the character after the tag name must end it) is what makes the rail's parentage assertion exact; the balanced walk is kept only where the nested tag genuinely is a `<li`.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-05 recorded the read-only accounting the phase's must-not-touch claim needs: `git diff --stat ba535cf..HEAD` is EMPTY over `src/lib/motion`, `src/components/ui` (57 files), `docs/CONVENTIONS.md`, `package.json`, `pnpm-lock.yaml`, `src/hooks/use-cv-download.ts`, `src/components/download-cv-button.tsx`, `.planning/WINDOWS.md` and the four HOLD probes plus the three Phase 5 probes, and the phase's only probe edits are the two-pin amendment in ONE commit plus the four new Phase 6 probes and the `run.cjs` append (20 -> 24).
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-05 recorded the byte line as BASELINE-RELATIVE rather than absolute: the re-run `phase-03-budget total 61355 ceiling 61440 headroom 85` is compared `total`-to-`total` against `.planning/phases/06-projetos-experi-ncia-contato/06-budget-baseline.txt` and is unmoved (0 bytes), because the probe's gzip-9 output is zlib-version-sensitive and `06-UI-SPEC.md:362`'s `61358 / 82` is stale by this machine's measurement. The `ceiling` is the spec-derived 61440 and is never widened.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-05 detected the Lenis instance by Lenis's own `lenis` class on `documentElement` (added because `LENIS_CONFIG.smoothWheel` is true) rather than by a global handle, because the provider exposes none: a page that never constructed the engine cannot carry the class, which is exactly the discrimination R-5's reduce and no-JS negatives need. The `js` axis shows a glide (5816 -> 2821 -> 1050 -> 110 -> 7 -> 0 over about 2s) against an immediate landing on the other two axes.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-05 recorded that R-6's overflow scan is not a clean sweep: one decorative absolutely-positioned layer from **Phase 4** (`hero-pointer-overlay.tsx`'s `div.absolute top-0 left-0`, rect 0 -> 520) paints past the 320px edge but sits inside a `fixed inset-0 ... overflow-hidden` parent, so `documentElement.scrollWidth` stays 320. Recorded so the read is not mistaken for a page with nothing to find.
 
 ## Deferred Verification
 
@@ -489,6 +539,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | 4 | verification_deferred_human | /gsd-verify-work 4 |
 | 3 | verification_unblocked | /gsd-verify-work 3 |
 | 4 | plan_complete_awaiting_verification | /gsd-verify-work 4 |
+| 6 | plan_complete_awaiting_verification | /gsd-verify-work 6 |
 
 Waived by user on 2026-10-17: "both phase 1 and 2 are done, please move to the next".
 Phase 1 verification is stale (covered source files changed after the verifier last ran).
