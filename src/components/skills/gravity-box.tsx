@@ -515,9 +515,23 @@ export function GravityBox({
       // none) by the time the button comes up.
       if (grabbedNode !== null) grabbedNode.style.zIndex = String(TILE_Z.rest)
       grabbedNode = null
+      // The lift is composed from `hoveredKey`; clearing it here drops the hover state with the drag,
+      // so a released tile cannot keep its `TILE_HOVER_LIFT_PX` residue.
+      hoveredKey = null
     }
 
-    // The four pointer pairs, declared once each so every attach has exactly one matching detach
+    /**
+     * Clear the hover key when the pointer leaves the box.
+     *
+     * `onPointerMove` only reassigns `hoveredKey` while the pointer is over a tile, so leaving the
+     * box (or leaving it between two tile samples) can otherwise leave the last hovered tile
+     * carrying its `-2px` lift after the visitor has moved away.
+     */
+    const onPointerLeave = (): void => {
+      hoveredKey = null
+    }
+
+    // The five pointer pairs, declared once each so every attach has exactly one matching detach
     // (the `hero-flashlight.tsx:226-229` shape, T-4-09's rule). They are attached only when the
     // engine is live — which is itself only at `viewportPx >= PHYSICS_MIN_VIEWPORT_PX` — so no tile
     // carries a handler and none exists below 768px (UI-SPEC A6, conflict #8).
@@ -529,6 +543,8 @@ export function GravityBox({
     const detachPointerUp = () => box.removeEventListener('pointerup', onPointerRelease)
     const attachPointerCancel = () => box.addEventListener('pointercancel', onPointerRelease)
     const detachPointerCancel = () => box.removeEventListener('pointercancel', onPointerRelease)
+    const attachPointerLeave = () => box.addEventListener('pointerleave', onPointerLeave)
+    const detachPointerLeave = () => box.removeEventListener('pointerleave', onPointerLeave)
 
     /**
      * The engine's running window. `will-change: transform` is carried by the **world layer** — one
@@ -633,6 +649,7 @@ export function GravityBox({
       attachPointerMove()
       attachPointerUp()
       attachPointerCancel()
+      attachPointerLeave()
       // The import is asynchronous, so the chunk can resolve **after** the box has left the viewport
       // (or while the tab is hidden). Starting unconditionally would subscribe `step` to the ticker
       // and report `bodies 27` for a pile that is not on screen — the exact observable the phase
@@ -658,6 +675,7 @@ export function GravityBox({
       detachPointerMove()
       detachPointerUp()
       detachPointerCancel()
+      detachPointerLeave()
       detachViewport()
       observer.disconnect()
       engineApi?.destroy()
