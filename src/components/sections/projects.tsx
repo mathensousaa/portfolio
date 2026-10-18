@@ -1,6 +1,8 @@
 import { useTranslations } from 'next-intl'
 
 import { SplitReveal } from '@/components/motion/split-reveal'
+import { ProjectCard, type ProjectCardVariant } from '@/components/projects/project-card'
+import { ProjectStack } from '@/components/projects/project-stack'
 import type { SideProject } from '@/types/entities'
 
 /**
@@ -17,7 +19,12 @@ import type { SideProject } from '@/types/entities'
  *
  * The `<h2 id="projetos-heading">` element is the one Phase 1 shipped, **moved out of `page.tsx`
  * with its class changed alongside it, never deleted** (D-09). That move is what takes the page's own
- * split-wrap count to zero, so both committed probe pins are amended in this same commit.
+ * split-wrap count to zero, so both committed probe pins are amended in the same commit.
+ *
+ * The four `<ProjectCard>` elements are rendered as `children` of `<ProjectStack>`, whose leaf holds
+ * only the container, the section's one `ScrollTrigger` and the `querySelectorAll` that reaches them
+ * — so the cards never enter the client module graph (D-05). **The stack is never wrapped in
+ * `Reveal`**: a transformed ancestor breaks `position: sticky`.
  */
 
 /**
@@ -28,11 +35,16 @@ import type { SideProject } from '@/types/entities'
  */
 export const EYEBROW_SEPARATOR = ' — '
 
-/** The card number's zero padding (`data.projectCards[].n` is `"01"`…`"04"`). */
-const NUMBER_PAD = 2
-
-/** The card number's stride — `n` is `displayOrder + 1`, zero-padded. */
-const NUMBER_STRIDE = 1
+/**
+ * Narrows the payload's `metadata.variant` to the closed 4-key card variant set.
+ *
+ * A **runtime narrowing**, never an unchecked cast: the entity types `metadata` as
+ * `Record<string, unknown>`, so the value is validated against the four known keys and falls back to
+ * variant 0 for anything else.
+ */
+function toProjectVariant(value: unknown): ProjectCardVariant {
+  return value === 1 || value === 2 || value === 3 ? value : 0
+}
 
 export function Projects({ projects }: { projects: SideProject[] }) {
   const t = useTranslations('projects')
@@ -53,31 +65,18 @@ export function Projects({ projects }: { projects: SideProject[] }) {
           year is invented and none is rendered as a number. */}
       <p className="text-mono-tiny text-muted-foreground">{t('range')}</p>
 
-      {/*
-        The stack container. Plan 06-02 replaces this minimal-but-real slice with the sticky stack —
-        the four offsets, the card component, the arrow, the pills and the tinted image slot — and
-        keeps this `data-project-stack` hook, so filling it out needs no architectural change. At this
-        boundary each card renders its number, title and serif description from the payload, which is
-        what proves the data path end to end.
-      */}
-      <div
-        data-project-stack
-        className="mt-[var(--project-card-gap)] flex flex-col gap-[var(--project-card-gap)]"
-      >
+      {/* The stack: four bespoke cards pinned by CSS `position: sticky` inside a container whose flow
+          height gives them travel. The leaf holds the one trigger; the cards are `children`, so they
+          stay out of the client module graph. */}
+      <ProjectStack>
         {projects.map((project) => (
-          <article
+          <ProjectCard
             key={project.id}
-            data-project-card
-            className="rounded-[var(--radius-project-card)] bg-primary p-[var(--project-card-padding-y)_var(--project-card-padding-x)] text-primary-foreground"
-          >
-            <p className="text-eyebrow">
-              {String(project.displayOrder * NUMBER_STRIDE + 1).padStart(NUMBER_PAD, '0')}
-            </p>
-            <p className="text-card-title-lg">{project.name}</p>
-            <p className="text-serif-lead">{project.description}</p>
-          </article>
+            project={project}
+            variant={toProjectVariant(project.metadata?.variant)}
+          />
         ))}
-      </div>
+      </ProjectStack>
     </>
   )
 }

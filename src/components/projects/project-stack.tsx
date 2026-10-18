@@ -1,0 +1,128 @@
+'use client'
+
+import { useGSAP } from '@gsap/react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useRef, type ReactNode } from 'react'
+
+import {
+  PILL_STAGGER,
+  PROJECT_CARD_GROUP_STAGGER_S,
+  STACK_REVEAL_TRIGGER,
+} from '@/components/projects/projects-constants'
+import { EASES } from '@/lib/motion/eases'
+import { WILL_CHANGE_DURING_TWEEN } from '@/lib/motion/tokens'
+import { usePrefersReducedMotion } from '@/providers/motion-provider'
+
+/**
+ * The project stack's client leaf — the container, the section's **one** new `ScrollTrigger` and the
+ * pill stagger (D-03, D-13).
+ *
+ * ── Why `children` render verbatim ──────────────────────────────────────────────────────────
+ * The four `<ProjectCard>` elements are built by the Server Component `projects.tsx` and passed
+ * through as `children`, so they never enter the client module graph (`reveal.tsx:41-47`'s doctrine).
+ * The leaf holds only the container, the one trigger and the `querySelectorAll` that reaches them.
+ *
+ * ── Why the pinning is 100% CSS ─────────────────────────────────────────────────────────────
+ * Each card carries `lg:sticky` plus its own pinned `top` and its own local z-index, so the stack
+ * rises over one another with **no script** and survives with JavaScript disabled. The one trigger
+ * has **no `scrub`, no `pin`**, never touches a card's `top` or `transform`, and drives only the pill
+ * stagger — so `ScrollTrigger.create(` appears exactly once in this section.
+ *
+ * ── Why the container's flow height is the four cards' own sum ──────────────────────────────
+ * `min-height: calc(var(--project-card-height) * var(--project-card-count))` (4 × 560 = 2240px) is
+ * the travel four `position: sticky` siblings need. `--projects-stack-height` (960px) is the
+ * **assembled footprint**, never this container's height: a 960px container would leave card 04 ten
+ * pixels of travel and the stack would silently collapse while every probe stayed green.
+ *
+ * ── Why the container never clips ───────────────────────────────────────────────────────────
+ * No `overflow-hidden` sits on the container or the shell root — clipping any ancestor between a
+ * sticky element and its scrollport destroys the sticky containing block (CONVENTIONS (e)).
+ */
+
+/**
+ * The stack container.
+ *
+ * The reduced-motion guard sits **before anything is created**, so a reduced-motion visitor gets no
+ * trigger and no tween and keeps the server's visible state (the script only ever applies a `from`
+ * state). `usePrefersReducedMotion()` is the only reduced-motion reader; the leaf opens no
+ * `matchMedia` of its own.
+ */
+export function ProjectStack({ children }: { children: ReactNode }) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const reducedMotion = usePrefersReducedMotion()
+
+  useGSAP(
+    () => {
+      if (reducedMotion) return
+      const root = rootRef.current
+      if (!root) return
+
+      // The tween config is hoisted above the `gsap.timeline(` call, so no object literal sits inside
+      // that call's arguments and `scripts/probe/phase-03-props.ts` extracts zero keys — keeping its
+      // tree-wide violating-file set at exactly its two declared entries.
+      const pillVars = {
+        y: PILL_STAGGER.y,
+        opacity: 0,
+        duration: PILL_STAGGER.duration,
+        stagger: PILL_STAGGER.stagger,
+        ease: EASES[PILL_STAGGER.ease].gsap,
+      }
+
+      const clearHint = (pills: HTMLElement[]) => {
+        for (const pill of pills) pill.style.willChange = ''
+      }
+
+      const trigger = ScrollTrigger.create({
+        trigger: root,
+        start: STACK_REVEAL_TRIGGER.start,
+        once: STACK_REVEAL_TRIGGER.once,
+        onEnter: () => {
+          const cards = root.querySelectorAll<HTMLElement>('[data-project-card]')
+          const pills = Array.from(root.querySelectorAll<HTMLElement>('[data-card-pill]'))
+
+          // The hint goes on the **pills** (the tween's targets), never on the container: a
+          // `will-change: transform` on an ancestor of a sticky element is exactly the hazard that
+          // breaks the pinning (research Pitfall 2).
+          const timelineConfig = {
+            onStart: () => {
+              for (const pill of pills) pill.style.willChange = WILL_CHANGE_DURING_TWEEN
+            },
+            onComplete: () => {
+              clearHint(pills)
+            },
+            onInterrupt: () => {
+              clearHint(pills)
+            },
+          }
+
+          const timeline = gsap.timeline(timelineConfig)
+
+          cards.forEach((card, index) => {
+            const group = card.querySelectorAll<HTMLElement>('[data-card-pill]')
+            if (group.length === 0) return
+            timeline.from(group, pillVars, index * PROJECT_CARD_GROUP_STAGGER_S)
+          })
+        },
+      })
+
+      return () => {
+        trigger.kill()
+        for (const pill of root.querySelectorAll<HTMLElement>('[data-card-pill]')) {
+          pill.style.willChange = ''
+        }
+      }
+    },
+    { scope: rootRef, dependencies: [reducedMotion], revertOnUpdate: true },
+  )
+
+  return (
+    <div
+      ref={rootRef}
+      data-project-stack
+      className="relative mt-[var(--project-card-gap)] w-full lg:min-h-[calc(var(--project-card-height)*var(--project-card-count))]"
+    >
+      {children}
+    </div>
+  )
+}

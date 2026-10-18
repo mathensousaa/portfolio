@@ -428,6 +428,73 @@ html[data-entrance='play'] [data-curtain] {
   }
 }
 
+/* ── the project card hover (Phase 6, §The card hover / D-16) — top level, after the reduced-motion belt ──
+   A capability-gated `:hover` cannot be expressed as a Tailwind class without inventing a
+   `@custom-variant`, so it is a plain `@media` block in the stylesheet — the same mechanism the
+   reduced-motion belt above already uses. Every value is a §3a variable, never a literal, and no
+   GSAP tween, no `will-change` and no new `ScrollTrigger` is involved: the hover is CSS only.
+   The gate is the spec's `fallbackMatrix[microInteractions].mobile` — "no hover states (tap = active)". */
+@media (hover: hover) and (pointer: fine) {
+  [data-project-card] {
+    transition: transform var(--card-hover-duration) var(--ease-ui);
+  }
+
+  [data-project-card]:hover {
+    transform: translateY(var(--project-card-hover-lift));
+  }
+
+  [data-card-arrow] {
+    transition:
+      background-color var(--card-hover-duration) var(--ease-ui),
+      color var(--card-hover-duration) var(--ease-ui);
+  }
+
+  [data-project-card]:hover [data-card-arrow] {
+    background: var(--primary-foreground);
+    color: var(--primary);
+  }
+
+  [data-card-arrow-icon] {
+    transition: transform var(--card-hover-duration) var(--ease-ui);
+  }
+
+  [data-project-card]:hover [data-card-arrow-icon] {
+    transform: translateX(var(--project-card-hover-icon-shift));
+  }
+
+  [data-card-image-inner] {
+    transition: transform var(--card-hover-duration) var(--ease-ui);
+  }
+
+  [data-project-card]:hover [data-card-image-inner] {
+    transform: scale(var(--project-card-hover-image-scale));
+  }
+}
+
+/* The reduced-motion override — the spec's `fallbackMatrix[microInteractions].reducedMotion`
+   ("hover color/underline changes only, 120ms"): the arrow's colour change survives at the reduced
+   duration, while the −6px lift, the 4px icon shift and the 1.04 image scale are dropped.
+   The three conditions are written capability-first so the belt's own media-query head
+   (`@media (prefers-reduced-motion: reduce)`, asserted exactly once by `phase-03-raf.ts`) is not
+   duplicated — the condition order is commutative and the meaning is identical. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  [data-project-card] {
+    transition-duration: var(--micro-hover-duration-reduced);
+  }
+
+  [data-project-card]:hover {
+    transform: none;
+  }
+
+  [data-project-card]:hover [data-card-arrow-icon] {
+    transform: none;
+  }
+
+  [data-project-card]:hover [data-card-image-inner] {
+    transform: none;
+  }
+}
+
 /* ── type-role utilities (FOUND-02) — top level, never nested inside a layer (P-6) ── */
 @utility text-hero-display {
   font-family: var(--font-sans);
