@@ -64,7 +64,7 @@
 
 - [x] **SKILLS-01**: Green section — eyebrow (02), 6 category pills, hint line, and the dashed physics box with a DrawSVG draw-in
 - [x] **SKILLS-02**: 27 tiles rendered from the data layer with monochrome Simple Icons SVGs using `currentColor` (no brand colors)
-- [ ] **SKILLS-03**: matter-js pile — gravity, real collisions, drag and throw, with bounds derived from the box rect
+- [x] **SKILLS-03**: matter-js pile — gravity, real collisions, drag and throw, with bounds derived from the box rect
 - [ ] **SKILLS-04**: Engine lifecycle — lazy-loaded, desktop-only, paused while off-screen or the tab is hidden, destroyed on unmount
 - [x] **SKILLS-05**: Category pills highlight matching tiles and dim the others to 40% (bodies are never removed)
 - [x] **SKILLS-06**: Static fallback uses the deterministic rest positions with tap-to-highlight
@@ -179,7 +179,7 @@ Deferred to a future release. Tracked but not in the current roadmap.
 | ABOUT-04 | Phase 4 | Complete |
 | SKILLS-01 | Phase 5 | Complete |
 | SKILLS-02 | Phase 5 | Complete |
-| SKILLS-03 | Phase 5 | Pending |
+| SKILLS-03 | Phase 5 | Complete |
 | SKILLS-04 | Phase 5 | Pending |
 | SKILLS-05 | Phase 5 | Complete |
 | SKILLS-06 | Phase 5 | Complete |

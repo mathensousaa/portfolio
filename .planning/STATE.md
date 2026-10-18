@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 5
 current_phase_name: Skills Physics Section
 status: executing
-stopped_at: Completed 05-02-PLAN.md
-last_updated: "2026-10-18T02:10:00.000Z"
+stopped_at: Completed 05-03-PLAN.md
+last_updated: "2026-10-18T02:15:28.000Z"
 last_activity: 2026-10-18
-last_activity_desc: Phase 5 plan 05-02 executed — the 22 monochrome Simple Icons logos behind an Object.hasOwn lookup, the six pills composing the exported Badge, the reversible 40 % dim that removes no body, the 27-item sr-only list and the hint's looping bounce, with the suite green at 19 probes and the byte line unmoved
+last_activity_desc: Phase 5 plan 05-03 executed — matter-js 0.20.0 installed behind the recorded OK legitimacy audit, the pure config-injected DOM-free pile engine built (27 bodies, three static walls, a hand-built mouse, no Runner), the injected EngineConfig and the in-process engine clauses landed, with the suite green at 19 probes and the byte line unmoved
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 29
-  completed_plans: 26
-state_head: 9b7eda1f70c3ea836f4defd6b3af9fbe4944c184
+  completed_plans: 27
+state_head: 8d45f91e9242689d2520d7c941af9a91942d5c57
 ---
 
 # Project State
@@ -22,86 +22,84 @@ state_head: 9b7eda1f70c3ea836f4defd6b3af9fbe4944c184
 ## Current Position
 
 Phase: 5 (Skills Physics Section) — EXECUTING
-Plan: 05-02 complete (2/2 tasks) — 05-03 … 05-05 remaining
-Status: Executing — 05-02 committed (`2ff8f69`, `9b7eda1`), both tasks green; the canonical clean-build chain is green on **19** probes with the byte line unmoved from the phase-start baseline
-Last activity: 2026-10-18 — Phase 5 plan 05-02 executed
+Plan: 05-03 complete (2/2 tasks) — 05-04 … 05-05 remaining
+Status: Executing — 05-03 committed (`0e24375`, `8d45f91`), both tasks green; the canonical clean-build chain is green on **19** probes with the byte line unmoved from the phase-start baseline
+Last activity: 2026-10-18 — Phase 5 plan 05-03 executed
 
 ## Next Action
 
-**Phase 5 plan 05-02 has landed: the section's content surface is complete.**
-The next step is `/gsd-execute-phase 5` for plan 05-03 (the pile engine, the guarded dynamic import
-and the lifecycle) and then 05-04 (the drag, the impulse and the pause/resume seams). Both append to
-the files 05-01 and 05-02 created rather than restructuring them: `src/lib/physics/` does not exist
-yet, `skills-constants.ts` already holds the whole engine configuration, and the pill row now sits
-**above** the box, so the engine's own DOM is untouched by it.
+**Phase 5 plan 05-03 has landed: the pile engine exists and is proven in process.**
+The next step is `/gsd-execute-phase 5` for plan 05-04 — the guarded dynamic import, the
+`IntersectionObserver` load trigger at 200px, the fixed-delta accumulator on the shared
+`gsap.ticker`, the pointer→world wiring, the once-per-session impulse and the pause/resume/destroy
+lifecycle. 05-04 drives the engine 05-03 built rather than restructuring it: `src/lib/physics/pile-engine.ts`
+exports `createEngine`, the handle's `step`/`setBounds`/`impulse`/`clampReleaseVelocities`/`getBodies`/
+`getBodyCount`/`destroy` and the `mouse` object; `skills-constants.ts` already holds the whole injected
+`SKILLS_ENGINE_CONFIG`. Then 05-05 reads the rendered evidence.
 
-**05-02 delivered the phase's accessibility and interaction-content contract.** The 22 monochrome
-Simple Icons v15 logos live in `src/components/skills/tile-icons.ts` — path data only, keyed by the
-spec's own slug, resolved through **`Object.hasOwn`** so a prototype-named slug returns `null`
-rather than handing an inherited function to React. The five `icon: null` tiles (`AWS`, `RAG`,
-`Agents`, `CI/CD`, `LLMs`) render **label-only** with no logo slot at all. The six pills are real
-`<button type="button">` elements composing the **exported** `Badge` primitive through
-`Badge asChild variant="outline"` — `src/components/ui/` stays byte-untouched — inside a labelled
-`role="group"`, each with a boolean `aria-pressed` and an `aria-controls` resolving to its
-category's group id in the `sr-only` list. A press writes a raw per-tile `style.opacity` (0.4 for
-non-matching tiles) and **removes no body**; a second press clears it. The hint's
-`animations[skills.hint.bounce]` loop is implemented, not deferred: one `repeat: -1` / `yoyo: true`
-transform-only tween on `[data-hint]`, assembled from `HINT_BOUNCE_PX` / `HINT_BOUNCE_DURATION_S` /
-`EASES[HINT_BOUNCE_EASE].gsap`, guarded on `reducedMotion` before it is created and reverted on
-cleanup. **The three `HINT_BOUNCE_*` constants and `PILL_GROUP_LABEL_ID` left the declared-but-unread
-list** — they now have both a consumer and an assertion.
+**05-03 installed the milestone's one new runtime dependency and built the phase's highest-risk layer.**
+`matter-js` 0.20.0 (runtime) and `@types/matter-js` 0.20.2 (dev) are installed behind the seam's **`OK`**
+verdict for both — so **no checkpoint** was inserted (the `lenis` precedent's checkpoint existed only
+because `lenis` returned `SUS`). The measured cost of `node_modules/matter-js/build/matter.min.js` is
+**83,476 B raw / 25,919 B gzip -9**, recorded as an **unmeasured dependency** — never added to
+`DECLARED_ARTIFACTS` or the closed import allowlist (D-02). `src/lib/physics/pile-engine.ts` is a
+**pure, config-injected, DOM-free** module: it imports `matter-js` and types only (never `@/lib/motion`,
+never `@/components/`), owns no number, and builds 27 bodies plus **three** static walls (left / right /
+floor, **no ceiling**) from the box's inner rect minus `FLOOR_INSET_PX`. Four matter-js facts shape it,
+each read from the package's own source: `Matter.Runner` is banned (its `_onNextFrame` *is* a raw
+`requestAnimationFrame`); the velocity unit is px per `1000/60` ms, so the spec's `1200px/s` cap is **20**
+matter units; `enableSleeping` is `true` so the declared `sleepThreshold: 60` has a reader (the A2
+assumption-delta decision); and the mouse is a plain object the leaf owns, because `Mouse.create(element)`
+would install `wheel`/`touchmove` listeners that `preventDefault()` and freeze Lenis and native touch
+scrolling. `Mouse.setScale` is not used — the leaf computes world coordinates itself (a recorded
+substitution of the UI-SPEC's mechanism, not its intent).
 
-**The budget did not move: `total 61355 / ceiling 61440 / headroom 85`.** Every new file landed
-outside the three charged paths, `src/lib/motion/tokens.ts` gained nothing, no plugin was
-registered and **no package was installed** (the phase's one install is 05-03's, behind the
-recorded package-legitimacy audit). The icon set's own source cost is **31,937 B (~31 KB)** — an
-in-repo, tree-shakeable module, so it *is* part of the shipped bundle and is **not** measured by
-`phase-03-budget`, which sums only the declared artifacts plus the three charged motion-layer paths.
-`matter-js` remains an unmeasured dependency with its cost named in prose only.
+**The probe proves the engine in process, and the budget did not move.** `phase-05-pile` now requires
+`@/lib/physics/pile-engine`, builds a synthetic 27-seed engine and asserts `getBodyCount() === 27`, the
+four non-throwing calls, the impulse's non-zero `force.y`, and — behaviourally — that the walls hold over
+600 steps while an above-box seed falls (no ceiling). The engine's own source is asserted by text
+(exactly three `isStatic: true`, zero `Matter.Runner`/`requestAnimationFrame(`/`Matter.Render`/`<canvas`/
+`Mouse.create(`/`@/lib/motion`). **The byte line is unmoved: `total 61355 / ceiling 61440 / headroom 85`**,
+equal to the phase-start baseline; `src/lib/motion/tokens.ts` gained nothing and `matter-js` is not
+measured by the probe.
 
 **The suite is green at 19 probes**, the canonical chain
 (`rm -rf .next && npx tsc --noEmit && npm run lint && npm run build && npx tsc -p tsconfig.probe.json && npm run probe`)
-passes, `/en` and `/pt-BR` both prerender, and the phase's C5 check
-(`git diff --stat <05-01-PLAN revision> -- src/components/ui`) is empty.
+passes, and `/en` and `/pt-BR` both prerender. Full detail:
+`.planning/phases/05-skills-physics-section/05-03-SUMMARY.md`.
 
-**Left for 05-05:** the rendered reads — the 27 logos visible and monochrome at 1440 px, the five
-concept tiles label-only, a pill press visibly dimming the non-matching tiles while the count stays
-27, the bounce animating, and the 767 / 768 / 320 px aggregate read (no tile carries a handler below
-the boundary; six pills wrap inside 280px). All are `05-RENDERED-EVIDENCE.md`'s.
+**Left for 05-05:** the rendered reads — the drop, the settled pile, a drag and throw, and the ≥45 fps
+figure under a 4× CPU throttle (`FPS_FLOOR` is declared and unverified; `05-RESEARCH.md` §The 45 fps claim
+gives the exact command and the honest fallback). Also still owed from 05-01/05-02: the 1440 px box
+draw-in, the 27 logos monochrome at 1440 px, the pill dim, the bounce, and the 767 / 768 / 320 px
+aggregate read. All are `05-RENDERED-EVIDENCE.md`'s.
 
-**05-01 shipped the phase's architectural proof.** `src/components/sections/skills.tsx` is a new
-directive-free Server Component that flattens the aggregate's `skills` slice, sorts by
-`Skill.displayOrder` and calls `mergeSkillsWithPresentation` **exactly once**, so the merged key
-order equals `TILE_ORDER`. `src/components/skills/gravity-box.tsx` is the phase's one client leaf:
-the SVG box (a reveal rect and a dash rect), the floor shadow, the 27 static tiles at their seeded
-`TILE_PRESENTATION` positions, and one `transform: scale(k)` write on the world layer. The box draws
-in **plugin-free** over 1200 ms behind exactly one new `ScrollTrigger` (`top 82%`, `once: true`) —
-`DrawSVGPlugin` is not registered, which is D-07's substitution and is recorded in the SUMMARY.
+---
 
-**Both committed probe pins were amended in the same commit as the page move.** The `[ skills ]`
-heading reveal left `page.tsx` for the new section, so `phase-03-primitives.ts`'s page-surface tuple
-moved `5 / 4 / 1 / 0` → `4 / 3 / 1 / 0` **and** `phase-04-about.ts`'s four meta-regexes plus its log
-string were amended with it. Neither assertion was loosened — a fifth wrap still fails. Amending one
-alone would have left the suite RED on a correct tree.
+**Phase 5 plan 05-02 landed the section's content surface.** The 22 monochrome Simple Icons v15 logos
+live in `src/components/skills/tile-icons.ts` — path data only, keyed by the spec's own slug, resolved
+through **`Object.hasOwn`**. The five `icon: null` tiles render **label-only** with no logo slot. The six
+pills are real `<button type="button">` elements composing the **exported** `Badge` primitive through
+`Badge asChild variant="outline"` inside a labelled `role="group"`, each with a boolean `aria-pressed` and
+an `aria-controls`. A press writes a raw per-tile `style.opacity` (0.4) and **removes no body**. The hint's
+`animations[skills.hint.bounce]` loop is implemented: one `repeat: -1` / `yoyo: true` transform-only tween
+on `[data-hint]`, guarded on `reducedMotion` and reverted on cleanup.
 
-**The budget did not move, and the phase-start baseline now exists.**
-`.planning/phases/05-skills-physics-section/05-budget-baseline.txt` holds
-`phase-03-budget total 61355 ceiling 61440 headroom 85`, captured before Task 1's first source edit;
-every later budget clause asserts the total **equals that baseline** rather than an absolute literal,
-because the probe's gzip output is zlib-version-sensitive. **The `61358 / 82` figure quoted in
-`05-UI-SPEC.md` §3e and in this file's own Phase 4 notes is stale by this machine's measurement** —
-the phase-local baseline's headroom is 85 B, and `matter-js` is still never charged (D-02) and never
-added to `DECLARED_ARTIFACTS`.
+**Phase 5 plan 05-01 shipped the phase's architectural proof.** `src/components/sections/skills.tsx` is a
+directive-free Server Component that calls `mergeSkillsWithPresentation` **exactly once**;
+`src/components/skills/gravity-box.tsx` is the phase's one client leaf (the SVG box, the 27 static tiles,
+one `transform: scale(k)` write). The box draws **plugin-free** over 1200 ms behind exactly one new
+`ScrollTrigger` (`top 82%`, `once: true`) — `DrawSVGPlugin` is not registered (D-07's substitution).
+**Both committed probe pins were amended in the same commit as the page move** (`phase-03-primitives.ts`'s
+page-surface tuple `5 / 4 / 1 / 0` → `4 / 3 / 1 / 0`; `phase-04-about.ts`'s four meta-regexes plus its log
+string), neither loosened. The phase-start baseline lives in
+`.planning/phases/05-skills-physics-section/05-budget-baseline.txt`. **The `61358 / 82` figure quoted in
+`05-UI-SPEC.md` §3e and in this file's own Phase 4 notes is stale by this machine's measurement** — the
+phase-local baseline's headroom is 85 B.
 
-**The suite is green at 19 probes** (17 + `pile` + `a11y`), the canonical chain
-(`rm -rf .next && npx tsc --noEmit && npm run lint && npm run build && npx tsc -p tsconfig.probe.json && npm run probe`)
-passes, and `/en` and `/pt-BR` both prerender.
-
-**Also owed to 05-05 from 05-01:** the 1440 px box measuring 1280 px wide with the dashoffset
-reaching 0 and the one-frame rect swap, and the 320 px aggregate overflow backstop.
-
-Full detail: `.planning/phases/05-skills-physics-section/05-01-SUMMARY.md` (05-01) and
-`.planning/phases/05-skills-physics-section/05-02-SUMMARY.md` (05-02, the current plan).
+Full detail: `.planning/phases/05-skills-physics-section/05-01-SUMMARY.md` (05-01),
+`.planning/phases/05-skills-physics-section/05-02-SUMMARY.md` (05-02) and
+`.planning/phases/05-skills-physics-section/05-03-SUMMARY.md` (05-03, the current plan).
 
 ---
 
@@ -178,8 +176,8 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-18T02:10:00.000Z
-**Stopped at:** Completed 05-02-PLAN.md
+**Last session:** 2026-10-18T02:15:28.000Z
+**Stopped at:** Completed 05-03-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -212,6 +210,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | Phase 04 P07 | 4min | 2 tasks | 2 files |
 | Phase 05 P01 | 9 min | 2 tasks | 15 files |
 | Phase 05 P02 | 14 min | 2 tasks | 8 files |
+| Phase 05 P03 | 13 min | 2 tasks | 6 files |
 
 ## Decisions
 
@@ -362,6 +361,13 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 5]: Plan 05-02 asserted the dim's `TILE_DIM_OPACITY` read as **`>= 1`, not `=== 1`**: the module import and the write are two occurrences, so the plan's "writes it exactly once" wording is unsatisfiable as a count — and the plan's own mandated inline clause uses the `< 1` form. Tightening it would have been RED on correct code.
 - [Phase 5]: Plan 05-02 left `SKILL_ICON_SLUGS` in `skills-constants.ts` read by nothing, deliberately: the 22 slugs are now also the keys of `TILE_ICONS`, and `tile-icons.ts` must carry the path data anyway, so a derivation edge between the two would couple the data module to the constants module for no observable gain. Recorded so a later phase can collapse the two lists if it wants to.
 - [Phase 5]: Plan 05-02 re-expressed `phase-05-a11y`'s bare-`text-tertiary` clause as an `indexOf` trailing-boundary count rather than a regex with escapes (the plan's mandated form), and added a `gsapCallArguments` balanced-parenthesis reader so "no `opacity` key inside a `gsap.*(` call" is a per-call assertion rather than a whole-file grep that the dim's own raw `style.opacity` write would trip.
+- [Phase 5]: Plan 05-03 installed `matter-js` 0.20.0 (runtime) and `@types/matter-js` 0.20.2 (dev) behind the seam's **`OK`** verdict for both, so **no `checkpoint:human-verify` was inserted** — the `lenis` precedent's checkpoint existed only because `lenis` returned `SUS` and forced a mitigation choice. The four registry checks are recorded in the SUMMARY, and the measured `build/matter.min.js` cost (**83,476 B raw / 25,919 B gzip -9**) is named in prose as an **unmeasured dependency** — never added to `DECLARED_ARTIFACTS` or the closed import allowlist (D-02).
+- [Phase 5]: Plan 05-03 set `enableSleeping: true` — the A2 assumption-delta decision (derived → chosen): `Engine.create` defaults the flag to `false` and `Sleeping.update` is `sleepThreshold`'s only reader, so the spec's declared `sleepThreshold: 60` would be a value no code reads (the failure class `phase-03-primitives.ts` clause 12 catches). The flag also lets the D-16 impulse wake a settled pile.
+- [Phase 5]: Plan 05-03 named the matter-unit conversion rather than the spec's literal: `body.speed` is px per `1000/60` ms, so the spec's `1200px/s` cap is **20** matter units (`THROW_VELOCITY_CAP_MATTER_UNITS`), and the clamp uses `Body.getSpeed`/`Body.setSpeed`, which preserve direction. A literal `1200` would cap nothing.
+- [Phase 5]: Plan 05-03 built the mouse as a plain object the leaf owns (never `Mouse.create(element)`, whose `wheel`/`touchmove` listeners both `preventDefault()` and would freeze Lenis and native touch scrolling), carrying `sourceEvents`/`wheelDelta` so `MouseConstraint._triggerEvents` cannot throw. **`Mouse.setScale` is not used** — the leaf computes world coordinates itself (`(clientX − rect.left) / k`), a recorded substitution of the UI-SPEC's *mechanism*, not its intent.
+- [Phase 5]: Plan 05-03 proved the walls **behaviourally**, not by counting `isStatic`: a second synthetic engine starts one seed above the box, steps 600 times, and asserts no body escapes the floor or the walls while the above-box seed falls — proving there is **no ceiling** (a ceiling would trap the tiles the drop spawns above the box).
+- [Phase 5]: Plan 05-03 landed the `tsconfig.probe.json` `include` change in the same commit as the engine module, because including `pile-engine.ts` makes the whole probe suite depend on its types (`run.cjs` aborts on a non-zero `tsc`). The engine's own `npx tsc --noEmit` is therefore the primary gate (T-5-20, `accept`).
+- [Phase 5]: Plan 05-03 installed with **pnpm**, not npm: this repo is pnpm-managed (`pnpm-lock.yaml`, a `.pnpm` store layout, a `.npmrc` with `public-hoist-pattern`), and `npm install matter-js` crashed inside arborist (`Link.matches`) on that layout. The same legitimate packages were installed from the same registry — no alternative package was substituted — and the plan's verify intent (matter-js under `dependencies`, `@types/matter-js` under `devDependencies`) is satisfied. `package-lock.json` in the plan's file list is `pnpm-lock.yaml` in fact.
 
 ## Deferred Verification
 

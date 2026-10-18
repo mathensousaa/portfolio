@@ -256,7 +256,7 @@ Plans:
 **Wave 2** *(blocked on Wave 1 completion)*
 
 - [x] 05-02-PLAN.md — The 22 monochrome Simple Icons logos with the prototype-safe conditional logo slot, the six real-button category pills with their reversible 40 % dim, the visually-hidden 27-item list the pills point at, and the hint line
-- [ ] 05-03-PLAN.md — The engine: the `matter-js` + `@types/matter-js` install behind the recorded `OK` legitimacy audit, `src/lib/physics/pile-engine.ts` (pure, config-injected, DOM-free), the injected engine configuration, and the probe clauses that construct a real 27-body engine in process
+- [x] 05-03-PLAN.md — The engine: the `matter-js` + `@types/matter-js` install behind the recorded `OK` legitimacy audit, `src/lib/physics/pile-engine.ts` (pure, config-injected, DOM-free), the injected engine configuration, and the probe clauses that construct a real 27-body engine in process
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -355,7 +355,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 2. Typed Data Layer & API Contract | 7/7 | In Progress|  |
 | 3. Motion Scaffold & Reveal Primitives | 5/5 | Complete    | 2026-10-17 |
 | 4. Hero v2 & Sobre | 7/7 | In Progress|  |
-| 5. Skills Physics Section | 2/5 | In Progress|  |
+| 5. Skills Physics Section | 3/5 | In Progress|  |
 | 6. Projetos, Experiência & Contato | 0/? | Not started | - |
 | 7. Header, i18n & Metadata | 0/? | Not started | - |
 | 8. Custom Cursor, Cross-section Motion & Hardening | 0/? | Not started | - |
