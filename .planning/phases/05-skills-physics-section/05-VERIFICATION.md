@@ -25,6 +25,7 @@ covered_files:
   - .playwright-mcp/gsd-cr01-release-outside.cjs
   - .planning/phases/05-skills-physics-section/05-RENDERED-EVIDENCE.md
   - .planning/phases/05-skills-physics-section/05-budget-baseline.txt
+covered_digest: "v3:sha256:fc334732194902d25ac4f40ee0bd31f6df73ffdd9e8148c68af14f6d8188f7ad"
 ---
 
 # Phase 5: Skills Physics Section — Verification Report (post code-review fix pass)

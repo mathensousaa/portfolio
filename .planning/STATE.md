@@ -1,30 +1,31 @@
 ---
-gsd_state_version: 1.0
+gsd_state_version: "1.0"
 milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
-current_phase: 5
-current_phase_name: Skills Physics Section
-status: executing
-stopped_at: Completed 05-05-PLAN.md
-last_updated: "2026-10-18T03:20:00.000Z"
+current_phase: 2
+current_phase_name: Typed Data Layer & API Contract
+status: planning
+stopped_at: Phase 5 complete, ready to plan Phase 2
+last_updated: "2026-10-18T04:07:46.474Z"
 last_activity: 2026-10-18
-last_activity_desc: Phase 5 plan 05-05 executed — the nine rendered reads (M-1…M-9) recorded as command + observed value in 05-RENDERED-EVIDENCE.md, the phase gate re-run green at 20 probes with the byte line unmoved, all six must-not-touch paths byte-untouched against the named phase base, and the handover anchor defect falsified by the reads and fixed (the pile was clipped out of the box at >=768px)
+last_activity_desc: Phase 5 complete, transitioned to Phase 2
+state_head: a6b919b54140e53cecdfbd2076529ce5d2ac0b02
 progress:
-  total_phases: 5
+  total_phases: 8
   completed_phases: 4
   total_plans: 29
   completed_plans: 29
-state_head: 6d666ab85d624e346edc0b9ff4c9ccd2140d0ade
+  percent: 38
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 5 (Skills Physics Section) — EXECUTING
-Plan: 05-05 complete (2/2 tasks) — **all five plans of Phase 5 have landed**
-Status: Executing — 05-05 committed (`5a57d4e`, `6d666ab`), both tasks green; the canonical clean-build chain is green on **20** probes with the byte line unmoved from the phase-start baseline; the phase's verification surface is `.planning/phases/05-skills-physics-section/05-RENDERED-EVIDENCE.md`
-Last activity: 2026-10-18 — Phase 5 plan 05-05 executed
+Phase: 2 — Typed Data Layer & API Contract
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-10-18 — Phase 5 complete, transitioned to Phase 2
 
 ## Next Action
 
@@ -182,7 +183,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 ## Session
 
 **Last session:** 2026-10-18T03:20:00.000Z
-**Stopped at:** Completed 05-05-PLAN.md
+**Stopped at:** Phase 5 complete, ready to plan Phase 2
 **Resume file:** None
 
 ## Performance Metrics
