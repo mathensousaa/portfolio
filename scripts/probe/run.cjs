@@ -85,6 +85,10 @@ const PROBES = [
   // the pile's own axes (SKILLS-04/SKILLS-06): the engine is never loaded, the registry reads 0, the
   // impulse's guard order and the tree-wide frame-source bans. Appended, never replacing an entry.
   { file: 'phase-05-fallback.ts', label: 'pile-fallback', conditions: ['react-server'] },
+  // Phase 6's shell shapes: the three moved headings with their shipped ids, the eyebrow `<p>`, the
+  // per-file `EYEBROW_SEPARATOR`, the page's identity invariants and the pre-contract typography
+  // bans. It reads files as text and loads no module, so the `react-server` condition is inert here.
+  { file: 'phase-06-a11y.ts', label: 'a11y', conditions: ['react-server'] },
 ]
 
 /**
