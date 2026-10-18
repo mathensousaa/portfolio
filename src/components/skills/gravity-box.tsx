@@ -569,7 +569,13 @@ export function GravityBox({
       attachPointerMove()
       attachPointerUp()
       attachPointerCancel()
-      startLoop()
+      // The import is asynchronous, so the chunk can resolve **after** the box has left the viewport
+      // (or while the tab is hidden). Starting unconditionally would subscribe `step` to the ticker
+      // and report `bodies 27` for a pile that is not on screen — the exact observable the phase
+      // uses as its lifecycle evidence. Start only under the same facts the resume path uses;
+      // `startLoop` early-returns with no engine, so the observer's `onScreen` branch and
+      // `onVisibilityChange` start the loop at the first legitimate opportunity.
+      if (onScreen && !document.hidden) startLoop()
     }
 
     /**
