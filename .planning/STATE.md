@@ -5,15 +5,15 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 6
 current_phase_name: Projetos, Experiencia & Contato
 status: executing
-stopped_at: Completed 06-03-PLAN.md
-last_updated: "2026-10-18T23:34:03.000Z"
+stopped_at: Completed 06-04-PLAN.md
+last_updated: "2026-10-18T22:28:00.000Z"
 last_activity: 2026-10-18
-last_activity_desc: 06-03 executed — the cream timeline landed with its scaleY rail fill and derived node states, 23 probes green
+last_activity_desc: 06-04 executed — the Contato conversion surface and the footer landmark landed, 24 probes green
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 34
-  completed_plans: 32
+  completed_plans: 33
 state_head: 15ce6b6fb7142ff2eac0b04ac2dc197efe96a236
 ---
 
@@ -22,62 +22,68 @@ state_head: 15ce6b6fb7142ff2eac0b04ac2dc197efe96a236
 ## Current Position
 
 Phase: 6 (Projetos, Experiencia & Contato) — IN PROGRESS
-Plan: 3 of 5 complete (06-01, 06-02, 06-03)
-Status: Executing — 06-03 landed; 06-04 (Contato & the footer) is next
-Last activity: 2026-10-18 — 06-03 executed: the cream timeline, its scaleY rail fill and the derived node states, 23 probes green
+Plan: 4 of 5 complete (06-01, 06-02, 06-03, 06-04)
+Status: Executing — 06-04 landed; 06-05 (the a11y clauses and the eight rendered reads) is next
+Last activity: 2026-10-18 — 06-04 executed: the green conversion surface and the dark footer landmark, 24 probes green
 
 ## Next Action
 
-**06-03 landed the phase's most intricate mechanic — the cream timeline — and its two-fact rule.**
-`src/components/experience/timeline.tsx` (the `'use client'` leaf) holds the rail, its fill and the
-section's **one** scrubbed `ScrollTrigger`. The fill is **`scaleY` on a fixed-height rail with
-`origin-top`** (D-02's substitution): `height` is absent from `phase-03-props.ts`'s allowlist while
-`scaleY` is present, so the ordinary `tl.fromTo(fill, { scaleY: 0 }, { scaleY: 1, ease: 'none' })` form
-is correct — **no raw `style.*` write and no section-local key constant**. One scrubbed
-`gsap.timeline` holds the fill at position 0 and the six entry reveals in parallel, and its `onUpdate`
-reads **`tl.progress()`** (the smoothed playhead the fill is showing — never the trigger's raw
-`self.progress`) to write each node's `dataset.state`. The **static** node state is the server's own
-`data-state` from the payload's `node` field, so the two facts stay distinct. The rail's parent is the
-timeline container, so no heading can meet it at any width (A15). The six roles render as a semantic
-`<ol>` with the ABDOU sub-role nested inside its parent `<li>` as a decorative `<span>` plus a nested
-`<ul>`. Counts held: `data-timeline-node` 6, `data-state` 4 / 2, `data-timeline-entry` 6, `--tertiary` 3
-across two files. `tsconfig.probe.json`'s `include` gained `experience-constants.ts`;
-`scripts/probe/phase-06-timeline.ts` (ten clause groups) was appended to `run.cjs` (22 → 23).
+**06-04 closed the page's editorial arc: all seven shells now render their content, and the phase's
+content spine is complete — the last thing Phase 7's global chrome needed before it can read the page.**
+The green Contato section is a real conversion surface: `contact.tsx` renders `Profile.email` as a
+`mailto:` link (a literal prefix concatenated with the prop, the address as a text node,
+`overflow-wrap: anywhere` for the 28-character token), and a labelled `role="group"` row of three
+actions — two outline anchors whose `href` **and** labels come from
+`visibleSocialLinks(ResumeResponse.socialLinks)`, each carrying `target="_blank" rel="noreferrer"`, plus
+a bespoke ink-on-green `<button type="button">` reusing `useCvDownload()` unchanged. The spec's
+`[seu@email.com]` placeholder and the bare word `TODO` survive nowhere in the tree. The dark footer is a
+landmark with three `text-mono-tiny text-muted-foreground` lines (7.63:1 on `--background`) wrapped in
+one generic `Reveal`, and a back-to-top that reproduces the `about-cta.tsx` shape with different
+arguments: `href="#top"` unconditional, the `if (!lenis) return` guard before `preventDefault()`, and
+`gsap.parseEase(EASES[BACK_TO_TOP.ease].gsap)`.
 
 **The canonical chain is green: `tsc --noEmit` clean, `next lint` clean, `npm run build` green with
-`/en` and `/pt-BR` prerendered, and `✓ all 23 probes passed`.** The byte line did **not** move:
+`/en` and `/pt-BR` prerendered, and `✓ all 24 probes passed`.** The byte line did **not** move:
 `phase-03-budget total 61355 ceiling 61440 headroom 85`, equal to
 `.planning/phases/06-projetos-experi-ncia-contato/06-budget-baseline.txt`. Both locale documents carry
-the rail, the fill with no `scaleY(0)` from state, six `data-timeline-node=""`, six
-`data-timeline-entry=""` and `data-state` 4 active / 2 past, and the emitted stylesheet carries every
-§3a timeline variable this plan consumes via a class plus the fill's `transform-origin`. `phase-03-raf`'s
-plugin set is still exactly `["ScrollTrigger","SplitText"]` and its reduced-motion belt media-query head
-is still exactly 1; `phase-03-props` still reports exactly its two declared exception entries (the
-experience tree's tween vars are hoisted out of every `gsap.*(` call, so it extracts zero keys);
-`phase-04-data`, `phase-03-primitives` and `phase-04-about` stay green. `src/lib/motion/`,
-`src/components/ui/`, `docs/CONVENTIONS.md`, `package.json` and `pnpm-lock.yaml` are byte-untouched.
+`data-email-link` with a `mailto:` href, `data-actions-row` with `rel="noreferrer"`, `data-back-to-top`
+with `href="#top"` and the footer domain, and render no spec placeholder or literal URL. The emitted
+stylesheet carries every §3a contact/footer variable this plan consumes plus the email's `overflow-wrap`
+(CONVENTIONS (f) pairing). `phase-03-raf`'s belt media-query head is still exactly 1, `phase-03-props`
+still reports exactly its two declared exception entries, and `phase-04-data` / `phase-03-primitives` /
+`phase-04-about` stay green. `src/lib/motion/`, `src/components/ui/`, `docs/CONVENTIONS.md`,
+`src/hooks/`, `package.json` and `pnpm-lock.yaml` are byte-untouched.
 
-**Two recorded plan-side notes for later plans.** (1) A raw substring count on a `data-*` marker counts
-each element **twice** in the prerendered HTML when the element is server-rendered `children` of a client
-component: the RSC flight payload duplicates those attribute names, so the bare name measured 12 against
-6 elements, while `data-state="active"` (which the flight serializes as `"data-state":"active"`) measured
-4. Count the attribute's full `=""` markup form — `data-timeline-node=""` — not the bare name. (2) A
-`@theme inline` variable whose only consumer is a GSAP tween (a TS constant) is legitimately pruned from
-the built stylesheet: `--timeline-node-focus-scale`, `--timeline-node-focus-duration` and
-`--timeline-company-shift` are declared in `globals.css` but absent from the emitted CSS — the same shape
-`--projects-stack-height` has. Do not assert their emission. Full detail:
-`.planning/phases/06-projetos-experi-ncia-contato/06-03-SUMMARY.md`.
+**Four plan-side clauses were RED on the mandated code and are recorded as deviations.** (1) The
+prerender clause's `h.indexOf('https://github.com') === -1` failed because the hero (Phase 4,
+unchanged) already renders the payload's real `https://github.com/mathensousaa`, which *contains* the
+spec's bare literal as a prefix — the clause now detects the literal as a complete `href` attribute
+value. (2) The built-CSS clause required `--contact-block-gap` to be emitted, but the plan's action
+named no consumer; §3a names it as "the Contato section's internal gap", so the section's four blocks
+now sit in a `flex flex-col gap-[var(--contact-block-gap)]` wrapper (Tailwind v4 tree-shakes an
+`@theme inline` variable no utility references). (3) The plan's mandated reduced-motion head
+`@media (prefers-reduced-motion: reduce)` duplicated the belt's head and turned `phase-03-raf.ts` — a
+HOLD — RED, so the email override is written capability-first, the 06-02 precedent. (4) The plan's
+mandated lucide arrow icon on the back-to-top would have rendered the arrow twice, because the locked
+copy `footer.backToTop` already ends with `↑`. Full detail:
+`.planning/phases/06-projetos-experi-ncia-contato/06-04-SUMMARY.md`.
 
-**Fillable stubs carried forward, each with the hook its filling plan needs:** the Projetos stack
-container's 06-01 stub is **filled** (the four cards carry their variants, offsets, arrow, pills and
-tinted image slot inside the unchanged `data-project-stack` hook), and the Experiência timeline stub is
-now **filled** too (the six entries carry their descriptions and tag rows, the ABDOU sub-role is nested,
-and the rail, the `scaleY` fill, the six nodes and the one scrubbed trigger all land inside the
-`data-timeline` hook). `transitions[4]`'s handoff choreography — the rail's `62% → 100%` continuation and
-the last node's `1 → 1.3 → 1` pulse — is **Phase 8's** and is recorded as deferred, not built. No `TODO`
-marker and no fabricated content. `WINDOWS.md` was not appended to: this environment has no `gsd_run` on
-`PATH` and the Code Mode `gsd` tool surface exposes only `gsd_invoke_command` / `gsd_read_state` /
-`gsd_write_state`, so `windows append` is unavailable — the same limitation Phase 5 recorded.
+**Two recorded tree-wide facts for later plans.** The `SplitReveal variant="eyebrow"` consumer count is
+now **0** (conflict #9): the footer's row takes one generic `Reveal`, because a split over a row
+containing the back-to-top link would break the link's own text into character spans. The variant keeps
+its declaration and its `SPLIT_CONFIG_BY_VARIANT` entry for Phase 7/8's use, and no probe pins that
+count (the pin is scoped to `PAGE_FILE`), so nothing was loosened. And `CONTACT_ACTIONS` is a declared
+descriptor list read by the probe only — the same "declared spec value with a probe consumer" shape
+`RAIL_FILL_SAMPLE_PERCENT` and `--projects-stack-height` have.
+
+**06-05 owns the phase's last plan and its rendered evidence.** The a11y probe's remaining cross-section
+clauses (the `<ol>` shape, the rail's ancestor chain, the decorative `aria-hidden` set, the colour
+prohibitions) plus the eight reads R-1…R-8 in `06-RENDERED-EVIDENCE.md` — of which R-4 (the computed
+`border-bottom-width` / `transition-duration` pair), R-5 (reduced-motion `window.scrollY → 0` with no
+Lenis instance present) and R-6 (the 320px email / actions / footer reads) belong to this plan's
+surfaces and are carried in its SUMMARY's `coverage` block with `human_judgment: true`. `WINDOWS.md` was
+not appended to: this environment has no `gsd_run` on `PATH` and no defect was deferred, so no entry was
+owed.
 
 ---
 
@@ -234,8 +240,8 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-18T23:34:03.000Z
-**Stopped at:** Completed 06-03-PLAN.md
+**Last session:** 2026-10-18T22:28:00.000Z
+**Stopped at:** Completed 06-04-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -274,6 +280,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | Phase 6 P01 | 10min | 2 tasks | 12 files |
 | Phase 6 P02 | 16min | 2 tasks | 12 files |
 | Phase 6 P03 | 7min | 2 tasks | 8 files |
+| Phase 6 P04 | 7min | 2 tasks | 10 files |
 
 ## Decisions
 
@@ -465,6 +472,13 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 06-projetos-experi-ncia-contato]: Plan 06-03 corrected a plan-side prerender clause that counted a `data-*` marker twice: the RSC flight payload duplicates the attribute names of server-rendered `children` of a client component, so `data-timeline-node` measured 12 against 6 elements (while `data-state="active"`, serialized by the flight as `"data-state":"active"`, measured 4). The clause now counts the attribute's full `=""` markup form. No production code was changed to satisfy a bad count.
 - [Phase 06-projetos-experi-ncia-contato]: Plan 06-03 corrected a plan-side built-css clause that required `--timeline-node-focus-scale`, `--timeline-node-focus-duration` and `--timeline-company-shift` in the emitted stylesheet: those three are declared in `globals.css` but have a GSAP-tween consumer (a TS constant), not a CSS one, so Tailwind's per-variable pruning legitimately omits them - the same shape `--projects-stack-height` has. The clause now lists only the eight variables this plan consumes via a class.
 - [Phase 06-projetos-experi-ncia-contato]: Plan 06-03 recorded that `transitions[4]`'s handoff choreography - the rail's `62% -> 100%` continuation and the last node's `1 -> 1.3 -> 1` pulse - is Phase 8's (spec conflicts #1) and is deferred rather than built: Phase 6 ships the fill over the section's own scroll (0 -> 1) and the node states, which is what ROADMAP criterion 4 names.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-04 wrote the email-hover block's reduced-motion override capability-first (`@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce)`) rather than the plan's mandated `@media (prefers-reduced-motion: reduce)` head, because that string is exactly what `phase-03-raf.ts` - a HOLD - asserts appears once (the belt); the mandated order made the count 2 and failed `RAF-FAIL` on a correct tree. The three conditions are commutative, so the meaning is identical and no probe was edited. The same resolution 06-02 took for the card hover.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-04 omitted the lucide arrow icon the plan's action asked for on the back-to-top: the locked copy `footer.backToTop` (`voltar ao topo ↑` / `back to top ↑`, verbatim from `sections[6].content.backToTop`) already carries the glyph, so an `aria-hidden` icon would render the arrow twice. The copy cannot change; the icon is the part that goes. No clause asserts an icon.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-04 corrected a plan-side prerender clause whose spec-literal check was RED on correct code: `h.indexOf('https://github.com') === -1` tripped on the hero's own payload destination `https://github.com/mathensousaa` (Phase 4, unchanged), which contains the spec's bare literal as a prefix. The clause now detects the literal as a complete `href` attribute value - the only form in which the spec's placeholder could actually reach a document. No production code was changed to satisfy a bad count.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-04 supplied the consumer its own built-css clause required: `--contact-block-gap` was asserted as emitted but the plan's action for `contact.tsx` named no class reading it, and Tailwind v4 tree-shakes an `@theme inline` variable no utility references. Section 3a names the variable's consumer as "the Contato section's internal gap", so the section's four blocks now sit in a `flex flex-col gap-[var(--contact-block-gap)]` wrapper. The code was incomplete, not the clause.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-04 scoped the probe's `text-muted-foreground` prohibition to the green tree (`contact.tsx`, the CV leaf, the two constants modules), not to the whole contact tree: the plan's own must_haves mandate that token on the footer's third line, which `back-to-top.tsx` renders, and section 3c names `--muted-foreground` / `--background` at 7.63:1 for "Footer copyright, domain, back-to-top". The prohibition is surface-scoped, not tree-scoped; `footer.tsx` keeps its positive control.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-04 recorded that the tree-wide `SplitReveal variant="eyebrow"` consumer count is now **0** (spec conflicts #9): the footer's row takes one generic `Reveal`, because a split over a row containing the back-to-top link would break the link's own text into character spans, and the placeholder the eyebrow wrap existed for was deleted by D-09. The variant keeps its declaration and its `SPLIT_CONFIG_BY_VARIANT` entry for Phase 7/8's use, and no probe pins that count (the pin is scoped to `PAGE_FILE`), so nothing was loosened.
+- [Phase 06-projetos-experi-ncia-contato]: Plan 06-04 declared `CONTACT_ACTIONS` as a descriptor list read by the probe only - the same "declared spec value with a probe consumer" shape `RAIL_FILL_SAMPLE_PERCENT` and `--projects-stack-height` have. The row itself is built by mapping `visibleSocialLinks(...)` and appending the CV leaf unconditionally, so a descriptor list that drove rendering would have to branch on `source`, which the plan's own action forbids.
 
 ## Deferred Verification
 

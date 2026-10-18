@@ -86,7 +86,7 @@
 ### Contact
 
 - [x] **CONTACT-01**: Green section — eyebrow (05), "vamos conversar?" with serif italic
-- [ ] **CONTACT-02**: Large email link (3px underline) plus 3 actions (GitHub, LinkedIn, Baixar CV)
+- [x] **CONTACT-02**: Large email link (3px underline) plus 3 actions (GitHub, LinkedIn, Baixar CV)
 - [x] **CONTACT-03**: Footer with copyright, domain, and back-to-top scrolling via Lenis
 
 ### Internationalization
@@ -192,7 +192,7 @@ Deferred to a future release. Tracked but not in the current roadmap.
 | EXP-02 | Phase 6 | Complete |
 | EXP-03 | Phase 6 | Complete |
 | CONTACT-01 | Phase 6 | Complete |
-| CONTACT-02 | Phase 6 | Pending |
+| CONTACT-02 | Phase 6 | Complete |
 | CONTACT-03 | Phase 6 | Complete |
 | I18N-01 | Phase 7 | Pending |
 | I18N-02 | Phase 7 | Pending |

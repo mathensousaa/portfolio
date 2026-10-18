@@ -287,7 +287,7 @@ Plans:
   6. The footer carries the copyright and domain, and back-to-top scrolls smoothly to the top through Lenis.
   7. Scrolling the whole page top to bottom and back leaves all three sections legible — no stuck overlap, no unreadable text, and at 320px no heading collides with the timeline rail and nothing overflows horizontally.
 
-**Plans:** 3/5 plans executed
+**Plans:** 4/5 plans executed
 **UI hint**: yes
 **Engineering standards**: QUALITY-02 (cards, timeline nodes and pills are separate single-purpose files; the sections compose them and never fetch), QUALITY-01 (project cards and buttons are shadcn primitives/variants, not forked copies), QUALITY-03 (card heights, radii and stagger timings as tokens/constants) and QUALITY-05 (320px, heading vs rail collision) are delivered and verified here. QUALITY-04 and QUALITY-06 remain binding.
 
@@ -307,7 +307,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 1 completion)*
 
-- [ ] 06-04-PLAN.md — Contato & the footer: the `mailto:` email link with its 3px underline and hover, the data-driven actions row (two `visibleSocialLinks` anchors + the ink-on-green CV button), the Lenis back-to-top with its native fallback, and `phase-06-contact.ts`
+- [x] 06-04-PLAN.md — Contato & the footer: the `mailto:` email link with its 3px underline and hover, the data-driven actions row (two `visibleSocialLinks` anchors + the ink-on-green CV button), the Lenis back-to-top with its native fallback, and `phase-06-contact.ts`
 
 **Wave 5** *(blocked on Waves 2-4 completion)*
 
