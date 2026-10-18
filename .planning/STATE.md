@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 5
 current_phase_name: Skills Physics Section
 status: executing
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-10-18T01:41:30.031Z"
+stopped_at: Completed 05-02-PLAN.md
+last_updated: "2026-10-18T02:10:00.000Z"
 last_activity: 2026-10-18
-last_activity_desc: Phase 5 plan 05-01 executed — the skills section mounted from the aggregate with both committed probe pins amended in one commit, a plugin-free 1200 ms box draw, the phase-start budget baseline captured, and the suite green at 19 probes with the byte line unmoved
+last_activity_desc: Phase 5 plan 05-02 executed — the 22 monochrome Simple Icons logos behind an Object.hasOwn lookup, the six pills composing the exported Badge, the reversible 40 % dim that removes no body, the 27-item sr-only list and the hint's looping bounce, with the suite green at 19 probes and the byte line unmoved
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 29
-  completed_plans: 25
-state_head: 1023f3a585ed99bdfef21f1d9b0e0f654cf57a97
+  completed_plans: 26
+state_head: 9b7eda1f70c3ea836f4defd6b3af9fbe4944c184
 ---
 
 # Project State
@@ -22,16 +22,52 @@ state_head: 1023f3a585ed99bdfef21f1d9b0e0f654cf57a97
 ## Current Position
 
 Phase: 5 (Skills Physics Section) — EXECUTING
-Plan: 05-01 complete (2/2 tasks) — 05-02 … 05-05 remaining
-Status: Executing — 05-01 committed (`bcb0404`, `1023f3a`), both tasks green; the canonical clean-build chain is green on **19** probes with the byte line unmoved from the phase-start baseline
-Last activity: 2026-10-18 — Phase 5 plan 05-01 executed
+Plan: 05-02 complete (2/2 tasks) — 05-03 … 05-05 remaining
+Status: Executing — 05-02 committed (`2ff8f69`, `9b7eda1`), both tasks green; the canonical clean-build chain is green on **19** probes with the byte line unmoved from the phase-start baseline
+Last activity: 2026-10-18 — Phase 5 plan 05-02 executed
 
 ## Next Action
 
-**Phase 5 plan 05-01 has landed: the skills section is mounted and the phase's two probes are in place.**
-The next step is `/gsd-execute-phase 5` for plan 05-02 (the 22 tile icons, the six category pills,
-the 40 % dim state and the hint bounce), which appends to the files 05-01 created rather than
-restructuring them.
+**Phase 5 plan 05-02 has landed: the section's content surface is complete.**
+The next step is `/gsd-execute-phase 5` for plan 05-03 (the pile engine, the guarded dynamic import
+and the lifecycle) and then 05-04 (the drag, the impulse and the pause/resume seams). Both append to
+the files 05-01 and 05-02 created rather than restructuring them: `src/lib/physics/` does not exist
+yet, `skills-constants.ts` already holds the whole engine configuration, and the pill row now sits
+**above** the box, so the engine's own DOM is untouched by it.
+
+**05-02 delivered the phase's accessibility and interaction-content contract.** The 22 monochrome
+Simple Icons v15 logos live in `src/components/skills/tile-icons.ts` — path data only, keyed by the
+spec's own slug, resolved through **`Object.hasOwn`** so a prototype-named slug returns `null`
+rather than handing an inherited function to React. The five `icon: null` tiles (`AWS`, `RAG`,
+`Agents`, `CI/CD`, `LLMs`) render **label-only** with no logo slot at all. The six pills are real
+`<button type="button">` elements composing the **exported** `Badge` primitive through
+`Badge asChild variant="outline"` — `src/components/ui/` stays byte-untouched — inside a labelled
+`role="group"`, each with a boolean `aria-pressed` and an `aria-controls` resolving to its
+category's group id in the `sr-only` list. A press writes a raw per-tile `style.opacity` (0.4 for
+non-matching tiles) and **removes no body**; a second press clears it. The hint's
+`animations[skills.hint.bounce]` loop is implemented, not deferred: one `repeat: -1` / `yoyo: true`
+transform-only tween on `[data-hint]`, assembled from `HINT_BOUNCE_PX` / `HINT_BOUNCE_DURATION_S` /
+`EASES[HINT_BOUNCE_EASE].gsap`, guarded on `reducedMotion` before it is created and reverted on
+cleanup. **The three `HINT_BOUNCE_*` constants and `PILL_GROUP_LABEL_ID` left the declared-but-unread
+list** — they now have both a consumer and an assertion.
+
+**The budget did not move: `total 61355 / ceiling 61440 / headroom 85`.** Every new file landed
+outside the three charged paths, `src/lib/motion/tokens.ts` gained nothing, no plugin was
+registered and **no package was installed** (the phase's one install is 05-03's, behind the
+recorded package-legitimacy audit). The icon set's own source cost is **31,937 B (~31 KB)** — an
+in-repo, tree-shakeable module, so it *is* part of the shipped bundle and is **not** measured by
+`phase-03-budget`, which sums only the declared artifacts plus the three charged motion-layer paths.
+`matter-js` remains an unmeasured dependency with its cost named in prose only.
+
+**The suite is green at 19 probes**, the canonical chain
+(`rm -rf .next && npx tsc --noEmit && npm run lint && npm run build && npx tsc -p tsconfig.probe.json && npm run probe`)
+passes, `/en` and `/pt-BR` both prerender, and the phase's C5 check
+(`git diff --stat <05-01-PLAN revision> -- src/components/ui`) is empty.
+
+**Left for 05-05:** the rendered reads — the 27 logos visible and monochrome at 1440 px, the five
+concept tiles label-only, a pill press visibly dimming the non-matching tiles while the count stays
+27, the bounce animating, and the 767 / 768 / 320 px aggregate read (no tile carries a handler below
+the boundary; six pills wrap inside 280px). All are `05-RENDERED-EVIDENCE.md`'s.
 
 **05-01 shipped the phase's architectural proof.** `src/components/sections/skills.tsx` is a new
 directive-free Server Component that flattens the aggregate's `skills` slice, sorts by
@@ -61,11 +97,11 @@ added to `DECLARED_ARTIFACTS`.
 (`rm -rf .next && npx tsc --noEmit && npm run lint && npm run build && npx tsc -p tsconfig.probe.json && npm run probe`)
 passes, and `/en` and `/pt-BR` both prerender.
 
-**Left for 05-05:** the rendered reads — the 1440 px box measuring 1280 px wide with the dashoffset
-reaching 0 and the one-frame rect swap, and the 320 px aggregate overflow backstop. Both are
-`05-RENDERED-EVIDENCE.md`'s.
+**Also owed to 05-05 from 05-01:** the 1440 px box measuring 1280 px wide with the dashoffset
+reaching 0 and the one-frame rect swap, and the 320 px aggregate overflow backstop.
 
-Full detail: `.planning/phases/05-skills-physics-section/05-01-SUMMARY.md`.
+Full detail: `.planning/phases/05-skills-physics-section/05-01-SUMMARY.md` (05-01) and
+`.planning/phases/05-skills-physics-section/05-02-SUMMARY.md` (05-02, the current plan).
 
 ---
 
@@ -142,8 +178,8 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-18T01:41:29.999Z
-**Stopped at:** Completed 05-01-PLAN.md
+**Last session:** 2026-10-18T02:10:00.000Z
+**Stopped at:** Completed 05-02-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -175,6 +211,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | Phase 04 P06 | 15min | 3 tasks | 4 files |
 | Phase 04 P07 | 4min | 2 tasks | 2 files |
 | Phase 05 P01 | 9 min | 2 tasks | 15 files |
+| Phase 05 P02 | 14 min | 2 tasks | 8 files |
 
 ## Decisions
 
@@ -320,6 +357,11 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 5]: Plan 05-01 kept `BOX_WIDTH` / `TILE_SIZE` **re-exported** from `@/lib/presentation/tiles` rather than retyped (the plan's own authorized fallback), which makes `skills-constants.ts`'s one module edge a directive-free, import-light file — the reason `tsconfig.probe.json`'s `include` change is safe. `matter-js` / `gsap` / React are imported nowhere in it.
 - [Phase 5]: Plan 05-01 left the 22 tile logos deliberately absent, with the logo slot **conditionally rendered** so `phase-05-a11y` asserts the conditional rather than the icons: the Simple Icons v15 path set is plan 05-02's addition and needs no architectural change. Every §3b value this plan does not yet consume (the hint bounce, the impulse, the engine config, `SKILL_ICON_SLUGS`, `PILL_GROUP_LABEL_ID`) is declared here so 05-02/05-03/05-04 read it rather than re-declaring it.
 - [Phase 5]: Plan 05-01 amended **both** committed probe pins in the same commit as the `page.tsx` move (`phase-03-primitives.ts`'s tuple to `4 / 3 / 1 / 0` and `phase-04-about.ts`'s four meta-regexes plus its log string), never loosening either: a fifth wrap still fails, and the `<h2 id="skills-heading">` element is preserved rather than deleted.
+- [Phase 5]: Plan 05-02 gave the pill row's accessible name a **`messages` key** (`skills.categoriesLabel`, added to both locales) while keeping the six pill labels as the payload's own bilingual `SkillCategory.label`: UI-SPEC §Copywriting Contract rule 3 requires a surface's words to come from `messages` or the payload, and no payload field names the *row* — only the six categories. A `role="group"` with no accessible name is a WCAG 4.1.2 defect, so the key is correctness rather than chrome invention.
+- [Phase 5]: Plan 05-02 keyed the tile's logo slot off the **resolved** path (`logoPath === null`) rather than off `skill.icon` directly, so `tileIconPath` is the single source of truth for both the logo and the label's type role, and a prototype-named slug renders label-only instead of crashing. `phase-05-a11y` clause 1 was re-pinned from `/skill\.icon\s*(\?|&&)/` to this mandated form — it would otherwise have been RED on correct code (the same probe-form trap 04-04 and 05-01 each hit).
+- [Phase 5]: Plan 05-02 asserted the dim's `TILE_DIM_OPACITY` read as **`>= 1`, not `=== 1`**: the module import and the write are two occurrences, so the plan's "writes it exactly once" wording is unsatisfiable as a count — and the plan's own mandated inline clause uses the `< 1` form. Tightening it would have been RED on correct code.
+- [Phase 5]: Plan 05-02 left `SKILL_ICON_SLUGS` in `skills-constants.ts` read by nothing, deliberately: the 22 slugs are now also the keys of `TILE_ICONS`, and `tile-icons.ts` must carry the path data anyway, so a derivation edge between the two would couple the data module to the constants module for no observable gain. Recorded so a later phase can collapse the two lists if it wants to.
+- [Phase 5]: Plan 05-02 re-expressed `phase-05-a11y`'s bare-`text-tertiary` clause as an `indexOf` trailing-boundary count rather than a regex with escapes (the plan's mandated form), and added a `gsapCallArguments` balanced-parenthesis reader so "no `opacity` key inside a `gsap.*(` call" is a per-call assertion rather than a whole-file grep that the dim's own raw `style.opacity` write would trip.
 
 ## Deferred Verification
 
