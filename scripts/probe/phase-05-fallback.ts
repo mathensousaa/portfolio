@@ -2,7 +2,7 @@
  * The skills pile's fallback evidence — SKILLS-04, SKILLS-06 and the ROADMAP criteria 4 and 5
  * observables, bound to the approved spec and to the tree the leaf actually ships.
  *
- * Seven clause groups:
+ * Eleven clause groups:
  *
  *   1. `FALLBACK_MATRIX.dragSystem`'s four cells are consumed **unchanged**: each is compared by
  *      exact equality against `docs/mockup-spec.json`'s
@@ -27,6 +27,22 @@
  *   7. The reduced-motion axes write nothing: `shouldLoadEngine` is the leaf's only gate and the leaf
  *      opens **no** `matchMedia` for the preference — the provider's `usePrefersReducedMotion()` is
  *      the single reader.
+ *   8. Drag and throw are the leaf's own pointer listeners over a mouse object it owns (D-13): five
+ *      paired `attach*`/`detach*` closures (four pointer, one viewport), an equal
+ *      `addEventListener(` / `removeEventListener(` count, `mouse.position` written from a
+ *      `getBoundingClientRect()` origin divided by `k`, `mouse.button` and `sourceEvents` set, and
+ *      `clampReleaseVelocities(THROW_VELOCITY_CAP_MATTER_UNITS)` called **exactly once** — on
+ *      release. `Mouse.create(` and `MouseConstraint.update(` are asserted **absent**: the first
+ *      would freeze Lenis and native touch scrolling, the second is registered by the engine itself.
+ *   9. The hover lift is `TILE_HOVER_LIFT_PX`, composed into the per-frame transform, keyed off the
+ *      tile's own `data-tile-key` through `closest(` — and the shadow does **not** change
+ *      (conflict #7).
+ *  10. The impulse's live-engine test is the effect-local `engineApi` handle: `count(leaf,
+ *      'shouldLoadEngine(') === 1`, so the load predicate is provably never reused as a liveness
+ *      gate.
+ *  11. `TILE_Z.dragged` has a reader: written once on grab and restored to `TILE_Z.rest` on both
+ *      release paths (`pointerup` and `pointercancel` share one release handler), without waiting for
+ *      the teardown.
  *
  * It reads every file as **text** with `node:fs` and never imports a React leaf under `src/`
  * (Pitfall 10): `gravity-box.tsx` carries `'use client'` and imports React and GSAP, so requiring it
@@ -284,7 +300,83 @@ export async function run(): Promise<void> {
     fail(`${LEAF_FILE} opens its own matchMedia — the preference read is the provider's alone`)
   }
 
+  // ── 8. Drag and throw through the leaf-owned mouse (D-13) ──────────────────────────────────
+  for (const name of [
+    'attachPointer',
+    'detachPointer',
+    'attachPointerMove',
+    'detachPointerMove',
+    'attachPointerUp',
+    'detachPointerUp',
+    'attachPointerCancel',
+    'detachPointerCancel',
+  ]) {
+    if (!leaf.includes(name)) fail(`${LEAF_FILE} does not declare ${name}`)
+  }
+
+  const adds = count(leaf, 'addEventListener(')
+  const removes = count(leaf, 'removeEventListener(')
+  if (adds !== removes) {
+    fail(
+      `${LEAF_FILE}'s listener pairs are unpaired: addEventListener x${adds}, removeEventListener x${removes}`,
+    )
+  }
+
+  for (const needle of ['mouse.position', 'mouse.button', 'sourceEvents', 'getBoundingClientRect()']) {
+    if (!leaf.includes(needle)) fail(`${LEAF_FILE} does not drive the mouse object (missing ${needle})`)
+  }
+  if (!leaf.includes('/ k')) {
+    fail(`${LEAF_FILE} does not divide the client point by the world scale (k)`)
+  }
+
+  const clamps = count(leaf, 'clampReleaseVelocities(')
+  if (clamps !== 1) {
+    fail(`${LEAF_FILE} calls clampReleaseVelocities ${clamps} time(s), expected exactly 1 (on release)`)
+  }
+  if (!leaf.includes('THROW_VELOCITY_CAP_MATTER_UNITS')) {
+    fail(`${LEAF_FILE} does not clamp to THROW_VELOCITY_CAP_MATTER_UNITS`)
+  }
+  if (leaf.includes('Mouse.create(')) {
+    fail(`${LEAF_FILE} calls Mouse.create( — that would freeze Lenis and native touch scrolling`)
+  }
+  if (leaf.includes('MouseConstraint.update(')) {
+    fail(`${LEAF_FILE} updates the constraint manually — the engine registers that on beforeUpdate`)
+  }
+
+  // ── 9. The hover lift, composed into the per-frame write (conflict #7) ─────────────────────
+  if (!leaf.includes('TILE_HOVER_LIFT_PX')) fail(`${LEAF_FILE} does not reference the hover lift`)
+  if (!leaf.includes('closest(')) fail(`${LEAF_FILE} does not resolve the hovered tile by its key`)
+  if (leaf.includes('shadow-tile-hard')) {
+    fail(`${LEAF_FILE} changes the shadow on hover — the lift is the translate only (conflict #7)`)
+  }
+
+  // ── 10. The impulse's liveness test is the handle, never a second predicate call ───────────
+  const predicates = count(leaf, 'shouldLoadEngine(')
+  if (predicates !== 1) {
+    fail(
+      `${LEAF_FILE} calls shouldLoadEngine( ${predicates} time(s) — the load predicate is pinned to exactly 1, so the impulse's live-engine test must be the engineApi handle`,
+    )
+  }
+
+  // ── 11. The grabbed tile's stacking value has a reader (UI-SPEC §3b) ───────────────────────
+  if (!leaf.includes('TILE_Z')) fail(`${LEAF_FILE} does not reference the box's stacking context`)
+  const raised = count(leaf, 'String(TILE_Z.dragged)')
+  if (raised !== 1) {
+    fail(`${LEAF_FILE} writes TILE_Z.dragged ${raised} time(s), expected exactly 1 (on grab)`)
+  }
+  const restored = count(leaf, 'String(TILE_Z.rest)')
+  if (restored < 2) {
+    fail(
+      `${LEAF_FILE} writes TILE_Z.rest ${restored} time(s) — the release path and the teardown must both restore it`,
+    )
+  }
+  for (const literal of ["'pointerup', onPointerRelease", "'pointercancel', onPointerRelease"]) {
+    if (!leaf.includes(literal)) {
+      fail(`${LEAF_FILE} does not wire ${literal} — the release path must cover both ends`)
+    }
+  }
+
   console.log(
-    `phase-05-fallback dragSystem ${JSON.stringify(shipped)} llms ${JSON.stringify(llms)} tiles ${tableKeys.length} registry ${before} setItem ${setItem} order ${JSON.stringify({ getAt, impulseAt, setAt })}`,
+    `phase-05-fallback dragSystem ${JSON.stringify(shipped)} llms ${JSON.stringify(llms)} tiles ${tableKeys.length} registry ${before} setItem ${setItem} order ${JSON.stringify({ getAt, impulseAt, setAt })} listeners ${JSON.stringify({ adds, removes })} clamps ${clamps} predicates ${predicates} stacking ${JSON.stringify({ raised, restored })}`,
   )
 }

@@ -28,7 +28,9 @@ import {
   MAX_UPDATES_PER_FRAME,
   PHYSICS_MIN_VIEWPORT_PX,
   SKILLS_ENGINE_CONFIG,
+  THROW_VELOCITY_CAP_MATTER_UNITS,
   TILE_DIM_OPACITY,
+  TILE_HOVER_LIFT_PX,
   TILE_SIZE,
   TILE_Z,
   TIME_BUFFER_MARGIN,
@@ -77,6 +79,17 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * stepped from the provider's **existing** `gsap.ticker` through a fixed-delta accumulator that
  * mirrors `Matter.Runner.tick` without `Matter.Runner` (whose `_onNextFrame` *is* a raw
  * `requestAnimationFrame`, banned tree-wide by `phase-03-raf.ts`).
+ *
+ * **Drag and throw are matter-js's own `MouseConstraint`, driven by a mouse object this leaf owns**
+ * (D-13). `Mouse.create(element)` is never called: its `wheel` and `touchmove` listeners both call
+ * `event.preventDefault()`, which would freeze Lenis and native touch scrolling over the box. The
+ * leaf writes the mouse's `position` in **world units** (`(clientX − rect.left) / k`), sets `button`
+ * and `sourceEvents`, and lets the constraint's own `beforeUpdate` hook do the update — so there is
+ * no manual `MouseConstraint.update` call and no `Mouse` teardown matter-js cannot provide. The
+ * release velocity is clamped in **matter units** (`Body.getSpeed` is px per `1000/60` ms, so the
+ * spec's `1200px/s` is 20), with the direction preserved by `Body.setSpeed`. The grabbed tile is
+ * raised to `TILE_Z.dragged` on grab and restored to `TILE_Z.rest` on release — a one-off state
+ * write, never a per-frame one.
  *
  * **No `requestAnimationFrame`, no `Matter.Runner`, no `gsap.registerPlugin`.** The plugin set is
  * registered once by the provider and `scripts/probe/phase-03-raf.ts` locks it to exactly
@@ -321,19 +334,120 @@ export function GravityBox({
     let timeBuffer = 0
     let dropElapsed = 0
     let spawnCursor = 0
+    let hoveredKey: string | null = null
 
     /**
      * The only per-frame DOM write: one `transform` per tile and nothing else.
      *
      * `performanceBudget.rules` permits only `transform` / `opacity` / `filter`, so no
      * `left`/`top`/`width`/`height` is ever animated. matter-js positions a body's *centre* and the
-     * DOM writes its *top-left*, hence the `− TILE_SIZE / 2` on both axes.
+     * DOM writes its *top-left*, hence the `− TILE_SIZE / 2` on both axes. The hover lift is
+     * **composed into the same string**: the engine rewrites every transform each frame, so the lift
+     * cannot be a separate tween — it has to live inside this write.
      */
     const writeTransform = (pair: TilePair): void => {
+      const lift = pair.key === hoveredKey ? TILE_HOVER_LIFT_PX : 0
       const left = pair.body.position.x - TILE_SIZE / 2
-      const top = pair.body.position.y - TILE_SIZE / 2
+      const top = pair.body.position.y - TILE_SIZE / 2 + lift
       pair.node.style.transform = `translate3d(${left}px, ${top}px, 0) rotate(${pair.body.angle}rad)`
     }
+
+    /**
+     * The tile key under a pointer event, from the tile's own `data-tile-key` marker.
+     *
+     * The marker lives on the tile root (`skill-tile.tsx`), so `closest` resolves it from whichever
+     * descendant the pointer landed on — the logo `<svg>`, the label `<span>`, or the tile root
+     * itself. It returns the **key**, never a node: the positioned slot the engine writes is looked
+     * up in the pair table, so no DOM query is ever built from a payload string (T-5-24).
+     */
+    const tileKeyAt = (target: EventTarget | null): string | null => {
+      if (!(target instanceof Element)) return null
+      const tile = target.closest('[data-tile-key]')
+      return tile instanceof HTMLElement ? (tile.dataset.tileKey ?? null) : null
+    }
+
+    /** The positioned slot node the engine writes for a key, or `null`. */
+    const slotFor = (key: string | null): HTMLElement | null => {
+      if (key === null) return null
+      for (const pair of pairs) {
+        if (pair.key === key) return pair.node
+      }
+      return null
+    }
+
+    /**
+     * The pointer → world mapping.
+     *
+     * The world layer is `transform: scale(k)` with `transform-origin: top left`, so a client point
+     * becomes a world point by subtracting the box's own rect origin and dividing by `k`. This is the
+     * recorded `Mouse.setScale` substitution: the UI-SPEC's mechanism assumed `Mouse.create`'s
+     * element-relative capture, and the intent ("a grab lands where the visitor pressed at every
+     * width") is preserved by applying the same mapping once, here.
+     */
+    const writeMousePosition = (event: PointerEvent): void => {
+      const api = engineApi
+      if (api === null) return
+      const rect = box.getBoundingClientRect()
+      const k = readScale(box)
+      api.mouse.position.x = (event.clientX - rect.left) / k
+      api.mouse.position.y = (event.clientY - rect.top) / k
+    }
+
+    const onPointerDown = (event: PointerEvent): void => {
+      const api = engineApi
+      if (api === null) return
+      writeMousePosition(event)
+      api.mouse.button = 0
+      api.mouse.sourceEvents.mousedown = event
+      hoveredKey = tileKeyAt(event.target)
+
+      // The grabbed tile is raised in the box's own stacking context: a **one-off** state write on
+      // grab and release, never a per-frame one. It is the only reader `TILE_Z.dragged` has.
+      const node = slotFor(hoveredKey)
+      if (node !== null) node.style.zIndex = String(TILE_Z.dragged)
+    }
+
+    const onPointerMove = (event: PointerEvent): void => {
+      const api = engineApi
+      if (api === null) return
+      writeMousePosition(event)
+      api.mouse.sourceEvents.mousemove = event
+      // The hover lift's key, resolved once per move rather than per frame; the transform writer
+      // reads it.
+      hoveredKey = tileKeyAt(event.target)
+    }
+
+    /**
+     * The release path, shared by `pointerup` and `pointercancel` so the clamp has **one** call site:
+     * `mouse.button = -1` releases matter-js's own constraint, the release velocity is clamped to
+     * `THROW_VELOCITY_CAP_MATTER_UNITS` (20 matter units, direction preserved by `Body.setSpeed`),
+     * and the grabbed tile's stacking value returns to `TILE_Z.rest` without waiting for a teardown.
+     *
+     * No `MouseConstraint.update` call: the engine registers that on its own `beforeUpdate`.
+     */
+    const onPointerRelease = (event: PointerEvent): void => {
+      const api = engineApi
+      if (api === null) return
+      api.mouse.button = -1
+      api.mouse.sourceEvents.mouseup = event
+      api.clampReleaseVelocities(THROW_VELOCITY_CAP_MATTER_UNITS)
+
+      const node = slotFor(hoveredKey)
+      if (node !== null) node.style.zIndex = String(TILE_Z.rest)
+    }
+
+    // The four pointer pairs, declared once each so every attach has exactly one matching detach
+    // (the `hero-flashlight.tsx:226-229` shape, T-4-09's rule). They are attached only when the
+    // engine is live — which is itself only at `viewportPx >= PHYSICS_MIN_VIEWPORT_PX` — so no tile
+    // carries a handler and none exists below 768px (UI-SPEC A6, conflict #8).
+    const attachPointer = () => box.addEventListener('pointerdown', onPointerDown)
+    const detachPointer = () => box.removeEventListener('pointerdown', onPointerDown)
+    const attachPointerMove = () => box.addEventListener('pointermove', onPointerMove)
+    const detachPointerMove = () => box.removeEventListener('pointermove', onPointerMove)
+    const attachPointerUp = () => box.addEventListener('pointerup', onPointerRelease)
+    const detachPointerUp = () => box.removeEventListener('pointerup', onPointerRelease)
+    const attachPointerCancel = () => box.addEventListener('pointercancel', onPointerRelease)
+    const detachPointerCancel = () => box.removeEventListener('pointercancel', onPointerRelease)
 
     /**
      * The engine's running window. `will-change: transform` is carried by the **world layer** — one
@@ -424,6 +538,10 @@ export function GravityBox({
         writeTransform(pair)
       }
 
+      attachPointer()
+      attachPointerMove()
+      attachPointerUp()
+      attachPointerCancel()
       startLoop()
     }
 
@@ -439,6 +557,10 @@ export function GravityBox({
      */
     const destroy = (): void => {
       stopLoop()
+      detachPointer()
+      detachPointerMove()
+      detachPointerUp()
+      detachPointerCancel()
       detachViewport()
       observer.disconnect()
       engineApi?.destroy()
