@@ -252,6 +252,10 @@ function teleportBody(body: PileBody, position: { x: number; y: number }, angle:
 function restoreTile(node: HTMLElement, key: string): void {
   if (!Object.hasOwn(TILE_PRESENTATION, key)) return
   const presentation = TILE_PRESENTATION[key]
+  // The engine's anchor (`top`) is cleared as well as the static `bottom` restored: leaving both
+  // non-auto would stretch the absolutely-positioned slot to the containing block instead of
+  // shrink-wrapping the 96px tile (see `startEngine`'s handover note).
+  node.style.top = ''
   node.style.left = `${presentation.x}px`
   node.style.bottom = `${presentation.y}px`
   node.style.transform = `rotate(${presentation.rotation}deg)`
@@ -532,9 +536,19 @@ export function GravityBox({
 
       for (const pair of pairs) {
         // Frame 0, in ONE synchronous block: the transform from the body's current (seeded rest)
-        // position AND the static offsets zeroed — so the handover paints no intermediate state.
+        // position AND the static offsets replaced — so the handover paints no intermediate state.
+        //
+        // The anchor is swapped from `bottom` to `top`, not merely zeroed. `TILE_PRESENTATION.y` is
+        // measured from the box **floor**, so the static render anchors on `bottom`; the engine's
+        // `body.position.y` is measured from the box **top**, and `writeTransform` writes the tile's
+        // top-left. Leaving `bottom: 0px` in place would add the element's static top
+        // (`BOX_HEIGHT - TILE_SIZE` = 424px) to every transform write, pushing all 27 tiles below the
+        // box's `overflow: hidden` clip. Clearing `bottom` is required as well as setting `top`: an
+        // absolutely-positioned box with both `top` and `bottom` non-auto and `height: auto` stretches
+        // to the containing block instead of shrink-wrapping the 96px tile.
         pair.node.style.left = '0px'
-        pair.node.style.bottom = '0px'
+        pair.node.style.bottom = ''
+        pair.node.style.top = '0px'
         writeTransform(pair)
       }
 
