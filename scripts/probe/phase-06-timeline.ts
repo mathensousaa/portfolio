@@ -9,7 +9,8 @@
  *       alias hook — exports the §3b values with the §3b values' own types, and the six DOM-contract
  *       attribute names with their exact values.
  *    2. The rail's geometry, the node's size and ring, and the entry's inset and gap, read out of
- *       `src/globals.css` and compared to `docs/mockup-spec.json` **at run time**.
+ *       `src/globals.css` and compared to `docs/mockup-spec.json` **at run time**; plus the three
+ *       focus variables whose only consumer is a GSAP tween, asserted equal to their TS twins.
  *    3. The fill's mechanism (`scaleY` + `origin-top`) and the **absence** of any `height` write or
  *       `height` / `width` tween-config key anywhere in the experience tree.
  *    4. The node's closed 2-key set, compared by **set equality** to the contract union read from
@@ -340,6 +341,26 @@ export async function run(): Promise<void> {
   if (!nodeRow) fail(`${SPEC_JSON} carries no components.timelineNode block`)
 
   const css = stripComments(read(GLOBALS_FILE))
+
+  // The three §3a variables whose only consumer is a GSAP tween (a TS constant) rather than a CSS
+  // rule are declared as the CSS mirror of `NODE_FOCUS` and `NODE_FOCUS_COMPANY_SHIFT_PX`; each is
+  // asserted equal to its TS twin so the two homes cannot drift (IN-02, the `--ease-ui` precedent in
+  // `phase-06-contact.ts`).
+  assertDeepEqual(
+    `${CONSTANTS_FILE}'s NODE_FOCUS.scale vs --timeline-node-focus-scale`,
+    `${constants.NODE_FOCUS.scale}`,
+    cssValue(css, '--timeline-node-focus-scale'),
+  )
+  assertDeepEqual(
+    `${CONSTANTS_FILE}'s NODE_FOCUS.duration vs --timeline-node-focus-duration`,
+    `${constants.NODE_FOCUS.duration * constants.MS_PER_SECOND}ms`,
+    cssValue(css, '--timeline-node-focus-duration'),
+  )
+  assertDeepEqual(
+    `${CONSTANTS_FILE}'s NODE_FOCUS_COMPANY_SHIFT_PX vs --timeline-company-shift`,
+    `${constants.NODE_FOCUS_COMPANY_SHIFT_PX}px`,
+    cssValue(css, '--timeline-company-shift'),
+  )
 
   const railNumbers = railParam.match(/-?[0-9.]+px/g) ?? []
   const [specRailWidth, specRailLeft, specRailTop] = railNumbers
