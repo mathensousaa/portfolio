@@ -2,6 +2,7 @@
 
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useRef, type ReactNode } from 'react'
 
 import {
@@ -37,6 +38,12 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * `scrub` lag and would flip a node before the fill reached it (D-14, C10; Pitfall 14). The
  * payload's static 4 / 2 split is consumed only on the static path (the server's `data-state`).
  *
+ * ── The derived geometry is re-read on every refresh ─────────────────────────────────────────
+ * `invalidateOnRefresh` refreshes the trigger's own start/end, but it never re-runs this effect
+ * (`dependencies: [reducedMotion]` does not change). So the rail height, the node offsets and the
+ * entry rects are re-read from a `ScrollTrigger` `refresh` listener, and the node states and the
+ * in-view focus can never be computed against pre-resize rects (WR-03).
+ *
  * ── Reduced motion ────────────────────────────────────────────────────────────────────────────
  * The guard returns **before anything is created**: no trigger, no tween, no scroll-derived state
  * and no in-view scale. The fill renders at its natural state (no inline transform, i.e.
@@ -58,18 +65,33 @@ export function Timeline({ label, children }: { label: string; children: ReactNo
       const fill = fillRef.current
       if (!root || !rail || !fill) return
 
-      // One rect read per node at creation, never per frame (T-6-19).
-      const railRect = rail.getBoundingClientRect()
-      const railTop = railRect.top
-      const railHeight = railRect.height
       const nodes = Array.from(root.querySelectorAll<HTMLElement>('[data-timeline-node]'))
       const entries = Array.from(root.querySelectorAll<HTMLElement>('[data-timeline-entry]'))
-      const offsets = nodes.map((node) => node.getBoundingClientRect().top - railTop)
 
-      // The entry rects are read once here so the in-view focus is pure arithmetic in `onUpdate`.
-      const entryRects = entries.map((entry) => entry.getBoundingClientRect())
-      const entryTops = entryRects.map((rect) => rect.top + window.scrollY)
-      const entryHeights = entryRects.map((rect) => rect.height)
+      // The rail height, the node offsets and the entry rects are derived geometry, not constants:
+      // `measure()` re-reads them on every ScrollTrigger refresh so a resize, an orientation change
+      // or a mobile URL-bar collapse cannot leave the node states or the in-view focus computed
+      // against pre-resize rects (WR-03). `invalidateOnRefresh` refreshes the trigger's own
+      // start/end but never re-runs this effect — `dependencies: [reducedMotion]` does not change —
+      // so the closure has to re-read the geometry itself.
+      let railHeight = 0
+      let offsets: number[] = []
+      let entryTops: number[] = []
+      let entryHeights: number[] = []
+
+      const measure = () => {
+        // One rect read per node per refresh, never per frame (T-6-19).
+        const railRect = rail.getBoundingClientRect()
+        const railTop = railRect.top
+        railHeight = railRect.height
+        offsets = nodes.map((node) => node.getBoundingClientRect().top - railTop)
+        const entryRects = entries.map((entry) => entry.getBoundingClientRect())
+        entryTops = entryRects.map((rect) => rect.top + window.scrollY)
+        entryHeights = entryRects.map((rect) => rect.height)
+      }
+
+      measure()
+
       const centred = entries.map(() => false)
 
       // Every tween vars object is hoisted above its call, so no object literal sits inside a
@@ -148,7 +170,12 @@ export function Timeline({ label, children }: { label: string; children: ReactNo
       tl.fromTo(fill, fillFrom, fillTo, 0)
       tl.from(entries, entryFrom, 0)
 
+      // Re-read the derived geometry whenever ScrollTrigger recomputes its positions (WR-03).
+      const onRefresh = () => measure()
+      ScrollTrigger.addEventListener('refresh', onRefresh)
+
       return () => {
+        ScrollTrigger.removeEventListener('refresh', onRefresh)
         tl.scrollTrigger?.kill()
         tl.kill()
       }
