@@ -358,7 +358,15 @@ export function CustomCursor({ className, ...props }: CustomCursorProps) {
     let revealedOnce = false
 
     const tick = (_time: number, deltaTime: number) => {
-      if (!decided) {
+      const at = pointerRef.current
+
+      // The sample window opens on the first pointer **position**, never at mount. Mounting is the
+      // heaviest second of the page's life — the entrance curtain, full-tree hydration, font
+      // application and the first paint of every section — so a capable device that dips below
+      // `CURSOR_FPS_FLOOR` during it would lose the custom cursor for the whole session, because the
+      // verdict is taken once and never re-read. By the first move the visitor is looking at the
+      // cursor, so the sample measures the surface it gates.
+      if (!decided && at !== null) {
         sampledMs += deltaTime
         sampledFrames += 1
         if (sampledMs >= CURSOR_FPS_SAMPLE_MS) {
@@ -367,7 +375,6 @@ export function CustomCursor({ className, ...props }: CustomCursorProps) {
         }
       }
 
-      const at = pointerRef.current
       if (at !== null) {
         // The first position ever seen reveals the layer. Latched with an effect-local flag so the
         // React value is published exactly once, from the tick, and never from a pointer handler.
