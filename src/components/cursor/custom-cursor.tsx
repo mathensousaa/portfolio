@@ -24,11 +24,11 @@ import {
   CURSOR_VIEW_CLASS,
   HERO_GLOW,
   HERO_GLOW_QUERY,
+  MS_PER_SECOND,
   POINTER_QUERY,
   isCursorStateName,
   type CursorStateName,
 } from '@/components/cursor/cursor-constants'
-import { MS_PER_SECOND } from '@/components/sections/hero-constants'
 import { EASES } from '@/lib/motion/eases'
 import { cn } from '@/lib/utils'
 import { usePrefersReducedMotion } from '@/providers/motion-provider'

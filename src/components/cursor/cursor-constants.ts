@@ -170,3 +170,14 @@ export const CURSOR_FPS_FLOOR = 50
 
 /** The window the cursor's frame sample is averaged over, in milliseconds (moved from `RING_FPS_SAMPLE_MS`). */
 export const CURSOR_FPS_SAMPLE_MS = 1000
+
+/**
+ * Milliseconds in one second — declared locally rather than reused from another section's constants.
+ *
+ * The repo's own rule for exactly this case is stated in `skills-constants.ts`: importing a hero or
+ * skills section's constants into an unrelated module couples two sections that share nothing. The
+ * cursor is a third consumer with no relation to the hero, so it carries its own `1000` — the same
+ * spelling `experience-constants.ts`, `projects-constants.ts`, `contact-constants.ts`,
+ * `footer-constants.ts`, `header-constants.ts` and `hero-constants.ts` each already carry.
+ */
+export const MS_PER_SECOND = 1000
