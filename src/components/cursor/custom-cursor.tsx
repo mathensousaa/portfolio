@@ -68,7 +68,8 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * mousemove". The `pointermove` listener writes the last pointer position into a ref and nothing
  * else; the delegated `pointerover`/`pointerout` pair resolves the target and drives the dot, the
  * ring, the disc and the label through `gsap.quickTo` / `gsap.to`. A pointer crossing the page
- * therefore never re-renders the tree (R4). The two React values this component publishes are
+ * therefore never re-renders the tree (R4). The React values this component publishes — the pointer
+ * capability, the low-end verdict, the glow's visibility flag and the first-position reveal — are
  * written from the `matchMedia` effect and from the tick callback, never from a pointer handler.
  *
  * ── Why every subscription is paired ────────────────────────────────────────────────────────
@@ -185,6 +186,12 @@ export function CustomCursor({ className, ...props }: CustomCursorProps) {
   const [pointerCapable, setPointerCapable] = useState(false)
   const [lowEndOk, setLowEndOk] = useState(true)
   const [overHero, setOverHero] = useState(false)
+  // The layer paints nothing until a pointer position exists. The dot and the ring are the two nodes
+  // the tick moves, and both are declared `absolute top-0 left-0` with no transform — so on mount,
+  // before the visitor moves the pointer, they would paint at the viewport origin. The label and the
+  // disc are hidden by their own `opacity: 0`; the dot and the ring are not. The flag is published
+  // from the tick (the `setOverHero` pattern), never from a pointer handler, and it is latched once.
+  const [revealed, setRevealed] = useState(false)
 
   const dotRef = useRef<HTMLDivElement>(null)
   const ringRef = useRef<HTMLDivElement>(null)
@@ -301,6 +308,7 @@ export function CustomCursor({ className, ...props }: CustomCursorProps) {
     let sampledMs = 0
     let sampledFrames = 0
     let decided = false
+    let revealedOnce = false
 
     const tick = (_time: number, deltaTime: number) => {
       if (!decided) {
@@ -314,6 +322,12 @@ export function CustomCursor({ className, ...props }: CustomCursorProps) {
 
       const at = pointerRef.current
       if (at !== null) {
+        // The first position ever seen reveals the layer. Latched with an effect-local flag so the
+        // React value is published exactly once, from the tick, and never from a pointer handler.
+        if (!revealedOnce) {
+          revealedOnce = true
+          setRevealed(true)
+        }
         dotX(at.x)
         dotY(at.y)
         ringX(at.x)
@@ -371,6 +385,7 @@ export function CustomCursor({ className, ...props }: CustomCursorProps) {
       aria-hidden="true"
       data-slot="custom-cursor"
       {...props}
+      style={{ opacity: revealed ? 1 : 0 }}
       className={cn(
         'pointer-events-none fixed inset-0 z-80 overflow-visible mix-blend-difference',
         className,
