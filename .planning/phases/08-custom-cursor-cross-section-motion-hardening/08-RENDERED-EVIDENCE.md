@@ -518,7 +518,7 @@ asserted as declared data by `phase-08-micro`'s `MICRO_LEDGER`:
 
 `email.copy` is a recorded scope decision, not an omission: the row's own id and every clipboard API
 (`clipboard.writeText` / `copyToClipboard` / `navigator.clipboard`) are asserted to appear zero times
-under `src/`. The same framing closes the UI-SPEC's §UI Considerations ledger row 25.
+under `src/`. The same framing closes the UI-SPEC's §UI Considerations row 25.
 
 ### Falsified expectations
 
@@ -1059,6 +1059,140 @@ observation is forced. The `?debug=1` figures are single-pass absolutes on one m
 
 ---
 
+## UI Considerations ledger
+
+The UI-SPEC's `§UI Considerations` ledger is lifted **whole**: 50 `(element × category)` pairs, one
+aggregate row and the twelve binding `C1`–`C12` considerations, with **no silent drop**. Every pair
+is `resolved (explicit)`; the aggregate is the single `resolved (backstop)`. `E12` is recorded as
+unclassified because it is genuinely stateless, and the zero-applicable guard did not fire (1
+unclassified ≠ 50 applicable), so the run is not a classification collapse.
+
+**(a) The 50 pairs, one row each, in the UI-SPEC's own numbering.**
+
+Each row names the element, the category, the status and the **carrier** — the probe clause or the
+rendered read that carries it, named by plan and by read id.
+
+| # | Element | Category | Status | Carrier (plan + read) |
+|---|---|---|---|---|
+| 1 | `E1` the custom cursor | `loading` | `explicit` | `phase-08-cursor.ts` (the mount gate returns `null` unless the resolved gate passes) + M-1 (the layer absent then present with no intermediate node) |
+| 2 | `E1` the custom cursor | `error` | `explicit` | `phase-08-cursor.ts` (zero `fetch(` / `await` / `catch` in `src/components/cursor/**`) + M-1 |
+| 3 | `E1` the custom cursor | `populated` | `explicit` | `phase-08-cursor.ts` (the closed 7-key `CURSOR_STATES` vs `cursorSystem.states`) + M-1 (the dot/ring geometry) |
+| 4 | `E1` the custom cursor | `partial` | `explicit` | `phase-08-cursor.ts` (the label renders iff `labelKey`, the fill iff `fill`, as two independent conditionals) + M-1 |
+| 5 | `E1` the custom cursor / `E2` the labels | `long-text` | `explicit` | `phase-08-cursor.ts` (the label's `white-space: nowrap`) + M-1 (the label disc's measured box) |
+| 6 | `E1` the custom cursor | `overflow` | `explicit` | `phase-08-cursor.ts` (the root's `fixed inset-0 pointer-events: none`) + M-1 (`scrollWidth` unchanged with the cursor mounted) |
+| 7 | `E2` the labels | `empty` | `explicit` | `phase-08-cursor.ts` (`CURSOR_LABEL_KEYS` closed at 3, every `labelKey` a member) + M-1 |
+| 8 | `E2` the labels | `populated` | `explicit` | `phase-07-i18n.ts`'s recursive key-set walk + `phase-08-cursor.ts` (3 keys × 2 locales, each non-empty) |
+| 9 | `E2` the labels | `partial` | `explicit` | row 7's clause (`phase-08-cursor.ts`) — the map is closed, so a label-bearing state without a key is unreachable |
+| 10 | `E2` the labels | `long-text` | `explicit` | row 5's read (M-1) — the longest value is bounded by the `view` disc |
+| 11 | `E2` the labels | `overflow` | `explicit` | rows 5 and 6 — a nowrap label on a `fixed` layer cannot widen the document (M-1, M-8) |
+| 12 | `E3` the re-parented glow | `loading` | `explicit` | `phase-08-cursor.ts` (the glow's `opacity: 0` rest state) + M-1 (the glow mounted as a child of the cursor root) |
+| 13 | `E3` the re-parented glow | `populated` | `explicit` | `phase-08-cursor.ts` (`HERO_GLOW` byte-identical to its pre-move form) + M-1 (the 520px computed width) |
+| 14 | `E3` the re-parented glow | `partial` | `explicit` | `phase-08-cursor.ts` (the `overHero` gate) + M-1 |
+| 15 | `E3` the re-parented glow | `overflow` | `explicit` | `phase-08-cursor.ts` (the wrapper's `overflow: hidden`, the root's absence of it) + M-1 (the wrapper's computed `overflow`) |
+| 16 | `E4` the 6 handoffs | `loading` | `explicit` | `phase-08-handoff.ts` (every trigger is scrubbed, `start: 'top top'`) + M-4b (the six seams swept in ~300px steps) |
+| 17 | `E4` the 6 handoffs | `populated` | `explicit` | `phase-08-handoff.ts` (the deep equality against `sectionHandoff.transitions` with the two recorded clamps) + M-4b |
+| 18 | `E4` the 6 handoffs | `partial` | `explicit` | `phase-08-handoff.ts` (`HANDOFF_NEW_COUNT` 5, rows 2–6) + M-4a (five darken children, five sticky shells) |
+| 19 | `E4` the 6 handoffs | `zero-one-many` | `explicit` | `phase-08-handoff.ts` (no length conditional; `HANDOFF_COUNT === HANDOFF_TRANSITIONS.length`) + M-4a |
+| 20 | `E4` the 6 handoffs | `overflow` | `explicit` | `phase-08-handoff.ts` (no tween names `x`, `left` or `width`) + M-8 (`scrollWidth <= 320` at each of the 6 seams) |
+| 21 | `E5` the 16 micro-interactions | `empty` | `explicit` | `phase-08-micro.ts` (the 16-id closed set vs `microInteractions[].id`) + M-5a (every owed row's target resolves at 1440px) |
+| 22 | `E5` the 16 micro-interactions | `loading` | `explicit` | `phase-08-micro.ts` (every row a `transition` or a tween on an existing node) + M-5b |
+| 23 | `E5` the 16 micro-interactions | `error` | `explicit` | `phase-08-micro.ts` (zero `fetch(`; the CV hook's `catch` unchanged) + M-5e |
+| 24 | `E5` the 16 micro-interactions | `populated` | `explicit` | `phase-08-micro.ts` (the 16-id closed set and the 11/5/1 ledger) + M-5a…M-5g |
+| 25 | `E5` the 16 micro-interactions | `partial` | `explicit` | `phase-08-micro.ts` (`email.copy` out of scope with no implementation site; `image.unmask` scoped to the slot) + M-5d |
+| 26 | `E5` the 16 micro-interactions | `zero-one-many` | `explicit` | `phase-08-micro.ts` (`MAGNET_TARGETS`' closed 4; the highlight writes with no count branch) + M-5c, M-5e |
+| 27 | `E5` the 16 micro-interactions | `long-text` | `explicit` | `phase-08-micro.ts` (no new text node and no `children` prop in the phase's interaction files) + M-5f |
+| 28 | `E5` the 16 micro-interactions | `overflow` | `explicit` | `phase-08-micro.ts` (no row writes `width`, `height`, `left` or `top`) + M-8 (`scrollWidth <= 320` with the highlight active and the magnet engaged) |
+| 29 | `E6` the fallback matrix | `empty` | `explicit` | `phase-03-fallback.ts` (the verbatim comparison, unamended and green) + the `FallbackRow = Record<FallbackAxis, string>` shape |
+| 30 | `E6` the fallback matrix | `populated` | `explicit` | `phase-08-fallback.ts` (32 named observations, one per cell) + M-7 (the 32-row ledger in this file) |
+| 31 | `E6` the fallback matrix | `partial` | `explicit` | `phase-08-fallback.ts` (a missing pair fails **by name**; no skip route exists) + M-7 |
+| 32 | `E6` the fallback matrix | `long-text` | `explicit` | `phase-08-fallback.ts` (zero display components import `@/lib/motion/fallback-matrix`) + M-7 |
+| 33 | `E7` the a11y surface | `empty` | `explicit` | `phase-08-a11y.ts` (the page-surface tuple held at `0/0/0/0`) + M-6 (1 `h1` / 5 `h2` / 0 in shell 7) |
+| 34 | `E7` the a11y surface | `error` | `explicit` | `phase-08-a11y.ts` (no new unguarded `querySelector` dereference) + M-6 (the null-guarded anchor path) |
+| 35 | `E7` the a11y surface | `populated` | `explicit` | `phase-08-a11y.ts` (zero tab stops in `src/components/cursor/**`) + M-6 (the tab order nav → sections → cards → contact, the unchanged tab-stop count) |
+| 36 | `E7` the a11y surface | `overflow` | `explicit` | `phase-08-a11y.ts` (the literal `visible` with no `overflow-x: hidden`) + M-8 (the computed `overflow-x` at 320/768/1440) |
+| 37 | `E8` the 320px page surface | `long-text` | `explicit` | `phase-08-a11y.ts` (the shell's class string carries no `min-width`) + M-8 (the text-node read, the preserved `overflow-wrap: anywhere`) |
+| 38 | `E8` the 320px page surface | `overflow` | `explicit` | `phase-08-a11y.ts` (the 320px source twin) + M-8 (`scrollWidth <= 320` with every phase surface engaged) |
+| 39 | `E9` the performance bar | `empty` | `explicit` | `phase-08-perf.ts` (fails by name when any of R1–R7 has no recorded value) + R1–R7 |
+| 40 | `E9` the performance bar | `error` | `explicit` | `phase-08-perf.ts` (a value or an explicit reason; an empty string rejected) + the R1/R2 falsified expectations |
+| 41 | `E9` the performance bar | `populated` | `explicit` | `phase-08-perf.ts` + R1–R7 |
+| 42 | `E9` the performance bar | `partial` | `explicit` | `phase-08-perf.ts` (LCP and CLS for both locales; INP from the scripted trace; both frame-delta samples) + R1–R3 |
+| 43 | `E9` the performance bar | `long-text` | `explicit` | `phase-08-perf.ts` (no component imports the evidence file or the probe) + R7 |
+| 44 | `E10` the `cursor.*` message keys | `empty` | `explicit` | `phase-07-i18n.ts`'s recursive key-set walk + `phase-08-cursor.ts` (a non-empty-string check on all 6) |
+| 45 | `E10` the `cursor.*` message keys | `populated` | `explicit` | row 44 — 3 keys × 2 locales |
+| 46 | `E10` the `cursor.*` message keys | `partial` | `explicit` | row 44 + M-1 (the `/en` document carries no pt-BR cursor string) |
+| 47 | `E10` the `cursor.*` message keys | `zero-one-many` | `explicit` | `phase-08-cursor.ts` (the key set is exactly `{drag, view, open}` in both files) |
+| 48 | `E10` the `cursor.*` message keys | `long-text` | `explicit` | row 5's read (M-1) — the longest value is `ver projeto` / `view project` |
+| 49 | `E11` the belt and the per-surface fallback | `populated` | `explicit` | `phase-03-raf.ts:479-480` (unamended, green at a head count of 1) + `phase-08-a11y.ts` (each new selector inside the block's span) |
+| 50 | `E11` the belt and the per-surface fallback | `partial` | `explicit` | `phase-08-a11y.ts` (the mapping is total) + M-7 (every row of §Reduced-Motion Behaviour Per Surface maps to a belt entry **or** to a named reason) |
+
+**`E12` — the handoff / micro-interaction scroll choreography — is unclassified because it is
+genuinely stateless.** It owns no content, no control and no IO: it is a scrubbed trigger plus a set
+of transitions, so it has no empty / loading / error / populated state to cover. It therefore reads
+as a **manual-review nudge rather than a coverage gap**, and no row is owed for it. The
+zero-applicable guard did **not** fire (1 unclassified ≠ 50 applicable), so the run is not a
+classification collapse.
+
+**(b) The aggregate row 51, lifted as the flat scalar backstop.**
+
+`{ statement, verification: backstop }` — lifted exactly as the contract states it:
+
+> At 320px: the 7 shells, the wrapping chrome, the absent cursor, the `fixed` glow inside its
+> clipping wrapper, the 6 vertical-only handoffs, the 1.5px `scaleX` underline, the vertical
+> clip-path unmask, the 4 % inner scale inside the card's 20px padding, the outline-only highlight
+> ring and the `overflow-wrap`-broken email all fit, and `overflow-x: hidden` is **not** used on
+> `html`/`body` as the fix.
+
+**`verification: backstop`** — this is a held-out visual UI-state check, not a unit test. It is the
+one row the phase cannot assert mechanically, and it is named as a backstop rather than counted as
+`explicit`.
+
+**(c) The twelve binding `C1`–`C12` considerations.**
+
+| # | Consideration | Verification form and observed evidence |
+|---|---|---|
+| C1 | `src/lib/motion/tokens.ts` gains nothing and `phase-03-budget`'s byte line is unchanged after every task | **Explicit — measured.** The phase-start baseline is `08-budget-baseline.txt`: `phase-03-budget total 61378 ceiling 61440 headroom 62 (own files 8)`. The same line prints after task 1 of this plan and again at the gate: **before 61378 / after 61378**, ceiling 61440, headroom 62. Both pin amendments held it too — `6918c93` (the A1–A6 amendment) and `ebe2c8b` (the B1/B2 amendment) each landed **outside** the three charged motion-layer paths, so the line read `61378 / 61440 / 62` on both sides of each. |
+| C2 | The `phase-04-hero.ts` amendment travels in ONE commit with `phase-08-cursor.ts`, and it is SIX clause groups, not three | **Explicit — one commit.** `git show --stat 6918c93` lists `scripts/probe/phase-04-hero.ts` (158 lines changed) **and** `scripts/probe/phase-08-cursor.ts` (626 added) in the same commit. `npm run probe` green; `phase-04-hero`'s overlay clause names `src/components/cursor/custom-cursor.tsx` and its layout clause names `<CustomCursor`; `phase-08-cursor` asserts `CURSOR_FPS_FLOOR` 50, `CURSOR_FPS_SAMPLE_MS` 1000 and `CURSOR_RING.borderPx` 1.5; neither probe is loosened. |
+| C3 | The cursor's tween keys are hoisted and spread (D-04) | **Explicit.** `phase-08-cursor` asserts every `quickTo` / `to` call in `src/components/cursor/**` spreads `CURSOR_TWEEN_KEYS`; `npm run probe` green with `phase-03-props` reporting **exactly** its two declared exception entries (printed by the gate run). |
+| C4 | The tree-wide `ScrollTrigger.create(` count is exactly 1 across the phase's files — the hook's single call site — and the hook's 5 triggers are the only new ones | **Explicit.** `phase-08-handoff` asserts the single call site sits inside a `useGSAP` callback with `revertOnUpdate`. The invocation count is read from the DOM as **five** `[data-handoff-darken]` children and **five** sticky shells (M-4a), and the per-row resolution table is recorded above so a row that fails to resolve fails **by name** rather than reading as five: rows 2–6, each resolving both ends on the shipped DOM — the outgoing id through the `HANDOFF_SHELL_IDS` bridge and row 6's footer through its declared `[data-index="7"]` handle, because `SHELLS[6].anchor` is `undefined` and the footer shell emits no id. |
+| C5 | The belt's media head count stays exactly 1; every new override is written inside `src/globals.css:476`'s block | **Explicit — by character offset, never a line number.** `phase-03-raf.ts:479-480` unamended and green at a head count of **1**; `phase-08-a11y` asserts each new selector's character offset falls inside that block's brace span (the highlight's non-hover override and the three-condition capability block). |
+| C6 | `docs/CONVENTIONS.md` (e) is unchanged and layer 80 has exactly one owner | **Explicit.** `git diff --stat -- docs/CONVENTIONS.md` is **empty** for the phase window. `phase-08-cursor` asserts the layer-80 owner count with its own `stripComments`-first `z-80` walk over `src/` — **exactly one** — never a bare `grep -rn "z-80" src/`, which would also count a comment naming the utility. `cursor-glow.tsx` contains **zero** `z-` utilities. |
+| C7 | `--ease-ui` / `--dock-morph-ease` / `--link-underline-ease` all equal their registry members | **Explicit.** `phase-08-micro` reads `EASES.entrance.css` and compares it to **both** `--dock-morph-ease` and `--link-underline-ease`; `phase-06-contact.ts`'s `--ease-ui` clause stays green. |
+| C8 | `CURSOR_LABEL_TRACKING` is declared and asserted, never applied | **Explicit.** `phase-08-cursor` asserts the constant equals `labels.font`'s `0.06em` **and** that no tracking utility appears in the label's `className` (the label uses `text-mono-tiny`'s own `0.04em`). |
+| C9 | `MAGNET_TARGETS`' widening and the `phase-07-header.ts` amendment travel in ONE commit — and the amendment is TWO clauses, not one | **Explicit — one commit.** `git show --stat ebe2c8b` lists `src/components/sections/header-constants.ts` (38 changed) **and** `scripts/probe/phase-07-header.ts` (21 changed) in the same commit, alongside `phase-08-micro.ts`. `phase-08-micro` asserts the closed 4-name set equals the spec's `targets` array; the B2 guard is an **equality**, never `>=`. |
+| C10 | `image.unmask` creates no trigger | **Explicit.** `phase-06-projects.ts`'s exactly-one-trigger clause stays green; `phase-08-micro` asserts the unmask's tweens are added to the **existing** timeline object, so the `ScrollTrigger.create(` count over `src/components/projects/**` is unchanged. |
+| C11 | `src/components/ui/` stays byte-untouched (57 files, zero commits this phase) | **Explicit.** `git diff --stat -- src/components/ui` is **empty** for the whole phase window, and every micro-interaction composes an existing primitive rather than editing one. |
+| C12 | `FPS_FLOOR` gains a real consumer and `DPR_CAP` is recorded as deliberately unapplied | **Explicit.** `phase-08-perf` reads `FPS_FLOOR` from `skills-constants.ts` and compares the recorded physics minimum (**16.97 ms**) to `1000 / FPS_FLOOR` (**22.22 ms**); `WINDOWS.md` entry 18's `FPS_FLOOR` clause is closed and its `DPR_CAP` clause is recorded as deliberately unapplied. |
+
+---
+
+## Pin amendments
+
+Both pin amendments are recorded here at **clause level**, so a reader can verify the width without
+re-reading the probes. **File-level "two amended probes" is correct; clause-level the width is
+six-plus-two**, and amending only the clauses a reader might guess at would have left the suite RED
+on a correct tree — which is the failure this record exists to prevent.
+
+### `scripts/probe/phase-04-hero.ts` — six clause groups (A1–A6), carried by commit `6918c93`
+
+| Group | Clause (post-amendment line range) | Disposition |
+|---|---|---|
+| **A1** | `OVERLAY_FILE`, line 67 | **Repointed.** The constant now names `src/components/cursor/custom-cursor.tsx`; the retired `src/components/sections/hero-pointer-overlay.tsx` is deleted by the same commit. |
+| **A2** | clause 9's overlay-file needle list, lines 577–587 | **Repointed.** The four needles (`pointer-events-none`, `aria-hidden`, `POINTER_QUERY`, `usePrefersReducedMotion(`) are read out of the new `OVERLAY_FILE`. |
+| **A3** | clause 9's ticker pair, lines 596–602 | **Repointed and widened.** The summed `gsap.ticker.add(` / `gsap.ticker.remove(` pair is now measured across `OVERLAY_FILE` **and** `GLOW_FILE` — the glow moved into the cursor layer, so the pair has two carriers. |
+| **A4** | clause 6's `ringGateTokens`, inside lines 465–524 | **Retired.** The `HERO_RING` and `RING_FPS_*` needles are deleted: the ring is retired and its fps-gate values are `cursor-constants.ts`'s `CURSOR_RING` / `CURSOR_FPS_FLOOR` / `CURSOR_FPS_SAMPLE_MS`, re-asserted by `phase-08-cursor.ts`. |
+| **A5** | clause 6's `surfaceTokens`, lines 485–499, plus the `GLOW_FILE` needle list at 588–595 | **Split, not deleted.** The four **glow** needles (`sizePx`, `alpha`, `offsetPx`, `stopPercent`) are repointed to `cursor-constants.ts`; the three **ring** needles retire with A4; and the glow's own leaf keeps `HERO_GLOW` plus its decorative-root and clipping-wrapper needles. |
+| **A6** | clause 10's layout-mount count, lines 607–613 | **Repointed.** `count(layout, '<HeroPointerOverlay')` becomes `count(layout, '<CustomCursor')`, and the `<MotionProvider` and `use client` clauses stay untouched. |
+
+### `scripts/probe/phase-07-header.ts` — two clauses (B1, B2), carried by commit `ebe2c8b`
+
+| Clause | Clause (line range) | Disposition |
+|---|---|---|
+| **B1** | the `assertDeepEqual(…, ['cv-button'])` pin, lines 738–743 | **Widened to the spec's own closed four-name set.** Phase 7 pinned the CV-only narrowing so it could not be silently narrowed; Phase 8 pays that deferral. The intent is unchanged — the set is still asserted against a declared list. |
+| **B2** | the strict-narrowing guard, lines 750–757 | **Replaced by an equality.** The old `if (magnetTargetCount === 0 \|\| magnetTargetCount >= specTargets.length)` **fails arithmetically** once `MAGNET_TARGETS.length === specTargets.length === 4` — `4 >= 4` is true — so it was RED on a correct tree. The property the clause actually holds is "the target set tracks the spec", which is `magnetTargetCount !== specTargets.length`. |
+| **B3** | — | **Untouched.** No third clause in `phase-07-header.ts` was amended: the carriers, the `z-70` chrome clause, `NAV_ITEM_WIDTHS`, the anchor handler and the five focus targets all stay exactly as Phase 7 left them. |
+
+---
+
 ## Ledger closure
 
 **One entry closes this phase: `.planning/WINDOWS.md` entry 18** — `FPS_FLOOR` declared but
@@ -1105,7 +1239,7 @@ reconcile across the frontmatter, the table row and the JSON mirror.
 | **CURSOR-03** | `phase-08-cursor` — the low-end fps gate transferred from the retired hero ring; the mount gate | M-1 (`[data-slot^="cursor-"]` count **0** under `reducedMotion: 'reduce'`) |
 | **MOTION-02** | `phase-08-handoff` — the six rows deep-equal to the spec, the `HANDOFF_SHELL_IDS` bridge, the one clip-path unmask, the `top top` / `+=100%` trigger | M-4a…M-4d (the five darken children, the six seams both directions, the blur gate, the projects stack) |
 | **MOTION-05** | `phase-08-micro` — the closed four-name magnet set, the per-name carriers, the opt-in `cv-top`, the held magnet shape, the 16-row `MICRO_LEDGER` | M-5e/M-5f/M-5g (the four magnet targets, the docked read, the release) — **15 built/asserted + 1 explicitly deferred** (`email.copy`, POLISH-04, a v2 requirement with zero implementation sites under `src/`) |
-| **MOTION-06** | `asserted by phase-08-fallback.ts (plan 08-06) + M-7` — the 32-cell fallback ledger and its rendered half belong to plan 08-06 | M-7 (plan 08-06) |
+| **MOTION-06** | `phase-08-fallback.ts` — the 32 named observations, one per cell, each with the spec's cell text verbatim and a non-empty observed behaviour; the declaration byte-untouched and `phase-03-fallback.ts`'s full-text comparison unamended (D-15); zero display components importing `FALLBACK_MATRIX`; the four axes' recorded reads asserted | **M-7** — the 32-row ledger in this file, the four axes' machine-readable reads, the scoped `zIndex` exclusion, the forced `lowEnd` observation and the falsified expectations |
 | **QUALITY-04** | `phase-08-a11y` — the five named cursor layer kinds `aria-hidden`, zero tab stops in the cursor, the nine decorative layer kinds by file, the page-surface tuple at 0/0/0/0 | **M-6** (the tab order nav → sections → cards → contact, the unchanged tab-stop count, **0** targets below 44px at both widths, the heading counts, the click-through) |
 | **QUALITY-05** | `phase-08-a11y` — `overflow-x: visible` only, no `overflow-x: hidden`, no shell `min-width`, no `overflow-hidden` | **M-8** (`overflow-x` literally `visible` at 320/768/1440, `scrollWidth <= 320` with every phase surface engaged) |
 | **QUALITY-06** | `phase-08-perf` — R1–R7 parsed and asserted; `FPS_FLOOR` consumed in code | **R1–R7 / M-9** (Lighthouse 12.8.2 per locale, the scripted INP trace, the two frame-delta samples, the trigger budget, the frame budget, the at-rest `will-change`) |
