@@ -22,9 +22,10 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter, usePathname } from '@/i18n/navigation'
-import { Fragment, useLayoutEffect, useRef, useState, useTransition } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react'
 import { routing } from '@/i18n/routing'
 import { LOCALE_DISPLAY_NAMES } from '@/i18n/locales'
+import { LANG_TOGGLE_RESET_MS } from '@/components/sections/header-constants'
 
 export function LanguageSwitcher() {
   const locale = useLocale()
@@ -33,6 +34,19 @@ export function LanguageSwitcher() {
   const t = useTranslations('a11y')
   const [isPending, startTransition] = useTransition()
   const [isChanging, setIsChanging] = useState(false)
+
+  // The reset timer's handle. `router.push` resolves before the new locale's document has swapped,
+  // so the control's `disabled`/`aria-busy` state is released on a short timer rather than
+  // immediately; the handle is held so the cleanup below can cancel it and no timer can outlive the
+  // component or fire into a tree that has already re-rendered under the new locale (IN-05).
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(
+    () => () => {
+      if (resetTimerRef.current !== null) clearTimeout(resetTimerRef.current)
+    },
+    [],
+  )
 
   // The shared pill's geometry, measured from the active item so a longer localized label moves the
   // pill rather than a hardcoded width. The measure runs in a layout effect, so the pill lands
@@ -63,7 +77,7 @@ export function LanguageSwitcher() {
       router.push(pathname, { locale: newLocale })
 
       // Reset changing state after navigation
-      setTimeout(() => setIsChanging(false), 100)
+      resetTimerRef.current = setTimeout(() => setIsChanging(false), LANG_TOGGLE_RESET_MS)
     })
   }
 

@@ -191,3 +191,13 @@ export const MAGNET_RELEASE_DURATION_S = 0.2
 
 /** The magnet's application scope this phase: the CV affordance only (conflict #7). */
 export const MAGNET_TARGETS = ['cv-button'] as const
+
+/**
+ * The language toggle's post-navigation reset delay, in milliseconds (IN-05).
+ *
+ * `router.push` resolves before the new locale's document has swapped, so the control stays
+ * `disabled` / `aria-busy` for one short beat and the reset is scheduled rather than immediate.
+ * Named here rather than left as a bare literal in a computation (CONVENTIONS (c)); the toggle
+ * clears the handle on unmount, so the timer cannot fire into a re-rendered tree.
+ */
+export const LANG_TOGGLE_RESET_MS = 100
