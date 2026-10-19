@@ -72,10 +72,10 @@ export function Experience({ experiences }: { experiences: ExperienceEntity[] })
             className="text-section-display-md"
           >
             {t('heading')}
-            {/* `lg:block` breaks the accent onto its own line at `lg+` only: `experi` on the first
-                line and `ência` on the second, with no JSX space literal, so the one-word clause
-                still holds and below `lg` the heading stays the single word `experiência`. */}
-            <span className="font-serif text-tertiary italic lg:block">{t('headingAccent')}</span>
+            {/* The accent is an inline span with no forced break: at `lg+` the heading renders as
+                one line, `experiência`, and it wraps on its own only when the column genuinely
+                cannot fit the word. Below `lg` the layout stacks and the word is unchanged. */}
+            <span className="font-serif text-tertiary italic">{t('headingAccent')}</span>
           </h2>
         </SplitReveal>
       </div>
