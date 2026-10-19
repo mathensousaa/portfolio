@@ -117,7 +117,8 @@ it is why §3e, the Anchor Navigation table, C2 and conflict #9 all now read the
 - **The measured cost is the *gzipped* delta, not the source text delta.** `phase-03-budget.ts` sums
   gzip-9 bytes and prints `total / ceiling / headroom`; the ≤ 40 B the UI-SPEC quotes is the **source
   text delta** of the edit (an upper bound only). The task that lands the amendment records the byte
-  line **before** and **after**, and asserts the delta is ≤ the captured headroom (85 B today).
+  line **before** and **after**, and asserts the delta is ≤ the captured headroom (read from
+  `07-budget-baseline.txt` — the line measured while planning read `phase-03-budget total 61355 ceiling 61440 headroom 85`, which supersedes the `82 B` `.planning/WINDOWS.md` entry 16 recorded at deferral time).
 - **It travels in ONE commit** (C2): the `tokens.ts` edit, the plan's restatement of D-02, and the
   `WINDOWS.md` entry-16 citation together. `git show --stat` on that commit lists `tokens.ts` and the
   plan.
@@ -180,6 +181,35 @@ Two contract consequences this strategy verifies:
 
 ---
 
+## Needle specificity — every clause must be green on the tree the plan mandates
+
+A built-output or source clause is only as good as its needle. The defect this phase's revision
+closed is **substring collision**: a needle that a *longer string the correct tree is required to
+contain* already matches, so the clause is RED on correct code (or, symmetrically, GREEN without
+detecting the fact its `<fails_when>` names). Measured instances and their resolutions:
+
+| Needle (as written) | Collides with | Measured | Resolution |
+|---------------------|---------------|----------|------------|
+| `indexOf('scroll-behavior')` | `overscroll-behavior:contain` from `lenis/dist/lenis.css:15`, imported at `src/app/[locale]/layout.tsx:8` | `css.indexOf('scroll-behavior') === 273` on the current built stylesheet | assert the **value-qualified** pair `scroll-behavior:smooth` / `scroll-behavior: smooth` (the form 07-01 already uses). Note `/(^|[^-])scroll-behavior/` does **not** work: in `overscroll-behavior` the preceding character is `r`, so the negated class matches |
+| `indexOf('lang="en"')` / `lang="pt-BR"` | the `hreflang="en"` / `hreflang="pt-BR"` links the same clause requires | the bare needle is satisfied by the `hreflang` link alone | anchor on the tag: `<html lang="en"` / `<html lang="pt-BR"` |
+| `aria-label="Main menu"` asserted in **both** locale documents | `navbar.ariaLabel` is locale-resolved (`messages/pt-BR.json` → `Menu principal`) | `aria-label="Menu principal"` is at offset 4227 of `pt-BR.html`; the English literal is absent from it | resolve the needle per locale (`{en: 'Main menu', 'pt-BR': 'Menu principal'}`) **and** assert the locale-independent `data-dock-nav` landmark marker |
+| `data-cv-top` required in the prerendered documents, while the carrier lived on a conditionally-mounted wrapper | SSR has no viewport and no media state | the attribute would be absent from both documents | put the carrier on an **always-mounted** wrapper and gate only the behaviour |
+
+Two related families are checked and already sound, and any future clause must keep them sound:
+
+- **Trailing-boundary tokens.** `text-tertiary` vs `text-tertiary-foreground` — the permit accounting
+  matches the bare token with a **trailing boundary** (the `phase-05-a11y.ts:310-330` shape), so
+  `text-tertiary-foreground` cannot satisfy a `text-tertiary` count.
+- **Anchored attribute counts.** `/(^|[^a-zA-Z-])z-\d+/` for the `z-` utility count, and the
+  `data-nav-link` count of exactly 4, are already boundary-anchored or unique.
+
+**Rule for the executor:** before trusting a new negative or positive clause, name the longest string
+the mandated tree is required to contain that *also* contains the needle. If one exists, narrow the
+needle — by value (`:smooth`), by tag (`<html lang=`), by locale, or by boundary — and say in the
+clause's message which longer string it is excluding.
+
+---
+
 ## Per-Task Verification Map
 
 *Seeded from the research's per-requirement rows and its recommended four-wave structure. Keys are
@@ -187,9 +217,24 @@ Two contract consequences this strategy verifies:
 Ref is `—` throughout because `07-SECURITY.md` is authored in the security pass, not yet present; the
 security-relevant behaviours are named so that pass can pin them.*
 
+**The authoritative wave and dependency assignment is the frontmatter of the five plans, not the seeded
+`Wave` column above.** After the revision that declared the real dependency edges it reads:
+
+| Plan | `wave` | `depends_on` | `max(deps) + 1` | Consistent |
+|------|--------|--------------|-----------------|------------|
+| 07-01 | 1 | — | 1 (no deps) | ✅ |
+| 07-02 | 2 | 07-01 | 1 + 1 = 2 | ✅ |
+| 07-03 | 2 | 07-01 (declared this revision: it shares five `files_modified` with 07-01 — `messages/en.json`, `messages/pt-BR.json`, `src/globals.css`, `tsconfig.probe.json`, `scripts/probe/run.cjs` — and consumes 07-01's `dock.progress` key and its extended `run.cjs`) | 1 + 1 = 2 | ✅ |
+| 07-04 | 3 | 07-01, 07-03 (07-03 declared this revision: Task 1 reads 07-03's reworked `language-switcher.tsx` and appends its `globals.css` block after 07-03's toggle block) | max(1, 2) + 1 = 3 | ✅ |
+| 07-05 | 4 | 07-01, 07-02, 07-03, 07-04 | max(1,2,2,3) + 1 = 4 | ✅ |
+
+Same-wave file disjointness holds: 07-02 and 07-03 share **no** `files_modified`, so both may sit at
+wave 2. Every shared file is owned by a strictly earlier wave (07-01 → 07-02/07-03, and 07-01/07-03 →
+07-04).
+
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 7-01-01 | 07-01 | 1 | I18N-01 | — | N/A — message files only | unit (in-process require) | `npm run probe` → `i18n-ok` (the recursive `en`/`pt-BR` key-set equality, the value-type match, no empty string, the `keysToAdd` coverage, the error-boundary reset label) | ❌ W0 | ⬜ pending |
+| 7-01-01 | 07-01 | 1 | I18N-01 | — | N/A — message files only | unit (in-process require) | `npm run probe` → `i18n-ok` (the recursive `en`/`pt-BR` key-set equality, the value-type match, no empty string, the positive coverage list **and its exhaustiveness over the tree** — every key present in either tree must be named on the list — the error-boundary reset label) | ❌ W0 | ⬜ pending |
 | 7-01-02 | 07-01 | 1 | SEO-01 | — | N/A — named constants only | unit (in-process require) | `npx tsc -p tsconfig.probe.json` + `… phase-07-metadata.js metadata` (`SITE_ROLE === meta.role`, `SITE_ORIGIN` from `meta.domain`, `LOCALE_ALTERNATES`/`LOCALES` order vs `meta.locales`, `DEFAULT_LOCALE === meta.defaultLocale`, `OG_SIZE`, `OG_CONTENT_TYPE`) | ❌ W0 | ⬜ pending |
 | 7-01-03 | 07-01 | 1 | SEO-01, I18N-03 | — | No raw internal rendered: only `SITE_ORIGIN`-rooted canonicals | unit (source) + built-output | `… phase-07-metadata.js metadata` (`generateMetadata` sets `metadataBase`, `<html lang>`, title, description, canonical, the `hreflang` set incl. `x-default`; `DEFAULT_LOCALE` is `'pt-BR'`) | ❌ W0 | ⬜ pending |
 | 7-01-04 | 07-01 | 1 | SEO-01 | — | The OG route is a build-time `ImageResponse`; a failure is a build failure, never a broken image | built-output | `ls .next/server/app/{en,pt-BR}/opengraph-image.png` + **R-8** (each exactly 1200 × 630) | ❌ W0 + rendered | ⬜ pending |
@@ -198,8 +243,8 @@ security-relevant behaviours are named so that pass can pin them.*
 | 7-02-03 | 07-02 | 2 | HEADER-02, HEADER-03 | — | N/A — named constants only | unit (in-process require) | `… phase-07-dock.js dock` (`DOCK_THEMES` closed 3-key and deep-equal to **both** spec rows; `DOCK_SECTIONS`'s **6** entries with the single `index: null`; `DOCK_THEME_PROPERTIES`'s exact two keys; `DOCK_THEME_TWEEN` declared here; `DOCK_THEME_EASE === 'soft'`; `DOCK_THEME_DURATION_S === 0.3`; `DOCK_PROGRESS_WIDTH_PX === 96`; `DOCK_LABEL_SEPARATOR = ' · '` once and `EYEBROW_SEPARATOR` zero) | ❌ W0 | ⬜ pending |
 | 7-02-04 | 07-02 | 2 | harness | — | N/A | unit (source) | `npm run probe` prints `✓ all 28 probes passed`; `run.cjs` carries the 4 appended labels; `tsconfig.probe.json` `include` gains the 3 modules | ❌ W0 | ⬜ pending |
 | 7-03-01 | 07-03 | 3 | HEADER-01 | — | N/A — chrome only | unit (source) | `… phase-07-header.js header` (`NAV_ITEM_WIDTHS` vs `data.nav[].width` read at run time; `NAV_ITEM_COUNT` 4; the `md+`-only fixed widths; the header root's `z-70` and no other `z-` utility; zero `ring-tertiary`; `text-muted-foreground` absent from the `md+` pill branch; the pre-contract typography bans return zero hits; the **six** `data-nav-item` carriers each carry it) | ❌ W0 | ⬜ pending |
-| 7-03-02 | 07-03 | 3 | HEADER-01 | — | N/A | unit (source) + rendered | `… phase-07-header.js header` (`NAV_INDICATOR_EASE_CSS` equal to **both** spec rows and to `--nav-indicator-ease`; `NAV_INDICATOR_REST_INDEX` 0; `NAV_HOVER_QUERY` present) + **R-2** | ❌ W0 + rendered | ⬜ pending |
-| 7-03-03 | 07-03 | 3 | HEADER-01 | — | The CV affordance is a real `<a href download>`, so the download works with no JS | unit (source) + rendered | `… phase-07-header.js header` (the magnet's 0.35 / 1.03 vs `cvButton.magnet` + `magnetic.button`; `MAGNET_TARGETS` is the CV affordance only; `MAGNET_RELEASE_EASE`; the hook's `catch` → `window.open` call site unchanged) + **R-2** | ❌ W0 + rendered | ⬜ pending |
+| 7-03-02 | 07-03 | 3 | HEADER-01 | — | N/A | unit (source) + rendered | `… phase-07-header.js header` (`NAV_INDICATOR_EASE_CSS` equal to **both** spec rows and to `--nav-indicator-ease`; `NAV_INDICATOR_REST_INDEX` 0; `NAV_HOVER_QUERY` present; the indicator gated on the **post-hydration `mounted` flag AND** `useIsMobile()`, with the prerendered document carrying no `data-nav-indicator`) + **R-2** | ❌ W0 + rendered | ⬜ pending |
+| 7-03-03 | 07-03 | 3 | HEADER-01 | — | The CV affordance is a real `<a href download>`, so the download works with no JS | unit (source) + rendered | `… phase-07-header.js header` (the magnet's 0.35 / 1.03 vs `cvButton.magnet` + `magnetic.button`; `MAGNET_TARGETS` is the CV affordance only; `MAGNET_RELEASE_EASE`; the `data-cv-top` wrapper is **always mounted** and only the magnet behaviour is gated; the hook's `catch` → `window.open` call site unchanged) + **R-2** | ❌ W0 + rendered | ⬜ pending |
 | 7-03-04 | 07-03 | 3 | I18N-03 | — | N/A — no IO in the toggle | unit (source) + rendered | `… phase-07-i18n.js i18n` (the toggle iterates `routing.locales`; exactly one `aria-pressed`; `aria-busy`/`disabled` present; the divider conditional on the index; no `Skeleton`/`Spinner` import) | ❌ W0 | ⬜ pending |
 | 7-04-01 | 07-04 | 4 | HEADER-02, HEADER-03 | — | N/A | unit (source) + rendered | `… phase-07-dock.js dock` (the morph is a `transition`, never a mount/unmount pair; the CV affordance exists in both states; `--dock-morph-ease === EASES.entrance.css`; `DOCK_MORPH` verbatim; `DOCK_TRIGGER_PX === 80`; the tween **spreads `DOCK_THEME_TWEEN`** with no literal `backgroundColor`/`color` key; zero `z-` utilities; the label's `flex`/`min-width`/ellipsis and no `max-width` literal; the two hooks absent from `src/lib/motion/` and present in `src/hooks/`) + **R-1**, **R-3** | ❌ W0 + rendered | ⬜ pending |
 | 7-04-02 | 07-04 | 4 | HEADER-04 | — | `preventDefault()` only inside the engine branch; the focus target lookup is null-guarded | unit (source) + rendered | `… phase-07-header.js header` (`href` unconditional; `focus({ preventScroll: true })`; the focus timer, not `onComplete`; no queue/`isScrolling` guard; the two anchor constants re-exported not retyped) + **R-4**, **R-5** | ❌ W0 + rendered | ⬜ pending |
@@ -222,7 +267,7 @@ recorded read, not a behaviour a probe can carry.
 | **HEADER-02** | After 80px of scroll the nav morphs into the docked pill in ~380ms; scrolling back above 80px morphs it back | `phase-07-dock` — the morph is a `transition` (never a mount/unmount pair), the CV affordance exists in **both** states, `--dock-morph-ease === EASES.entrance.css`, `DOCK_MORPH` equals `stateTransitions.dockMorph` verbatim, `DOCK_TRIGGER_PX === 80` | **R-1** (the nav node's computed `width`/`border-radius`/`transition-duration` at `scrollY` 40/80/120, **both directions**; a CV affordance present at every sample) | ⬜ pending |
 | **HEADER-03** | The dock label, progress bar and colours track the on-screen section across dark · green · cream | `phase-07-dock` — the closed 3-key `DOCK_THEMES` deep-equal to **both** spec rows and to each other, `DOCK_SECTIONS`'s **6** entries with the single `index: null`, `ACTIVE_SECTION_ROOT_MARGIN` verbatim, `ACTIVE_SECTION_WRITES`'s three keys verbatim, `DOCK_THEME_PROPERTIES`'s exact two keys, `DOCK_THEME_EASE === 'soft'`, `DOCK_THEME_DURATION_S === 0.3`, `DOCK_PROGRESS_WIDTH_PX === 96`, the label's `flex`/`min-width`/ellipsis and **no** `max-width` literal, zero `z-` utilities, zero `ScrollTrigger.create`, zero `text-muted-foreground`, the two hooks absent from `src/lib/motion/` and present in `src/hooks/` | **R-3** (`data-dock-theme`, the pill's computed `background-color` and the label's `textContent` at a scroll position in **each** of the three surfaces; exactly one `data-active="true"`; `aria-valuenow` changes between two positions and equals the visual `scaleX`) | ⬜ pending |
 | **HEADER-04** | Clicking a nav anchor scrolls smoothly with the −56px offset over ~1.2s and moves focus to the target heading | `phase-07-header` — `preventDefault()` inside the engine branch **only**; `focus({ preventScroll: true })`; `href` unconditional; the focus target lookup null-guarded; no queue/`isScrolling` guard; the two anchor constants re-exported, not retyped; the focus move is **timer-driven**, not `onComplete`-driven | **R-4** (after a page-dispatched click on `Skills`: `document.activeElement.id === 'skills-heading'`; the heading's rect top is **not** 0; the settle ≈ 1.2 s; `location.hash` recorded) · **R-5** (under `reducedMotion: 'reduce'`: focus moves, `location.hash === '#skills'`, no Lenis class on `<html>`) | ⬜ pending |
-| **I18N-01** | Every label on the page flips with the pill animation and no string is left hardcoded in a component | `phase-07-i18n` — the `en`/`pt-BR` key sets are **equal** (recursive walk) and value types match; no key resolves to an empty string; the `keysToAdd` coverage for Phases 4–7; no hardcoded chrome literal in the phase's component files (only the `ms` mark and the `' · '` separator survive); the error boundary's strings resolve from `messages` **or** entry 4 is recorded open | a rendered read of `/en` asserting no pt-BR string appears in the chrome | ⬜ pending |
+| **I18N-01** | Every label on the page flips with the pill animation and no string is left hardcoded in a component | `phase-07-i18n` — the `en`/`pt-BR` key sets are **equal** (recursive walk) and value types match; no key resolves to an empty string; the positive coverage list for Phases 4–7 **and its exhaustiveness** (every key present in either tree must be named on the list — the excluded list names keys that must be absent, so a present key has no other way to be accounted for); no hardcoded chrome literal in the phase's component files (only the `ms` mark and the `' · '` separator survive); the error boundary's strings resolve from `messages` **or** entry 4 is recorded open | a rendered read of `/en` asserting no pt-BR string appears in the chrome | ⬜ pending |
 | **I18N-02** | The dock label's section name is localized content and its accessible name is complete | `phase-07-i18n` — the dock label's section name comes from `resolveLocalized(NAV_ITEMS[i].label, …)`; the label's full `textContent` survives truncation | **R-6** (at 320px the label truncates visually while `textContent` is the full string — A4) | ⬜ pending |
 | **I18N-03** | The toggle is a labelled group of two real buttons, exactly one active | `phase-07-i18n` — the toggle iterates `routing.locales` (never a hardcoded pair); exactly one `aria-pressed` is `true`; `aria-busy`/`disabled` present; the divider is conditional on the index; no `Skeleton`/`Spinner` import | a rendered read: the toggle's accessible name and the single active button | ⬜ pending |
 | **SEO-01** | Each locale serves its own `<html lang>`, title, description and OG image for the AI Full-Stack positioning | `phase-07-metadata` — `SITE_ROLE === meta.role`; `SITE_ORIGIN` from `meta.domain`; `LOCALE_ALTERNATES` and `LOCALES` order equal to `meta.locales`; `DEFAULT_LOCALE === meta.defaultLocale`; `OG_SIZE` and `OG_CONTENT_TYPE` present; all six facts present per locale; `metadataBase` set; the OG composition's bounded text box | **R-8** (both locales' OG routes exist in the build output and each image is exactly 1200 × 630; each document's `<html lang>`, `<title>`, `<link rel="canonical">` and the full `hreflang` set incl. `x-default`) + `ls .next/server/app/{en,pt-BR}/opengraph-image.png` | ⬜ pending |
@@ -231,7 +276,7 @@ recorded read, not a behaviour a probe can carry.
 
 | Req(s) | Behaviour | Type | Assertion |
 |--------|-----------|------|-----------|
-| all | reduced motion across every surface | rendered (manual) | one read under `reducedMotion: 'reduce'`: the nav node carries no `transition` on `width` (computed `transition-duration` `0s`), the indicator carries no transform transition, the dock's CV icon is not wrapped by the magnet, `data-dock-theme` changes between two positions with **no** intermediate tween (read twice, 50 ms apart, equal), the anchor still moves focus, and the 4 nav items are `visibility: visible` — **R-5** |
+| all | reduced motion across every surface | rendered (manual) | one read under `reducedMotion: 'reduce'`: the nav node carries no `transition` on `width` (computed `transition-duration` `0s`), the indicator carries no transform transition, the **dock's** CV icon is not inside the magnet wrapper (the header's wrapper is always mounted and carries `data-cv-top`; only its behaviour is inert under reduce — do not assert `data-cv-top` absent), `data-dock-theme` changes between two positions with **no** intermediate tween (read twice, 50 ms apart, equal), the anchor still moves focus, and the 4 nav items are `visibility: visible` — **R-5** |
 | all | no horizontal overflow at 320px | rendered (manual) | `page.setViewportSize({ width: 320 })` → `documentElement.scrollWidth <= 320`; computed `overflow-x` **`visible`** on `html` and `body`; the nav row wraps to two rows; the dock's 220px of fixed chrome fits with a shrinking label — **R-6** |
 | all | the invariants hold | probe | `phase-03-budget` (the byte line vs `07-budget-baseline.txt`), `phase-03-raf` (set equality `{ScrollTrigger, SplitText}`), `phase-03-props` (the two-entry exception list), `phase-03-primitives` + `phase-04-about` (the page-surface tuple stays `0/0/0/0`) — all already exist and must stay green |
 | the lattice | the held pins are green and the one amendment is recorded | probe | `phase-04-entrance` unchanged (its `NAV_STAGGER_SELECTOR` read and its **logged** carrier count); the **new** six-carrier per-file clause lives in `phase-07-header`; `phase-04-about` unamended |
