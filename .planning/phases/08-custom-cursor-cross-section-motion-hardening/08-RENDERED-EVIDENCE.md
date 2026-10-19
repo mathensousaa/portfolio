@@ -859,4 +859,57 @@ holds a promotion only for its tween's duration.
    `innerHTML` always changes. The node **set** (7 nodes, five `data-slot` carriers) is what is
    unchanged, and that is what is recorded.
 
+---
+
+## Ledger closure
+
+**One entry closes this phase: `.planning/WINDOWS.md` entry 18** — `FPS_FLOOR` declared but
+unconsumed in `src/components/skills/skills-constants.ts`.
+
+**Its reason names BOTH halves:**
+
+1. **`FPS_FLOOR` now has a code consumer.** `scripts/probe/phase-08-perf.ts` reads `FPS_FLOOR` from
+   `src/components/skills/skills-constants.ts` and compares the recorded physics frame delta to
+   `1000 / FPS_FLOOR` (the R3 read: **16.97 ms** against the **22.22 ms** budget).
+2. **Its sibling `DPR_CAP` remains deliberately unapplied** — no rendering subject, because the
+   implementation renders DOM transforms, never a canvas (UI-SPEC conflict #10).
+
+**Before → after counts** (both representations reconciled in one pass):
+
+| Count | Before | After |
+|---|---|---|
+| `open_count` | 6 | **5** |
+| `fixed_count` | 19 | **20** |
+| `total_count` | 26 | **26** (unchanged) |
+| `waived_count` | 1 | **1** (unchanged) |
+
+**Three entries are deliberately left OPEN**, with their existing dispositions untouched:
+
+- **Entry 4** — the locale error boundary's hardcoded English reset label (a `stub`; the boundary's
+  zero-dependency contract is load-bearing for `phase-02-boundary.ts`).
+- **Entry 15** — the number-ticker's measured `letter-spacing` deviation (a `deviation`;
+  `src/components/ui/` stays byte-untouched).
+- **Entry 19** — the per-locale OG image cannot render on this Windows host (an `unmet-truth`; owed
+  to a posix host or a Next patch).
+
+No other entry changed. **The closure was applied with the scoped `Edit` tool, not the
+`gsd-tools windows fixed` verb** — the verb refused on a **pre-existing** table/JSON disagreement
+(rows 16 and 19 carry a `|` in their PT-BR/EN cells, which a naive table parse splits), and the
+reason is stated **inside the ledger itself** (the ledger's own header note). The counts above
+reconcile across the frontmatter, the table row and the JSON mirror.
+
+## Requirement closure
+
+| Requirement | Asserted by (probe) | Carried by (rendered read) |
+|---|---|---|
+| **CURSOR-01** | `phase-08-cursor` — the closed 7-state machine, the dot/ring geometry, the three `cursor.*` labels, the one `z-80` owner | M-1 (the tracer read: one layer-80 root, blend difference, the 8px dot and 28px ring, the ring following the pointer) |
+| **CURSOR-02** | `phase-08-cursor` — both inversion paths, the `elementFromPoint` fallback as a closed three-key map, the delegated pair | M-1 (the layer absent under reduce; the blend path live) |
+| **CURSOR-03** | `phase-08-cursor` — the low-end fps gate transferred from the retired hero ring; the mount gate | M-1 (`[data-slot^="cursor-"]` count **0** under `reducedMotion: 'reduce'`) |
+| **MOTION-02** | `phase-08-handoff` — the six rows deep-equal to the spec, the `HANDOFF_SHELL_IDS` bridge, the one clip-path unmask, the `top top` / `+=100%` trigger | M-4a…M-4d (the five darken children, the six seams both directions, the blur gate, the projects stack) |
+| **MOTION-05** | `phase-08-micro` — the closed four-name magnet set, the per-name carriers, the opt-in `cv-top`, the held magnet shape, the 16-row `MICRO_LEDGER` | M-5e/M-5f/M-5g (the four magnet targets, the docked read, the release) — **15 built/asserted + 1 explicitly deferred** (`email.copy`, POLISH-04, a v2 requirement with zero implementation sites under `src/`) |
+| **MOTION-06** | `asserted by phase-08-fallback.ts (plan 08-06) + M-7` — the 32-cell fallback ledger and its rendered half belong to plan 08-06 | M-7 (plan 08-06) |
+| **QUALITY-04** | `phase-08-a11y` — the five named cursor layer kinds `aria-hidden`, zero tab stops in the cursor, the nine decorative layer kinds by file, the page-surface tuple at 0/0/0/0 | **M-6** (the tab order nav → sections → cards → contact, the unchanged tab-stop count, **0** targets below 44px at both widths, the heading counts, the click-through) |
+| **QUALITY-05** | `phase-08-a11y` — `overflow-x: visible` only, no `overflow-x: hidden`, no shell `min-width`, no `overflow-hidden` | **M-8** (`overflow-x` literally `visible` at 320/768/1440, `scrollWidth <= 320` with every phase surface engaged) |
+| **QUALITY-06** | `phase-08-perf` — R1–R7 parsed and asserted; `FPS_FLOOR` consumed in code | **R1–R7 / M-9** (Lighthouse 12.8.2 per locale, the scripted INP trace, the two frame-delta samples, the trigger budget, the frame budget, the at-rest `will-change`) |
+
 
