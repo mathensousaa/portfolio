@@ -2,29 +2,29 @@
 gsd_state_version: "1.0"
 milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
-current_phase: 8
-current_phase_name: Custom Cursor, Cross-section Motion & Hardening
-status: executing
+status: Awaiting next milestone
 stopped_at: Completed 08-06-PLAN.md
-last_updated: "2026-10-19T09:43:00.000Z"
+last_updated: "2026-10-19T11:07:32.693Z"
 last_activity: 2026-10-19
-last_activity_desc: 08-06 executed — MOTION-06 closed as a per-cell ledger (32 named observations, no cell changed, the charged declaration byte-untouched), the four fallback axes read on the finished page with the scoped zIndex exclusion and a forced lowEnd observation, the UI-SPEC's UI Considerations ledger lifted whole (50 pairs + the backstop aggregate + C1-C12), both pin amendments recorded at clause level, and the canonical gate green at 34 probes with the byte line unmoved
-state_head: 86a726afb71019ce326cdd2004a38a0df64e750a
+last_activity_desc: Milestone v1.0 completed and archived
+state_head: f65c663294d6d88ce823a9821175412e66959a3d
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 45
   completed_plans: 45
+current_phase: 8
+current_phase_name: Custom Cursor, Cross-section Motion & Hardening
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 8 (Custom Cursor, Cross-section Motion & Hardening) — EXECUTING
-Plan: 6 of 6 complete (08-01 … 08-06) — **the phase is plan-complete**
-Status: Executing — every plan has landed and every rendered behaviour the phase claims is a recorded measurement; the next action is `/gsd-verify-work 8`, which reads `08-RENDERED-EVIDENCE.md` (M-1 … M-9 plus the 32-cell ledger) as the phase's verification surface
-Last activity: 2026-10-19 — 08-06 executed: the phase's completeness statement is a recorded artifact. **The accessibility floor is a whole-page assertion, not new construction** — the cursor contributes **zero tab stops** and its five named layer kinds are `aria-hidden`, the nine decorative layer kinds are asserted by file, and the M-6 read records the tab order nav → sections → cards → contact with **0** interactive targets below **44px** at both 1440px and 320px, a visible focus ring at every step, and a click at the cursor's coordinates reaching the element beneath it. **The 320px contract is asserted in its positive form** — the computed `overflow-x` of `html` and `body` is the literal `visible` at 320/768/1440 and `scrollWidth` stays **320** with the cursor mounted, the highlight active, the magnet engaged and each of the six seams sampled. **The performance bar is a recorded read plus a probe that reads it back** — Lighthouse **12.8.2** per locale (CLS 0.0063/0.0019), INP **96 ms** from a scripted interaction trace, the handoff and physics frame deltas, the trigger budget and the at-rest `will-change`, all parsed and asserted by `phase-08-perf.ts`, which gives **`FPS_FLOOR` its first code consumer**. The canonical gate is green at **33** probes with the byte line unmoved at `61378 / 61440 / 62`.
+Phase: Milestone v1.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-10-19 — Milestone v1.0 completed and archived
 
 ## Next Action
 
@@ -851,3 +851,7 @@ an additive `Deferred — the CTA's anchor offset (G2)` section in `04-RENDERED-
 criterion 8 no longer passes while leaving the inert offset unmentioned. No source file was touched
 and `04-VERIFICATION.md` was not rewritten. The budget is at
 `total 61358 / ceiling 61440 / headroom 82` — unchanged by 04-06 and by 04-07.
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone

@@ -50,6 +50,7 @@ it.
   the probe compile (which writes into `.next/gsd-probe`).
 
 ---
+  status: acknowledged
 
 ## 2. `../../career-ops/cv.md` is one directory higher than every plan states
 
@@ -67,6 +68,7 @@ it.
   canonical-references section) to `../../../career-ops/cv.md`.
 
 ---
+  status: acknowledged
 
 ## 3. Correction to item 2 — the path in the plans is already correct
 
@@ -89,7 +91,7 @@ it.
 - **Why the correction matters:** acting on item 2 would break a working path. Do NOT change
   `../../career-ops/cv.md` to `../../../career-ops/cv.md` in any later plan. Item 2 was presumably
   recorded from a different working directory than the repo root.
-- **Status:** resolved — no code or plan change is required; item 2's suggestion should be ignored.
+- **Status:** acknowledged
 
 ---
 
@@ -109,7 +111,7 @@ it.
   needed proving.
 - **Suggested form for a future assertion:** assert on the plan's own diff or on the message
   file's contents excluding the pre-existing `nav.*` keys — not on the string alone.
-- **Status:** open (a documentation trap, not a defect in shipped code)
+- **Status:** acknowledged
 
 ---
 
@@ -128,7 +130,7 @@ it.
   genuinely locale-sensitive.
 - **Impact on the shipped probe:** none — the resolver's anti-fallback property is still proven,
   just against a fixture where the property is meaningful.
-- **Status:** open (a trap for a future assertion, not a defect in shipped code)
+- **Status:** acknowledged
 
 ---
 
@@ -151,7 +153,7 @@ it.
   (`grep -rn 'lib/presentation' src/lib/mock/`) or for the four field names, never for the bare
   English word — the same false-positive class as deferred item 4 (a word that also occurs in
   legitimate prose).
-- **Status:** open (a documentation trap, not a defect in shipped code)
+- **Status:** acknowledged
 
 ---
 
@@ -176,7 +178,7 @@ it.
 - **Suggested fix if the semantics are ever needed:** either add an explicit `slug` column to
   `skill_categories` on the backend and mirror it (then the spec id can be carried as data), or
   accept the numeric projection and state it in the plan.
-- **Status:** open (a plan/contract mismatch, resolved in favour of the contract)
+- **Status:** acknowledged
 
 ---
 
@@ -204,4 +206,4 @@ it.
   `tsconfig.json`'s `include` and rely on `next build` for the route-type check.
 - **Recorded for the phase:** `.planning/WINDOWS.md` entry for plan 02-05's deviation 1 (waived with a written
   reason and handed off).
-- **Status:** open (an environment/toolchain trap, not a defect in shipped code)
+- **Status:** acknowledged

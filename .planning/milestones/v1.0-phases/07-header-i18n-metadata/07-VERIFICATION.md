@@ -45,6 +45,10 @@ human_verification:
     expected: "No horizontal overflow; `overflow-x: hidden` is not the fix."
     why_human: "UI-consideration row 42 is a held-out visual UI-state check (`verification: backstop`). scrollWidth 320 and overflow-x `visible` were measured, but the aggregate fit is a judgement."
 covered_digest: "v3:sha256:6c08b896631f05f8c9c18e7f05e7d3e8d588d0b23e26303991606dc67c05ec3a"
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-10-19
+  status: human_needed
 ---
 
 # Phase 7: Header, i18n & Metadata — Verification Report

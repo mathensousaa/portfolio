@@ -4,6 +4,10 @@ phase: 02-typed-data-layer-api-contract
 source: [02-VERIFICATION.md]
 started: 2026-10-16T22:19:35Z
 updated: 2026-10-17T12:05:00Z
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-10-19
+  gap_snapshot: "testing::scenarios=2"
 ---
 
 ## Current Test
@@ -17,6 +21,7 @@ awaiting: user response
 ## Tests
 
 ### 1. SC4's single-request invariant — render a page that awaits all five accessors and count outbound requests to the API base URL
+
 expected: Exactly one `/api/v1/resume` request per page load, and zero client-side fetches. *(Why this is manual: `React.cache` deduplication needs a React request context, which no in-process harness can enter — the invariant is argued structurally, not measured.)*
 result: pass
 source: automated-in-situ
@@ -35,6 +40,7 @@ measured: |
   The one truth the verifier recorded as behaviour-unverified is now MEASURED, not argued.
 
 ### 2. SC2's rendered failure state in situ — start `next dev` with `NEXT_PUBLIC_USE_MOCK=false` and no backend, then load a route that renders the data layer
+
 expected: The locale segment's error boundary renders the message and a working reset control. *(Why this is manual: the boundary is currently unreachable from any shipped route — `page.tsx` does not import the data layer and `/scratch` was deleted in `cc65e87` — so criterion 2's rendered half stays probe-only until Phases 4–6 wire the data layer to a route. This test therefore also confirms a known-open routing gap rather than a defect in the boundary itself.)*
 result: pass
 source: automated-in-situ
@@ -55,12 +61,14 @@ measured: |
   required adding the temporary probe route. This is the recorded D-18 consequence, not a defect.
 
 ### 3. The error boundary's rendered quality — open the boundary in a browser and assess heading, copy, focus and colour
+
 expected: A localised, headed, brand-consistent failure state with no white focus halo. *(Why this is manual: `02-UI-REVIEW.md` scored this one component 15/24 — no heading, an English-only `Try again`, a raw `error.message` dump, and a `focus:ring-offset-2` white halo. Visual and copy quality is not probe-verifiable.)*
 result: issue
 reported: "Rendered in situ and measured — the expectation is not met on three of its four clauses. (a) HEADED: zero heading elements exist inside the boundary (`h1`–`h6` count = 0), so the error document has no typographic anchor and nothing to announce as the failure's subject. (b) LOCALISED: loading `/pt-BR/uat-probe` renders `lang='pt-BR'` but the control still reads `Try again` in English — the string is hardcoded, not locale-aware. (c) NO WHITE FOCUS HALO: the button's computed `--tw-ring-offset-color` resolves to `#fff` (Tailwind's `@property` initial value) because `ring-offset-background` is absent, drawing a 2px white band around the control on the near-black page; captured in `evidence/02-UAT-boundary-focused.png`. (d) BRAND-CONSISTENT: tokens are clean (bg/text/border all semantic, `--background` = oklch(0.147 0.004 49.25)), but there is no brand signal of any kind. Additionally the rendered copy is the raw `DataLayerError` message, which leaks the internal request URL to the visitor, while the production-safe `digest` is typed but never rendered."
 severity: cosmetic
 
 ### 4. The FIXED error boundary's in-situ rendered read — open the boundary in a browser, focus the control, and read the paint (re-added 2026-10-17 after 02-07)
+
 expected: A headed failure document; a focus band painted in `--background` (band-vs-page ~1:1, not the measured 19.756:1 white); the `digest` present only when the prop is present; a working `<a href="/">` home affordance.
 result: [pending]
 why_human: |
@@ -73,6 +81,7 @@ why_human: |
 source: 02-VERIFICATION.md human_verification (regenerated 2026-10-17)
 
 ### 5. Close G-02-3's wording — accept the two clauses the shipped surface deliberately does not satisfy (added 2026-10-17)
+
 expected: "(a) the localised reset/heading/home strings are accepted as a Phase-7 deferral (`I18N-01` / `.planning/WINDOWS.md` #4 / D-06); (b) the requested 'brand accent class' is accepted as declined on the locked design contract (`01-UI-SPEC.md:277-289`, `:288-289`; addendum `:525-526`). Then restate G-02-3's truth string or re-run `/gsd-verify-work 02`."
 result: [pending]
 why_human: |

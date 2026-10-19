@@ -31,6 +31,10 @@ human_verification:
     expected: "(a) the localised reset/heading/home strings are accepted as a Phase-7 deferral (`I18N-01` / `.planning/WINDOWS.md` #4 / D-06); (b) the requested 'brand accent class' is accepted as declined on the locked design contract (`01-UI-SPEC.md:277-289`, `:288-289`; addendum `:525-526`). Then restate G-02-3's truth string or re-run `/gsd-verify-work 02`."
     why_human: "G-02-3's recorded truth still reads 'localised, headed, brand-consistent' and 02-UAT.md still carries it as `status: failed` (the UAT file was deliberately not modified by 02-07). The code clauses are closed and gated, but the truth as WRITTEN cannot be satisfied without a human decision to amend it or a UAT re-run — both outside this report's write scope."
 advisory: []
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-10-19
+  status: human_needed
 ---
 
 # Phase 2: Typed Data Layer & API Contract Verification Report

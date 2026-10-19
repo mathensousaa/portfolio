@@ -73,6 +73,11 @@ human_verification:
   - test: "The low-end cursor gate — scroll to the skills pile on a real desktop, let the physics engine run, and watch whether the custom cursor survives."
     expected: "I measured, unforced, in headless Chromium: cursor mounted (5 slots) at the top of the page at 60.3 fps, but once the skills pile was in view the shared ticker ran at 33.2 fps (worst frame 52.9 ms) and the layer unmounted permanently (~1 s after the first pointer move). Confirm on real hardware whether a capable desktop loses the cursor this way."
     why_human: "The gate behaves as the matrix declares (`lowEnd` -> no cursor), so this is not a criterion failure, but the single 1000 ms window is latched with no recovery path, so a capable device that dips once loses the cursor silently for the session (WR-09's residual)."
+covered_digest: ""
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-10-19
+  status: gaps_found
 ---
 
 # Phase 8: Custom Cursor, Cross-section Motion & Hardening — Verification Report
@@ -165,6 +170,7 @@ Route (app)                                 Size  First Load JS
 ├   ├ /pt-BR
 ├   └ /en
 + First Load JS shared by all             101 kB
+
 ƒ Middleware                             43.3 kB
 BUILD_OK
 PROBETSC_OK

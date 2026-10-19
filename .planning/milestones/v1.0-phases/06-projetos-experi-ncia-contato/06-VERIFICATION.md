@@ -48,6 +48,10 @@ human_verification:
     expected: "A decision: accept the recorded limit or move `--card-hover-duration` on `[data-card-arrow]` under the reduce override"
     why_human: "A spec-fallback-sentence divergence, not a ROADMAP criterion; the load-bearing half (colour survives, transforms drop) holds"
 covered_digest: "v3:sha256:8b54bd17241ebcf85116d5ae0ab1876f972f3b4654332b42a9b51a34debf9425"
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-10-19
+  status: human_needed
 ---
 
 # Phase 6: Projetos, Experiência & Contato — Verification Report

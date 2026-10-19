@@ -58,6 +58,10 @@ deferred:
     adjudication: "A documented limit, not a Phase 4 gap. The observable criterion (the toggle applies cleanly, no error boundary, no crash) is re-verified here on a clean production build AND under `next dev` (StrictMode) at five offsets. The fix's *necessity* remains unproven because the crash could not be made to reproduce even with the phase-3 fix diagnostically reverted. Entry 11 is `fixed`; the limit is recorded in its own `reason`. No action owed by Phase 4."
     owner: "Phase 3 (entry 11, closed) — carried as a known limit"
 gaps: []
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-10-19
+  status: human_needed
 ---
 
 # Phase 4: Hero v2 & Sobre Verification Report
@@ -236,8 +240,11 @@ $ # prod: next start -p 3111, fresh context, 5 s settle.  dev: next dev -p 3411,
              | BUTTON:Download CV inline=""/"" 1/visible | DIV:PT-BR|EN inline=""/"" 1/visible
      hiddenAfterEntrance [] | atCommit play | entranceAfter skip | curtainDisplay none | hydrated true
 /pt-BR BUTTON:Baixar CV inline=""/"" 1/visible | hiddenAfterEntrance [] | entranceAfter skip
+
 # identical in dev (StrictMode).  The BUTTON that M1 recorded at opacity 0 / visibility hidden /
+
 # transform translate(0px,12px) now carries NO inline property at all — the clearProps end state.
+
 ```
 
 ### B — the same-session remount does not replay (WR-01), production + dev
@@ -246,7 +253,9 @@ $ # prod: next start -p 3111, fresh context, 5 s settle.  dev: next dev -p 3411,
 before switch  { gate: "play", visited: "true", marker: "alive" }
 after switch   path "/pt-BR", marker "alive" (NO document reload), curtain display "none" at every 200 ms
                sample; gate null (transient, React re-render) → "skip" by ~1.0-1.2 s
+
 # The entrance never repainted: the curtain stayed display:none throughout, and the gate ended at `skip`.
+
 ```
 
 ### C — the breath: rest restoration (CR-01) and pointerless reachability (WR-04), production
@@ -274,7 +283,9 @@ errors []
 $ # prod (3111) and dev (3411): fresh context per offset, settle, scroll, reduce, read, reverse, read — no reload
 offset 0     underReduce {boundary:0,h1:1,reveals:10,scrollY:0}    afterReverse {boundary:0,h1:1,reveals:10,scrollY:0}
 offset 800   … scrollY:800   offset 1500 … scrollY:1500   offset 3000 … scrollY:3000   bottom … scrollY:4881
+
 # all ten reads (prod + dev): boundary 0, h1 1, reveals 10, scrollY preserved, errors []
+
 ```
 
 ### F — the CTA landing (criterion 8), production, no harness auto-scroll
@@ -283,7 +294,9 @@ offset 800   … scrollY:800   offset 1500 … scrollY:1500   offset 3000 … sc
 before { scrollY: 0, experienciaOffsetTop: 3393, experienciaRectTop: 3393, hash: "" }
 after  { scrollY: 3393, experienciaRectTop: 0, headingRectTop: 112, hash: "" }
 trace  [1747,2595,2966,3185,3282,3334,3364,3377,3385,3389,3391,3392,3392,3392,3392,3393,3393,3393,3393,3393]
+
 # converges to the section's own offsetTop → effective offset 0, not −56.  Criterion 8 holds (it jumps).
+
 ```
 
 ### G — 320px wrap, production, both locales

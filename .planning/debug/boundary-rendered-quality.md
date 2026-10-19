@@ -5,9 +5,14 @@ created: 2026-10-17T00:00:00Z
 updated: 2026-10-17T00:00:00Z
 goal: find_root_cause_only
 slug: boundary-rendered-quality
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-10-19
+  status: diagnosed
 ---
 
 ## Current Focus
+
 <!-- OVERWRITE on each update - reflects NOW -->
 
 hypothesis: CONFIRMED (all four). The error surface `src/app/[locale]/error.tsx` misses three of the
@@ -21,6 +26,7 @@ expecting: n/a (root cause confirmed).
 next_action: none — diagnose-only. Return the structured ROOT CAUSE FOUND block.
 
 ## Symptoms
+
 <!-- Written during gathering, then IMMUTABLE -->
 
 expected: A localised, headed, brand-consistent failure state with no white focus halo.
@@ -41,9 +47,11 @@ reproduction: |
   2. Run `next dev` with `NEXT_PUBLIC_USE_MOCK=false` and `NEXT_PUBLIC_API_URL=http://127.0.0.1:9`.
   3. Load `/en/uat-probe` and `/pt-BR/uat-probe`. The boundary renders.
   4. Focus the reset control and read `--tw-ring-offset-color` / the computed box-shadow.
+
 started: Discovered during UAT (`/gsd-verify-work 02`), 2026-10-17.
 
 ## Eliminated
+
 <!-- APPEND only - prevents re-investigating -->
 
 - hypothesis: "The `Try again` label has a locale-aware source that is simply not resolving."
@@ -68,6 +76,7 @@ started: Discovered during UAT (`/gsd-verify-work 02`), 2026-10-17.
   timestamp: 2026-10-17T00:00:00Z
 
 ## Evidence
+
 <!-- APPEND only - facts discovered -->
 
 - timestamp: 2026-10-17T00:00:00Z
@@ -182,6 +191,7 @@ started: Discovered during UAT (`/gsd-verify-work 02`), 2026-10-17.
     investigation.
 
 ## Resolution
+
 <!-- OVERWRITE as understanding evolves -->
 
 root_cause: |
