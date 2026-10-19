@@ -249,6 +249,16 @@ export const ENABLE_SLEEPING = true
 export const BOX_VIEWPORT_GAP_PX = 16
 
 /**
+ * The chrome strip the box must clear, in pixels.
+ *
+ * The `<header>` is `position: fixed` at the top of the viewport, so the usable space for the box
+ * begins **below** it. This is the fallback for the pre-mount case; the live cap reads the header's
+ * own rendered height instead, so a header resize moves the cap with it. 80px is the shipped height
+ * (56px of content plus the 12px vertical padding either side).
+ */
+export const BOX_VIEWPORT_CHROME_PX = 80
+
+/**
  * The 27 body seeds, in `TILE_ORDER` order — the world ↔ DOM mapping applied once (D-04).
  *
  * `TILE_PRESENTATION` measures `y` from the box **floor** and matter-js positions a body's

@@ -15,6 +15,7 @@ import {
   BOX_DRAW_TRIGGER,
   BOX_HEIGHT,
   BOX_STROKE_PX,
+  BOX_VIEWPORT_CHROME_PX,
   BOX_VIEWPORT_GAP_PX,
   BODY_COUNT,
   BODY_SIZE_PX,
@@ -166,8 +167,23 @@ const readBoxOffsetWithinSection = (box: HTMLElement): number => {
  * aspect height already fits, so the spec's `1280 / 520` composition is unchanged on a viewport
  * that can hold it.
  */
+/**
+ * The fixed chrome strip the box must clear.
+ *
+ * The `<header>` is `position: fixed` at the top of the viewport, so the space the box can occupy
+ * starts **below** it — the section slides *under* the header. Reading the header's own rendered
+ * height keeps the cap correct if the header ever changes size; {@link BOX_VIEWPORT_CHROME_PX} is
+ * the pre-mount fallback.
+ */
+const readChromeOffset = (): number => {
+  const header = document.querySelector('header')
+  const height = header instanceof HTMLElement ? header.getBoundingClientRect().height : 0
+  return height > 0 ? height : BOX_VIEWPORT_CHROME_PX
+}
+
 const writeBoxHeightCap = (box: HTMLElement): void => {
-  const available = window.innerHeight - readBoxOffsetWithinSection(box) - BOX_VIEWPORT_GAP_PX
+  const available =
+    window.innerHeight - readChromeOffset() - readBoxOffsetWithinSection(box) - BOX_VIEWPORT_GAP_PX
   box.style.maxHeight = `${Math.max(0, available)}px`
 }
 
