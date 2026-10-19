@@ -94,9 +94,14 @@ export function Contact({ email, socialLinks }: { email: string; socialLinks: So
        * The labelled group carries its accessible name from the chrome key, because a group with no
        * name is a WCAG 4.1.2 defect. Each outline anchor keeps the spec's outline shape and the
        * tabnabbing pair for its new browsing context (A7, T-6-09).
+       *
+       * The row is a `<span>` with `display: flex`, never a `<div>`: `MagneticButton`'s root is a
+       * `<span>` (CONVENTIONS (a)'s wrapper shape), and a `div` is flow content while a `span` is
+       * phrasing content — a block `<div>` nested in a `<span>` is an invalid content model that
+       * only renders because the HTML parser does not auto-close spans.
        */}
       <MagneticButton>
-        <div
+        <span
           data-actions-row
           data-magnet-target="contact-actions"
           role="group"
@@ -122,7 +127,7 @@ export function Contact({ email, socialLinks }: { email: string; socialLinks: So
             )
           })}
           <ContactCvAction />
-        </div>
+        </span>
       </MagneticButton>
     </div>
   )
