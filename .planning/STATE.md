@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 7
 current_phase_name: Header, i18n & Metadata
 status: executing
-stopped_at: Completed 07-01-PLAN.md
-last_updated: "2026-10-19T01:40:56.000Z"
+stopped_at: Completed 07-02-PLAN.md
+last_updated: "2026-10-19T02:06:00.000Z"
 last_activity: 2026-10-19
-last_activity_desc: 07-01 executed — the one shared header node, its morphing nav child and the anchor path landed, the anchors amendment was measured, 26 probes green
-state_head: 4f3dfcacb4f1c037fd574abe5c357c3dbaa8ac75
+last_activity_desc: 07-02 executed — six observers write data-active/data-bg/data-dock-theme/--p, the passive scroll writer flips the dock state at 80px, the fixed 96px bar is scaleX-only and the theme tween spreads its vars object, 26 probes green
+state_head: 6d2351fbc7c1a1736680a5a2fb3ddf93b9a359b4
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 39
-  completed_plans: 35
+  completed_plans: 36
 ---
 
 # Project State
@@ -22,9 +22,9 @@ progress:
 ## Current Position
 
 Phase: 7 (Header, i18n & Metadata) — EXECUTING
-Plan: 1 of 5 complete (07-01)
-Status: Executing — 07-01 landed; 07-02 is the next plan
-Last activity: 2026-10-19 — 07-01 executed: the one shared header node, its morphing nav child, the always-mounted dock and the anchor path, with the phase's one charged edit measured
+Plan: 2 of 5 complete (07-01, 07-02)
+Status: Executing — 07-02 landed; 07-03 is the next plan
+Last activity: 2026-10-19 — 07-02 executed: the six-observer detector, the passive dock-state writer, the scaleX-only bar and the change-guarded theme tween, with the byte line unmoved
 
 ## Next Action
 
@@ -330,8 +330,8 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-19T01:40:56.000Z
-**Stopped at:** Completed 07-01-PLAN.md
+**Last session:** 2026-10-19T02:06:00.000Z
+**Stopped at:** Completed 07-02-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -372,6 +372,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | Phase 6 P03 | 7min | 2 tasks | 8 files |
 | Phase 6 P04 | 7min | 2 tasks | 10 files |
 | Phase 7 P01 | 30 min | 3 tasks | 20 files |
+| Phase 7 P02 | 21 min | 2 tasks | 6 files |
 
 ## Decisions
 
@@ -583,6 +584,13 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 07-header-i18n-metadata]: Plan 07-01 removed the redundant colour token from the five section headings so `prettier` keeps `<h2 id="sobre-heading"` on one line: `phase-04-about.ts` pins that contiguous string, and the colour is inherited from the shell's own `SURFACES` token, so the removal is visually inert.
 - [Phase 07-header-i18n-metadata]: Plan 07-01 recorded the `anchors` amendment's measured delta as 23 gzipped bytes (61355 -> 61378), not the 16 measured before the commit: the extra 7 came from the pre-commit `prettier --write` normalising the charged file from the CRLF a `core.autocrlf=true` checkout had written to LF, and the record carries both numbers with the decomposition rather than the flattering one.
 - [Phase 07-header-i18n-metadata]: Plan 07-01 read the `DOCK_THEMES` variant map from the module's text rather than from the runtime object: `class-variance-authority@0.7.1`'s CommonJS build returns the class-name function without attaching its `variants` map, so the key-anchored regex over the source is what keeps that read specific.
+- [Phase 07-header-i18n-metadata]: Plan 07-02 gave the detector the `--p` recomputation on a passive `scroll` listener rather than leaving it to the `IntersectionObserver` alone: the observer fires when a section *crosses* the 45/45 band (roughly twice per section), so an IO-only write would freeze the bar between crossings, while §The progress bar requires the bar to reflect the active section's own progress. All four writes still land in one `apply()` call, so the `data-bg`/`data-dock-theme`/`--p` "same task" property holds.
+- [Phase 07-header-i18n-metadata]: Plan 07-02 made `DockProps` optional with the hero's static defaults: `mobile-header-content.tsx` (exported, unused) renders `<NavBar />` with no detector values, and requiring the props would have needed either a third file edit or a conditional mount — and a conditional mount is the mount/unmount pair the always-mounted invariant forbids.
+- [Phase 07-header-i18n-metadata]: Plan 07-02 set the detector's effect dependency list to `[]` rather than the plan's `[DOCK_SECTIONS]`: the repo's own `react-hooks/exhaustive-deps` rejects an outer-scope value as a dependency, and an empty list states the same fact — the six observers are built once and never re-created per render. Attempted with the constant first, measured as a lint warning, then corrected.
+- [Phase 07-header-i18n-metadata]: Plan 07-02 targets the theme tween at the dock's own surface node while the header root takes only the `data-dock-theme` write: the two custom properties resolve on the node carrying the `DOCK_THEMES` variant, and tweening the header root would paint a full-width bar across the chrome (`07-RENDERED-EVIDENCE.md` hand-off 3).
+- [Phase 07-header-i18n-metadata]: Plan 07-02 recorded that the theme tween's cross-fade is a no-op on this tree — the variant class flips in the same React commit that runs the effect, so GSAP reads its start values after the new colours land and the two endpoints are equal. The spread shape is what D-08 mandates and what keeps `phase-03-props.ts` green, so the tween is implemented exactly as specified and the visible swap is 07-05's rendered read to test.
+- [Phase 07-header-i18n-metadata]: Plan 07-02 fixed two of its own probe clauses after a mutant proved them satisfiable on wrong code: the `passive` needle matched the options constant's own declaration rather than the listener's call (now a regex over the call's argument list), and the separator count read the import list (now scoped to the markup region). Both were shown RED against the mutant before the fix and RED again after it.
+- [Phase 07-header-i18n-metadata]: Plan 07-02 recorded the byte line as BASELINE-RELATIVE and refused the plan's prose claim that the two totals are identical: `07-budget-baseline.txt` holds the PRE-charged-edit value (61355 / 85), 07-01's `anchors` amendment moved the line to 61378, and this plan touched no charged path — so the observed 61378 with 62 bytes of headroom carries 23 bytes of 07-01's debt and the plan's own `delta <= baseline headroom` assertion is the meaningful one.
 
 ## Deferred Verification
 
