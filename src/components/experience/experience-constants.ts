@@ -57,13 +57,20 @@ export const TIMELINE_PAST_FALLBACK_COUNT = 2
 /**
  * The section's one scrubbed `ScrollTrigger` config (`mechanics.scrub`, 0.6).
  *
- * `start` is the locked `REVEAL_DEFAULTS.threshold` (82); `end` is a resolved default locked once
- * here. A scrubbed trigger is inherently reversible — no `toggleActions` play/reverse pair — so
- * scrolling up reverses cleanly with no snap, which is exactly ROADMAP criterion 4.
+ * ── Why `start` is `top top`, not the reveal threshold ────────────────────────────────────────
+ * The rail is this section's **own** scroll, and it must not begin until the *previous* section's
+ * own scroll has finished. Projetos owns a 2868px sticky card stack whose reveal trigger window
+ * closes at the stack's own bottom; while that window is still open the Projetos section is the
+ * pinned one, so a rail keyed to the reveal threshold (`top 82%`) opened ~740px *before* Projetos
+ * yielded and the two sections' scrolls ran concurrently. Anchoring `start` to the timeline's own
+ * top reaching the viewport top means the rail opens only once this section has arrived — strictly
+ * after the Projetos window closes. `end` is a resolved default locked once here. A scrubbed
+ * trigger is inherently reversible — no `toggleActions` play/reverse pair — so scrolling up
+ * reverses cleanly with no snap, which is exactly ROADMAP criterion 4.
  */
 export const RAIL_FILL = {
   scrub: 0.6,
-  start: 'top 82%',
+  start: 'top top',
   end: 'bottom 20%',
 } as const
 
