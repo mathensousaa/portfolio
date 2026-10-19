@@ -127,6 +127,20 @@ const PROBES = [
   // section-local constants modules in process, which are directive-free and runtime-import-free,
   // and are therefore in `tsconfig.probe.json`'s `include`. Appended, never replacing an entry.
   { file: 'phase-07-dock.ts', label: 'dock', conditions: ['react-server'] },
+  // Phase 7's copy surface: the recursive key-set/type walk over both message trees, the exhaustive
+  // positive coverage list, the excluded Phase 8 / v2 / data-layer keys' absence, the metadata copy,
+  // the toggle's labelled-group shape and conditional divider, the error boundary's three-literal
+  // residual with `phase-02-boundary.ts` unamended, and the routing default. It reads files as text
+  // and requires no module in process, so the `react-server` condition is inert here. Appended,
+  // never replacing an entry.
+  { file: 'phase-07-i18n.ts', label: 'i18n', conditions: ['react-server'] },
+  // Phase 7's metadata surface: the `meta.*` equalities, the Satori mirror against `src/globals.css`,
+  // the six facts per locale, the four `layout.tsx` pins, the OG route's shape and the inherited
+  // `remotePatterns` ban. It additionally requires `src/lib/seo/metadata.ts` in process, which is
+  // directive-free and runtime-import-light, and is therefore in `tsconfig.probe.json`'s `include`.
+  // The `react-server` condition is inert here (no module it resolves differs). Appended, never
+  // replacing an entry.
+  { file: 'phase-07-metadata.ts', label: 'metadata', conditions: ['react-server'] },
 ]
 
 /**
