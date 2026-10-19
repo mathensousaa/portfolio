@@ -34,10 +34,17 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  *
  * ── What this file is ───────────────────────────────────────────────────────────────────────
  * The dock is **not** a second fixed chrome node: it is the contents of the one shared node's
- * second state. Its four children are always mounted and never conditional on the state attribute —
- * only their `opacity`, `visibility` and `transition-delay` change — so the `[data-nav-item]`
+ * second state. Its three children are always mounted and never conditional on the state attribute
+ * — only their `opacity`, `visibility` and `transition-delay` change — so the `[data-nav-item]`
  * carriers survive the morph, the accessibility tree keeps its links, and the progress fill's
  * element reference stays stable.
+ *
+ * ── The removed `msBadge`, recorded as a mockup deviation ────────────────────────────────────
+ * The spec's `components.header.docked.pillContents[0]` is an `msBadge` (44px, 999px radius,
+ * "20px / 800 / italic"). The site owner has explicitly overridden that row: the left-hand `ms`
+ * logo already carries the brand mark, so the badge is a duplicate. It is therefore removed, the
+ * dock's contents are the label, the progress bar and the CV icon, and `--dock-width` is recomputed
+ * for those three.
  *
  * ── The label ───────────────────────────────────────────────────────────────────────────────
  * The section name comes from the active entry's `navId` through `NAV_ITEMS` for the four
@@ -84,7 +91,7 @@ const DOCK_INITIAL_ACTIVE_INDEX = 0
 
 /**
  * The dock's inputs. Every one is optional and defaults to the hero's static state, so the dock
- * renders its four always-mounted contents even for a caller that supplies no detector — which is
+ * renders its three always-mounted contents even for a caller that supplies no detector — which is
  * what keeps the mount/unmount pair out of this node entirely. `header.tsx` supplies all five.
  */
 export type DockProps = {
@@ -148,13 +155,6 @@ export function Dock({
         className,
       )}
     >
-      <span
-        data-dock-badge
-        aria-hidden="true"
-        className="flex size-[var(--dock-badge-size)] flex-none items-center justify-center rounded-[var(--dock-badge-radius)] bg-[var(--dock-badge-background)] text-eyebrow text-[var(--dock-badge-color)]"
-      >
-        ms
-      </span>
       <span data-dock-label className="min-w-0 grow basis-auto truncate text-eyebrow">
         {entry.index === null ? null : (
           <>

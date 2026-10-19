@@ -5,8 +5,9 @@
  *
  *    1. **The morph is a transition on one node.** `src/globals.css` declares a `transition` on
  *       `[data-dock-nav]` over `width`, `border-radius` and `transform`, the docked-state selector
- *       exists, and `dock.tsx` renders all four dock contents **always mounted** — no mount/unmount
- *       pair and no `display: none` (D-01, RESEARCH §Pattern 1).
+ *       exists, and `dock.tsx` renders all three dock contents **always mounted** — no mount/unmount
+ *       pair and no `display: none` (D-01, RESEARCH §Pattern 1). The `msBadge` was removed by the
+ *       site owner's override, so the contents are the label, the progress bar and the CV icon.
  *    2. **The ease mirror cannot drift.** `--dock-morph-ease` equals `EASES.entrance.css`
  *       string-for-string and `--dock-morph-duration` is `380ms` (C12, the `--ease-ui` mechanism).
  *    3. **`DOCK_THEMES` is the closed three-key union, matching BOTH spec rows.** The two rows are
@@ -43,7 +44,7 @@
  *       guard precedes the call (T-7-12, Pitfall P2).
  *   12. **The label, the progressbar and the colour prohibitions.** The index prefix and the
  *       separator are gated on one conditional, the wrapper carries `aria-valuenow`, the fill ref is
- *       attached, the badge and the indicator are `aria-hidden`, and the bar's fixed width is 96
+ *       attached, the fill indicator is `aria-hidden`, and the bar's fixed width is 96
  *       (D-07, A3, A11, A12, C13).
  *
  * Every expectation about copy and geometry is read out of `docs/mockup-spec.json` at run time. The
@@ -375,9 +376,9 @@ export async function run(): Promise<void> {
   if (!/\[data-dock-state=['"]?docked['"]?\]/.test(css)) {
     fail(`${GLOBALS_FILE} declares no docked-state selector`)
   }
-  for (const attribute of ['data-dock-badge', 'data-dock-label', 'data-dock-progress', 'data-dock-icon']) {
+  for (const attribute of ['data-dock-label', 'data-dock-progress', 'data-dock-icon']) {
     if (dock.indexOf(attribute) === -1) {
-      fail(`${DOCK_FILE} does not render ${attribute} — all four dock contents are always mounted`)
+      fail(`${DOCK_FILE} does not render ${attribute} — all three dock contents are always mounted`)
     }
   }
   if (dock.indexOf('display: none') !== -1 || dock.indexOf('display:none') !== -1) {
@@ -449,13 +450,10 @@ export async function run(): Promise<void> {
         )
       }
     }
-    for (const derived of [
-      '[--dock-badge-background:var(--dock-pill-color)]',
-      '[--dock-badge-color:var(--dock-pill-background)]',
-    ]) {
-      if (classString.indexOf(derived) === -1) {
+    for (const derived of ['--dock-badge-background', '--dock-badge-color']) {
+      if (classString.indexOf(derived) !== -1) {
         fail(
-          `${DOCK_CONSTANTS_FILE}'s ${surface} variant does not declare the derived badge property ${derived} — the badge must be the pill pair's inversion`,
+          `${DOCK_CONSTANTS_FILE}'s ${surface} variant still declares the removed badge property ${derived} — the msBadge was deleted, so the derived pair has no consumer`,
         )
       }
     }
@@ -824,7 +822,6 @@ export async function run(): Promise<void> {
     )
   }
   for (const [label, marker, window] of [
-    ['badge', 'data-dock-badge', 400],
     ['indicator', 'ref={fillRef}', 200],
   ] as const) {
     const at = dock.indexOf(marker)

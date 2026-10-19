@@ -55,8 +55,9 @@ export const DOCK_SECTIONS: readonly DockSection[] = [
  * The dock's one colour home — the closed three-key union, as a `cva` variant map (CONVENTIONS (a)).
  *
  * Each surface declares the two pill custom properties from **semantic tokens only** and then
- * consumes them, so no hex or oklch literal reaches a class name. The two badge properties are
- * **derived** by inversion from the pill pair, so no surface has a second colour home.
+ * consumes them, so no hex or oklch literal reaches a class name. The badge's two derived
+ * properties are removed with the badge itself (the site owner's override), so each surface now has
+ * exactly one colour pair and no second home.
  *
  * The map is keyed by the same three values the shell primitive's `data-bg` carries, which is what
  * makes the lookup a literal one (`DOCK_THEMES({ theme })`) rather than an interpolation.
@@ -64,11 +65,11 @@ export const DOCK_SECTIONS: readonly DockSection[] = [
 export const DOCK_THEMES = cva('', {
   variants: {
     theme: {
-      dark: 'bg-[var(--dock-pill-background)] text-[var(--dock-pill-color)] [--dock-badge-background:var(--dock-pill-color)] [--dock-badge-color:var(--dock-pill-background)] [--dock-pill-background:var(--nav-pill-surface)] [--dock-pill-color:var(--primary-foreground)]',
+      dark: 'bg-[var(--dock-pill-background)] text-[var(--dock-pill-color)] [--dock-pill-background:var(--nav-pill-surface)] [--dock-pill-color:var(--primary-foreground)]',
       green:
-        'bg-[var(--dock-pill-background)] text-[var(--dock-pill-color)] [--dock-badge-background:var(--dock-pill-color)] [--dock-badge-color:var(--dock-pill-background)] [--dock-pill-background:var(--primary-foreground)] [--dock-pill-color:var(--primary)]',
+        'bg-[var(--dock-pill-background)] text-[var(--dock-pill-color)] [--dock-pill-background:var(--primary-foreground)] [--dock-pill-color:var(--primary)]',
       cream:
-        'bg-[var(--dock-pill-background)] text-[var(--dock-pill-color)] [--dock-badge-background:var(--dock-pill-color)] [--dock-badge-color:var(--dock-pill-background)] [--dock-pill-background:var(--primary-foreground)] [--dock-pill-color:var(--primary)]',
+        'bg-[var(--dock-pill-background)] text-[var(--dock-pill-color)] [--dock-pill-background:var(--primary-foreground)] [--dock-pill-color:var(--primary)]',
     },
   },
   defaultVariants: { theme: 'dark' },
