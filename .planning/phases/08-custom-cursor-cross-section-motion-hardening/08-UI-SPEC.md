@@ -1,10 +1,11 @@
 ---
 phase: "8"
 slug: "custom-cursor-cross-section-motion-hardening"
-status: draft
+status: approved
 shadcn_initialized: true
 preset: none
 created: "2026-10-19"
+reviewed_at: "2026-10-19"
 ---
 
 # Phase 8 — UI Design Contract
@@ -46,7 +47,7 @@ created: "2026-10-19"
 | `FPS_FLOOR = 45`, `DPR_CAP = 2` (declared, deliberately unapplied), `SKILL_ICON_SLUGS` | `src/components/skills/skills-constants.ts` · `.planning/WINDOWS.md` entry 18 |
 | `MAGNET_TARGETS = ['cv-button']` — Phase 7's CV-only scope, which **this phase widens** | `src/components/sections/header-constants.ts` · `07-UI-SPEC.md` conflict #7 |
 | `EYEBROW_SEPARATOR = ' — '` declared exactly once per section file | `scripts/probe/phase-04-about.ts:211-217` |
-| The `hero-pointer-overlay.tsx` / `HERO_RING` / `RING_FPS_*` pins this phase **amends** | `scripts/probe/phase-04-hero.ts:63,541-544,612-617` |
+| The `hero-pointer-overlay.tsx` / `HERO_RING` / `RING_FPS_*` pins this phase **amends** | `scripts/probe/phase-04-hero.ts:63, 498-508, 540-546, 609-627, 632-643` — six clause groups, not three (§3d) |
 
 **Phase 8 adds only:** the global custom cursor (the layer-80 root, the 8px dot, the 28px ring, the closed 7-state machine, the 3 i18n labels, the blend inversion with its `elementFromPoint` fallback, the mount gate, the low-end fps gate), the re-parented hero glow, `use-section-handoff.ts` and the 5 new handoff choreographies (transitions #2–#6; #1 is already shipped), the owed half of the micro-interaction sweep (`link.underline.reveal`, `image.unmask`, `image.hover`, `skillPill.highlight`'s ring/lift/scale, `tile.hover`'s label opacity, `magnetic.button` site-wide) plus the audit of all 16, and the hardening bar (a11y, 320px, the 32-cell fallback assertion, the Lighthouse / fps reads). Everything below is scoped to those surfaces. Where Phase 8 must deviate from a locked contract, the deviation is named in **§Spec conflicts recorded** with its reason — never left open.
 
@@ -105,7 +106,8 @@ No file is added under `src/components/ui/`, so `components.json` is untouched.
 | `src/components/sections/handoff-constants.ts` (**new**) | The 6 per-transition rows + the shared `mechanics` defaults + the scrub + the trigger budget (§3b). **Uncharged** |
 | `src/components/sections/hero-pointer-overlay.tsx` (**deleted**) | The hero ring retires and the glow moves — see §3d's collision resolution |
 | `src/components/sections/hero-constants.ts` (edit) | `HERO_RING`, `RING_FPS_FLOOR`, `RING_FPS_SAMPLE_MS` retired; `HERO_GLOW` and `POINTER_QUERY` **moved out** to `cursor-constants.ts` |
-| `src/components/magnetic-button.tsx` (edit) | The magnet applied **site-wide** — the closed 4-target set (D-07's target widening) |
+| `src/components/sections/hero-flashlight.tsx` (edit) | Re-imports `POINTER_QUERY` from its new home (`cursor-constants.ts`) — the one other consumer of the moved constant (`:12`). It gains nothing else |
+| `src/components/magnetic-button.tsx` (edit) | The magnet applied **site-wide** — the closed 4-target set (D-07's target widening); `data-cv-top` becomes a **prop** so it stays on the CV instance only |
 | `src/components/projects/project-image-slot.tsx` (edit) | `image.unmask` (the clip-path unmask on the section's existing trigger) + `image.hover` (the inner scale) |
 | `src/components/projects/projects-constants.ts` (edit) | The two new interactions' numbers (§3b) |
 | `src/components/projects/card-arrow.tsx` (edit) | The magnet's project-arrow target |
@@ -118,7 +120,8 @@ No file is added under `src/components/ui/`, so `components.json` is untouched.
 | `src/app/[locale]/layout.tsx` (edit) | Mounts `<CustomCursor />`; **unmounts** `<HeroPointerOverlay />` |
 | `messages/en.json`, `messages/pt-BR.json` (edit) | The three `cursor.*` keys of §Copywriting Contract |
 | `scripts/probe/phase-08-{cursor,handoff,micro,a11y,fallback,perf}.ts` (**new**) + `scripts/probe/run.cjs` (edit) | Six probes registered in `PROBES` (§UI Considerations names them) |
-| `scripts/probe/phase-04-hero.ts` (edit) | The overlay/ring clause amendment — **one commit**, recorded (§3d) |
+| `scripts/probe/phase-04-hero.ts` (edit) | The overlay/ring clause amendment — **one commit**, recorded (§3d). **Six clause groups**, not three |
+| `scripts/probe/phase-07-header.ts` (edit) | The `MAGNET_TARGETS` amendment — **two clauses** (the `assertDeepEqual(…, ['cv-button'])` pin **and** the strict-narrowing `magnetTargetCount >= specTargets.length` guard, which fails arithmetically at `4 >= 4`), in **one commit** with `phase-08-micro.ts` (C9, conflict #10) |
 | `tsconfig.probe.json` (edit) | `include` gains `src/components/cursor/cursor-constants.ts` and `src/components/sections/handoff-constants.ts`, so a probe can require them in process |
 
 **Path routing, and why.** Every new client leaf and every new constant lands in a directory **outside** the three charged motion-layer paths (`scripts/probe/phase-03-budget.ts:65-69` sums `src/lib/motion`, `src/components/motion` and `src/providers/motion-provider.tsx`). `src/components/cursor/`, `src/components/sections/`, `src/components/projects/`, `src/components/skills/` and `src/hooks/` are all uncharged. This is D-01/D-02, Phase 7's D-04/D-05 routing and the same rule Phases 4–6 applied.
@@ -148,27 +151,29 @@ assume it.**
 
 Only values a **class or the stylesheet** reads are declared here. The cursor's geometry, lerps and
 durations are JS-only reads and live in §3b (CONVENTIONS (c): a named CSS variable **or** a named
-TypeScript constant).
+TypeScript constant). Five rows below are marked **declared, not consumed** — they are CSS *twins* of
+§3b constants (which are their real homes), kept only so a probe can assert the pair; **no class or
+stylesheet reads them**, so they do not contradict this preamble.
 
 | Variable | Value | Spec source | Consumer |
 |---|---|---|---|
 | `--cursor-view-fill` | `color-mix(in oklab, var(--primary) 92%, transparent)` | `cursorSystem.states[view].background` (`primary @ 92%`) | the `view` state's disc fill — **no new palette colour** (the `--stroke-box` mechanism) |
-| `--cursor-label-duration` | `160ms` | `cursorSystem.labels.reveal` (`160ms`) | the label's reveal duration — the CSS twin of §3b's `CURSOR_LABEL_DURATION_S` |
+| `--cursor-label-duration` | `160ms` | `cursorSystem.labels.reveal` (`160ms`) | **declared, not consumed** — the label's reveal is a GSAP tween; the real home is §3b's `CURSOR_LABEL_DURATION_S` (0.16). The variable exists only for the probe's twin assertion |
 | `--link-underline-thickness` | `1.5px` | `microInteractions[link.underline.reveal].properties.backgroundSize` (`0% 1.5px -> 100% 1.5px`) | the link underline's height |
 | `--link-underline-offset` | `4px` | `…link.underline.reveal.properties.offset` (`4px`) | the underline's distance below the text |
 | `--link-underline-duration` | `300ms` | `…link.underline.reveal.timing.duration` (`0.3`) | the underline's reveal transition |
 | `--link-underline-ease` | `cubic-bezier(0.16, 1, 0.3, 1)` | `EASES.entrance.css` (`eases.ts:15`) — the **CSS mirror** of the registry's `entrance` member, which `…link.underline.reveal.timing.ease` names | the underline's reveal transition. `phase-08-micro.ts` asserts this string equals `EASES.entrance.css` **and** `--dock-morph-ease`, so neither mirror can drift (see conflict #7) |
 | `--image-hover-scale` | `1.04` | `microInteractions[image.hover].properties.inner` (`scale 1 -> 1.04`) | the project image's inner scale |
 | `--image-hover-duration` | `600ms` | `…image.hover.timing.duration` (`0.6`) | the image scale's transition — **see conflict #8** (Phase 6 shipped 250ms for the same scale) |
-| `--image-unmask-duration` | `900ms` | `microInteractions[image.unmask].timing.duration` (`0.9 / 1.2`, wrapper) — **† resolved default** for the split | the clip-path unmask's duration |
-| `--image-unmask-inner-duration` | `1200ms` | same row, inner — **† resolved default** for the split | the inner scale's settle |
-| `--image-unmask-inner-scale` | `1.15` | `…image.unmask.properties.inner` (`scale 1.15 -> 1`) | the inner's start scale |
+| `--image-unmask-duration` | `900ms` | `microInteractions[image.unmask].timing.duration` (`0.9 / 1.2`, wrapper) — **† resolved default** for the split | **declared, not consumed** — the unmask is a GSAP tween; the real home is §3b's `IMAGE_UNMASK.wrapperS` (0.9). The variable exists only for the probe's twin assertion |
+| `--image-unmask-inner-duration` | `1200ms` | same row, inner — **† resolved default** for the split | **declared, not consumed** — the real home is §3b's `IMAGE_UNMASK.innerS` (1.2). The variable exists only for the probe's twin assertion |
+| `--image-unmask-inner-scale` | `1.15` | `…image.unmask.properties.inner` (`scale 1.15 -> 1`) | **declared, not consumed** — the real home is §3b's `IMAGE_UNMASK.innerScaleFrom` (1.15). The variable exists only for the probe's twin assertion |
 | `--tile-highlight-ring` | `2px` | `microInteractions[skillPill.highlight].properties.matching tiles` (`ring 2px cream`) | the matching tile's ring width |
 | `--tile-highlight-lift` | `-4px` | same row (`lift 4px`) — **† resolved default** for the sign (an upward lift, matching `TILE_HOVER_LIFT_PX`'s `-2`) | the matching tile's translate |
 | `--tile-highlight-scale` | `1.06` | same row (`scale 1.06`) | the matching tile's scale |
 | `--tile-highlight-duration` | `350ms` | `…skillPill.highlight.timing.duration` (`0.35`) | the highlight's transition — **see conflict #9** (Phase 5 D-14 shipped it instant) |
 | `--tile-label-hover-duration` | `200ms` | `microInteractions[tile.hover].timing.duration` (`0.2`) | the tile label's opacity transition |
-| `--handoff-blur-max` | `6px` | `performanceBudget.rules` ("blur … capped at 6px") · `BLUR_CAP_PX` | the **cap** the per-transition blur values are clamped to (§The 6 Section Handoffs) |
+| `--handoff-blur-max` | `6px` | `performanceBudget.rules` ("blur … capped at 6px") · `BLUR_CAP_PX` | **declared, not consumed** — the per-transition blur is written by GSAP as a `filter` string; the real home is §3b's `HANDOFF_BLUR_CAP_PX` (6). The variable exists only for the probe's twin assertion |
 
 **No new colour literal enters a component.** `--cursor-view-fill` introduces **no new palette
 colour**: it is `--primary` (cream) at a spec alpha, so `01-UI-SPEC.md`'s "**No fifth variable.**"
@@ -222,8 +227,10 @@ be duplication, and re-expressing `--dock-morph-ease` as `var(--ease-entrance)` 
 | `HANDOFF_CLIP_PATH` | handoff | `{ from: 'inset(100% 0 0 0)', to: 'inset(0% 0 0 0)' }` | `transitions[4].incoming.reveal` — **verbatim** | the one unmask (D-11) |
 | `HANDOFF_DARKEN_INK` | handoff | `color-mix(in oklab, var(--primary-foreground) 30%, transparent)` | `transitions[5].outgoing.darkenColor` (`ink (warm dark, not black)`) at `darken: 0.3` | the experiência→contato darken overlay |
 | `HANDOFF_DARKEN_DEFAULT` | handoff | `color-mix(in oklab, var(--primary-foreground) 35%, transparent)` | `mechanics.outgoing.darkenOverlay` (`0 -> 0.35 (a ::after child, cheaper than filter)`) | every darken overlay that is not row 5 |
-| `HANDOFF_TRIGGER` | handoff | `{ start: 'top 82%', once: false }` | the locked reveal threshold (`REVEAL_DEFAULTS.threshold` = 82) — `once: false` because a scrubbed trigger is inherently reversible | each of the 5 new triggers |
+| `HANDOFF_TRIGGER` | handoff | `{ start: 'top top', end: `+=${HANDOFF_SCROLL_SPAN_VH}%`, once: false }` | the shipped #1's `start: 'top top'` + `end: '+=100%'` (`hero-seam.tsx:85-102`) — **not** the locked reveal threshold `REVEAL_DEFAULTS.threshold` (82), which contradicts a scrub — see conflict #22. `once: false` because a scrubbed trigger is inherently reversible | each of the 5 new triggers |
 | `HANDOFF_BLUR_QUERY` | handoff | `` `(min-width: ${BLUR_MIN_VIEWPORT_PX}px)` `` | `fallbackMatrix.sectionHandoff.mobile` (`keep it, but drop blur`) · `BLUR_MIN_VIEWPORT_PX` (1024) | the blur gate — the `hero-seam.tsx:45` shape, re-exported not retyped |
+| `HANDOFF_FPS_FLOOR` | handoff | `60` | ROADMAP criterion 8 (`handoffs hold ~60fps`) — **a coined *criterion* threshold, never presented as a spec value** (conflict #17) | the recorded handoff frame-delta minimum's threshold, consumed by `phase-08-perf` (`≤ 16.7 ms` mean frame delta = `1000/60`) |
+| `HANDOFF_SCROLL_SPAN_VH` | handoff | `100` | `mechanics.incoming.duration` (`scrubbed, 1 viewport of scroll per handoff`) — mirrors `SEAM.scrollSpanVh` | the `end` of each new trigger (`+=${HANDOFF_SCROLL_SPAN_VH}%`) — see conflict #22 |
 | `LINK_UNDERLINE` | projects | `{ thicknessPx: 1.5, offsetPx: 4, durationMs: 300 }` | `microInteractions[link.underline.reveal]` — **verbatim** | the underline's CSS twin values (the CSS variables of §3a are the stylesheet's home; the probe asserts the pair) |
 | `IMAGE_UNMASK` | projects | `{ clipFrom: 'inset(0 0 100% 0)', clipTo: 'inset(0)', innerScaleFrom: 1.15, innerScaleTo: 1, wrapperS: 0.9, innerS: 1.2 }` | `microInteractions[image.unmask]` — **verbatim**, with the two-duration split as the † resolved default | the unmask tween on the section's **existing** trigger |
 | `IMAGE_HOVER` | projects | `{ scaleTo: 1.04, durationS: 0.6, ease: 'ui' }` | `microInteractions[image.hover]` — **verbatim** | the inner scale's CSS transition (see conflict #8) |
@@ -414,19 +421,40 @@ require. Assertable: `git diff --stat -- docs/CONVENTIONS.md` is empty for the p
 **Assertable, per file.** (a) `grep -rn "z-80" src/` returns **exactly one** hit — the cursor root.
 (b) `src/components/sections/hero-pointer-overlay.tsx` does not exist. (c) `grep -c "HERO_RING\|RING_FPS_" src/components/sections/hero-constants.ts` is **0**. (d) `grep -c "z-" src/components/cursor/custom-cursor.tsx` is **1** (the `z-80`), and `cursor-glow.tsx` contains **zero** `z-` utilities.
 
-**The pin amendment this costs, recorded.** `scripts/probe/phase-04-hero.ts` pins `OVERLAY_FILE`
-(`:63`), `POINTER_QUERY` / `RING_FPS_FLOOR` / `RING_FPS_SAMPLE_MS` / `HERO_GLOW` / `HERO_RING` as
-`hero-constants.ts` exports (`:612-617`), the ring's two spec-derived needles (`:541-544`), and the
-overlay leaf's `pointer-events-none` / `aria-hidden` / `POINTER_QUERY` / ticker clauses (`:37-38`).
-**Those clauses are amended in ONE commit with this phase's own probe**, and the amendment is recorded
-here and in the plan:
-- the overlay-file clauses are **repointed** to `src/components/cursor/custom-cursor.tsx` and
-  `cursor-glow.tsx`, preserving the glow's substance (`pointer-events-none`, `aria-hidden`, the
-  pointer gate, the shared-ticker subscription with its paired removal);
-- the `HERO_RING` / `RING_FPS_*` clauses are **retired**, and the equivalent assertions move into
-  `phase-08-cursor.ts` under their new names (`CURSOR_FPS_FLOOR` 50, `CURSOR_FPS_SAMPLE_MS` 1000,
-  `CURSOR_RING.borderPx` 1.5);
-- the `hero-constants.ts` export-list clause loses `HERO_RING` and gains nothing.
+**The pin amendment this costs, recorded — at CLAUSE level, because it is six clause groups, not
+three.** The earlier draft described `:612-617` as "`POINTER_QUERY` / `RING_FPS_*` / `HERO_GLOW` /
+`HERO_RING` as `hero-constants.ts` exports". **That description is wrong**: `:609-622` is clause 9's
+*overlay-file needle list*, and **no `hero-constants.ts` export-list clause exists in the probe** — the
+tokens are pinned by clause 6's two needle arrays, which read them out of `hero-constants.ts`. Read
+verbatim this session, `scripts/probe/phase-04-hero.ts` loses these **six** clause groups:
+
+| # | Clause | Verbatim | Why it breaks |
+|---|--------|----------|---------------|
+| **A1** | `OVERLAY_FILE` (`:63`) | `const OVERLAY_FILE = 'src/components/sections/hero-pointer-overlay.tsx'` | The file is deleted |
+| **A2** | Clause 9's overlay-file needle list (`:609-622`) | `for (const needle of ['pointer-events-none','aria-hidden','POINTER_QUERY','RING_FPS_FLOOR','RING_FPS_SAMPLE_MS','usePrefersReducedMotion(','HERO_GLOW','HERO_RING'])` | **Four of the eight needles** (`RING_FPS_FLOOR`, `RING_FPS_SAMPLE_MS`, `HERO_GLOW`, `HERO_RING`) no longer appear in the overlay, because it no longer exists. This is the clause the earlier draft mis-cited as `:612-617` |
+| **A3** | Clause 9's ticker pair (`:623-627`) | `if (count(overlay, 'gsap.ticker.add(') !== 1 \|\| count(overlay, 'gsap.ticker.remove(') !== 1)` | **Repointed** to `custom-cursor.tsx` + `cursor-glow.tsx` — the substance (one shared-ticker subscription with its paired removal) survives |
+| **A4** | Clause 6's `ringGateTokens` (`:540-546`) | `{ label: 'the ring fps floor', needle: \`RING_FPS_FLOOR = ${fpsFloor}\` }` and `{ label: 'the ring fps sample window', needle: \`RING_FPS_SAMPLE_MS = ${Number(fpsSampleSeconds) * 1000}\` }` | Both needles are read out of `hero-constants.ts`; the tokens move to `cursor-constants.ts` under new names |
+| **A5** | Clause 6's `surfaceTokens` (`:498-508`) | `{ label: 'the glow size', needle: \`sizePx: ${glowSize}\` }`, `'the glow alpha' → alpha:`, `'the glow offset' → offsetPx:`, `'the glow stop' → stopPercent:`, `'the ring size' → sizePx:`, `'the ring border' → borderPx:`, `'the ring offset' → offsetPx:` | **The earlier draft's bullet (c) was incomplete.** All seven needles are read out of `hero-constants.ts`. The **four glow needles must be *repointed*** to `cursor-constants.ts` (`HERO_GLOW` moves, per "moved, not retyped"); the **three ring needles retire**. The claim "loses `HERO_RING` and gains nothing" is therefore **wrong**: the array must **lose three and repoint four**. Because `surfaceTokens` is a *single* loop that reports all missing needles in one message, the amendment **cannot be a one-line delete** — it must split the array (glow → `cursor-constants.ts`, ring → retired) or repoint each needle's source file. This is an explicit task, not an incidental edit |
+| **A6** | Clause 10's layout mount (`:632-643`) | `if (count(layout, '<HeroPointerOverlay') !== 1)` and `if (count(layout, '<MotionProvider') !== 1)` | **NOT among the earlier draft's three bullets.** This phase's own unmount (`layout.tsx:167`) makes `count(layout, '<HeroPointerOverlay')` **0**, so the clause is RED on correct code. The layout mounts `<CustomCursor/>` instead; the `<MotionProvider>` half stays |
+
+**Those six clause groups are amended in ONE commit with this phase's own probe**, and the amendment is
+recorded here and in the plan:
+- **A1 / A2 / A3** — the overlay-file clauses are **repointed** to
+  `src/components/cursor/custom-cursor.tsx` and `cursor-glow.tsx`, preserving the glow's substance
+  (`pointer-events-none`, `aria-hidden`, the pointer gate, the shared-ticker subscription with its
+  paired removal);
+- **A4 / A5** — the `HERO_RING` / `RING_FPS_*` needles are **retired**, and the equivalent assertions
+  move into `phase-08-cursor.ts` under their new names (`CURSOR_FPS_FLOOR` 50,
+  `CURSOR_FPS_SAMPLE_MS` 1000, `CURSOR_RING.borderPx` 1.5); the four **glow** needles are **repointed**
+  to `cursor-constants.ts`, so the `surfaceTokens` array is **split**, not deleted;
+- **A6** — clause 10's `<HeroPointerOverlay` count is **repointed** to `<CustomCursor`, and the
+  `<MotionProvider>` half is held.
+
+**Clause-level is the load-bearing distinction.** File-level the claim "exactly two amended probe
+files" is correct (`phase-04-hero.ts` and `phase-07-header.ts`). Clause-level it is understated: six
+groups here and **two** in `phase-07-header.ts` (see conflict #10). Amending only the named clauses
+leaves the suite **RED on a correct tree** — the exact failure C9 exists to prevent.
+
 The alternative — keeping the overlay file and re-declaring its layer — was considered and is named
 in §Spec conflicts recorded #2 as the reversible escalation, with its cost.
 
@@ -536,7 +564,7 @@ This phase adds no secondary text anywhere, so neither token gains a new consume
 
 | Property | Locked value | Source |
 |---|---|---|
-| Element | **One** `fixed inset-0` root at `z-80`, carrying `pointer-events: none` and `aria-hidden="true"`, mounted once from `src/app/[locale]/layout.tsx` beside `<GrainOverlay />` | `cursorSystem.performance` (`position fixed, pointer-events none`) · `01-UI-SPEC.md:429` · `CONVENTIONS.md:39` |
+| Element | **One** `fixed inset-0` root at `z-80`, carrying `pointer-events: none` and `aria-hidden="true"`, mounted once from `src/app/[locale]/layout.tsx` **inside `<MotionProvider>`** — **not** beside `<GrainOverlay />`, which sits *outside* the provider (`layout.tsx:167-169`) | `cursorSystem.performance` (`position fixed, pointer-events none`) · `01-UI-SPEC.md:429` · `CONVENTIONS.md:39` |
 | Component home | `src/components/cursor/custom-cursor.tsx` — **unchanged spec path is `src/components/motion/`, which is charged** | **D-01** |
 | Dot | **8px**, `border-radius: var(--radius-pill)`, `background: var(--primary)`, follow **instant (lerp 1)** | `cursorSystem.elements[0]` — **verbatim** |
 | Ring | **28px**, `border-radius: var(--radius-pill)`, `border: 1.5px solid currentColor`, follow **`gsap.quickTo` with lerp 0.14** | `cursorSystem.elements[1]` — **verbatim** |
@@ -611,7 +639,7 @@ stated once in §3b.
 
 | Property | Locked value | Source |
 |---|---|---|
-| Mechanism | **`position: sticky; top: 0` per section + a scrubbed `ScrollTrigger` driving only the transforms.** **Never `pin`** | `mechanics.implementationChoice.recommended` — **verbatim** · `01-UI-SPEC.md:400-406` |
+| Mechanism | **`position: sticky; top: 0` per section + a scrubbed `ScrollTrigger` driving only the transforms.** **Never `pin`.** The sticky is written **inline at runtime by the handoff hook** on the five outgoing shells (2–6), only when `reducedMotion` is false, and removed on cleanup/revert — the same raw-style-write mechanism `hero-seam.tsx:96-99` already uses for `HERO_COLLAPSE_VAR`. See conflict #20 | `mechanics.implementationChoice.recommended` — **verbatim** · `01-UI-SPEC.md:400-406` |
 | Origin | `center top` | `mechanics.outgoing.origin` |
 | Scrub | `0.6` | `mechanics.scrub` — **verbatim** |
 | Ease | `handoff` (`power2.inOut`) for the incoming translate | `mechanics.incoming.ease` · `EASES.handoff.gsap` |
@@ -629,13 +657,17 @@ stated once in §3b.
 `position: relative` with their inline `z-index` 1–7 (`section.tsx:59`) and the −56px pull-up to stay a
 `margin-top` (`section.tsx:57`) — **never a `transform`**. A `transform` on a shell creates a containing
 block and would offset every sticky child inside it, so the two mechanisms would fight exactly as
-`mechanics.implementationChoice.reason` describes. Assertable: `grep -c "translateY(-56px)\|transform" src/components/sections/section.tsx` is **0**, and `--section-overlap` is still applied as `mt-[var(--section-overlap)]`.
+`mechanics.implementationChoice.reason` describes. **The sticky is added by the hook at runtime, not by
+`section.tsx`** (conflict #20): `section.tsx` keeps `relative w-full` and its unconditional inline
+`zIndex` **unchanged**, and the hook layers `position: sticky; top: 0` on top of the five outgoing
+shells. Assertable: `grep -c "translateY(-56px)\|transform" src/components/sections/section.tsx` is
+**0**, and `--section-overlap` is still applied as `mt-[var(--section-overlap)]`.
 
 ---
 
 ## The Remaining Micro-interactions
 
-**All 16 rows of `interactionEffects.microInteractions` are audited; Phase 8 implements the owed ones
+**All 16 rows of `interactionArchitecture.microInteractions` are audited; Phase 8 implements the owed ones
 and asserts the shipped ones.** This is MOTION-05's "unified 16-item sweep and its audit".
 
 | # | id | Trigger | Shipped by | Phase 8 action | Values |
@@ -668,6 +700,11 @@ and asserts the shipped ones.** This is MOTION-05's "unified 16-item sweep and i
 | `will-change` | Only for an active tween's duration, removed on complete **and** interrupt | `performanceBudget.rules` |
 | Reduced motion | Per §Reduced-Motion Behaviour Per Surface — the **colour/underline/ring** changes survive at `--micro-hover-duration-reduced` (120 ms); the transform, scale and unmask parts are dropped | `fallbackMatrix.microInteractions.reducedMotion` (`hover color/underline changes only, 120ms`) — **verbatim** |
 | `skillPill.highlight` on mobile | **Runs** — it is a tap-driven state, not a hover state, and `fallbackMatrix.microInteractions.mobile` is `tap = active` | `microInteractions.skillPill.highlight.trigger` (`category pill click`) |
+| **Mechanism class — 5 of the 6 owed rows are CSS, not JS** | Rows 4 (`link.underline.reveal`), 6 (`image.hover`), 9 (`skillPill.highlight`) and 10 (`tile.hover`) are **CSS transitions/rules**; row 5 (`image.unmask`) is the **only** GSAP tween (because `clipPath` **is** allowlisted while `backgroundSize` is not). No owed row is a JS tween except the unmask — so the five are written into `globals.css` and asserted against the spec row, not implemented as `gsap.to` calls | `phase-03-props.ts:65-103` (the positive allowlist) · conflict #1 |
+| **`link.underline.reveal` is a `scaleX` rule, never `background-size`** | `backgroundSize` is **absent** from `ANIMATED_PROPERTY_ALLOWLIST` and a `background-size` CSS transition breaches `performanceBudget.rules`' "only transform / opacity / filter are animated". The underline is a 1.5px `currentColor` rule with `transform-origin: left` growing `scaleX(0 → 1)` — the spec's own idiom (`nav.item.hover.properties.underline`). **No `background-size` appears anywhere in the tree** and that grep-verified absence is preserved | conflict #1 |
+| **`image.hover`'s `1.04` already exists — the owed work is a DURATION SPLIT** | `--project-card-hover-image-scale: 1.04` (`globals.css:352`) is owned by `card.hover`'s 250ms (`--card-hover-duration`). Phase 8 **splits the duration**: `[data-card-image-inner]`'s transition moves to `--image-hover-duration` (**600ms**) while the card's lift/arrow keep 250ms. **A second `1.04` rule must not be added** — it would double-apply the transform | conflict #8 · the research's row-6 correction |
+| **The unmask's inner marker must be PERSISTENT** | Today `data-card-image` and `data-card-image-inner` sit on the **placeholder div only** (`project-image-slot.tsx:52-60`); when an image loads the placeholder unmounts and both markers vanish. All four `imageUrl`s are `null` in the shipped payload, so the placeholder is the only state today — a latent gap. The plan **moves `data-card-image-inner` onto a persistent node** (or makes the outer div the wrapper) so the unmask and the hover scale keep a target that survives a loaded image | conflict #24 · the research's Pitfall 10 |
+| **`data-cv-top` becomes a PROP, never hardcoded** | `magnetic-button.tsx:112` hardcodes `data-cv-top`, and `phase-07-header.ts:653-654` asserts each prerendered document carries it. Reusing the same component at all four magnet sites would put the attribute on three unrelated targets, so `globals.css:712`'s `[data-dock-state='docked'] [data-cv-top] { opacity: 0; visibility: hidden }` would **hide** the contact buttons, the project arrow and the back-to-top whenever the dock is docked, and `globals.css:723`'s `[data-cv-top] [data-nav-item]::before` rule would apply where it has no business. **Make `data-cv-top` a prop present only on the CV instance**, and assert the prerendered documents still carry exactly one | conflict #25 · the research's Pitfall 8 |
 
 ---
 
@@ -703,8 +740,10 @@ Assertable: the head count stays **1**.
 **Verification shape for this section.** Under `page.emulateMedia({ reducedMotion: 'reduce' })`:
 **zero** cursor elements exist in the document (no `[data-slot="custom-cursor"]`, no dot, no ring, no
 label, no glow); the document element carries **no** `cursor: none`; **zero** elements carry an inline
-zero opacity; **zero** shells carry an inline `position: sticky`, `top`, `zIndex` or `transform`; the
-rail fill resolves to `scaleY(1)`; the project image slots resolve to `clip-path: inset(0)` and
+zero opacity; **zero** shells carry an inline `position: sticky`, `top` or `transform` (the clause is
+**scoped to the three properties the handoff adds** — the pre-existing, unconditional inline `zIndex`
+1–7 from `section.tsx:67` is **not** new and is not asserted against; see conflict #21);
+the rail fill resolves to `scaleY(1)`; the project image slots resolve to `clip-path: inset(0)` and
 `scale(1)`; and `ScrollTrigger.getAll().length` is **5 lower** than the motion-on pass (the five
 handoff triggers are never created). With `javaScriptEnabled: false`: the 7 shells stack statically,
 the rail is fully filled, the images are unmasked, and the native cursor is present.
@@ -794,9 +833,9 @@ CONVENTIONS (f): a built-output assertion travels with a source assertion.
 
 | Read | Method | Threshold | Source |
 |---|---|---|---|
-| **R1 — Lighthouse** | A Lighthouse run on the **mobile preset with 4× CPU throttling and slow-4G** against the production build, both locales | **LCP < 2.0 s**, **CLS < 0.05**, **INP < 200 ms** | `performanceBudget.instrumentation` — **verbatim** |
-| **R2 — the handoffs' frame rate** | With `?debug=1` mounted, a scripted scroll through all 6 seams at speed, sampling the overlay's **fps** readout at each seam | **~60 fps** — recorded as the **minimum** sampled value across the six seams; the threshold constant is `HANDOFF_FPS_FLOOR = 60` | ROADMAP criterion 8 (`handoffs hold ~60fps`) |
-| **R3 — the physics' frame rate** | With `?debug=1` mounted, a grab-and-throw on the pile (a real `MouseConstraint` drag), sampling the fps readout across the drag and the settle | **≥ 45 fps** — the threshold constant is `FPS_FLOOR` (45) | ROADMAP criterion 8 (`physics stays ≥45fps`) · `FPS_FLOOR` — **its first consumer, closing `WINDOWS.md` entry 18** |
+| **R1 — Lighthouse** | A Lighthouse run on the **mobile preset with 4× CPU throttling and slow-4G** against the production build, both locales — **but `lighthouse` is NOT installed on this host** (`npx --no-install lighthouse --version` → *"npx canceled due to missing packages"*); Chrome and Edge **are** present, and Playwright 1.64.1 ships Chromium. **INP is normally absent from a Lighthouse *lab* run on a static page** (it needs field data or an observable interaction), so the "all three metrics for both locales" shape likely cannot hold | **LCP < 2.0 s**, **CLS < 0.05**, **INP < 200 ms** — LCP/CLS from the Lighthouse run; **INP taken from a scripted Playwright interaction trace** (`page.click()` + `PerformanceObserver` `event` entries with `interactionId`, worst value), or recorded as `not-taken: <reason>` (the contract's own route, row 40). **No number is invented** | `performanceBudget.instrumentation` — **verbatim** · `WINDOWS.md` entry 19 (the falsification precedent) · the research's Pitfall 9 |
+| **R2 — the handoffs' frame rate** | With `?debug=1` mounted, a scripted scroll through all 6 seams at speed, sampling the overlay's **fps** readout at each seam | **≤ 16.7 ms mean frame delta** (`1000/60`) — the honest form of "~60 fps" on a cadence-capped headless Chromium (the Phase 5 M-9 lesson: a *fps* figure is a statement about the display, not the page). The threshold constant is `HANDOFF_FPS_FLOOR = 60` | ROADMAP criterion 8 (`handoffs hold ~60fps`) · conflict #17 |
+| **R3 — the physics' frame rate** | With `?debug=1` mounted, a grab-and-throw on the pile (a real `MouseConstraint` drag), sampling the fps readout across the drag and the settle | **≤ 22.2 ms mean frame delta** (`1000/45`) — the frame-delta form of "≥ 45 fps". The threshold constant is `FPS_FLOOR` (45) | ROADMAP criterion 8 (`physics stays ≥45fps`) · `FPS_FLOOR` — **its first consumer, closing `WINDOWS.md` entry 18** |
 | **R4 — the pointer loop's shape** | With the cursor mounted and the pointer moved across the whole viewport, the overlay's **fps** readout must not dip, and the page's `data-slot="custom-cursor"` subtree must show **no** React re-render (no `setState` on `mousemove`) | no measurable dip; zero state writes on pointer move | `cursorSystem.performance` (`never setState on mousemove`) — **verbatim** |
 | **R5 — the trigger budget** | `ScrollTrigger.getAll().length` read at the top of the page and at the bottom, in the same pass | **exactly 5 more** than the Phase 7 baseline, and the overlay's **triggers** readout agrees | `mechanics.transitionBudget` · D-12 |
 | **R6 — the frame budget** | The per-frame main-thread cost during R2 and R3, read from the ticker's own frame delta | **8 ms per frame** target | `performanceBudget.frameBudget` |
@@ -810,9 +849,10 @@ CONVENTIONS (f): a built-output assertion travels with a source assertion.
    taken on this host is recorded **as a falsification with its limit named**, never smoothed into a
    pass.
 2. **`scripts/probe/phase-08-perf.ts`** parses the numbers out of `08-RENDERED-EVIDENCE.md` and
-   asserts them: the three Lighthouse metrics against `performanceBudget.instrumentation`'s literals,
-   the handoff minimum against `HANDOFF_FPS_FLOOR` (60), the physics minimum against **`FPS_FLOOR`
-   (45)**, the trigger delta against `HANDOFF_NEW_COUNT` (5), and the budget line against
+   asserts them: **LCP and CLS** against `performanceBudget.instrumentation`'s literals and **INP
+   against the Playwright trace or a named `not-taken`**, the handoff frame-delta minimum against
+   `HANDOFF_FPS_FLOOR` (60 → ≤ 16.7 ms), the physics frame-delta minimum against **`FPS_FLOOR` (45 →
+   ≤ 22.2 ms)**, the trigger delta against `HANDOFF_NEW_COUNT` (5), and the budget line against
    `08-budget-baseline.txt`. This is what gives `FPS_FLOOR` a **code** consumer and what makes the
    recorded read falsifiable — a recorded number that falls below its threshold turns the suite RED.
 3. **The overlay's readouts stay exactly 3.** `phase-03-debug.ts` locks the count, and this phase
@@ -941,8 +981,8 @@ here by construction.
 | 38 | `overflow` | `E8` | ✅ explicit | **The whole page fits at 320px** with all 7 shells, the chrome, the cursor mounted (fine-pointer profile), the highlight active, the magnet engaged and each of the 6 seams sampled. **Explicit:** `phase-08-a11y`'s read asserts `document.documentElement.scrollWidth <= 320` at each of those states |
 | 39 | `empty` | `E9` | ✅ explicit | **An absent read is a defect, not an empty state.** The evidence file starts empty and must be filled by R1–R7. **Explicit:** `phase-08-perf` fails **by name** when any of R1–R7 has no recorded value |
 | 40 | `error` | `E9` | ✅ explicit | **A read that cannot be taken on this host is recorded as a falsification with its limit named** — never smoothed into a pass (the `WINDOWS.md` entry-19 class). **Explicit:** `phase-08-perf` requires each read to carry either a value **or** an explicit `not-taken: <reason>` field, and rejects an empty string |
-| 41 | `populated` | `E9` | ✅ explicit | **R1–R7 each carry a value.** **Explicit:** rows 39 and 40 plus the threshold comparisons in row 42 |
-| 42 | `partial` | `E9` | ✅ explicit | **A run that produced only some metrics** (e.g. no INP because no interaction was simulated) is the partial shape. **Explicit:** `phase-08-perf` requires all **three** Lighthouse metrics for **both** locales, and both fps samples |
+| 41 | `populated` | `E9` | ✅ explicit | **R1–R7 each carry a value or a named `not-taken: <reason>`.** **Explicit:** rows 39 and 40 plus the threshold comparisons in row 42 |
+| 42 | `partial` | `E9` | ✅ explicit | **A run that produced only some metrics** (e.g. no INP because no interaction was simulated) is the partial shape. **Explicit:** `phase-08-perf` requires **LCP and CLS for both locales**, **INP either from a scripted Playwright interaction trace or an explicit `not-taken: <reason>`** (Lighthouse is not installed and a lab run on a static page has no INP), and **both frame-delta samples** (≤ 16.7 ms handoffs / ≤ 22.2 ms physics) |
 | 43 | `long-text` | `E9` | ✅ explicit | **The evidence file is prose plus numbers, never rendered.** **Explicit:** a source assertion that no component imports `08-RENDERED-EVIDENCE.md` or `phase-08-perf` |
 | 44 | `empty` | `E10` | ✅ explicit | **A missing `cursor.*` key is the defect this phase exists to prevent** — `resolveLocalized` deliberately has no fallback (`localized.ts:9-21`), so an absent key renders `undefined` rather than English: visible, not silent. **Explicit:** the recursive key-set-equality walk plus a non-empty-string check on all 6 |
 | 45 | `populated` | `E10` | ✅ explicit | **3 keys × 2 locales.** **Explicit:** row 44 |
@@ -959,14 +999,14 @@ assert them.** Each is `resolved (explicit)`.
 | # | Consideration | Verification form |
 |---|---|---|
 | C1 | **`src/lib/motion/tokens.ts` gains nothing, and `phase-03-budget`'s byte line is unchanged after every task.** A moved line means a file landed in a charged path (D-01/D-02) | explicit — record the probe's `total / ceiling / headroom` line before and after each task; it must read the same value both times, and the phase records it as `08-budget-baseline.txt` |
-| C2 | **The `phase-04-hero.ts` amendment travels in ONE commit with `phase-08-cursor.ts`.** The overlay-file clauses repoint to the two cursor files, the `HERO_RING` / `RING_FPS_*` clauses retire, and the equivalent assertions land under their new names. Amending one side alone leaves the suite RED on a correct tree | explicit — `npm run probe` green; `phase-04-hero`'s overlay clause names `src/components/cursor/custom-cursor.tsx`; `phase-08-cursor` asserts `CURSOR_FPS_FLOOR` 50 and `CURSOR_FPS_SAMPLE_MS` 1000; neither probe is loosened |
+| C2 | **The `phase-04-hero.ts` amendment travels in ONE commit with `phase-08-cursor.ts`, and it is SIX clause groups, not three** (A1–A6 of §3d): `OVERLAY_FILE`, clause 9's overlay-file needle list, clause 9's ticker pair, clause 6's `ringGateTokens`, clause 6's `surfaceTokens`, and clause 10's `<HeroPointerOverlay` layout-mount count. The overlay-file clauses repoint to the two cursor files; the `HERO_RING` / `RING_FPS_*` needles retire; the **four glow needles are repointed** (so `surfaceTokens` is split, not deleted); the equivalent assertions land under their new names. Amending one side alone — or treating it as a three-bullet edit — leaves the suite RED on a correct tree | explicit — `npm run probe` green; `phase-04-hero`'s overlay clause names `src/components/cursor/custom-cursor.tsx` and its layout clause names `<CustomCursor`; `phase-08-cursor` asserts `CURSOR_FPS_FLOOR` 50, `CURSOR_FPS_SAMPLE_MS` 1000 and `CURSOR_RING.borderPx` 1.5; neither probe is loosened |
 | C3 | **The cursor's tween keys are hoisted and spread (D-04).** No literal `x` / `y` / `scale` / `autoAlpha` key appears in a cursor call, so `phase-03-props.ts`'s positive allowlist and its closed 2-entry exception list are untouched | explicit — `phase-08-cursor` asserts every `quickTo`/`to` call in `src/components/cursor/**` spreads `CURSOR_TWEEN_KEYS`; `npm run probe` green with `phase-03-props` reporting exactly the two declared entries |
 | C4 | **The tree-wide `ScrollTrigger.create(` count is exactly 1 across the phase's files** — the hook's single call site — and the hook's 5 triggers are the only new ones | explicit — `phase-08-handoff` asserts the single call site sits inside a `useGSAP` callback with `revertOnUpdate`; a rendered read asserts `ScrollTrigger.getAll().length` grows by exactly 5 |
 | C5 | **The reduced-motion belt's media head count stays exactly 1.** Every new override is written inside `src/globals.css:476`'s block | explicit — `phase-03-raf.ts:479-480` unamended and green; `phase-08-a11y` asserts each new selector's line number falls inside that block |
 | C6 | **`docs/CONVENTIONS.md` (e) is unchanged and layer 80 has exactly one owner.** | explicit — `git diff --stat -- docs/CONVENTIONS.md` empty for the phase window; `grep -rn "z-80" src/` returns **exactly one** hit; `cursor-glow.tsx` contains **zero** `z-` utilities |
 | C7 | **`--ease-ui` / `--dock-morph-ease` / `--link-underline-ease` all equal their registry members.** No mirror drifts, and no new bezier is coined for `soft` or `magnetic` | explicit — `phase-08-micro` reads `EASES.entrance.css` and compares it to **both** `--dock-morph-ease` and `--link-underline-ease`; `phase-06-contact.ts`'s `--ease-ui` clause stays green |
 | C8 | **`CURSOR_LABEL_TRACKING` is declared and asserted, never applied.** The label's tracking is `text-mono-tiny`'s `0.04em` | explicit — `phase-08-cursor` asserts the constant equals `labels.font`'s `0.06em` **and** that no tracking utility appears in the label's `className` |
-| C9 | **`MAGNET_TARGETS`' widening and the `phase-07-header.ts` clause travel in ONE commit.** Phase 7's pin asserted the CV-only set; widening it without amending the pin leaves the suite RED | explicit — `git show --stat` on that commit lists `header-constants.ts` and `phase-07-header.ts`; `phase-08-micro` asserts the closed 4-name set equals the spec's `targets` array |
+| C9 | **`MAGNET_TARGETS`' widening and the `phase-07-header.ts` amendment travel in ONE commit — and the amendment is TWO clauses, not one.** (B1) the `assertDeepEqual(…, ['cv-button'])` pin, **and** (B2) the strict-narrowing guard `if (magnetTargetCount === 0 \|\| magnetTargetCount >= specTargets.length)` at `:746-751`, which **fails arithmetically** once `MAGNET_TARGETS.length === specTargets.length === 4`. B2 must be replaced by an **equality** clause (`length !== specTargets.length` fails). Amending only B1 leaves the suite RED on a correct tree | explicit — `git show --stat` on that commit lists `header-constants.ts` and `phase-07-header.ts`; `phase-08-micro` asserts the closed 4-name set equals the spec's `targets` array; the B2 guard is an equality, never `>=` |
 | C10 | **`image.unmask` creates no trigger.** It rides the section's existing `STACK_REVEAL_TRIGGER` timeline | explicit — `phase-06-projects.ts`'s exactly-one-trigger clause stays green; `phase-08-micro` asserts the unmask's tweens are added to the existing timeline object and that `grep -c "ScrollTrigger.create("` over `src/components/projects/**` is unchanged |
 | C11 | **`src/components/ui/` stays byte-untouched** (57 files, zero commits this phase), and every micro-interaction composes an existing primitive rather than editing one | explicit — `git diff --stat -- src/components/ui` empty for the whole phase window |
 | C12 | **`FPS_FLOOR` gains a real consumer and `DPR_CAP` is recorded as deliberately unapplied.** The physics fps threshold is the constant, not a literal, and the evidence file's recorded number is asserted against it | explicit — `phase-08-perf` reads `FPS_FLOOR` from `skills-constants.ts` and compares the recorded physics minimum to it; `WINDOWS.md` entry 18's `FPS_FLOOR` clause is closed, its `DPR_CAP` clause recorded as deliberately unapplied |
@@ -981,7 +1021,7 @@ built-output assertion travels with a source assertion):
 | `phase-08-micro.ts` | the 16-id closed set equal to `microInteractions[].id`; the per-row ledger (11 shipped / 5 owed / 1 out-of-scope); `MAGNET_TARGETS`' closed 4-name set vs the spec's `targets`; `LINK_UNDERLINE` / `IMAGE_UNMASK` / `IMAGE_HOVER` / `TILE_HIGHLIGHT` / `TILE_HOVER_*` vs their spec rows; `backgroundSize` absent from every tween config; `--link-underline-ease === EASES.entrance.css === --dock-morph-ease`; `--ease-ui` unchanged; `image.unmask` creates no trigger; `email.copy` has no implementation |
 | `phase-08-a11y.ts` | the 5 `aria-hidden` in the cursor files; zero tab stops in `src/components/cursor/**`; the tab-order read; `overflow-x: visible` on `html`/`body` at 320/768/1440; the 1 `h1` / 5 `h2` counts; every interactive element's computed box ≥ 44px; the 9 decorative layer kinds `aria-hidden`; the 5 darken overlays `pointer-events: none`; the belt's head count 1 and each new selector inside that block's line range; zero `ring-tertiary`; zero `text-muted-foreground` in the phase's new files |
 | `phase-08-fallback.ts` | the 32-cell ledger present and complete in `08-RENDERED-EVIDENCE.md`; each cell's observed behaviour named; **no cell edited** (the `phase-03-fallback` verbatim comparison stays green); the reduced-motion read's four axes; `ScrollTrigger.getAll().length` 5 lower under reduce; zero elements at inline `opacity: 0` on every axis; `FALLBACK_MATRIX` imported by no display component |
-| `phase-08-perf.ts` | R1–R7 each present with a value or an explicit `not-taken` reason; the three Lighthouse metrics vs `performanceBudget.instrumentation` per locale; the handoff minimum vs `HANDOFF_FPS_FLOOR` (60); the physics minimum vs **`FPS_FLOOR`** (45); the trigger delta vs `HANDOFF_NEW_COUNT`; the budget line vs `08-budget-baseline.txt`; zero elements holding a non-`auto` computed `will-change` at rest |
+| `phase-08-perf.ts` | R1–R7 each present with a value or an explicit `not-taken` reason; **LCP and CLS** vs `performanceBudget.instrumentation` per locale and **INP from the Playwright interaction trace or a named `not-taken`**; the handoff frame-delta minimum vs `HANDOFF_FPS_FLOOR` (60 → ≤ 16.7 ms); the physics frame-delta minimum vs **`FPS_FLOOR`** (45 → ≤ 22.2 ms); the trigger delta vs `HANDOFF_NEW_COUNT`; the budget line vs `08-budget-baseline.txt`; zero elements holding a non-`auto` computed `will-change` at rest |
 
 ---
 
@@ -1003,8 +1043,11 @@ value.
 
 ## Spec conflicts recorded
 
-Nineteen conflicts. **None is left open.** Every resolution favours a locked contract, a locked token
-or a locked decision over a spec row, and states which.
+Twenty-five conflicts. **None is left open.** Every resolution favours a locked contract, a locked token
+or a locked decision over a spec row, and states which. **#20–#25 are the research's HIGH-confidence
+corrections** (the sticky mechanism's ownership contradiction, the reduce clause's scoping, the
+`HANDOFF_TRIGGER` gaps, the clause-level amendment width, and two latent implementation gaps), folded
+in on review.
 
 | # | Conflict | Resolution |
 |---|----------|------------|
@@ -1027,18 +1070,57 @@ or a locked decision over a spec row, and states which.
 | 17 | ROADMAP criterion 8's handoff figure ("~60fps") and the physics figure ("≥45fps") have **no spec constant** — `performanceBudget` gives an 8ms frame budget and a "target 60fps on a mid-tier Android", and `FPS_FLOOR` (45) exists only for physics | **`HANDOFF_FPS_FLOOR = 60` is coined as a *criterion* threshold**, declared in `handoff-constants.ts` and consumed by `phase-08-perf` against the recorded samples — never presented as a spec value. `FPS_FLOOR` (45) is reused unchanged for physics and gains its **first consumer** here, closing `WINDOWS.md` entry 18 |
 | 18 | `fallbackMatrix.cursorSystem.lowEnd` ("never mounts if frames < 50fps for 1s") is the **cursor's** cell, while its two tokens (`RING_FPS_FLOOR` 50 / `RING_FPS_SAMPLE_MS` 1000) live in `hero-constants.ts` and are pinned by `phase-04-hero.ts` | **The tokens are transferred, not lost.** They become `CURSOR_FPS_FLOOR` / `CURSOR_FPS_SAMPLE_MS` in `cursor-constants.ts`, because the cell's promise is about the cursor system and the hero ring was only its first carrier. `phase-04-hero.ts`'s two needles are retired in the same commit and re-asserted by `phase-08-cursor.ts` (§3d's recorded amendment) |
 | 19 | `08-CONTEXT` D-01 records **62 B** of budget headroom, while `07-budget-baseline.txt` reads `total 61355 ceiling 61440 headroom 85` | **Neither figure is transcribed as an authority.** The live probe's line is the authority: Phase 7's `anchors` amendment moved the line after that baseline was captured, which is why the two differ. The phase **re-captures** the baseline as `08-budget-baseline.txt` and asserts the line is unchanged after every task (§3e, C1). The measurement is taken, never assumed |
+| 20 | **The handoff mechanism's ownership contradiction.** The contract says *"`position: sticky; top: 0` **per section**"*, then says *"the shells stay `position: relative`"* — while `section.tsx:67` writes `style={{ zIndex: shell.index }}` on **every** shell, unconditionally, today | **The hook writes `position: sticky; top: 0` INLINE at runtime** on the five outgoing shells (2–6), only when `reducedMotion` is false, removing it on cleanup/revert (the `hero-seam.tsx:96-99` raw-style-write mechanism). `section.tsx` keeps `relative w-full` and its inline `zIndex` **unchanged**. This is the **only** reading that keeps the `noJs` cell (*"static stack"*), the reduce clause and `section.tsx`'s contract all true simultaneously. Named alternatives, with costs: a CSS class on the shell (cheaper, but sticky would apply **with JS disabled**, contradicting the `noJs` cell) and a sticky wrapper inside each shell (adds 7 DOM nodes and changes the `section[id]` ancestry `hero-seam.tsx:75`/`timeline.tsx` rely on). Both **not taken** |
+| 21 | **The reduce verification clause is unsatisfiable as literally written.** The contract requires under reduce *"**zero** shells carry an inline `position: sticky`, `top`, `zIndex` or `transform`"* — but `section.tsx:67`'s inline `zIndex` 1–7 is unconditional and pre-existing, so a literal read is RED on the current, correct tree | **The clause is SCOPED to `position` / `top` / `transform`** — the three properties the handoff adds — and the pre-existing inline `zIndex` is **not** asserted against. §Reduced-Motion Behaviour Per Surface's verification shape is edited accordingly. Recorded as a plan-level deviation, not a silent reinterpretation |
+| 22 | `HANDOFF_TRIGGER` gave **no `end`** and a `start: 'top 82%'` — the *reveal* threshold (`REVEAL_DEFAULTS.threshold` = 82), which begins the yield while the section's top is still 82% down the viewport and **contradicts a scrub** ("the next panel rises over the current one") | **`start: 'top top'`, `end: \`+=${HANDOFF_SCROLL_SPAN_VH}%\`` (`HANDOFF_SCROLL_SPAN_VH` = 100)** — mirroring the **shipped** #1 exactly (`hero-seam.tsx:85-102`: `start: 'top top'`, `end: '+=100%'`). The divergence from the UI-SPEC's literal `'top 82%'` is recorded here, not left implicit |
+| 23 | **The "exactly two amendments" claim is understated at CLAUSE level.** The contract named three bullets for `phase-04-hero.ts` and one clause for `phase-07-header.ts`; the probes carry **six** clause groups and **two** clauses | **§3d's amendment record is rewritten to the full clause-level inventory** (A1–A6: `OVERLAY_FILE`, clause 9's needle list, clause 9's ticker pair, clause 6's `ringGateTokens`, clause 6's `surfaceTokens`, clause 10's layout mount) and **C9 is widened to both `phase-07-header.ts` clauses** (B1 the deep-equal pin, B2 the strict-narrowing `4 >= 4` guard). File-level "two amended probes" stays correct; clause-level the width is stated so an executor cannot land a one-line edit and discover five more failures at `npm run probe`. **This is the load-bearing correction** — amending only the named clauses leaves the suite RED on a correct tree |
+| 24 | `data-card-image` and `data-card-image-inner` sit on the **placeholder div only** (`project-image-slot.tsx:52-60`); when an image loads the placeholder unmounts and **both markers vanish**, so the unmask and the hover scale lose their target | **The plan moves `data-card-image-inner` onto a PERSISTENT node** (or makes the outer div the wrapper), so the unmask and the hover scale keep a target that survives a loaded image. All four `imageUrl`s are `null` in the shipped payload today, so the placeholder is the only state and the gap is **latent** — recorded rather than left to surface when the payload gains images |
+| 25 | `magnetic-button.tsx:112` **hardcodes `data-cv-top`**, while `phase-07-header.ts:653-654` asserts each prerendered document carries it and this phase reuses the component at **four** magnet sites | **`data-cv-top` becomes a PROP** (present only on the CV instance). Otherwise `globals.css:712`'s `[data-dock-state='docked'] [data-cv-top] { opacity: 0; visibility: hidden }` would **hide** the contact buttons, the project arrow and the back-to-top whenever the dock is docked, and `globals.css:723`'s `[data-cv-top] [data-nav-item]::before` rule would apply where it has no business. The prerendered documents still carry exactly one |
+
+---
+
+## `WINDOWS.md` dispositions & requirement closure
+
+**This phase closes exactly ONE ledger entry (18) and holds the rest open.** The ledger's frontmatter
+today is `open_count: 6`, `waived_count: 1`, `fixed_count: 12`, `total_count: 19`. The disposition per
+entry:
+
+| Entry | Kind | Disposition this phase |
+|---|---|---|
+| **18** — `FPS_FLOOR` declared but unconsumed (`skills-constants.ts`, `status: open`) | `stub` | **CLOSES.** `phase-08-perf.ts` reads `FPS_FLOOR` from `skills-constants.ts` and compares the recorded physics **frame-delta** minimum to it — its first code consumer. Its sibling clause `DPR_CAP` is recorded as **deliberately unapplied** (no rendering subject; the implementation renders DOM transforms, never a canvas). Closing entry 18 requires a `reason` naming **both** halves |
+| **4** — the boundary's hardcoded `'Try again'` (`error.tsx:44`, `status: open`) | `stub` | **STAYS OPEN.** 07-05 left it open by disposition (b); the escalation (wrapping `phase-02-boundary.ts`'s two `createElement(ErrorBoundary, …)` calls in `NextIntlClientProvider`) is a committed-pin amendment for one string no Phase 8 requirement names. Phase 8's I18N surface is the 3 `cursor.*` keys only. **Not closed, not silently dropped** |
+| **15** — the entrance counter's `letter-spacing` deviation (`ui/number-ticker.tsx`, `status: open`) | `deviation` | **STAYS OPEN.** `src/components/ui/` must stay byte-untouched (C11); it is an `extendTailwindMerge` scope limit, not a Phase 8 surface |
+| **19** — the OG image cannot render on Windows (both routes HTTP 500, `status: open`) | `unmet-truth` | **STAYS OPEN**, and it is the *precedent* for recording an untakeable read as a falsification (row 40). Any read touching `/en/opengraph-image` or `/pt-BR/opengraph-image` remains blocked; the Lighthouse run must not treat the OG 500 as a page failure (a separate route, not a page asset) |
+| **2, 3** (phase 2) | `deviation` / `unrun-verify` | Not Phase 8 surfaces. **Untouched** |
+| **5** (waived), **1, 6–14, 16, 17** | `fixed` / `waived` | Already resolved. **Untouched** |
+
+**Net: one closes (18); the rest stay open.** Any claim that this phase closes more than entry 18 is
+wrong, and the disposition above is the record.
+
+**`email.copy` is deliberately out of scope, so MOTION-05 closes as 15 built/asserted + 1 explicitly
+deferred.** `email.copy` is `microInteractions[13]` and sits inside MOTION-05's "all 16
+micro-interactions", but it is **POLISH-04, a v2 requirement** — recorded in §The Remaining
+Micro-interactions (row 13, `not built` / `out of scope`) and asserted by `phase-08-micro.ts` as having
+**no implementation site**. MOTION-05's closure is therefore a **recorded scope decision**, not an
+omission: **11 shipped/assert-only + 4 owed/implemented = 15 built or asserted, + 1 (`email.copy`)
+explicitly deferred = 16 rows audited.** The same framing closes the §UI Considerations ledger (row 25).
 
 ---
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
-- [ ] Dimension 7 Inventory Provenance: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
+- [x] Dimension 7 Inventory Provenance: PASS
 
-**Approval:** pending
+**Approval:** approved 2026-10-19 — the UI checker returned **APPROVED, 0 BLOCK, 6 FLAG**; every FLAG is
+reconciled in place below (FLAG-A §3d's amendment record, FLAG-B the file inventory, FLAG-C §3b's
+`HANDOFF_FPS_FLOOR` row, FLAG-D §3a's declared-not-consumed twins, FLAG-E the cursor's mount slot,
+FLAG-F the spec key path). The research's HIGH-confidence clause-level corrections (items 8–12 of the
+reconciliation) are folded into §3d, §The 6 Section Handoffs, §The Remaining Micro-interactions, §The
+Performance Bar and §Spec conflicts recorded (conflicts #20–#25).
 
