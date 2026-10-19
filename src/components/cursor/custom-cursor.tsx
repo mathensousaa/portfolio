@@ -318,7 +318,16 @@ export function CustomCursor({ className, ...props }: CustomCursorProps) {
             .elementFromPoint(at.x, at.y)
             ?.closest('[data-bg]')
             ?.getAttribute('data-bg')
-          if (behind !== null && behind !== undefined && behind in CURSOR_FALLBACK_BG) {
+          // The module's own doc for this map says the hit-test result is only ever a **key** into
+          // it, and the sibling guard on the same surface (`isCursorStateName`) is built on
+          // `Object.hasOwn` for exactly that reason. `in` walks the prototype chain, so a `data-bg`
+          // value naming a prototype member (`constructor`, `toString`) would satisfy it and
+          // `ring.style.color` would be assigned a function rather than a colour.
+          if (
+            behind !== null &&
+            behind !== undefined &&
+            Object.hasOwn(CURSOR_FALLBACK_BG, behind)
+          ) {
             ring.style.color = CURSOR_FALLBACK_BG[behind as keyof typeof CURSOR_FALLBACK_BG]
           }
         }
