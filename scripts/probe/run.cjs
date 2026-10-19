@@ -111,6 +111,22 @@ const PROBES = [
   // `tsconfig.probe.json`'s `include`. The `react-server` condition is inert here (no module it
   // resolves differs). Appended, never replacing an entry.
   { file: 'phase-06-contact.ts', label: 'contact', conditions: ['react-server'] },
+  // Phase 7's header surface: the six `data-nav-item` carriers asserted **per file** — the clause no
+  // existing probe carries, and the one `WINDOWS.md` entry 14's defect class needs — plus the
+  // `z-70`-only chrome layer, `NAV_ITEM_WIDTHS` against the spec read at run time, the re-exported
+  // anchor constants with their registry-key ease, the anchor handler's guard order and its
+  // timer-driven focus, the five `tabindex` focus targets and the `anchors` object form. It
+  // additionally requires `src/components/sections/header-constants.ts` in process, which is
+  // directive-free and runtime-import-free, and is therefore in `tsconfig.probe.json`'s `include`.
+  { file: 'phase-07-header.ts', label: 'header', conditions: ['react-server'] },
+  // Phase 7's dock: the morph as a CSS transition on one node, the `--dock-morph-ease` mirror's
+  // equality with `EASES.entrance.css`, the closed 3-key `DOCK_THEMES` against **both** spec rows,
+  // the six-entry `DOCK_SECTIONS` with its single null index, the `DOCK_THEME_TWEEN` spread that
+  // keeps the props probe's positive allowlist green on correct code, the detector's verbatim
+  // contract, the label's own separator and the tree-wide bans. It additionally requires both
+  // section-local constants modules in process, which are directive-free and runtime-import-free,
+  // and are therefore in `tsconfig.probe.json`'s `include`. Appended, never replacing an entry.
+  { file: 'phase-07-dock.ts', label: 'dock', conditions: ['react-server'] },
 ]
 
 /**

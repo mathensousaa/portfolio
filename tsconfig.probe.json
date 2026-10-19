@@ -25,6 +25,9 @@
     "src/components/experience/experience-constants.ts",
     "src/components/sections/contact-constants.ts",
     "src/components/sections/footer-constants.ts",
+    "src/components/sections/header-constants.ts",
+    "src/components/sections/dock-constants.ts",
+    "src/lib/presentation/sections.ts",
     "src/lib/physics/pile-engine.ts"
   ]
 }
