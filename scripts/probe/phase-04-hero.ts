@@ -20,23 +20,25 @@
  *      file cannot regress the tree-wide clause the spec's "via rAF" wording tempts an implementer
  *      to break.
  *
- * The five clauses this plan appends pin the pointer/breath/drift surface and the cursor overlay:
+ * The five clauses this plan appends pin the pointer/breath/drift surface and the cursor layer:
  *
- *   6. the glow, ring and flashlight timing tokens are the spec's own values, and the two 4s facts
+ *   6. the glow and the flashlight timing tokens are the spec's own values, and the two 4s facts
  *      are **two distinct tokens** — `idleStillnessGateMs` is the ROADMAP's "after 4s of stillness"
  *      and `breathDurationMs` is the spec's `hero.flashlight.idle.params.breathDuration` (A1). The
  *      two are read from two different sources at run time, so neither can silently move the other.
- *      The ring's low-end `RING_FPS_*` tokens are read from the spec's
- *      `fallbackMatrix[cursorSystem].lowEnd` cell at run time, like every other spec-derived number,
- *      so a spec change to that cell cannot leave the probe green.
+ *      The glow's four needles read out of the cursor's own constants module, because Phase 8 moved
+ *      the 520px glow there with the cursor layer; the two flashlight needles stay here, because
+ *      this phase leaves the flashlight byte-untouched (A5).
  *   7. the pointer listener is a symmetric pair — one `addEventListener('pointermove'` with one
  *      `removeEventListener('pointermove'` — and the leaf opens exactly one `matchMedia`, with the
  *      reduced-motion value coming from `usePrefersReducedMotion(` (T-4-09, D-15).
  *   8. the coarse-pointer drift is a looping two-axis tween with `repeat`/`yoyo` (or `keyframes`),
  *      and `MotionPathPlugin` — D-08's superseded plugin — is registered **nowhere** under `src/`.
- *   9. the overlay leaf carries `pointer-events-none` and `aria-hidden`, reads `POINTER_QUERY` and
- *      both `RING_FPS_*` tokens, and subscribes to the shared ticker with a paired removal.
- *  10. the app-root layout mounts the overlay exactly once and stays a Server Component.
+ *   9. the cursor root carries `pointer-events-none`, `aria-hidden`, the pointer gate and the
+ *      provider's reduced-motion reader, and the re-parented glow carries its own decorative root,
+ *      its geometry and its clipping wrapper — with the shared-ticker pair summed across the two
+ *      files, so one subscription with its one paired removal survives the move (A1, A2, A3).
+ *  10. the app-root layout mounts the cursor exactly once and stays a Server Component.
  *  11. the breath's teardown restores the layers' rest state (`breath.revert()`, never a bare
  *      `kill()`, which leaves a residual `scale`/`opacity` — read H measured `0.9718`), and the
  *      stillness gate can fire from the `idle` state too, so the setup-time arm is live rather than
@@ -59,8 +61,12 @@ import { join, sep } from 'node:path'
 const CONSTANTS_FILE = 'src/components/sections/hero-constants.ts'
 /** The client leaf this probe asserts on. */
 const LEAF_FILE = 'src/components/sections/hero-flashlight.tsx'
-/** The cursor overlay leaf this plan adds (HERO-03). */
-const OVERLAY_FILE = 'src/components/sections/hero-pointer-overlay.tsx'
+/** The cursor's constants module, where the moved glow / pointer gate / low-end gate now live (A1, A5). */
+const CURSOR_CONSTANTS_FILE = 'src/components/cursor/cursor-constants.ts'
+/** The cursor root the deleted hero-only overlay's substance is asserted against (A1, A2, A3). */
+const OVERLAY_FILE = 'src/components/cursor/custom-cursor.tsx'
+/** The re-parented 520px glow, asserted as its own leaf against its new home (A1, A2). */
+const GLOW_FILE = 'src/components/cursor/cursor-glow.tsx'
 /** The app-root layout the overlay is mounted from. */
 const LAYOUT_FILE = 'src/app/[locale]/layout.tsx'
 /** The hero Server Component that renders the three-layer stack this file's values feed (HERO-01). */
@@ -350,24 +356,6 @@ function animationDescription(
   return row.description
 }
 
-/**
- * One row of the spec's `fallbackMatrix`, resolved by its `system` key (the collection is an array
- * of rows keyed by `system`, never an object). Read as data at run time so a change to a low-end
- * cell cannot leave the probe green.
- */
-function fallbackRow(system: string): Record<string, string> {
-  const parsed = JSON.parse(read(SPEC_JSON)) as {
-    interactionArchitecture: { fallbackMatrix: { system: string }[] }
-  }
-  const rows = parsed.interactionArchitecture?.fallbackMatrix
-  if (!Array.isArray(rows)) {
-    fail(`the spec's fallbackMatrix is not an array of rows keyed by "system"`)
-  }
-  const row = rows.find((candidate) => candidate.system === system)
-  if (!row) fail(`the spec's fallbackMatrix carries no row for "${system}"`)
-  return row as Record<string, string>
-}
-
 /** The single capture of a pattern against a spec string, or a named failure. */
 function capture(source: string | undefined, pattern: RegExp, label: string): string {
   if (typeof source !== 'string') fail(`the spec's ${label} is not a string`)
@@ -474,10 +462,12 @@ export async function run(): Promise<void> {
     )
   }
 
-  // 6. The glow, ring and flashlight timing tokens are the spec's own values, and the two 4s facts
-  // are two distinct tokens read from two distinct sources (A1).
+  // 6. The glow and the flashlight timing tokens are the spec's own values, and the two 4s facts
+  // are two distinct tokens read from two distinct sources (A1). The glow's four needles read out
+  // of the cursor's own constants module — the 520px glow moved there with the cursor layer (A5,
+  // permit #6) — while the flashlight's own two needles stay here, because this phase leaves the
+  // flashlight byte-untouched.
   const glow = animationById(animations, 'hero.glowCursor')
-  const ring = animationById(animations, 'hero.cursorRing')
 
   const glowSize = capture(glow.size, /(\d+)px/, 'hero.glowCursor.params.size')
   const glowAlpha = capture(glow.background, /tertiary\/([\d.]+)/, 'hero.glowCursor.params.background alpha')
@@ -487,35 +477,41 @@ export async function run(): Promise<void> {
     /offset\s+(-?\d+)px/,
     'hero.glowCursor.description offset',
   )
-  const ringSize = capture(ring.size, /(\d+)px/, 'hero.cursorRing.params.size')
-  const ringBorder = capture(ring.border, /([\d.]+)px/, 'hero.cursorRing.params.border')
-  const ringOffset = capture(ring.offset, /(-?\d+)px/, 'hero.cursorRing.params.offset')
   // The breath's own 4s fact: the spec's `hero.flashlight.idle.params.breathDuration`.
   const breathSeconds = capture(idle.breathDuration, /([\d.]+)s/, 'hero.flashlight.idle.params.breathDuration')
   // The stillness gate's own 4s fact: the ROADMAP's "after 4s of stillness" — a different source.
   const gateSeconds = capture(read(ROADMAP_FILE), /after (\d+)s of stillness/, 'the ROADMAP stillness gate')
 
-  const surfaceTokens: { label: string; needle: string }[] = [
+  const cursorConstants = read(CURSOR_CONSTANTS_FILE)
+  const glowTokens: { label: string; needle: string }[] = [
     { label: 'the glow size', needle: `sizePx: ${glowSize}` },
     { label: 'the glow alpha', needle: `alpha: ${glowAlpha}` },
     { label: 'the glow offset', needle: `offsetPx: ${glowOffset}` },
     { label: 'the glow stop', needle: `stopPercent: ${glowStop}` },
-    { label: 'the ring size', needle: `sizePx: ${ringSize}` },
-    { label: 'the ring border', needle: `borderPx: ${ringBorder}` },
-    { label: 'the ring offset', needle: `offsetPx: ${ringOffset}` },
+  ]
+  const glowMissing = glowTokens.filter((entry) => !cursorConstants.includes(entry.needle))
+  if (glowMissing.length > 0) {
+    fail(
+      `${CURSOR_CONSTANTS_FILE} does not declare the spec's glow tokens: ${glowMissing
+        .map((entry) => `${entry.label} (expected "${entry.needle}")`)
+        .join(', ')}`,
+    )
+  }
+
+  const flashlightTokens: { label: string; needle: string }[] = [
     { label: 'the breath duration', needle: `breathDurationMs: ${Number(breathSeconds) * 1000}` },
     { label: 'the stillness gate', needle: `idleStillnessGateMs: ${Number(gateSeconds) * 1000}` },
   ]
-  const surfaceMissing = surfaceTokens.filter((entry) => !constants.includes(entry.needle))
-  if (surfaceMissing.length > 0) {
+  const flashlightMissing = flashlightTokens.filter((entry) => !constants.includes(entry.needle))
+  if (flashlightMissing.length > 0) {
     fail(
-      `${CONSTANTS_FILE} does not declare the spec's cursor and stillness tokens: ${surfaceMissing
+      `${CONSTANTS_FILE} does not declare the flashlight's own timing tokens: ${flashlightMissing
         .map((entry) => `${entry.label} (expected "${entry.needle}")`)
         .join(', ')}`,
     )
   }
   // The two 4s facts must be two *distinct* tokens, each declared exactly once. The earlier
-  // `&&`-guarded form could never fail — the `surfaceTokens` block above already guarantees
+  // `&&`-guarded form could never fail — the needle loop above already guarantees
   // `breathDurationMs:` is present, so the conjunction short-circuited on every passing run. This
   // asserts a property that can actually go RED: a token removed, renamed or duplicated.
   for (const token of ['idleStillnessGateMs:', 'breathDurationMs:']) {
@@ -524,33 +520,6 @@ export async function run(): Promise<void> {
         `${CONSTANTS_FILE} must declare ${token} exactly once — the stillness gate and the breath cycle are two distinct tokens (A1)`,
       )
     }
-  }
-
-  // The ring's low-end gate tokens are read from the spec's own low-end cell rather than
-  // transcribed: `fallbackMatrix[cursorSystem].lowEnd` reads "never mounts if frames < 50fps for 1s".
-  // Every other spec-derived number in this phase is parsed at run time; this closes the last one, so
-  // a change to the spec cell can no longer leave the probe green.
-  const cursorLowEnd = fallbackRow('cursorSystem').lowEnd
-  const fpsFloor = capture(cursorLowEnd, /(\d+)fps/, 'fallbackMatrix.cursorSystem.lowEnd fps floor')
-  const fpsSampleSeconds = capture(
-    cursorLowEnd,
-    /for (\d+)s/,
-    'fallbackMatrix.cursorSystem.lowEnd sample window',
-  )
-  const ringGateTokens: { label: string; needle: string }[] = [
-    { label: 'the ring fps floor', needle: `RING_FPS_FLOOR = ${fpsFloor}` },
-    {
-      label: 'the ring fps sample window',
-      needle: `RING_FPS_SAMPLE_MS = ${Number(fpsSampleSeconds) * 1000}`,
-    },
-  ]
-  const ringGateMissing = ringGateTokens.filter((entry) => !constants.includes(entry.needle))
-  if (ringGateMissing.length > 0) {
-    fail(
-      `${CONSTANTS_FILE} does not declare the spec's low-end ring gate: ${ringGateMissing
-        .map((entry) => `${entry.label} (expected "${entry.needle}")`)
-        .join(', ')}`,
-    )
   }
 
   // 7. The pointer listener is a symmetric pair, and the reduced-motion value comes from the one
@@ -603,37 +572,43 @@ export async function run(): Promise<void> {
     )
   }
 
-  // 9. The overlay leaf: a decorative root, the pointer gate, the frame gate, and a paired ticker
-  // subscription that starts no frame source of its own.
-  const overlay = stripComments(read(OVERLAY_FILE))
+  // 9. The cursor layer: a decorative root, the pointer gate, the re-parented glow's own root and
+  // geometry, and a shared-ticker pair summed across the two files, starting no frame source.
+  const cursor = stripComments(read(OVERLAY_FILE))
   for (const needle of [
     'pointer-events-none',
     'aria-hidden',
     'POINTER_QUERY',
-    'RING_FPS_FLOOR',
-    'RING_FPS_SAMPLE_MS',
     'usePrefersReducedMotion(',
-    'HERO_GLOW',
-    'HERO_RING',
   ]) {
-    if (!overlay.includes(needle)) {
-      fail(`${OVERLAY_FILE} does not carry "${needle}" — the overlay's gate or its geometry is missing`)
+    if (!cursor.includes(needle)) {
+      fail(`${OVERLAY_FILE} does not carry "${needle}" — the cursor's gate or its decorative root is missing`)
     }
   }
-  if (count(overlay, 'gsap.ticker.add(') !== 1 || count(overlay, 'gsap.ticker.remove(') !== 1) {
+  const glowLeaf = stripComments(read(GLOW_FILE))
+  for (const needle of ['pointer-events-none', 'aria-hidden', 'HERO_GLOW', 'overflow']) {
+    if (!glowLeaf.includes(needle)) {
+      fail(
+        `${GLOW_FILE} does not carry "${needle}" — the re-parented glow's decorative root, its geometry or its clipping wrapper is missing`,
+      )
+    }
+  }
+  const tickerAdds = count(cursor, 'gsap.ticker.add(') + count(glowLeaf, 'gsap.ticker.add(')
+  const tickerRemoves = count(cursor, 'gsap.ticker.remove(') + count(glowLeaf, 'gsap.ticker.remove(')
+  if (tickerAdds !== 1 || tickerRemoves !== 1) {
     fail(
-      `${OVERLAY_FILE} must subscribe to the shared ticker exactly once with one paired removal — measured ${count(overlay, 'gsap.ticker.add(')} add / ${count(overlay, 'gsap.ticker.remove(')} remove`,
+      `the cursor and the re-parented glow must together subscribe to the shared ticker exactly once with one paired removal — measured ${tickerAdds} add / ${tickerRemoves} remove across ${OVERLAY_FILE} and ${GLOW_FILE}`,
     )
   }
-  if (count(overlay, FRAME_SOURCE) !== 0) {
-    fail(`${OVERLAY_FILE} starts a frame source of its own — the sample and the writes ride the shared ticker`)
+  if (count(cursor, FRAME_SOURCE) !== 0 || count(glowLeaf, FRAME_SOURCE) !== 0) {
+    fail(`the cursor layer starts a frame source of its own — the sample and the writes ride the shared ticker`)
   }
 
-  // 10. The overlay is mounted once from the app root, which stays a Server Component.
+  // 10. The cursor is mounted once from the app root, which stays a Server Component.
   const layout = stripComments(read(LAYOUT_FILE))
-  if (count(layout, '<HeroPointerOverlay') !== 1) {
+  if (count(layout, '<CustomCursor') !== 1) {
     fail(
-      `${LAYOUT_FILE} must mount <HeroPointerOverlay exactly once, measured ${count(layout, '<HeroPointerOverlay')}`,
+      `${LAYOUT_FILE} must mount <CustomCursor exactly once, measured ${count(layout, '<CustomCursor')}`,
     )
   }
   if (count(layout, '<MotionProvider') !== 1) {
@@ -710,18 +685,15 @@ export async function run(): Promise<void> {
       alpha: Number(glowAlpha),
       stopPercent: Number(glowStop),
       offsetPx: Number(glowOffset),
-    })} ring ${JSON.stringify({
-      sizePx: Number(ringSize),
-      borderPx: Number(ringBorder),
-      offsetPx: Number(ringOffset),
     })} stillnessGateMs ${Number(gateSeconds) * 1000} breathMs ${Number(breathSeconds) * 1000} driftLoop ${JSON.stringify(
       drift?.keys.filter((key) => ['repeat', 'yoyo', 'keyframes'].includes(key)) ?? [],
     )} pointerPair ${count(leaf, "addEventListener('pointermove'")}/${count(
       leaf,
       "removeEventListener('pointermove'",
-    )} supersededPlugin ${pluginRegistered.length} overlay ${JSON.stringify({
-      pointerEvents: count(overlay, 'pointer-events-none'),
-      tickerPairs: count(overlay, 'gsap.ticker.add('),
-    })} layoutMounts ${count(layout, '<HeroPointerOverlay')}`,
+    )} supersededPlugin ${pluginRegistered.length} cursor ${JSON.stringify({
+      pointerEvents: count(cursor, 'pointer-events-none'),
+      tickerPairs: tickerAdds,
+      glowPointerEvents: count(glowLeaf, 'pointer-events-none'),
+    })} layoutMounts ${count(layout, '<CustomCursor')}`,
   )
 }

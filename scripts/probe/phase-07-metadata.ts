@@ -13,7 +13,8 @@
  *      `twitter` and drives `<html lang>` off `LOCALE_LANG_CODES`, and the builders read
  *      `SITE_ORIGIN` — **never** a request header and **never** `routing.locales[0]`.
  *   4. **The layout pins.** One `dangerouslySetInnerHTML` (T-7-16), one `<MotionProvider`, one
- *      `<DebugOverlay`, one `<HeroPointerOverlay`, no client directive, the three gate needles and
+ *      `<DebugOverlay`, one `<CustomCursor` (Phase 8 replaced the hero-only overlay with the global
+ *      cursor at the same mount point), no client directive, the three gate needles and
  *      `generateStaticParams`.
  *   5. **The OG route.** The three exports, `ImageResponse`, `params` awaited, flexbox only, the two
  *      custom properties declared in-tree, no `fonts`, no `<img>`, no `searchParams`, a bounded box.
@@ -195,7 +196,7 @@ export async function run(): Promise<void> {
   if (count(layout, 'dangerouslySetInnerHTML') !== 1) {
     fail(`${LAYOUT_FILE} carries ${count(layout, 'dangerouslySetInnerHTML')} dangerouslySetInnerHTML sinks, expected exactly 1 (T-7-16)`)
   }
-  for (const needle of ['<MotionProvider', '<DebugOverlay', '<HeroPointerOverlay']) {
+  for (const needle of ['<MotionProvider', '<DebugOverlay', '<CustomCursor']) {
     if (count(layout, needle) !== 1) fail(`${LAYOUT_FILE} mounts ${needle} ${count(layout, needle)} times, expected exactly 1`)
   }
   if (layout.includes("'use client'")) fail(`${LAYOUT_FILE} carries a client directive`)

@@ -4,12 +4,18 @@
  * A value that exactly one section's client leaf reads is a section-local named constant, even when
  * a GSAP tween config reads it; `src/lib/motion/tokens.ts` holds only values shared across sections
  * or phases. The budget probe sums exactly three motion-layer paths, so `src/components/sections/`
- * is outside the charged set — which is why the flashlight / glow / ring / entrance numbers live
- * here rather than in the motion layer.
+ * is outside the charged set — which is why the flashlight and entrance numbers live here rather
+ * than in the motion layer.
  *
  * Directive-free and import-free, exactly like `tokens.ts` and `eases.ts`: it holds plain numbers
  * and strings only, so a Server Component and a CommonJS probe can both read it as text without
  * dragging a runtime in.
+ *
+ * Phase 8 moved the cursor overlay's own constants out of this module: the 520px glow, the
+ * pointer-capability query and the low-end frame gate now live in
+ * `src/components/cursor/cursor-constants.ts`, beside the layer that consumes them. The hero
+ * flashlight's own geometry — the radii, the masks, the breath and stillness timing — is
+ * untouched here, and stays the hero's.
  */
 
 /** Milliseconds in one second — the one ms→s conversion shared by every phase-4 leaf (CONVENTIONS (c)). */
@@ -34,30 +40,6 @@ export const HERO_FLASHLIGHT = {
   touchDriftAmplitudePercent: 28,
   touchDriftDurationMs: 12000,
 } as const
-
-/** The 520px cursor glow (`animations[hero.glowCursor]`). `offsetPx` is `-sizePx / 2`. */
-export const HERO_GLOW = {
-  sizePx: 520,
-  offsetPx: -260,
-  alpha: 0.22,
-  stopPercent: 70,
-} as const
-
-/** The 28px cursor ring (`animations[hero.cursorRing]`). `offsetPx` is `-sizePx / 2`. */
-export const HERO_RING = {
-  sizePx: 28,
-  borderPx: 1.5,
-  offsetPx: -14,
-} as const
-
-/** The glow + ring mount gate (D-15) — a pointer-capable device, never touch. */
-export const POINTER_QUERY = '(hover: hover) and (pointer: fine)'
-
-/** The ring's low-end gate: the shared ticker must sample at least this many frames per second. */
-export const RING_FPS_FLOOR = 50
-
-/** The window the ring's frame sample is averaged over, in milliseconds. */
-export const RING_FPS_SAMPLE_MS = 1000
 
 /** The one global entrance timeline's fixed order (`interactionArchitecture.entranceSequence`). */
 export const ENTRANCE = {

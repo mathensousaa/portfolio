@@ -141,6 +141,16 @@ const PROBES = [
   // The `react-server` condition is inert here (no module it resolves differs). Appended, never
   // replacing an entry.
   { file: 'phase-07-metadata.ts', label: 'metadata', conditions: ['react-server'] },
+  // Phase 8's custom cursor: the closed 7-state machine, the dot's and ring's geometry captured out
+  // of the spec's `elements[]` strings, the low-end gate captured out of
+  // `fallbackMatrix.cursorSystem.lowEnd`, the moved glow and pointer gate, the three `cursor.*`
+  // labels in both message files, the declared-but-unapplied tracking, both inversion paths, the
+  // delegated pair with its one shared ticker, the hoist-and-spread rule, the single `z-80` owner,
+  // the retirement the move left in `hero-constants.ts` and the A1–A6 amendment of
+  // `phase-04-hero.ts`. It additionally requires `src/components/cursor/cursor-constants.ts` in
+  // process, which is directive-free and runtime-import-free, and is therefore in
+  // `tsconfig.probe.json`'s `include`. Appended, never replacing an entry.
+  { file: 'phase-08-cursor.ts', label: 'cursor', conditions: ['react-server'] },
 ]
 
 /**

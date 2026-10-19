@@ -436,6 +436,19 @@
   --magnet-duration: 200ms;
   --magnet-scale: 1.03;
   --magnet-ease: cubic-bezier(0.33, 1, 0.68, 1);
+
+  /* ── the custom cursor (Phase 8, §3a) — theme values only, no duplicate @utility ──
+   * `--cursor-view-fill` introduces **no new palette colour**: it is `--primary` at the spec's
+   * own alpha through `color-mix(in oklab, …)`, the `--stroke-box` mechanism, so `01-UI-SPEC.md`'s
+   * "No fifth variable." holds and the derived-colour set stays at four. It **is** consumed — the
+   * `view` state's disc carries `bg-[var(--cursor-view-fill)]` through `CURSOR_VIEW_CLASS`, so it
+   * survives Tailwind's tree-shake and is present in the emitted stylesheet.
+   * `--cursor-label-duration` is a **declared twin** of `CURSOR_LABEL_DURATION_S` (0.16) with no
+   * class and no stylesheet consumer: the label's reveal is a GSAP tween reading the registry, so
+   * the constant is the real home. Tailwind will tree-shake this variable out of the emitted
+   * stylesheet and that is expected — no built-output clause may require it. */
+  --cursor-view-fill: color-mix(in oklab, var(--primary) 92%, transparent);
+  --cursor-label-duration: 160ms;
 }
 
 @layer base {
@@ -530,6 +543,19 @@ html[data-entrance='play'] [data-curtain] {
     transition-duration: var(--micro-hover-duration-reduced) !important;
     translate: none !important;
     scale: none !important;
+  }
+
+  /* The custom cursor's reduced-motion override (Phase 8, §Reduced-Motion Behaviour Per Surface):
+   * the cursor never mounts under reduce — the client leaf returns `null` — so the only belt entry
+   * it needs is the neutralisation of the capability block's `cursor: none`, which would otherwise
+   * leave the visitor with no pointer at all. The important flag is the belt's own idiom and is
+   * load-bearing here: the capability block is declared later in this file on a selector of equal
+   * specificity, so only the flag — not the order — makes this rule win. Written inside this belt
+   * because its media-query head is asserted exactly once by `phase-03-raf.ts`, so no second head
+   * may be added (the same reason the dock's, the toggle's and the nav hover's overrides above
+   * sit here). */
+  html {
+    cursor: auto !important;
   }
 }
 
@@ -722,6 +748,22 @@ html[data-entrance='play'] [data-curtain] {
  * 4px-rounded 16%-white patch is never painted inside a 999px pill. */
 [data-cv-top] [data-nav-item]::before {
   border-radius: var(--radius-pill);
+}
+
+/* ── the custom cursor's activation (Phase 8, §The Custom Cursor / D-08) — top level, after the
+   Phase 7 dock block ──
+   The spec's `activation` reads "only when (hover: hover) and (pointer: fine); cursor: none
+   applied to the app root inside that media query". A capability-gated rule cannot be expressed as
+   a Tailwind class without inventing a `@custom-variant`, so it is a plain `@media` block — the
+   same mechanism the Phase 6 card-hover block uses. This is a security-adjacent rule as much as a
+   style rule: hiding the native pointer is only legitimate while the custom layer is actually
+   mounted, and both gates (`POINTER_QUERY` here, the leaf's own effect-resolved read) name the
+   same capability. The reduced-motion belt above neutralises it with the important flag, because
+   the leaf never mounts under reduce. */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    cursor: none;
+  }
 }
 
 /* ── type-role utilities (FOUND-02) — top level, never nested inside a layer (P-6) ── */

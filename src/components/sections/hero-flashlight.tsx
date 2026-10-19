@@ -9,8 +9,8 @@ import {
   HERO_COLLAPSE_VAR,
   HERO_FLASHLIGHT,
   MS_PER_SECOND,
-  POINTER_QUERY,
 } from '@/components/sections/hero-constants'
+import { POINTER_QUERY } from '@/components/cursor/cursor-constants'
 import { EASES } from '@/lib/motion/eases'
 import { usePrefersReducedMotion } from '@/providers/motion-provider'
 

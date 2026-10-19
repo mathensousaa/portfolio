@@ -7,12 +7,12 @@
  *      are equal**, each key's **value type matches** across locales, and **no key resolves to an
  *      empty string**. The parity walk alone is vacuous over two trees missing the same key, so it
  *      is not the clause that carries the requirement — clause 2 is.
- *   2. **The positive coverage list, asserted EXHAUSTIVE.** The 54 keys Phases 4–7's chrome carries
+ *   2. **The positive coverage list, asserted EXHAUSTIVE.** The keys Phases 4–8's chrome carries
  *      resolve to a non-empty value in **both** locales, **and** every key present in either tree is
  *      named on the list. The excluded list names keys that must be *absent*, so a present key has
  *      no other way to be accounted for: a key on neither list is a failure, never a silent
  *      omission. This is the clause that carries I18N-01.
- *   3. **The excluded keys are absent** — `cursor.*` (Phase 8's CURSOR-01), the three v2 keys, and
+ *   3. **The excluded keys are absent** — the three v2 keys and
  *      the four content-shaped trees that correctly live in the data layer.
  *   4. **The metadata copy** carries the AI Full-Stack positioning in both locales, and the two
  *      locales agree on the title.
@@ -105,13 +105,13 @@ const COVER: readonly string[] = [
   'footer.copyright',
   'footer.domain',
   'footer.backToTop',
+  'cursor.drag',
+  'cursor.view',
+  'cursor.open',
 ]
 
 /** The keys that must be ABSENT from both trees. */
 const EXCLUDED: readonly string[] = [
-  'cursor.drag',
-  'cursor.view',
-  'cursor.open',
   'misc.marquee',
   'contact.copied',
   'footer.motionToggle',

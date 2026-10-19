@@ -29,6 +29,7 @@
     "src/components/sections/dock-constants.ts",
     "src/lib/presentation/sections.ts",
     "src/lib/physics/pile-engine.ts",
-    "src/lib/seo/metadata.ts"
+    "src/lib/seo/metadata.ts",
+    "src/components/cursor/cursor-constants.ts"
   ]
 }

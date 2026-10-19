@@ -83,6 +83,11 @@
   "a11y": {
     "switchToLocale": "Switch to {language}",
     "languageGroup": "Language"
+  },
+  "cursor": {
+    "drag": "drag",
+    "view": "view project",
+    "open": "open"
   }
 }
 
