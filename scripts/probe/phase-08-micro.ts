@@ -808,19 +808,17 @@ export async function run(): Promise<void> {
     }
   }
 
-  // `data-cv-top` is an opt-in prop, so the literal lives in exactly the wrapper (inside the
-  // conditional spread) and the CV instance — never on the three unrelated targets (T-08-20).
+  // `data-cv-top` is an opt-in prop: the literal lives in exactly ONE file — the wrapper, inside its
+  // conditional spread — and the CV instance passes the prop, never the attribute (conflict #25).
+  // The attribute is therefore expressed once on the source side, and the rendered documents still
+  // carry exactly one wrapper (`phase-07-header.ts`'s built-output clause).
   const cvTopSites = sourceFiles()
     .filter((file) => /\.(ts|tsx)$/.test(file))
     .filter((file) => codeOf(file).indexOf('data-cv-top') !== -1)
-  const strayCvTop = cvTopSites.filter((file) => file !== MAGNET_FILE && file !== CV_FILE)
-  if (strayCvTop.length > 0) {
+  if (cvTopSites.length !== 1 || cvTopSites[0] !== MAGNET_FILE) {
     fail(
-      `${strayCvTop.join(', ')} carries data-cv-top but is neither the wrapper nor the CV instance — the attribute is an opt-in prop, so the docked rule cannot reach the three non-CV targets (conflict #25)`,
+      `the data-cv-top literal lives in ${JSON.stringify(cvTopSites)}, expected exactly ["${MAGNET_FILE}"] — the attribute is an opt-in prop rendered by the wrapper alone, so the docked rule cannot reach the three non-CV targets (conflict #25)`,
     )
-  }
-  if (!cvTopSites.includes(CV_FILE)) {
-    fail(`${CV_FILE} does not carry data-cv-top — the CV instance is the only opt-in site`)
   }
   const magnetCode = codeOf(MAGNET_FILE)
   if (magnetCode.indexOf('cvTop') === -1) {
@@ -832,8 +830,13 @@ export async function run(): Promise<void> {
     )
   }
   const cvCode = codeOf(CV_FILE)
-  if (cvCode.indexOf('cvTop') === -1) {
-    fail(`${CV_FILE} does not pass the cvTop prop — the CV instance is the only opt-in site`)
+  if (count(cvCode, 'cvTop') !== 1) {
+    fail(`${CV_FILE} does not pass the cvTop prop exactly once — the CV instance is the only opt-in site`)
+  }
+  if (count(cvCode, 'data-cv-top') !== 0) {
+    fail(
+      `${CV_FILE} carries the data-cv-top literal ${count(cvCode, 'data-cv-top')} time(s) as well as the cvTop prop — the attribute is expressed once, by the wrapper, so the caller's literal cannot win over the wrapper's empty value`,
+    )
   }
 
   // The magnet's own shape is HELD: Phase 7's pin reads the same identifiers and this plan may not

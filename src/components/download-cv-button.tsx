@@ -64,7 +64,7 @@ export const DownloadCvButton = () => {
     // (conflict #25). The anchor adds no `transition-*` utility of its own: the wrapper's
     // `[transition:transform_…]` is the only transform transition on a magnet target, and a second
     // one would fight it.
-    <MagneticButton cvTop data-cv-top>
+    <MagneticButton cvTop>
       <a
         data-nav-item
         data-magnet-target="cv-button"
