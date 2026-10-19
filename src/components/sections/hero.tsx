@@ -91,14 +91,8 @@ export default function Hero({
           })}
         </div>
       )}
-      {/* The scroll cue — the entrance's 1.6s step and the seam's first fade both target it. */}
-      <p
-        data-hero-cue
-        aria-hidden="true"
-        className="pointer-events-none mt-6 text-mono-tiny text-muted-foreground"
-      >
-        {t('cue')}
-      </p>
+      {/* The scroll cue was removed (the visitor knows the page scrolls). Its entrance step and the
+          seam's first fade went with it. */}
       <HeroSeam />
       {/* The seam's darken child: full-strength ink, `opacity` tweened to `SEAM.darkenTo`.
           `opacity-0` is the off state, so no-JS and reduced motion both drop the darken rather

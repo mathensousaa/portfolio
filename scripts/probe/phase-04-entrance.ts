@@ -11,10 +11,13 @@
  *      and the function that owns that write is invoked from inside the `useGSAP(` callback that
  *      constructs the timeline — so the flag cannot be written from a separate effect that races the
  *      timeline (Pitfall P4).
- *   3. **the six timeline positions, read from the spec at run time.** The `at` values are parsed
+ *   3. **the five timeline positions, read from the spec at run time.** The `at` values are parsed
  *      out of `docs/mockup-spec.json`'s `interactionArchitecture.entranceSequence.steps` and compared
  *      to `hero-constants.ts`'s `ENTRANCE.*AtS` declarations — nothing is transcribed, so the
- *      assertion cannot drift from the approved spec.
+ *      assertion cannot drift from the approved spec. The spec's sixth step (the scroll cue at
+ *      1.6s) is deliberately **not** pinned: the cue element and its step were removed, so
+ *      `ENTRANCE.cueAtS` no longer exists and the pin was dropped with it (the other five pins are
+ *      unchanged, in the same order).
  *   4. **the nav-stagger target is a declaration, not a literal.** `entrance-screen.tsx` reads
  *      `NAV_STAGGER_SELECTOR` rather than an inline `'[data-nav-item]'`, and `tokens.ts` exports it as
  *      the single-quoted string `'[data-nav-item]'` (D-11).
@@ -356,7 +359,6 @@ export async function run(): Promise<void> {
     { label: 'unmaskAtS', needle: `unmaskAtS: ${atValues[2]}` },
     { label: 'navStaggerAtS', needle: `navStaggerAtS: ${atValues[3]}` },
     { label: 'leadStaggerAtS', needle: `leadStaggerAtS: ${atValues[4]}` },
-    { label: 'cueAtS', needle: `cueAtS: ${atValues[5]}` },
     { label: 'curtainMs', needle: `curtainMs: ${curtainMs}` },
   ]
   const missingPositions = positions.filter((entry) => !constants.includes(entry.needle))

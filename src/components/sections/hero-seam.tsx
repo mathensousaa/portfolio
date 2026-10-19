@@ -34,8 +34,7 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * is locked by set equality.
  */
 
-/** The four hero carriers the seam drives, plus the flashlight's shared title box. */
-const HERO_CUE = '[data-hero-cue]'
+/** The three hero carriers the seam drives, plus the flashlight's shared title box. */
 const HERO_LEAD = '[data-hero-lead]'
 const HERO_SOCIALS = '[data-hero-socials]'
 const HERO_DARKEN = '[data-hero-darken]'
@@ -76,7 +75,6 @@ export function HeroSeam() {
       const sobre = document.getElementById('sobre')
       if (!hero || !sobre) return
 
-      const cue = hero.querySelector<HTMLElement>(HERO_CUE)
       const lead = hero.querySelector<HTMLElement>(HERO_LEAD)
       const socials = hero.querySelector<HTMLElement>(HERO_SOCIALS)
       const darken = hero.querySelector<HTMLElement>(HERO_DARKEN)
@@ -101,19 +99,18 @@ export function HeroSeam() {
         },
       })
 
-      // Layers first: the scroll cue fades, then the lead and socials, before the scale begins.
+      // Layers: the lead and socials fade before the scale begins. (The scroll cue that used to
+      // fade out first was removed with its element.)
       //
       // The start values of these `autoAlpha: 0` tweens are read from the DOM at init, and the
-      // entrance's own `from` tweens (`entrance-screen.tsx`'s cue and lead + socials steps) carry
-      // GSAP's default `immediateRender: true`, so at timeline creation they write inline
-      // `opacity: 0; visibility: hidden` onto the same three nodes. The correct start value
+      // entrance's own `from` tween (`entrance-screen.tsx`'s lead + socials step) carries
+      // GSAP's default `immediateRender: true`, so at timeline creation it writes inline
+      // `opacity: 0; visibility: hidden` onto the same two nodes. The correct start value
       // (`inherit` / `1`) is therefore only read *after* the entrance settles — via
       // `ScrollTrigger.defaults({ invalidateOnRefresh })` plus the provider's deferred
       // `fonts.ready` / image-load refreshes. A refresh that landed inside the entrance window
-      // (before ~1.64s) would record a start of `0` and flatten this fade group to a no-op.
-      if (cue) {
-        timeline.to(cue, { autoAlpha: 0, duration: SEAM.layersStaggerS })
-      }
+      // (before the lead + socials step settles at ~2.2s) would record a start of `0` and flatten
+      // this fade group to a no-op.
       const layers = [lead, socials].filter((element): element is HTMLElement => element !== null)
       if (layers.length > 0) {
         timeline.to(layers, { autoAlpha: 0, stagger: SEAM.layersStaggerS }, '<')

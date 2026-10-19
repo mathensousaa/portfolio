@@ -70,9 +70,8 @@ const SPEC_JSON = 'docs/mockup-spec.json'
 /** The two message files the `about.*` chrome copy lives in. */
 const MESSAGES = ['messages/pt-BR.json', 'messages/en.json'] as const
 
-/** The four `data-hero-*` carriers the seam queries. */
+/** The three `data-hero-*` carriers the seam queries. (The cue carrier was removed with the cue.) */
 const HERO_CARRIERS: readonly string[] = [
-  'data-hero-cue',
   'data-hero-lead',
   'data-hero-socials',
   'data-hero-darken',

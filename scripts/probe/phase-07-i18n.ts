@@ -69,7 +69,6 @@ const COVER: readonly string[] = [
   'hero.description',
   'hero.github',
   'hero.linkedin',
-  'hero.cue',
   'about.eyebrow',
   'about.heading',
   'about.headingAccent',

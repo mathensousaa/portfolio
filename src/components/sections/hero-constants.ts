@@ -49,14 +49,12 @@ export const ENTRANCE = {
   unmaskAtS: 0.7,
   navStaggerAtS: 1.1,
   leadStaggerAtS: 1.3,
-  cueAtS: 1.6,
   navStaggerY: 12,
   navStaggerS: 0.06,
   leadStaggerS: 0.08,
   reducedFadeMs: 200,
   curtainClipFrom: 'inset(0 0 0% 0)',
   curtainClipTo: 'inset(0 0 100% 0)',
-  cueFadeStaggerS: 0.04,
 } as const
 
 /** The Sobre reveal's scroll offsets and timing (`animations[sobre.reveal.scroll]`). */
