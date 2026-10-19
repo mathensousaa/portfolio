@@ -90,6 +90,9 @@ export function useActiveSection(): ActiveSection {
   const ratios = useRef<number[]>([])
   const activeIndexRef = useRef<number>(INITIAL_ACTIVE_INDEX)
 
+  // One effect, an empty dependency list: `DOCK_SECTIONS` is a module constant, so the six
+  // observers are built once and never re-created per render — and the linter's own rule rejects an
+  // outer-scope value as a dependency, which is the same fact stated from the other side.
   useEffect(() => {
     const header = document.querySelector<HTMLElement>(HEADER_ROOT_SELECTOR)
     const roots = DOCK_SECTIONS.map((entry) => document.getElementById(entry.anchor.slice(1)))
