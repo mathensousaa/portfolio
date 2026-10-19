@@ -64,6 +64,21 @@ export const CURSOR_LABEL_KEYS = {
 } as const
 
 /**
+ * The `view` state's own label colour (`cursorSystem.states[view].color`, the spec's `"ink"`).
+ *
+ * The spec's `color: ink` exists precisely to make the `view` label legible against the 92 %-cream
+ * disc. The label is a **sibling** of the ring, not a child of the disc, so the disc's own
+ * `text-[var(--primary-foreground)]` declaration is inert — the disc has no text child — and the
+ * label would otherwise inherit `body`'s near-white. Inside the `mix-blend-difference` group that
+ * makes both the label pixel and the disc pixel blend to near-white on a dark panel, so the label
+ * reads as near-white on near-white. The colour therefore rides the `view` row below and is written
+ * by the same `applyState` call that sets `label.textContent`.
+ *
+ * Declared here, above the state map, because the map reads it.
+ */
+export const CURSOR_VIEW_LABEL_COLOR = 'var(--primary-foreground)'
+
+/**
  * The closed 7-state machine (`cursorSystem.states[]`), keyed by the state's own name.
  *
  * The map is the only place a state's numbers live. `ringScale` multiplies `CURSOR_RING.sizePx`,
@@ -86,6 +101,7 @@ export const CURSOR_STATES = {
     dotOpacity: 0,
     labelKey: CURSOR_LABEL_KEYS.view,
     fill: true,
+    labelColor: CURSOR_VIEW_LABEL_COLOR,
   },
   media: { name: 'media', ringScale: 2, dotOpacity: 0, labelKey: CURSOR_LABEL_KEYS.media },
   text: { name: 'text', ringScale: 0.6, dotOpacity: 1 },

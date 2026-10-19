@@ -92,6 +92,7 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
 type ResolvedCursorState = (typeof CURSOR_STATES)[CursorStateName] & {
   labelKey?: string
   fill?: boolean
+  labelColor?: string
 }
 
 /**
@@ -258,6 +259,15 @@ export function CustomCursor({ className, ...props }: CustomCursorProps) {
         gsap.to(label, LABEL_REST_VARS)
       } else {
         gsap.to(label, LABEL_HIDE_VARS)
+      }
+      // The `view` row's own ink colour, written by the same writer that sets `label.textContent`.
+      // The label is a sibling of the ring, so the disc's own `text-*` utility is inert — the disc
+      // has no text child. Without this the label inherits `body`'s near-white and, inside the
+      // `mix-blend-difference` group, difference-blends to near-white on the cream disc.
+      if (row.labelColor !== undefined) {
+        label.style.color = row.labelColor
+      } else {
+        label.style.removeProperty('color')
       }
       if (row.fill !== undefined) {
         discAlpha(1)
