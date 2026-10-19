@@ -15,6 +15,7 @@ import {
   BOX_DRAW_TRIGGER,
   BOX_HEIGHT,
   BOX_STROKE_PX,
+  BOX_VIEWPORT_GAP_PX,
   BODY_COUNT,
   BODY_SIZE_PX,
   ENGINE_LOAD_MARGIN_PX,
@@ -25,7 +26,6 @@ import {
   MAX_FRAME_DELTA_MS,
   MAX_UPDATES_PER_FRAME,
   PHYSICS_MIN_VIEWPORT_PX,
-  SKILLS_ENGINE_CONFIG,
   THROW_VELOCITY_CAP_MATTER_UNITS,
   TILE_DIM_OPACITY,
   TILE_HIGHLIGHT_ATTR,
@@ -33,10 +33,12 @@ import {
   TILE_SIZE,
   TILE_Z,
   TIME_BUFFER_MARGIN,
+  buildSkillsEngineConfig,
 } from '@/components/skills/skills-constants'
+import { readDocumentTop } from '@/components/sections/handoff-constants'
 import { EASES } from '@/lib/motion/eases'
 import { setPhysicsBodyCount } from '@/lib/motion/physics-registry'
-import { WILL_CHANGE_DURING_TWEEN } from '@/lib/motion/tokens'
+import { PERCENT_BASE, REVEAL_DEFAULTS, WILL_CHANGE_DURING_TWEEN } from '@/lib/motion/tokens'
 import type { EngineConfig, PileEngine } from '@/lib/physics/pile-engine'
 import { BOX_WIDTH, TILE_PRESENTATION, type TileViewModel } from '@/lib/presentation/tiles'
 import { usePrefersReducedMotion } from '@/providers/motion-provider'
@@ -123,16 +125,66 @@ const shouldLoadEngine = ({ reducedMotion, viewportPx }: EngineGate): boolean =>
 const readScale = (box: HTMLElement): number => box.getBoundingClientRect().width / BOX_WIDTH
 
 /**
+ * The world layer's height in world units — `renderedHeight / k`, with the same uniform `k` the
+ * width derives.
+ *
+ * The box is full-width, so its aspect-ratio height can exceed the viewport on a wide, short
+ * desktop; `writeBoxHeightCap` then clamps it. Keeping `k` uniform and shrinking the world height
+ * is what keeps every body inside the walls and the floor: a height derived only from the width
+ * would make a capped box's world taller than its rendered frame and the pile would overflow the
+ * floor. `offsetHeight` is the untransformed layout height, so a handoff scale on the section
+ * cannot distort the reading.
+ */
+const readWorldHeight = (box: HTMLElement): number => box.offsetHeight / readScale(box)
+
+/**
+ * The box's layout offset from its own `<section>` — transform-independent.
+ *
+ * `offsetTop` is read up the `offsetParent` chain rather than subtracting two
+ * `getBoundingClientRect().top` values: the section carries the handoff's own `scale`/`y` transform,
+ * and a rect difference measured mid-handoff would move the cap by that transform's factor.
+ */
+const readBoxOffsetWithinSection = (box: HTMLElement): number => {
+  const section = box.closest('section')
+  if (section === null) return 0
+
+  let node: HTMLElement | null = box
+  let offset = 0
+  while (node !== null && node !== section) {
+    offset += node.offsetTop
+    node = node.offsetParent instanceof HTMLElement ? node.offsetParent : null
+  }
+  return node === section ? offset : 0
+}
+
+/**
+ * The viewport cap on the box's height.
+ *
+ * The box stays full-width; only its height is bounded by the space the viewport actually has
+ * left after the section's top padding, the heading block, the pills and the box's own top
+ * margin, minus {@link BOX_VIEWPORT_GAP_PX}. `aspect-ratio` still decides the height whenever the
+ * aspect height already fits, so the spec's `1280 / 520` composition is unchanged on a viewport
+ * that can hold it.
+ */
+const writeBoxHeightCap = (box: HTMLElement): void => {
+  const available = window.innerHeight - readBoxOffsetWithinSection(box) - BOX_VIEWPORT_GAP_PX
+  box.style.maxHeight = `${Math.max(0, available)}px`
+}
+
+/**
  * The world layer's **one** scale write (UI-SPEC §The world layer).
  *
  * It is a single `transform` on the world layer — never per-tile arithmetic — which is what lets
- * the engine's world constants (96px bodies, 1280 × 520 bounds) be the spec's numbers verbatim. The
- * function is module-level so there is **one** write site; the mount effect is its only caller (its
+ * the engine's world constants (96px bodies) stay the spec's numbers verbatim. The world's own CSS
+ * height is written in world units (`rendered height / k`) so the uniform scale maps it exactly
+ * onto the rendered box at every width and at every viewport-capped height. The function is
+ * module-level so there is **one** scale write site; the mount effect is its only caller (its
  * `resize` listener runs on every axis, including the reduced-motion and below-768 ones where the
  * engine effect returns early or has destroyed its own listener).
  */
 const writeScale = (box: HTMLElement, world: HTMLElement): void => {
   world.style.transform = `scale(${readScale(box)})`
+  world.style.height = `${readWorldHeight(box)}px`
 }
 
 /**
@@ -330,9 +382,13 @@ export function GravityBox({
     const world = worldRef.current
     if (!box || !world) return
 
-    const onViewportResize = () => writeScale(box, world)
+    const onViewportResize = () => {
+      // The cap first: it changes the box's height, which the world height is derived from.
+      writeBoxHeightCap(box)
+      writeScale(box, world)
+    }
 
-    writeScale(box, world)
+    onViewportResize()
     window.addEventListener('resize', onViewportResize)
     return () => window.removeEventListener('resize', onViewportResize)
   }, [])
@@ -630,7 +686,7 @@ export function GravityBox({
 
     /** Build the engine, take the static pile over in one synchronous block, and start the loop. */
     const startEngine = (mod: EngineModule): void => {
-      const api = mod.createEngine(SKILLS_ENGINE_CONFIG)
+      const api = mod.createEngine(buildSkillsEngineConfig(readWorldHeight(box)))
       engineApi = api
 
       const bodiesByKey = new Map(api.getBodies().map((body) => [body.label, body]))
@@ -744,7 +800,7 @@ export function GravityBox({
         return
       }
       if (engineApi === null) return
-      engineApi.setBounds(SKILLS_ENGINE_CONFIG.bounds)
+      engineApi.setBounds({ width: BOX_WIDTH, height: readWorldHeight(box) })
     }
 
     /**
@@ -884,7 +940,11 @@ export function GravityBox({
 
       const trigger = ScrollTrigger.create({
         trigger: box,
-        start: BOX_DRAW_TRIGGER.start,
+        // The reveal threshold resolved from layout offsets: the box can still carry the incoming
+        // handoff's `y` translate when this effect runs, and a rect-derived `top 82%` would fire
+        // late by that translate. The threshold itself is the shared reveal default.
+        start: () =>
+          readDocumentTop(box) - window.innerHeight * (REVEAL_DEFAULTS.threshold / PERCENT_BASE),
         once: BOX_DRAW_TRIGGER.once,
         onEnter: () => {
           // The `from` state, applied by the script rather than shipped in the markup: at rest the

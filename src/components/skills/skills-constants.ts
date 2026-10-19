@@ -239,40 +239,66 @@ export const THROW_VELOCITY_CAP_MATTER_UNITS =
 export const ENABLE_SLEEPING = true
 
 /**
+ * The vertical gap a viewport-capped box keeps below itself, in pixels.
+ *
+ * The box is full-width, so its aspect-ratio height grows with the viewport width and can exceed
+ * the screen on a wide, short desktop. `gravity-box.tsx` caps it at
+ * `100svh − the box's offset within the section − this gap`, so the dashed bottom edge and every
+ * tile stay inside the viewport at rest.
+ */
+export const BOX_VIEWPORT_GAP_PX = 16
+
+/**
  * The 27 body seeds, in `TILE_ORDER` order — the world ↔ DOM mapping applied once (D-04).
  *
  * `TILE_PRESENTATION` measures `y` from the box **floor** and matter-js positions a body's
  * **centre**, so the two axes are shifted by half a tile and the vertical axis is flipped; the
- * seeded `rotation` is degrees and is converted here, so the engine receives radians.
+ * seeded `rotation` is degrees and is converted here, so the engine receives radians. The seed is
+ * a function of the world height because a viewport-capped box renders the world shorter than the
+ * spec's 520: the floor stays the floor, so only the distance from it is unchanged.
  */
-const SKILLS_ENGINE_SEEDS: BodySeed[] = TILE_ORDER.map((key) => {
-  const presentation = TILE_PRESENTATION[key]
-  return {
-    key,
-    centreX: presentation.x + TILE_SIZE / 2,
-    centreY: BOX_HEIGHT - presentation.y - TILE_SIZE / 2,
-    angleRadians: presentation.rotation * DEGREES_TO_RADIANS,
-  }
-})
+function buildSeeds(worldHeight: number): BodySeed[] {
+  return TILE_ORDER.map((key) => {
+    const presentation = TILE_PRESENTATION[key]
+    return {
+      key,
+      centreX: presentation.x + TILE_SIZE / 2,
+      centreY: worldHeight - presentation.y - TILE_SIZE / 2,
+      angleRadians: presentation.rotation * DEGREES_TO_RADIANS,
+    }
+  })
+}
 
 /**
- * The one injected `EngineConfig` (D-04) — the engine owns no number, so the spec's values are
- * typed in exactly one place and the dependency arrow points components → lib.
+ * The one injected `EngineConfig` builder (D-04) — the engine owns no number, so the spec's values
+ * are typed in exactly one place and the dependency arrow points components → lib.
  *
  * `bounds` is the box's inner world rect; `floorInsetPx` is the spec's 2px wall inset; `seeds`
  * carries all 27 bodies; `material` is `MATTER_CONFIG` verbatim. The engine builds exactly
  * `seeds.length` bodies, so `bodyCount` (27) is the declared ceiling rather than a payload length.
+ * `worldHeight` is the rendered box height divided by the uniform scale, so a viewport-capped box
+ * keeps every body inside its own walls and floor.
  */
-export const SKILLS_ENGINE_CONFIG: EngineConfig = {
-  bodySize: BODY_SIZE_PX,
-  bodyCount: BODY_COUNT,
-  material: MATTER_CONFIG,
-  bounds: { width: BOX_WIDTH, height: BOX_HEIGHT },
-  floorInsetPx: FLOOR_INSET_PX,
-  mouseStiffness: MOUSE_STIFFNESS,
-  enableSleeping: ENABLE_SLEEPING,
-  seeds: SKILLS_ENGINE_SEEDS,
+export function buildSkillsEngineConfig(worldHeight: number): EngineConfig {
+  return {
+    bodySize: BODY_SIZE_PX,
+    bodyCount: BODY_COUNT,
+    material: MATTER_CONFIG,
+    bounds: { width: BOX_WIDTH, height: worldHeight },
+    floorInsetPx: FLOOR_INSET_PX,
+    mouseStiffness: MOUSE_STIFFNESS,
+    enableSleeping: ENABLE_SLEEPING,
+    seeds: buildSeeds(worldHeight),
+  }
 }
+
+/**
+ * The spec's `1280 × 520` configuration — the static-pile and probe baseline.
+ *
+ * The leaf calls {@link buildSkillsEngineConfig} with the rendered world height instead; this
+ * exported value keeps the spec's own world as the declared default the probe compares against.
+ */
+export const SKILLS_ENGINE_CONFIG: EngineConfig = buildSkillsEngineConfig(BOX_HEIGHT)
 
 /**
  * The category pill highlight's descriptor (row 9) — `microInteractions[skillPill.highlight]`,

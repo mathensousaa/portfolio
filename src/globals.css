@@ -276,8 +276,8 @@
   --gutter-hero: clamp(20px, 2.5vw, 36px);
   --pad-section-top: 112px;
   --pad-section-bottom: 200px;
-  --pad-skills-top: 96px;
-  --pad-skills-bottom: 104px;
+  --pad-skills-top: 56px;
+  --pad-skills-bottom: 48px;
   --touch-target: 44px;
 
   /* ── hero + Sobre geometry (Phase 4, §3b) — theme values only, no duplicate @utility ── */
@@ -303,7 +303,10 @@
      token is introduced — the floor shadow is a spec-literal decorative gradient. */
   --box-width: 1280px;
   --box-aspect: 1280 / 520;
-  --box-margin-top: 40px;
+  --box-margin-top: 24px;
+  /* The world layer's height in world units. Script-derived from the rendered box so a viewport-
+     capped box keeps a uniform scale; the static default is the spec's 520. */
+  --box-world-height: 520px;
   --box-radius: 0 0 32px 32px;
   --stroke-width-box: 2px;
   --dash-box: 6 6;
