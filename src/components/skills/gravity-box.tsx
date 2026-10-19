@@ -31,6 +31,7 @@ import {
   SKILLS_ENGINE_CONFIG,
   THROW_VELOCITY_CAP_MATTER_UNITS,
   TILE_DIM_OPACITY,
+  TILE_HIGHLIGHT_ATTR,
   TILE_HOVER_LIFT_PX,
   TILE_SIZE,
   TILE_Z,
@@ -889,7 +890,7 @@ export function GravityBox({
   )
 
   /**
-   * The pill-driven dim (D-14, SKILLS-05).
+   * The pill-driven dim (D-14, SKILLS-05) **and** the highlight's missing half (Phase 8, row 9).
    *
    * One effect over `[activeCategoryId]`, iterating the 27 tile roots and writing a **raw**
    * `style.opacity`: matching tiles keep `'1'`, every other tile is written to
@@ -897,16 +898,30 @@ export function GravityBox({
    * reads the tile's own `data-category` attribute, so it is a declaration rather than a
    * recomputation. No tween, no colour change and no body removal — the dim is instant on every
    * axis, so it has no reduced-motion branch.
+   *
+   * ── Row 9's missing half rides **this same** effect ─────────────────────────────────────────
+   * The matching-tile state is written by the effect that already writes the dim — one write site,
+   * not two — as a per-tile **state attribute** (`TILE_HIGHLIGHT_ATTR`) on the node that carries the
+   * dim. The ring, the `-4px` lift and the `1.06` scale all come from the stylesheet's
+   * `[data-tile-highlight='true']` rule, so no transform and no colour is written here: the ring is
+   * an outline owned by the stylesheet, never a shadow and never `--tertiary`.
+   *
+   * **No count branch and no body removal** (row 9's own `answer` field, T-08-16): the loop visits
+   * all 27 tiles unconditionally — no early return, no removal — so the physics world is untouched
+   * and `bodies 27` holds before and after a press. `skillPill.highlight` is a **tap-driven** state
+   * (its `trigger` is *category pill click* and the `mobile` cell is *tap = active*), so this runs on
+   * mobile too.
    */
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
 
     for (const node of root.querySelectorAll<HTMLElement>('[data-slot="skill-tile"]')) {
-      node.style.opacity =
+      const matching =
         activeCategoryId === null || node.dataset.category === String(activeCategoryId)
-          ? '1'
-          : String(TILE_DIM_OPACITY)
+
+      node.style.opacity = matching ? '1' : String(TILE_DIM_OPACITY)
+      node.setAttribute(TILE_HIGHLIGHT_ATTR, String(matching))
     }
   }, [activeCategoryId])
 

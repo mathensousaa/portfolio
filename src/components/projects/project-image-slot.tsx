@@ -1,7 +1,19 @@
 'use client'
 
+import gsap from 'gsap'
 import Image from 'next/image'
 import { useState } from 'react'
+
+import {
+  IMAGE_UNMASK,
+  IMAGE_UNMASK_INNER_ATTR,
+  IMAGE_UNMASK_INNER_FROM,
+  IMAGE_UNMASK_INNER_TO,
+  IMAGE_UNMASK_TARGET_ATTR,
+  IMAGE_UNMASK_WRAPPER_FROM,
+  IMAGE_UNMASK_WRAPPER_TO,
+} from '@/components/projects/projects-constants'
+import { EASES } from '@/lib/motion/eases'
 
 /**
  * The card's image slot — a client leaf that owns the placeholder/image swap (D-08, T-6-04).
@@ -23,7 +35,65 @@ import { useState } from 'react'
  * **No ratio.** `components.projectCard.body` sizes the area by `flex 2` and states no aspect
  * ratio, so `AspectRatio` is deliberately not used; below `lg` the slot takes `width: 100%` with a
  * `min-height` floor.
+ *
+ * ── Why the inner marker is PERSISTENT (conflict #24, RESEARCH Pitfall 10) ───────────────────
+ * Before Phase 8 both `data-card-image` and `data-card-image-inner` sat on the **placeholder** div,
+ * which unmounts the moment `onLoad` fires — so `image.unmask`'s `clip-path` and `image.hover`'s
+ * `scale` would have lost their target as soon as the payload gained a real `imageUrl`. All four
+ * `imageUrl`s are `null` in the shipped payload, so the gap was invisible in every read so far; it
+ * is closed here rather than left to surface later. The two markers now sit on the two nodes that
+ * survive **both** states: `data-card-image-inner` on the outer wrapper (the `clip-path` and the
+ * hover `scale`) and `data-card-image-content` on the always-mounted inner (the unmask's
+ * `scale 1.15 -> 1`). `data-card-image` keeps its shipped meaning on the placeholder — the
+ * loading/error state — and the placeholder keeps its `aria-hidden="true"` and its tint.
+ *
+ * **The Sobre portrait is deliberately not in scope** (UI-SPEC row 25): `image.unmask`'s scope is
+ * the project image slot only.
  */
+
+/**
+ * The image unmask's two tweens, added to the projects section's **existing** timeline (row 5, C10).
+ *
+ * ── Why this is a function and not an effect ────────────────────────────────────────────────
+ * `phase-06-projects.ts:370-377` locks the projects section's `ScrollTrigger.create(` count at
+ * **exactly one**, so the unmask may not open a trigger of its own. `project-stack.tsx`'s `onEnter`
+ * already builds the section's timeline, and the slot renders inside the server-built cards — so the
+ * section's callback queries the slots and hands its own timeline in here. No trigger is created and
+ * the section's count stays 1.
+ *
+ * ── The hoist-and-spread rule (D-04, T-08-18) ───────────────────────────────────────────────
+ * The descriptor's own `clipFrom` / `clipTo` / `innerScaleFrom` / `innerScaleTo` keys are on neither
+ * of `scripts/probe/phase-03-props.ts`'s lists, so they never reach a call: each vars object is
+ * assembled **above** its `fromTo` from one of the four spread sources (`clipPath` and `scale` are
+ * both allowlisted) and passed by name. No literal `clipPath` / `scale` / `duration` / `ease` key
+ * appears inside a timeline-method argument list.
+ *
+ * ── Reduced motion ──────────────────────────────────────────────────────────────────────────
+ * `project-stack.tsx`'s own `if (reducedMotion) return` guard runs before the trigger is created, so
+ * under reduce this function is never reached and the server's `inset(0)` / `scale(1)` state stands.
+ */
+export function addImageUnmask(timeline: gsap.core.Timeline, root: HTMLElement): void {
+  const wrapperVars = {
+    ...IMAGE_UNMASK_WRAPPER_TO,
+    duration: IMAGE_UNMASK.wrapperS,
+    ease: EASES.entrance.gsap,
+  }
+
+  const innerVars = {
+    ...IMAGE_UNMASK_INNER_TO,
+    duration: IMAGE_UNMASK.innerS,
+    ease: EASES.entrance.gsap,
+  }
+
+  for (const wrapper of root.querySelectorAll<HTMLElement>(`[${IMAGE_UNMASK_TARGET_ATTR}]`)) {
+    timeline.fromTo(wrapper, IMAGE_UNMASK_WRAPPER_FROM, wrapperVars, '<')
+
+    const inner = wrapper.querySelector<HTMLElement>(`[${IMAGE_UNMASK_INNER_ATTR}]`)
+    if (inner === null) continue
+    timeline.fromTo(inner, IMAGE_UNMASK_INNER_FROM, innerVars, '<')
+  }
+}
+
 export function ProjectImageSlot({
   imageUrl,
   tint,
@@ -47,30 +117,37 @@ export function ProjectImageSlot({
   const showPlaceholder = !isServable || failed || !loaded
 
   return (
-    <div className="relative min-h-[var(--project-image-min-height)] w-full lg:h-full lg:min-h-0">
-      {showPlaceholder ? (
-        <div
-          data-card-image
-          data-card-image-inner
-          aria-hidden="true"
-          className="flex min-h-[var(--project-image-min-height)] w-full items-center justify-center rounded-[var(--radius-project-image)] lg:h-full lg:min-h-0"
-          style={{ background: tint }}
-        >
-          <span className="text-mono-tiny">{placeholderLabel}</span>
-        </div>
-      ) : null}
+    <div
+      {...{ [IMAGE_UNMASK_TARGET_ATTR]: '' }}
+      className="relative min-h-[var(--project-image-min-height)] w-full lg:h-full lg:min-h-0"
+    >
+      <div
+        {...{ [IMAGE_UNMASK_INNER_ATTR]: '' }}
+        className="relative h-full min-h-[var(--project-image-min-height)] w-full lg:min-h-0"
+      >
+        {showPlaceholder ? (
+          <div
+            data-card-image
+            aria-hidden="true"
+            className="flex min-h-[var(--project-image-min-height)] w-full items-center justify-center rounded-[var(--radius-project-image)] lg:h-full lg:min-h-0"
+            style={{ background: tint }}
+          >
+            <span className="text-mono-tiny">{placeholderLabel}</span>
+          </div>
+        ) : null}
 
-      {imageUrl && !failed && isServable ? (
-        <Image
-          src={imageUrl}
-          alt={alt}
-          fill
-          sizes="(min-width: 1024px) 40vw, 100vw"
-          className="rounded-[var(--radius-project-image)] object-cover"
-          onLoad={() => setLoaded(true)}
-          onError={() => setFailed(true)}
-        />
-      ) : null}
+        {imageUrl && !failed && isServable ? (
+          <Image
+            src={imageUrl}
+            alt={alt}
+            fill
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            className="rounded-[var(--radius-project-image)] object-cover"
+            onLoad={() => setLoaded(true)}
+            onError={() => setFailed(true)}
+          />
+        ) : null}
+      </div>
     </div>
   )
 }

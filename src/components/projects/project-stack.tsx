@@ -10,6 +10,7 @@ import {
   PROJECT_CARD_GROUP_STAGGER_S,
   STACK_REVEAL_TRIGGER,
 } from '@/components/projects/projects-constants'
+import { addImageUnmask } from '@/components/projects/project-image-slot'
 import { EASES } from '@/lib/motion/eases'
 import { WILL_CHANGE_DURING_TWEEN } from '@/lib/motion/tokens'
 import { usePrefersReducedMotion } from '@/providers/motion-provider'
@@ -114,6 +115,12 @@ export function ProjectStack({ children }: { children: ReactNode }) {
             if (group.length === 0) return
             timeline.from(group, pillVars, index * PROJECT_CARD_GROUP_STAGGER_S)
           })
+
+          // The image unmask's two tweens (Phase 8, row 5) ride **this** timeline, so the section's
+          // `ScrollTrigger.create(` count stays exactly 1 — `phase-06-projects.ts:370-377` locks it
+          // and `image.unmask` may not open a trigger of its own (C10). The slots live inside the
+          // server-built cards, so the section's own callback queries them and hands its timeline in.
+          addImageUnmask(timeline, root)
         },
       })
 

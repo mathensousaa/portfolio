@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
 import { tileIconPath } from '@/components/skills/tile-icons'
+import { TILE_LABEL_ATTR } from '@/components/skills/skills-constants'
 import { TILE_SIZE, type TileViewModel } from '@/lib/presentation/tiles'
 import { cn } from '@/lib/utils'
 
@@ -37,6 +38,14 @@ export type SkillTileProps = VariantProps<typeof skillTileVariants> & {
   tile: TileViewModel
 }
 
+/**
+ * The label's DOM-contract attribute, as a JSX spread.
+ *
+ * The attribute **name** is the constant the stylesheet's `[data-tile-label]` rule and the leaf
+ * cannot drift on, so `TILE_LABEL_ATTR` is the one home rather than a retyped literal.
+ */
+const LABEL_ATTR = { [TILE_LABEL_ATTR]: '' }
+
 export function SkillTile({ tile, fill }: SkillTileProps) {
   const { skill, presentation } = tile
   // The logo is a **closed-set lookup**, resolved once: `tileIconPath` returns `null` for a `null`
@@ -71,10 +80,17 @@ export function SkillTile({ tile, fill }: SkillTileProps) {
         </svg>
       )}
       {skill.icon === null ? (
-        // The concept label — the five tiles the spec leaves without a slug (conflict #4).
-        <span className="text-eyebrow">{skill.name}</span>
+        // The concept label — the five tiles the spec leaves without a slug (conflict #4). It carries
+        // `TILE_LABEL_ATTR` too, so the stylesheet's hover rule addresses every label branch.
+        <span {...LABEL_ATTR} className="text-eyebrow">
+          {skill.name}
+        </span>
       ) : (
-        <span className="text-mono-tiny opacity-[var(--tile-label-opacity)]">{skill.name}</span>
+        // The resting `--tile-label-opacity` stays the shipped value: row 10's hover target
+        // (`TILE_HOVER_LABEL_OPACITY`) is the only new number, so each value has one home.
+        <span {...LABEL_ATTR} className="text-mono-tiny opacity-[var(--tile-label-opacity)]">
+          {skill.name}
+        </span>
       )}
     </div>
   )
