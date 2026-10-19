@@ -95,7 +95,6 @@ const CSS_VARIABLES: readonly string[] = [
 
 /** The arbitrary utilities the leaf must consume the box geometry through. */
 const BOX_UTILITIES: readonly string[] = [
-  'max-w-[var(--box-width)]',
   'aspect-[var(--box-aspect)]',
   '[border-radius:var(--box-radius)]',
   '[stroke:var(--stroke-box)]',

@@ -119,9 +119,17 @@ type EngineGate = { reducedMotion: boolean; viewportPx: number }
 const shouldLoadEngine = ({ reducedMotion, viewportPx }: EngineGate): boolean =>
   !reducedMotion && viewportPx >= PHYSICS_MIN_VIEWPORT_PX
 
-/** `k = renderedBoxWidth / BOX_WIDTH`, capped at 1 so the composition never magnifies past the mockup. */
-const readScale = (box: HTMLElement): number =>
-  Math.min(box.getBoundingClientRect().width / BOX_WIDTH, 1)
+/**
+ * `k = renderedBoxWidth / BOX_WIDTH` — the world layer's scale, so the 1280 × 520 world fills the
+ * box exactly at every width.
+ *
+ * The box renders at its container's full width (the section's own content width, inside
+ * `px-[var(--gutter)]`), so once that width passes the spec's 1280 the ratio is above `1` and the
+ * whole composition scales with the box. The former `Math.min(…, 1)` cap is deliberately gone: it
+ * existed only while the box was clamped to 1280 and would now leave a dead band on the right edge
+ * the tiles could never reach.
+ */
+const readScale = (box: HTMLElement): number => box.getBoundingClientRect().width / BOX_WIDTH
 
 /**
  * The world layer's **one** scale write (UI-SPEC §The world layer).
@@ -995,7 +1003,7 @@ export function GravityBox({
         ref={boxRef}
         data-physics-box
         data-cursor="drag"
-        className="relative mx-0 mt-[var(--box-margin-top)] aspect-[var(--box-aspect)] w-full max-w-[var(--box-width)] overflow-hidden [border-radius:var(--box-radius)]"
+        className="relative mx-0 mt-[var(--box-margin-top)] aspect-[var(--box-aspect)] w-full overflow-hidden [border-radius:var(--box-radius)]"
       >
         {/*
           The dashed stroke is an SVG `<rect>` rather than a CSS border, because only SVG can be
