@@ -1,10 +1,18 @@
-import { DownloadCvButton } from '@/components/download-cv-button'
+'use client'
+
+import { useEffect, useState } from 'react'
+import type { ComponentProps } from 'react'
+
 import { Dock, type DockProps } from '@/components/sections/dock'
-import { NAV_ITEMS } from '@/components/sections/header-constants'
+import {
+  NAV_INDICATOR_REST_INDEX,
+  NAV_ITEMS,
+  NAV_ITEM_WIDTHS,
+} from '@/components/sections/header-constants'
 import { NavBarLink } from '@/components/sections/navbar-link'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
 import { useTranslations } from 'next-intl'
-import type { ComponentProps } from 'react'
 
 /**
  * The nav pill — the one shared node's **morphing child** (D-01).
@@ -23,14 +31,51 @@ import type { ComponentProps } from 'react'
  * `data-dock-nav` is the attribute the stylesheet's `transition` hangs off. The node is `relative`
  * because the dock's contents are its absolutely-positioned overlay, so the morph never leaves the
  * one node and nothing is unmounted.
+ *
+ * ── Why the indicator's EXISTENCE is conditional, and why the gate has two halves ───────────
+ * A2 and R-2 assert the indicator **does not exist** below `md`, and a `display: none` element is
+ * still in the DOM — so its existence is conditional while the pill's surface and the fixed widths
+ * stay CSS (`md:` utilities). The gate is two-part because the capability read alone is not
+ * sufficient: `src/hooks/use-mobile.ts` seeds its state as `undefined` and returns `!!isMobile`, so
+ * `useIsMobile()` is **`false` during SSR**. A render condition of `!isMobile` alone would therefore
+ * mount the indicator into the prerendered document, which both the built-output clause and A2
+ * forbid. The post-hydration `mounted` flag is what keeps it out of the prerendered document — the
+ * client's first render also has `mounted` false, so there is no hydration mismatch — and the
+ * consequence is produced by the mechanism rather than assumed from it: the indicator is absent from
+ * the prerendered document and appears after hydration at `md+`.
+ *
+ * ── Why the CV affordance is NOT mounted here ───────────────────────────────────────────────
+ * The morph animates this node's `width`, so a labelled CV button inside it would be scaled and
+ * clipped by the pill's own width transition, and the docked state replaces the affordance with the
+ * dock's own CV icon. The mount therefore lives one level up, in `header.tsx`, as a **sibling** of
+ * this node — one affordance in two states, never two affordances (D-01).
  */
+
+/** The offset the indicator travels to reach item `index`: the sum of the preceding items' widths. */
+function indicatorOffset(index: number): number {
+  return NAV_ITEM_WIDTHS.slice(0, index).reduce((total, width) => total + width, 0)
+}
 
 export const NavBar = ({
   className,
   dockProps,
+  activeIndex,
   ...props
-}: ComponentProps<'nav'> & { dockProps?: DockProps }) => {
+}: ComponentProps<'nav'> & { dockProps?: DockProps; activeIndex?: number }) => {
   const t = useTranslations('navbar')
+  const isMobile = useIsMobile()
+  const [mounted, setMounted] = useState(false)
+  const [indicatorIndex, setIndicatorIndex] = useState(NAV_INDICATOR_REST_INDEX)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  const showIndicator = mounted && !isMobile
+
+  // `mouseleave` returns the indicator to item 0 — the spec's `navPill.behaviour` verbatim. A plain
+  // state write, never a queued or throttled update.
+  const onLeave = () => setIndicatorIndex(NAV_INDICATOR_REST_INDEX)
 
   return (
     <nav
@@ -44,12 +89,34 @@ export const NavBar = ({
       )}
       {...props}
     >
-      <ul data-dock-items className="flex flex-wrap items-center gap-[var(--dock-gap)] md:gap-0">
-        {NAV_ITEMS.map((item) => (
-          <NavBarLink key={item.id} item={item} />
+      {showIndicator ? (
+        <span
+          data-nav-indicator
+          aria-hidden="true"
+          style={{
+            width: `${NAV_ITEM_WIDTHS[indicatorIndex]}px`,
+            transform: `translateX(${indicatorOffset(indicatorIndex)}px)`,
+          }}
+          className="pointer-events-none absolute top-[var(--nav-pill-padding)] left-[var(--nav-pill-padding)] h-[var(--nav-item-height)] rounded-[var(--radius-pill)] bg-[var(--primary-foreground)] transition-[transform,width] duration-[var(--nav-indicator-duration)] ease-[var(--nav-indicator-ease)]"
+        />
+      ) : null}
+      <ul
+        data-dock-items
+        onMouseLeave={onLeave}
+        className="relative flex flex-wrap items-center gap-[var(--dock-gap)] md:gap-0"
+      >
+        {NAV_ITEMS.map((item, index) => (
+          <NavBarLink
+            key={item.id}
+            item={item}
+            index={index}
+            isActive={index === activeIndex}
+            isIndicatorTarget={showIndicator && index === indicatorIndex}
+            onHover={setIndicatorIndex}
+            onLeave={onLeave}
+          />
         ))}
       </ul>
-      <DownloadCvButton />
       <Dock {...dockProps} />
     </nav>
   )

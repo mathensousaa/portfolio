@@ -87,3 +87,101 @@ export const ANCHOR_FOCUS_OPTIONS = { preventScroll: true } as const
  * handler runs second, does not honour `defaultPrevented`, and replaces the in-flight closure.
  */
 export const ANCHOR_SETTLE_FALLBACK_MS = 1300
+
+/**
+ * The top nav's indicator, its item hover and the CV affordance (HEADER-01, §3b).
+ *
+ * ── The indicator's rest position and its two motion values ─────────────────────────────────
+ * `navPill.behaviour` is "hover sets the indicator to the hovered item; mouseleave returns the
+ * indicator to item 0", so the rest index is 0 and is named rather than written as a literal.
+ * `NAV_INDICATOR_EASE_CSS` is the spec's **own** bezier, carried verbatim from **both** rows that
+ * give it — `components.header.top.navPill.indicator.transition` and
+ * `microInteractions[nav.indicator.slide].timing.css`. Its CSS twin is `--nav-indicator-ease`, and
+ * the two strings must stay equal; that mirror is **not** `--ease-ui`, because the two strings
+ * differ and the spec gives this one (C12's sibling mechanism).
+ */
+export const NAV_INDICATOR_REST_INDEX = 0
+
+/** The indicator's duration in seconds — the spec's `0.35` (`nav.indicator.slide.timing`). */
+export const NAV_INDICATOR_DURATION_S = 0.35
+
+/** The indicator's bezier, verbatim from both spec rows. CSS twin: `--nav-indicator-ease`. */
+export const NAV_INDICATOR_EASE_CSS = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
+
+/**
+ * `microInteractions[nav.item.hover]` verbatim: a `1px` underline, a `y 0 -> -1px` label lift, over
+ * `0.22` seconds. The three values are named here so the probe can deep-equal them against the row.
+ */
+export const NAV_ITEM_HOVER = {
+  durationMs: 220,
+  underlineHeightPx: 1,
+  labelLiftPx: -1,
+} as const
+
+/**
+ * The pointer-capability gate the item hover and the magnet both read.
+ *
+ * The spec's `fallbackMatrix[microInteractions].mobile` is "no hover states (tap = active)", so the
+ * hover utilities are attached only when this query matches. It is the same string
+ * `hero-constants.ts` names as `POINTER_QUERY`, restated here because the header owns its own
+ * contract rather than reaching across sections.
+ */
+export const NAV_HOVER_QUERY = '(hover: hover) and (pointer: fine)'
+
+/**
+ * The `ms` logo's own three typographic values (conflict #1).
+ *
+ * No role provides 36px, and `01-UI-SPEC.md` forbids composing a size/weight/tracking utility with
+ * a role class. `logo.tsx` is classified "Project-local, not registry", so it declares its own
+ * three values — the `number-ticker` / `text-fill` precedent — and takes no `text-*` role class.
+ * They are written inline as a style, so no CSS variable is added for them.
+ */
+export const LOGO_SIZE_PX = 36
+export const LOGO_WEIGHT = 800
+export const LOGO_TRACKING = '-0.06em'
+
+/**
+ * The three DOM contract names the top state's markup and the stylesheet agree on.
+ *
+ * `data-nav-indicator` is the decorative sliding layer, `data-nav-link` is one item's real anchor,
+ * and `data-cv-top` is the magnet wrapper that carries the CV affordance. A JSX attribute name has
+ * to be written literally, so these names are declared here for the contract's sake and the markup
+ * spells them out — the same shape the dock's four attribute names already use.
+ */
+export const NAV_INDICATOR_ATTR = 'data-nav-indicator'
+export const NAV_LINK_ATTR = 'data-nav-link'
+export const CV_TOP_ATTR = 'data-cv-top'
+
+/**
+ * The magnetic CV affordance (HEADER-01, conflict #6, #7).
+ *
+ * `MAGNET.ease` is a **registry key** into `eases.ts`, never a raw ease string: D-07 gives `magnetic`
+ * no `css` member, so the release is a GSAP tween reading `EASES[MAGNET_RELEASE_EASE].gsap`
+ * (`power3.out`) while the wrapper's CSS `transition` carries the pointer-out reset through
+ * `var(--magnet-ease)`. Two mechanisms, one registry, no coined bezier.
+ *
+ * `MAGNET_TARGETS` records this phase's scope: `microInteractions[magnetic.button].targets` names
+ * four (the CV affordance, the contact buttons, the project arrow and back to top), and the other
+ * three are Phase 8's MOTION-05. The narrowing is recorded rather than left silent.
+ */
+export const MAGNET = {
+  strength: 0.35,
+  durationS: 0.2,
+  ease: 'magnetic',
+  scale: 1.03,
+} as const
+
+/** The magnet's strength, the spec's `(cursor - center) * 0.35`. CSS twin: `--magnet-strength`. */
+export const MAGNET_STRENGTH = 0.35
+
+/** The magnet's hover scale target. CSS twin: `--magnet-scale`. */
+export const MAGNET_SCALE = 1.03
+
+/** The release ease, as a **registry key** — never the raw `power3.out` string. */
+export const MAGNET_RELEASE_EASE = 'magnetic'
+
+/** The release's duration in seconds, the spec's `0.2`. CSS twin: `--magnet-duration`. */
+export const MAGNET_RELEASE_DURATION_S = 0.2
+
+/** The magnet's application scope this phase: the CV affordance only (conflict #7). */
+export const MAGNET_TARGETS = ['cv-button'] as const

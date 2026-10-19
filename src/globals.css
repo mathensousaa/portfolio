@@ -416,6 +416,27 @@
   --lang-divider-width: 1px;
   --lang-divider-height: 14px;
   --lang-divider-color: color-mix(in oklab, var(--foreground) 25%, transparent);
+
+  /* ── the top nav's indicator, its item hover and the CV affordance (Phase 7, §3a) ──
+   * `--nav-indicator-ease` is the spec's **own** bezier, carried verbatim from both rows that give
+   * it (`components.header.top.navPill.indicator.transition` and
+   * `microInteractions[nav.indicator.slide].timing.css`). It is **not** `--ease-ui`: the two strings
+   * differ and the spec gives this one, so the mirror cannot be collapsed into the registry member.
+   * `--cv-button-padding-x` reuses the Phase 4 `--pad-btn-x` token rather than introducing a value.
+   * `--magnet-ease` is the registry's `ui` member because `magnetic.button.timing.ease` is
+   * `magnetic` and D-07 gives that name no `css` member — the release is a GSAP tween, so only the
+   * pointer-out reset needs a CSS form (conflict #6). */
+  --nav-indicator-duration: 350ms;
+  --nav-indicator-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nav-item-hover-duration: 220ms;
+  --nav-underline-height: 1px;
+  --nav-label-lift: -1px;
+  --cv-button-height: 56px;
+  --cv-button-padding-x: var(--pad-btn-x);
+  --magnet-strength: 0.35;
+  --magnet-duration: 200ms;
+  --magnet-scale: 1.03;
+  --magnet-ease: cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 @layer base {
@@ -493,6 +514,21 @@ html[data-entrance='play'] [data-curtain] {
   [data-lang-pill],
   [data-lang-label] {
     transition: none !important;
+  }
+
+  /* The nav item hover's reduced-motion override (Phase 7, §Reduced-Motion Behaviour Per Surface):
+   * the underline's colour change survives at the reduced duration while the `scaleX` reveal and the
+   * −1px label lift are dropped. Written inside this belt because its media-query head is asserted
+   * exactly once by `phase-03-raf.ts`, so no second head may be added (the same reason the dock's
+   * and the toggle's overrides above sit here). */
+  [data-nav-underline],
+  [data-nav-label] {
+    transition-duration: var(--micro-hover-duration-reduced) !important;
+  }
+
+  [data-nav-underline],
+  [data-nav-label] {
+    transform: none !important;
   }
 }
 
@@ -663,6 +699,18 @@ html[data-entrance='play'] [data-curtain] {
 
 [data-dock-state='docked'] [data-dock-contents] > *:nth-child(4) {
   transition-delay: calc(var(--dock-stagger-ms) * 3);
+}
+
+/* The labelled CV affordance hides when docked (D-01). It is a **sibling** of the morphing nav node,
+ * not a child of it: the morph animates the nav's `width`, so a labelled button inside that node
+ * would be scaled and clipped by the pill's own width transition, and the docked state's
+ * `docked.behaviour` replaces the affordance with the dock's CV icon. The rule hides the top-state
+ * affordance rather than unmounting it — `opacity` and `visibility` only, so the element and its
+ * magnet wrapper stay in the tree and the attribute both built-output clauses read stays present in
+ * the prerendered documents. */
+[data-dock-state='docked'] [data-cv-top] {
+  opacity: 0;
+  visibility: hidden;
 }
 
 /* ── type-role utilities (FOUND-02) — top level, never nested inside a layer (P-6) ── */

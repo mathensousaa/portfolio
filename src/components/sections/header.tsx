@@ -4,6 +4,8 @@ import { useCallback, useRef } from 'react'
 import type { ComponentProps } from 'react'
 
 import { LanguageSwitcher } from '@/components/language-switcher'
+import { DownloadCvButton } from '@/components/download-cv-button'
+import { MagneticButton } from '@/components/magnetic-button'
 import { PROGRESS_MIN, SECTION_BG_VALUES } from '@/components/sections/dock-constants'
 import { DOCK_STATE_TOP } from '@/components/sections/header-constants'
 import { NavBar } from '@/components/sections/navbar'
@@ -40,6 +42,13 @@ import { cn } from '@/lib/utils'
  * The dock is mounted inside `<NavBar />` — it is the nav pill's absolutely-positioned overlay, so
  * it cannot be a direct child of this root without filling the whole header. The hook's values are
  * therefore forwarded through `NavBar` as one `dockProps` object.
+ *
+ * ── Why the CV affordance is a sibling of the nav, not a child of it ────────────────────────
+ * The nav node is the one that morphs, and its morph animates `width` — so a labelled CV button
+ * inside it would be scaled and clipped by the pill's own width transition. The affordance is
+ * therefore mounted here, one level up, wrapped by the section-local magnet, and the stylesheet's
+ * docked rule hides the labelled form while the dock's own CV icon replaces it. **One mount of each
+ * control**: no duplicated landmark and no duplicated affordance.
  */
 
 export const Header = ({ className, ref, style, ...props }: ComponentProps<'header'>) => {
@@ -69,14 +78,20 @@ export const Header = ({ className, ref, style, ...props }: ComponentProps<'head
       data-dock-theme={SECTION_BG_VALUES[0]}
       style={{ ...style, ['--p' as string]: PROGRESS_MIN }}
       className={cn(
-        'fixed inset-x-0 z-70 mx-auto flex w-full flex-wrap items-center justify-between gap-[var(--dock-gap)] px-3 py-3',
+        'fixed inset-x-0 z-70 mx-auto flex w-full flex-wrap items-center justify-between gap-[var(--dock-gap)] px-3 py-3 md:px-4',
         className,
       )}
       {...props}
     >
       <Logo />
-      <NavBar dockProps={{ rootRef, fillRef, activeIndex, progress, bg }} />
+      <NavBar
+        activeIndex={activeIndex}
+        dockProps={{ rootRef, fillRef, activeIndex, progress, bg }}
+      />
       <LanguageSwitcher />
+      <MagneticButton>
+        <DownloadCvButton />
+      </MagneticButton>
     </header>
   )
 }
