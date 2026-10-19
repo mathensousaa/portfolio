@@ -26,6 +26,70 @@ Plan: —
 Status: Awaiting next milestone
 Last activity: 2026-10-19 — Milestone v1.0 completed and archived
 
+## Project Reference
+
+See: .planning/PROJECT.md (updated 2026-10-19 after v1.0)
+
+**Core value:** A visually distinctive, scroll-driven portfolio that makes a strong first impression on
+senior/staff technical recruiters and clients — every section reads as intentional editorial design,
+not a template.
+**Current focus:** Planning the next milestone (`/gsd-new-milestone`), starting with the accepted-gap
+closure work (Phase 8 criterion 8 / QUALITY-06, criterion 2 / CURSOR-02) and the stale phase
+verifications.
+
+## Milestone Closeout — v1.0 (override_closeout)
+
+**Milestone v1.0 — Portfolio build from MockupSpec is complete and archived** (8 phases, 45 plans, 111
+tasks; shipped 2026-10-19).
+
+**The audit returned `gaps_found`, and the gaps were ACCEPTED, not hidden.** `.planning/v1.0-MILESTONE-AUDIT.md`
+(head `39f0c19`) reported 56/59 v1 requirements wired, 2 partial, 1 failed. **The user was unavailable
+at close time**, and the autonomous run's objective authorized this lifecycle step, so the
+**autonomous orchestrator accepted the gaps** to let the milestone close rather than leave it open.
+
+**Closeout type:** `override_closeout` — all phases report `phase_complete !== true` or a
+`verification_status` other than `passed`, so `verified_closeout` was not available.
+
+**Known verification overrides:** 15 newly acknowledged, 0 carried forward from a prior close (see
+`## Deferred Items` below).
+
+**Accepted gaps — the record (do not lose these):**
+
+1. **Phase 8 criterion 8 / QUALITY-06 — FAILED.** Lighthouse's own LCP is 3906.6 / 3875.7 ms simulated
+   and 2471.3 ms devtools (target < 2.0 s); the handoff **mean** frame delta is 30.81 ms (~32 fps)
+   against the ~60 fps target; the worst seam is 16.6 fps. Resume: `/gsd-plan-phase 8 --gaps`.
+2. **Phase 8 criterion 2 / CURSOR-02 — PARTIAL.** The green-background inversion is a `backstop`
+   (~1.26:1 difference-blend crossover); the `elementFromPoint` fallback is unexercisable in Chromium.
+3. **SEO-01 — PARTIAL.** The per-locale documents verify; the OG image render 500s on this Windows host
+   (`WINDOWS.md` entry 19).
+4. **Deferred / stale phase verifications** — phases 1, 2, 4, 6, 7, 8 — see `## Deferred Verification`.
+5. **Accepted debt** — card 04's zero sticky travel (→ next milestone); `WINDOWS.md` entries 2, 3, 4,
+   15, 19; `email.copy` → v2 (POLISH-04).
+
+## Deferred Items
+
+Items acknowledged and deferred at the v1.0 milestone close (2026-10-19), most recent first. These were
+suppressed through the `audit-open acknowledge` writer at close time; the entries below are the
+disclosure record.
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| debug_sessions | boundary-rendered-quality | diagnosed | 2026-10-19 | v1.0 |
+| uat_gaps | 02/02-UAT.md | testing (2 pending scenarios) | 2026-10-19 | v1.0 |
+| verification_gaps | 02/02-VERIFICATION.md | human_needed | 2026-10-19 | v1.0 |
+| verification_gaps | 04/04-VERIFICATION.md | human_needed | 2026-10-19 | v1.0 |
+| verification_gaps | 06/06-VERIFICATION.md | human_needed | 2026-10-19 | v1.0 |
+| verification_gaps | 07/07-VERIFICATION.md | human_needed | 2026-10-19 | v1.0 |
+| verification_gaps | 08/08-VERIFICATION.md | gaps_found | 2026-10-19 | v1.0 |
+| deferred_items | 02/deferred-items.md: the temporary scratch route IS prerendered | acknowledged | 2026-10-19 | v1.0 |
+| deferred_items | 02/deferred-items.md: `../../career-ops/cv.md` is one directory higher than stated | acknowledged | 2026-10-19 | v1.0 |
+| deferred_items | 02/deferred-items.md: correction to the cv.md path item — the plan path is already correct | acknowledged | 2026-10-19 | v1.0 |
+| deferred_items | 02/deferred-items.md: `messages/*.json` already carries `Início` / `Projetos` as chrome keys | acknowledged | 2026-10-19 | v1.0 |
+| deferred_items | 02/deferred-items.md: the spec's `Skills` nav label is identical in both locales | acknowledged | 2026-10-19 | v1.0 |
+| deferred_items | 02/deferred-items.md: the `presentation` negative grep was already tripped by pre-existing prose | acknowledged | 2026-10-19 | v1.0 |
+| deferred_items | 02/deferred-items.md: the category `id` / `isVisible` instructions cannot both hold with the contract | acknowledged | 2026-10-19 | v1.0 |
+| deferred_items | 02/deferred-items.md: `next build` / `npx tsc --noEmit` are not deterministic against a stale `.next` | acknowledged | 2026-10-19 | v1.0 |
+
 ## Next Action
 
 **08-06 closed the phase's last plan, and MOTION-06 is a ledger rather than an adjective.** The
@@ -808,17 +872,19 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Deferred Verification
 
+All eight phases shipped; the verifications below are the ones v1.0 closed with unresolved. Resume
+commands are authoritative — re-run the verifier rather than trusting a stale report.
+
 | Phase | State | Resume |
 |-------|-------|--------|
-| 1 | verification_deferred_human | /gsd-execute-phase 1 (refresh stale VERIFICATION.md) |
-| 2 | verification_deferred_human | /gsd-verify-work 2 |
-| 4 | verification_deferred_human | /gsd-verify-work 4 |
-| 6 | verification_deferred_human | /gsd-verify-work 6 |
-| 7 | verification_deferred_human | /gsd-verify-work 7 |
-| 8 | verification_deferred_gaps | /gsd-plan-phase 8 --gaps (criterion 8: Lighthouse LCP 3906/2471 ms > 2.0 s; handoff mean 30.81 ms. Criterion 2's green inversion is a backstop. Card-04 sticky travel is a deferred design decision.) |
-| 3 | verification_unblocked | /gsd-verify-work 3 |
-| 4 | plan_complete_awaiting_verification | /gsd-verify-work 4 |
-| 6 | plan_complete_awaiting_verification | /gsd-verify-work 6 |
+| 1 | verification_deferred_human (stale) | /gsd-execute-phase 1 (refresh the stale VERIFICATION.md; covered source files changed after the verifier ran) |
+| 2 | verification_deferred_human | /gsd-verify-work 2 (manual UAT items outstanding in 02-UAT.md) |
+| 3 | verification_unblocked (stale refresh) | /gsd-verify-work 3 (last run at 13 probes; the tree is now at 34) |
+| 4 | verification_deferred_human | /gsd-verify-work 4 (criterion 1's step order; criterion 4's two counting clauses) |
+| 5 | verified (passed 8/8, fresh) | — none |
+| 6 | verification_deferred_human | /gsd-verify-work 6 (four human adjudications: node 01, reduce split, arrow duration, card 04) |
+| 7 | verification_deferred_human | /gsd-verify-work 7 (criterion 6's OG-image render blocked by the `@vercel/og` Windows defect, entry 19) |
+| 8 | verification_deferred_gaps | /gsd-plan-phase 8 --gaps (criterion 8: Lighthouse LCP 3906.6/3875.7 ms sim and 2471.3 ms devtools > 2.0 s; handoff mean 30.81 ms, worst seam 16.6 fps. Criterion 2's green inversion is a `backstop`. Card-04 sticky travel is a deferred design decision.) |
 
 Waived by user on 2026-10-17: "both phase 1 and 2 are done, please move to the next".
 Phase 1 verification is stale (covered source files changed after the verifier last ran).
