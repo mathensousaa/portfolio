@@ -25,7 +25,7 @@ covered_files:
   - src/lib/motion/tokens.ts
   - src/providers/motion-provider.tsx
   - tsconfig.probe.json
-covered_digest: "v3:sha256:97aafa955fe6dcc10f984fa3db0fef12c9feec2a7e6ff43b20ea0a5261143b20"
+covered_digest: "v3:sha256:b8d72754e646f4041bdde6b8b3fcf9c3bfd77950e51234e788810ee80c1a8867"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:

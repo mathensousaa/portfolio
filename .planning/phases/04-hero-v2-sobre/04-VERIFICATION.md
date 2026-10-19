@@ -3,6 +3,7 @@ phase: 04-hero-v2-sobre
 verified: 2026-10-17T22:21:00Z
 status: human_needed
 score: 9/9 must-haves verified
+covered_digest: "v3:sha256:0947281399a1db6a8c4195e13fdaf1e81a6776ba145ae1b8c423cc2644e106ad"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
