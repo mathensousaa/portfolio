@@ -84,10 +84,7 @@ export const Header = ({ className, ref, style, ...props }: ComponentProps<'head
       {...props}
     >
       <Logo />
-      <NavBar
-        activeIndex={activeIndex}
-        dockProps={{ rootRef, fillRef, activeIndex, progress, bg }}
-      />
+      <NavBar activeIndex={activeIndex} dockProps={{ fillRef, activeIndex, progress, bg }} />
       <LanguageSwitcher />
       <MagneticButton>
         <DownloadCvButton />

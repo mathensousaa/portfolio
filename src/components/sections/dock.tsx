@@ -59,8 +59,16 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * ── The theme tween's target ────────────────────────────────────────────────────────────────
  * The target is the node that **carries** the `DOCK_THEMES` variant class, because that is where
  * the two custom properties resolve. Tweening the header root instead would paint a full-width bar
- * across the chrome; the header root owns the `data-dock-theme` attribute, this node owns the
+ * across the chrome. The header root owns the `data-dock-theme` **attribute**, this node owns the
  * surface.
+ *
+ * ── Why this file does not write `data-dock-theme` ──────────────────────────────────────────
+ * `data-dock-theme` has exactly **one** writer: `use-active-section.ts`, which derives it from the
+ * same section `data-bg` it already owns and writes both in the same task (D-08). The dock used to
+ * write the attribute a second time from this effect, which gave the attribute two provenances —
+ * the hook's write lands on every section change including the first, while this effect's is
+ * skipped on mount by the change guard above — so the duplicate write is removed and this file
+ * reads `bg` for its variant class and its tween only (IN-02).
  *
  * ── The theme tween's change guard ──────────────────────────────────────────────────────────
  * The effect compares the resolved theme against the one it last applied and returns early when
@@ -80,7 +88,6 @@ const DOCK_INITIAL_ACTIVE_INDEX = 0
  * what keeps the mount/unmount pair out of this node entirely. `header.tsx` supplies all five.
  */
 export type DockProps = {
-  rootRef?: RefObject<HTMLElement | null>
   fillRef?: RefObject<HTMLElement | null>
   activeIndex?: number
   progress?: number
@@ -89,7 +96,6 @@ export type DockProps = {
 }
 
 export function Dock({
-  rootRef,
   fillRef,
   activeIndex = DOCK_INITIAL_ACTIVE_INDEX,
   progress = PROGRESS_MIN,
@@ -123,14 +129,13 @@ export function Dock({
     const surface = surfaceRef.current
     if (appliedTheme.current === bg) return
     appliedTheme.current = bg
-    rootRef?.current?.setAttribute('data-dock-theme', bg)
     if (!surface || reducedMotion) return
     gsap.to(surface, {
       ...DOCK_THEME_TWEEN,
       duration: DOCK_THEME_DURATION_S,
       ease: EASES[DOCK_THEME_EASE].gsap,
     })
-  }, [bg, reducedMotion, rootRef])
+  }, [bg, reducedMotion])
 
   return (
     <div
