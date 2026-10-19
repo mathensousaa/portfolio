@@ -429,3 +429,129 @@ transition frame by frame. M-5d reads one slot of four and does not measure the 
 `1.2s` split over time. No read here exercises reduced motion — the belt's own behaviour is asserted
 at source level by `phase-08-micro` and by `phase-03-raf.ts`'s belt clause.
 
+---
+
+## Task 2 — the magnet's rendered read (M-5e, M-5f, M-5g)
+
+**Command** — one production build (`npm run build`) served by `npx next start -p 3904`, one headless
+Chromium context at `viewport: 1440×900`, `deviceScaleFactor: 1`, one page and one pointer. The
+script is an ad-hoc Playwright script under the gitignored `.playwright-mcp/`
+(`.playwright-mcp/m5-magnet.cjs`):
+
+```bash
+npm run build && npx next start -p 3904 &
+node .playwright-mcp/m5-magnet.cjs
+```
+
+**Observed** (verbatim, after the one sampling correction recorded under "Falsified expectations"):
+
+```
+pointerQuery true | counts {"cv-button":1,"contact-actions":1,"project-arrow":3,"back-to-top":1}
+| cvTopCount 1 | topDockState top | dockState docked | errors []
+```
+
+`(hover: hover) and (pointer: fine)` reads **`true`** in this context, so the magnet's gate is open.
+`[data-cv-top]` resolves to **exactly one** element in the whole document — the CV affordance's
+wrapper — and no page error was raised.
+
+### M-5e — all four magnet targets respond to the pointer
+
+Each carrier's wrapper was sampled once: rest → `page.mouse.move()` to a point at **80 %** of the
+wrapper's width (offset from its centre) → rest again. The wrapper is the carrier's own parent in all
+four cases.
+
+| `data-magnet-target` | rendered elements | wrapper box (x, y, w×h) | resting `transform` | engaged `transform` | released `transform` |
+|---|---|---|---|---|---|
+| `cv-button` | 1 | 1281, 12, 143×56 | `none` | `matrix(1.03, 0, 0, 1.03, 14.9439, 0)` | `matrix(1, 0, 0, 1, 0, 0)` |
+| `contact-actions` | 1 | 72, 495, 1296×44 | `none` | `matrix(1.03, 0, 0, 1.03, 136.08, 0.142188)` | `matrix(1, 0, 0, 1, 0, 0)` |
+| `project-arrow` | **3** | 1243, 268, 45×45 | `none` | `matrix(1.03, 0, 0, 1.03, 4.56269, -0.144922)` | `matrix(1, 0, 0, 1, 0, 0)` |
+| `back-to-top` | 1 | 1282, 483, 86×44 | `none` | `matrix(1.03, 0, 0, 1.03, 9.06556, -0.0939941)` | `matrix(1, 0, 0, 1, 0, 0)` |
+
+**Observed.** Every one of the four wrappers moves from `none` to a `matrix(1.03, …)`: the pointer's
+offset from the wrapper's centre × `MAGNET_STRENGTH` (0.35) as the translation, and the spec's
+`scale 1 → 1.03`. The hit element at each sampled point was inside its own carrier's wrapper
+(`sameWrapper: true`) — an `a` for the contact actions row, the arrow's `svg` for the project arrow,
+and the anchors themselves for the CV affordance and the back-to-top. Nothing about the four
+carriers' own activation changed: the wrapper is an `inline-flex` `<span>` that writes only
+`transform` and carries no `pointer-events`, size or stacking override.
+
+### M-5f — the three non-CV targets stay visible when the dock is docked
+
+Scrolled to `scrollY 800` so the dock trigger fires; `document.querySelector('header')` then reads
+`data-dock-state="docked"`. All four carriers read in that state:
+
+| `data-magnet-target` | computed `opacity` | computed `visibility` | `data-cv-top` on its wrapper |
+|---|---|---|---|
+| `cv-button` | **`0`** | **`hidden`** | yes — the one opt-in site |
+| `contact-actions` | **`1`** | **`visible`** | no |
+| `project-arrow` | **`1`** | **`visible`** | no |
+| `back-to-top` | **`1`** | **`visible`** | no |
+
+**Observed.** The `data-cv-top` prop's contract holds in the rendered page: `globals.css`'s
+`[data-dock-state='docked'] [data-cv-top] { opacity: 0; visibility: hidden }` reaches the CV
+affordance **only**. The contact actions row, the project arrow and the back-to-top keep
+`opacity: 1` / `visibility: visible` while docked — the three interactive targets the hardcoded
+attribute would have removed (T-08-20, conflict #25).
+
+### M-5g — every wrapper releases to identity
+
+After the pointer had rested at `(4, 4)` for a full second, all four wrappers read an **identity**
+matrix — `matrix(1, 0, 0, 1, 0, 0)` — the `power3.out` release's end state, not a held offset:
+
+| `data-magnet-target` | computed `transform` at rest | inline `style.transform` |
+|---|---|---|
+| `cv-button` | `matrix(1, 0, 0, 1, 0, 0)` | `translate(0px, 0px)` |
+| `contact-actions` | `matrix(1, 0, 0, 1, 0, 0)` | `translate(0px, 0px)` |
+| `project-arrow` | `matrix(1, 0, 0, 1, 0, 0)` | `translate(0px, 0px)` |
+| `back-to-top` | `matrix(1, 0, 0, 1, 0, 0)` | `translate(0px, 0px)` |
+
+### The 16-row ledger, as the requirement closes
+
+MOTION-05 closes as **15 built or asserted + 1 explicitly deferred**, and the same 16 rows are
+asserted as declared data by `phase-08-micro`'s `MICRO_LEDGER`:
+
+| status | rows |
+|---|---|
+| `shipped` (11, asserted only) | `nav.item.hover`, `nav.indicator.slide`, `magnetic.button`, `card.hover`, `pills.stagger`, `tile.hover`, `timeline.node.focus`, `email.hover`, `backToTop`, `language.switch`, `dock.theme.swap` |
+| `owed` (4, implemented by plan 08-03) | `link.underline.reveal`, `image.unmask`, `image.hover`, `skillPill.highlight` |
+| `out-of-scope` (1, deliberately not built) | **`email.copy`** — POLISH-04, a **v2** requirement, with **no implementation site** anywhere under `src/` |
+
+`email.copy` is a recorded scope decision, not an omission: the row's own id and every clipboard API
+(`clipboard.writeText` / `copyToClipboard` / `navigator.clipboard`) are asserted to appear zero times
+under `src/`. The same framing closes the UI-SPEC's §UI Considerations ledger row 25.
+
+### Falsified expectations
+
+1. **The plan's M-5e wording expects each of the four `data-magnet-target` carriers to resolve to
+   exactly one element at 1440px.** The observed count is **1 / 1 / 3 / 1**: `project-arrow`
+   resolves to **three** rendered elements, because the card arrow is a per-card leaf and three of
+   the four shipped cards carry a servable `url` (card 04 is `url: null` and renders the `<span>`
+   branch, which is deliberately not a magnet target). The **source** clause is unaffected and stays
+   green: exactly one `data-magnet-target="project-arrow"` literal exists under `src/`, and
+   `phase-08-micro` asserts that. The rendered multiplicity is the component's own data shape, not a
+   second carrier; the read samples the first of the three.
+2. **An early sample of a wrapper's `transform` reads `matrix(1, 0, 0, 1, 0, 0)` — the transition's
+   start value, not a failure to engage.** The wrapper carries a 200 ms CSS `transition` on
+   `transform`, so a sample taken immediately after the pointer move reads the interpolated start
+   (scale `1`, no translation) while its inline `style.transform` already holds
+   `translate3d(136.15px, 0.142187px, 0px) scale(1.03)`. Every engaged value in the M-5e table is
+   sampled **500 ms** after the move, past the transition's end. Recorded so the start value is not
+   mistaken for a dead magnet.
+3. **The plan's M-5e also expects a point "offset from its centre"** — the first candidate tried was
+   the wrapper's centre for two carriers, which engaged the magnet with a zero translation
+   (`matrix(1.03, 0, 0, 1.03, 0, 0)`). The candidate order was corrected to try 80 % of the width
+   first, and every value in the table above carries a non-zero translation.
+
+**What this read does not cover.** It is a single-pass read on one machine: no statistical
+repetition, no throttling and no device emulation beyond the viewport. The pointer sample is **one
+move per carrier**, not a trace, so it does not measure the lean's frame-by-frame smoothness or the
+`0.2 s` duration. The docked sample depends on the scroll trigger having fired — it was read once, at
+`scrollY 800`, and not re-checked at other offsets. The release sample is a **one-second observation**
+at rest, not a continuous monitor, so a release that outlived a second would not have been seen.
+Three of the four carriers sit inside sticky or stacked shells, and the read had to place each
+carrier's top at a chosen viewport offset before the pointer move; that placement is a sampling
+decision, not a behaviour under test. No read here exercises reduced motion — the magnet's
+`fallbackMatrix.microInteractions.reducedMotion` cell ("no magnet") is asserted at source level by
+`phase-08-micro`'s held-shape group and by `phase-07-header.ts`'s own magnet clause.
+
+

@@ -10,6 +10,9 @@
  *       `link.underline.reveal`, `image.unmask`, `image.hover`, `skillPill.highlight`, with
  *       `tile.hover` counted inside the 11 as *shipped-lift, owed-label*) and 1 `out-of-scope`
  *       (`email.copy`, POLISH-04 — a v2 requirement, and `email.copy` has no implementation site).
+ *       The same ledger is declared **row by row** as `MICRO_LEDGER` — 16 ordered `{ id, status }`
+ *       entries — and the three derived counts are checked against those rows as well as against the
+ *       two lists, so MOTION-05 closes as 15 built/asserted + 1 explicitly deferred.
  *    2. **Each owed row's constants equal its spec row's values**, each captured out of the spec's
  *       own strings at run time: `LINK_UNDERLINE`'s `thicknessPx` / `offsetPx` / `durationMs` from
  *       the `backgroundSize` / `offset` / `duration` fields, `IMAGE_UNMASK`'s two insets and its
@@ -164,6 +167,34 @@ const OUT_OF_SCOPE_IDS: readonly string[] = ['email.copy']
 
 /** The ledger's shipped count — the 16 minus the four owed rows minus the one out-of-scope row. */
 const SHIPPED_COUNT = 11
+
+/**
+ * The 16-row ledger as declared data, in the spec's own order, each row paired with its status.
+ *
+ * MOTION-05 closes as **15 built or asserted + 1 explicitly deferred**, not as 16 built and not as an
+ * omission: 11 rows shipped by an earlier phase and asserted here, 4 rows this phase implements, and
+ * `email.copy` — POLISH-04, a **v2** requirement — deliberately not built. The same framing closes
+ * the UI-SPEC's §UI Considerations ledger row 25. Declaring every row rather than deriving the
+ * statuses from two lists means a future row cannot be silently added to either set.
+ */
+const MICRO_LEDGER: readonly { id: string; status: 'shipped' | 'owed' | 'out-of-scope' }[] = [
+  { id: 'nav.item.hover', status: 'shipped' },
+  { id: 'nav.indicator.slide', status: 'shipped' },
+  { id: 'magnetic.button', status: 'shipped' },
+  { id: 'link.underline.reveal', status: 'owed' },
+  { id: 'image.unmask', status: 'owed' },
+  { id: 'image.hover', status: 'owed' },
+  { id: 'card.hover', status: 'shipped' },
+  { id: 'pills.stagger', status: 'shipped' },
+  { id: 'skillPill.highlight', status: 'owed' },
+  { id: 'tile.hover', status: 'shipped' },
+  { id: 'timeline.node.focus', status: 'shipped' },
+  { id: 'email.hover', status: 'shipped' },
+  { id: 'email.copy', status: 'out-of-scope' },
+  { id: 'backToTop', status: 'shipped' },
+  { id: 'language.switch', status: 'shipped' },
+  { id: 'dock.theme.swap', status: 'shipped' },
+]
 
 /** The four enumerated `link.underline.reveal` carriers, by file. */
 const UNDERLINE_CARRIERS: readonly string[] = [
@@ -323,6 +354,38 @@ export async function run(): Promise<void> {
     fail(
       `the ledger reads ${ledger.shipped} shipped / ${ledger.owed} owed / ${ledger.outOfScope} out-of-scope, expected ${SHIPPED_COUNT} / 4 / 1`,
     )
+  }
+
+  // The declared 16-row list, checked against the same three sets: its length, its id set, the four
+  // owed ids, the single out-of-scope id and the shipped count. A row added to the spec without a
+  // status here fails by name, and a status changed in one place but not the other fails too.
+  if (MICRO_LEDGER.length !== 16) {
+    fail(`the declared ledger carries ${MICRO_LEDGER.length} rows, expected 16`)
+  }
+  const declaredIds = [...MICRO_LEDGER.map((row) => row.id)].sort()
+  const specIdSet = [...specIds].sort()
+  if (JSON.stringify(declaredIds) !== JSON.stringify(specIdSet)) {
+    fail(
+      `the declared ledger's id set drifted — ${JSON.stringify(declaredIds)} vs the spec's ${JSON.stringify(specIdSet)}`,
+    )
+  }
+  const declaredOwed = MICRO_LEDGER.filter((row) => row.status === 'owed').map((row) => row.id)
+  if (JSON.stringify(declaredOwed) !== JSON.stringify([...OWED_IDS])) {
+    fail(
+      `the declared owed rows are ${JSON.stringify(declaredOwed)}, expected ${JSON.stringify([...OWED_IDS])}`,
+    )
+  }
+  const declaredOutOfScope = MICRO_LEDGER.filter((row) => row.status === 'out-of-scope').map(
+    (row) => row.id,
+  )
+  if (JSON.stringify(declaredOutOfScope) !== JSON.stringify([...OUT_OF_SCOPE_IDS])) {
+    fail(
+      `the declared out-of-scope rows are ${JSON.stringify(declaredOutOfScope)}, expected exactly ${JSON.stringify([...OUT_OF_SCOPE_IDS])}`,
+    )
+  }
+  const declaredShipped = MICRO_LEDGER.filter((row) => row.status === 'shipped').length
+  if (declaredShipped !== SHIPPED_COUNT) {
+    fail(`the declared ledger reads ${declaredShipped} shipped row(s), expected ${SHIPPED_COUNT}`)
   }
 
   // `email.copy` has no implementation site: the row is a copy-to-clipboard toast, so a build of it
@@ -851,6 +914,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-08-micro ids ${MICRO_IDS.length} ledger ${ledger.shipped}/${ledger.owed}/${ledger.outOfScope} owed ${JSON.stringify(OWED_IDS)} outOfScope ${JSON.stringify(OUT_OF_SCOPE_IDS)} carriers ${carriers.length} projectsTriggers ${projectsTriggers} skillsTriggers ${skillsTriggers} writeSites ${writeSites.length} backgroundUsers ${backgroundUsers.length} underlineEase ${JSON.stringify(underlineEase)} dockEase ${JSON.stringify(dockEase)} entranceCss ${JSON.stringify(entranceCss)} easeUi ${JSON.stringify(cssValue(css, '--ease-ui'))} underline {"thicknessPx":${projectsConstants.LINK_UNDERLINE.thicknessPx},"offsetPx":${projectsConstants.LINK_UNDERLINE.offsetPx},"durationMs":${projectsConstants.LINK_UNDERLINE.durationMs},"ease":${JSON.stringify(projectsConstants.LINK_UNDERLINE.ease)}} unmask ${JSON.stringify({ ...projectsConstants.IMAGE_UNMASK })} hover ${JSON.stringify({ ...projectsConstants.IMAGE_HOVER })} highlight ${JSON.stringify({ ...skillsConstants.TILE_HIGHLIGHT })} tileHover {"labelOpacity":${skillsConstants.TILE_HOVER_LABEL_OPACITY},"durationS":${skillsConstants.TILE_HOVER_DURATION_S}} magnetTargets ${JSON.stringify([...headerConstants.MAGNET_TARGETS])} magnetAttr ${JSON.stringify(headerConstants.MAGNET_TARGET_ATTR)} magnetCarriers ${JSON.stringify(carrierCounts)} cvTopSites ${JSON.stringify(cvTopSites)} magnetMediaQueries ${count(magnetCode, 'matchMedia(')}`,
+    `phase-08-micro ids ${MICRO_IDS.length} ledgerRows ${MICRO_LEDGER.length} ledger ${ledger.shipped}/${ledger.owed}/${ledger.outOfScope} owed ${JSON.stringify(OWED_IDS)} outOfScope ${JSON.stringify(OUT_OF_SCOPE_IDS)} carriers ${carriers.length} projectsTriggers ${projectsTriggers} skillsTriggers ${skillsTriggers} writeSites ${writeSites.length} backgroundUsers ${backgroundUsers.length} underlineEase ${JSON.stringify(underlineEase)} dockEase ${JSON.stringify(dockEase)} entranceCss ${JSON.stringify(entranceCss)} easeUi ${JSON.stringify(cssValue(css, '--ease-ui'))} underline {"thicknessPx":${projectsConstants.LINK_UNDERLINE.thicknessPx},"offsetPx":${projectsConstants.LINK_UNDERLINE.offsetPx},"durationMs":${projectsConstants.LINK_UNDERLINE.durationMs},"ease":${JSON.stringify(projectsConstants.LINK_UNDERLINE.ease)}} unmask ${JSON.stringify({ ...projectsConstants.IMAGE_UNMASK })} hover ${JSON.stringify({ ...projectsConstants.IMAGE_HOVER })} highlight ${JSON.stringify({ ...skillsConstants.TILE_HIGHLIGHT })} tileHover {"labelOpacity":${skillsConstants.TILE_HOVER_LABEL_OPACITY},"durationS":${skillsConstants.TILE_HOVER_DURATION_S}} magnetTargets ${JSON.stringify([...headerConstants.MAGNET_TARGETS])} magnetAttr ${JSON.stringify(headerConstants.MAGNET_TARGET_ATTR)} magnetCarriers ${JSON.stringify(carrierCounts)} cvTopSites ${JSON.stringify(cvTopSites)} magnetMediaQueries ${count(magnetCode, 'matchMedia(')}`,
   )
 }
