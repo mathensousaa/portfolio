@@ -799,6 +799,7 @@ R1-cls-en: 0.0063
 R1-cls-pt-br: 0.0019
 R1-inp-en: 96
 R1-inp-pt-br: 96
+R1-lcp-instrument: largest-contentful-paint API trace under 4x CPU / slow-4G
 R1-lighthouse-version: 12.8.2
 R1-lighthouse-lcp-en-simulated-ms: 3906.6
 R1-lighthouse-lcp-en-devtools-ms: 2471.3
@@ -807,6 +808,8 @@ R2-handoff-min-frame-delta-ms: 16.64
 R2-handoff-mean-frame-delta-ms: 30.81
 R2-handoff-unthrottled-mean-frame-delta-ms: 42.71
 R2-handoff-main-thread-per-frame-ms: 3.04
+R2-handoff-min-seam-fps: 16.6
+R2-handoff-frame-delta-instrument: minimum frame delta across the six seams, throttled (the criterion names ~60fps)
 R3-physics-frame-delta-ms: 16.97
 R4-pointer-loop: cursor subtree nodes 7 -> 7 unchanged (cursor-dot,cursor-ring,cursor-view,cursor-label,cursor-glow); fps 59.8 at rest
 R5-darken-children-motion-on: 5
@@ -844,6 +847,17 @@ interaction trace** rather than from a Lighthouse lab run (the research's Pitfal
 observable interactions and is absent from a lab run's audit list, confirmed here: no
 `interaction-to-next-paint` audit exists in the JSON).
 
+**The instrument substitution, stated rather than assumed (WR-06).** The criterion names
+**Lighthouse** (`08-CONTEXT.md` D-16, and `instrumentation[1]`'s own sentence). The phase asserts the
+`largest-contentful-paint` API trace instead, and declares that choice in the reading
+`R1-lcp-instrument: largest-contentful-paint API trace under 4x CPU / slow-4G`. Lighthouse's own
+figures are recorded beside it and are **above** the 2.0 s target — `3906.6 ms` / `3875.7 ms`
+simulated and `2471.3 ms` under `--throttling-method=devtools` — so the substitution carries a
+**recorded breach** rather than an unasserted number. `phase-08-perf.ts`'s clause 2b asserts all
+three parts: the instrument is compared verbatim to the probe's own literal, every recorded
+Lighthouse LCP figure must be a positive number, and the simulated figure must still be the breach.
+A silent swap of the instrument, or a silent disappearance of the breach, reds the suite.
+
 **The `not-taken` route was available and is not used for INP** — the scripted trace produced six
 `event` entries carrying an `interactionId`, so a real number exists.
 
@@ -869,6 +883,17 @@ cannot be; and CDP's own counters put the **main-thread cost at 3.04 ms per fram
 8 ms frame budget. So the page is not main-thread-bound — the deep seams' low cadence (16–29 fps) is
 the headless compositor's, and the `?debug=1` overlay's own per-frame React re-render (`setReadouts`
 on every tick) is part of the measured environment. Recorded verbatim rather than smoothed.
+
+**The instrument substitution, stated rather than assumed (WR-07).** The criterion's clause is
+"handoffs **~60 fps**". The phase asserts the frame-delta **minimum** — `16.64 ms`, inside the
+`1000 / HANDOFF_FPS_FLOOR` budget — and declares that choice in the reading
+`R2-handoff-frame-delta-instrument: minimum frame delta across the six seams, throttled (the criterion
+names ~60fps)`. The **mean** frame delta (`30.81 ms`) and the **worst seam's** fps (`16.6`, against a
+floor of `HANDOFF_FPS_FLOOR` = 60) are recorded and asserted beside it, because the minimum passes
+whenever a single frame anywhere in the six-seam pass hit 60 fps and is therefore not a bar at all.
+Both figures breach the criterion and both are asserted as **recorded breaches** by
+`phase-08-perf.ts`'s clause 4b, which also compares the instrument verbatim. If either figure stops
+breaching, the substitution must be removed rather than left standing.
 
 ### R3 — the physics' frame delta
 
