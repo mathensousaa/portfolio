@@ -50,6 +50,20 @@ export const CURSOR_RING = {
 export const CURSOR_RADIUS = 'var(--radius-pill)'
 
 /**
+ * The closed label map: the three label-bearing states to their `cursorSystem.labels.i18nKeys`.
+ *
+ * This is the **single** source of the three label keys. `CURSOR_STATES`' label-bearing rows read
+ * their own `labelKey` out of this map rather than repeating the literal, so the string the runtime
+ * hands to `t(...)` is the same string `phase-08-cursor.ts` validates against the spec's
+ * `labels.i18nKeys` — a typo in a row can no longer ship while every clause stays green.
+ */
+export const CURSOR_LABEL_KEYS = {
+  drag: 'cursor.drag',
+  view: 'cursor.view',
+  media: 'cursor.open',
+} as const
+
+/**
  * The closed 7-state machine (`cursorSystem.states[]`), keyed by the state's own name.
  *
  * The map is the only place a state's numbers live. `ringScale` multiplies `CURSOR_RING.sizePx`,
@@ -65,9 +79,15 @@ export const CURSOR_STATES = {
   default: { name: 'default', ringScale: 1, dotOpacity: 1 },
   link: { name: 'link', ringScale: 1.7, dotOpacity: 0 },
   nav: { name: 'nav', ringScale: 1.3, dotOpacity: 0 },
-  drag: { name: 'drag', ringScale: 2.4, dotOpacity: 0, labelKey: 'cursor.drag' },
-  view: { name: 'view', ringScale: 3.2, dotOpacity: 0, labelKey: 'cursor.view', fill: true },
-  media: { name: 'media', ringScale: 2, dotOpacity: 0, labelKey: 'cursor.open' },
+  drag: { name: 'drag', ringScale: 2.4, dotOpacity: 0, labelKey: CURSOR_LABEL_KEYS.drag },
+  view: {
+    name: 'view',
+    ringScale: 3.2,
+    dotOpacity: 0,
+    labelKey: CURSOR_LABEL_KEYS.view,
+    fill: true,
+  },
+  media: { name: 'media', ringScale: 2, dotOpacity: 0, labelKey: CURSOR_LABEL_KEYS.media },
   text: { name: 'text', ringScale: 0.6, dotOpacity: 1 },
 } as const
 
@@ -102,13 +122,6 @@ export const CURSOR_LABEL_DURATION_S = 0.16
 
 /** The label reveal's ease — a **registry key**. `EASES.soft` carries no `css` member. */
 export const CURSOR_LABEL_EASE = 'soft'
-
-/** The closed label map: the three label-bearing states to their `cursorSystem.labels.i18nKeys`. */
-export const CURSOR_LABEL_KEYS = {
-  drag: 'cursor.drag',
-  view: 'cursor.view',
-  media: 'cursor.open',
-} as const
 
 /**
  * The spec's label tracking (`cursorSystem.labels.font`, `0.06em`).
