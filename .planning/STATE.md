@@ -5,33 +5,81 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 7
 current_phase_name: Header, i18n & Metadata
 status: executing
-stopped_at: Completed 06-05-PLAN.md
-last_updated: "2026-10-19T01:05:06.967Z"
-last_activity: 2026-10-18
-last_activity_desc: 06-05 executed — the a11y cross-section clauses and the eight rendered reads landed, 24 probes green, byte line unmoved
-state_head: 37548a22caa87a582c98c5edd247fbaf309573b3
+stopped_at: Completed 07-01-PLAN.md
+last_updated: "2026-10-19T01:40:56.000Z"
+last_activity: 2026-10-19
+last_activity_desc: 07-01 executed — the one shared header node, its morphing nav child and the anchor path landed, the anchors amendment was measured, 26 probes green
+state_head: 4f3dfcacb4f1c037fd574abe5c357c3dbaa8ac75
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 39
-  completed_plans: 34
+  completed_plans: 35
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 7 (Header, i18n & Metadata) — READY TO EXECUTE
-Plan: 5 of 5 complete (06-01, 06-02, 06-03, 06-04, 06-05)
-Status: Executing — Phase 6 is plan-complete; `/gsd-verify-work 6` is the next action
-Last activity: 2026-10-18 — 06-05 executed: the cross-section a11y clauses and the eight rendered reads, 24 probes green
+Phase: 7 (Header, i18n & Metadata) — EXECUTING
+Plan: 1 of 5 complete (07-01)
+Status: Executing — 07-01 landed; 07-02 is the next plan
+Last activity: 2026-10-19 — 07-01 executed: the one shared header node, its morphing nav child, the always-mounted dock and the anchor path, with the phase's one charged edit measured
 
 ## Next Action
 
+**07-01 landed the phase's tracer.** The `<header>` root is the one shared node — it carries
+`data-dock-state`, `data-bg`, `data-dock-theme` and `--p`, keeps `z-70` as its only `z-` utility, and
+gains no second fixed chrome node, so `page.tsx` needs no edit and the page-surface tuple stays
+`0/0/0/0`. Its `<nav>` child is the node that morphs: a plain CSS `transition` over `width`,
+`border-radius` and `transform` at 380ms with `var(--dock-morph-ease)`, which the new probe asserts is
+**string-for-string** `EASES.entrance.css`. `Flip` is registered nowhere.
+
+**The phase's one charged edit is done, measured and recorded.** `LENIS_CONFIG.anchors` moved from the
+bare `true` to `{ offset: LENIS_ANCHOR_OFFSET, duration: LENIS_ANCHOR_DURATION }`, so Lenis's own
+document-level handler applies the −56 landing over the spec's ~1.2s instead of 0 over a `lerp: 0.09`
+asymptote. Both constants moved above the config object (a top-level literal is evaluated at module
+load) and `NAV_STAGGER_SELECTOR` stays byte-exact. Measured: `phase-03-budget` reads **61355** in
+`07-budget-baseline.txt` (captured before the edit) and **61378** on the committed tree — a gzipped
+delta of **23 bytes** against the baseline headroom of 85, headroom now **62**. The 23 decomposes: 16
+bytes of content (the pre-commit measurement, and the figure the commit message carries) plus 7 from
+the pre-commit `prettier --write` normalising the charged file from the CRLF a `core.autocrlf=true`
+checkout had written to LF. `WINDOWS.md` entry 16 is **closed** (`open_count` 6 → 5, `fixed_count` 11 →
+12) with the citation and the measurement.
+
+**The anchor path is live.** A nav item is a real `<a href>`; a click calls `lenis.scrollTo` with the
+−56 offset and the spec's 1.2s and schedules the focus move on a `gsap.delayedCall` with
+`preventScroll: true`, because Lenis's own document-level handler runs second and replaces the
+in-flight closure — the React `onComplete` never fires. The five section headings carry
+`tabIndex={ANCHOR_FOCUS_TABINDEX}`. Measured (R-4, production build, port 3411, the click dispatched
+from the page itself): final `scrollY` **2073**, `#skills-heading` rect top **115.4** (not 0),
+`document.activeElement.id` **`skills-heading`**, settle **1459ms**.
+
+**The suite is 26 probes and both new ones are load-bearing.** `phase-07-header` carries the
+six-`data-nav-item`-carrier **per-file** assertion no existing probe had — the one `WINDOWS.md` entry
+14's defect class needs — plus the `z-70`-only chrome layer, `NAV_ITEM_WIDTHS` against the spec read at
+run time, the re-exported anchor constants with their registry-key ease, the handler's guard order and
+timer-driven focus, the five focus targets, and the `anchors` object form. `phase-07-dock` carries the
+morph-as-transition clause, the ease mirror, the closed 3-key `DOCK_THEMES` against **both** spec rows,
+the six-entry `DOCK_SECTIONS` with its single null index, the `DOCK_THEME_TWEEN` spread, the detector's
+verbatim contract, the label's own separator and the tree-wide bans. Each was shown RED against a
+mutant before being trusted.
+
+**Three hand-off notes for 07-02** are recorded in `07-RENDERED-EVIDENCE.md`: the `data-dock-state`
+attribute has **no writer** yet (07-02's `use-scroll-progress.ts` is it, so R-1's natural samples all
+read `top` and the read was split into a declaration half and a stylesheet half the harness writes
+itself); the `md+` pill measures **563.016px**, not the spec's 438px, because 07-01's own instruction
+keeps the CV mount inside `<nav>` and 07-04 moves it to a sibling of `<NavBar />`; and the theme tween
+must keep targeting the node that carries the `DOCK_THEMES` variant class rather than the header root,
+or the header paints a full-width bar. Full detail:
+`.planning/phases/07-header-i18n-metadata/07-01-SUMMARY.md`.
+
+---
+
 **Phase 6 is plan-complete: all five plans executed, the clean-build chain green at 24 probes, the
 byte line unmoved at `total 61355`, and the phase's rendered behaviours recorded as
-`06-RENDERED-EVIDENCE.md` R-1 … R-8 rather than asserted.** The next action is
-**`/gsd-verify-work 6`**, which reads that evidence file as the phase's rendered surface.
+`06-RENDERED-EVIDENCE.md` R-1 … R-8 rather than asserted.** The next action after Phase 7's remaining
+plans is **`/gsd-verify-work 6`**, which reads that evidence file as the phase's rendered surface.
 
 **06-05 completed the phase's enforcement surface.** `scripts/probe/phase-06-a11y.ts` grew from five
 clause groups to ten — the ordered list's shape, the rail's ancestor chain excluding the `<h2>`, the
@@ -282,8 +330,8 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-18T22:28:00.000Z
-**Stopped at:** Completed 06-04-PLAN.md
+**Last session:** 2026-10-19T01:40:56.000Z
+**Stopped at:** Completed 07-01-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -323,6 +371,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | Phase 6 P02 | 16min | 2 tasks | 12 files |
 | Phase 6 P03 | 7min | 2 tasks | 8 files |
 | Phase 6 P04 | 7min | 2 tasks | 10 files |
+| Phase 7 P01 | 30 min | 3 tasks | 20 files |
 
 ## Decisions
 
@@ -528,6 +577,12 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 06-projetos-experi-ncia-contato]: Plan 06-05 recorded the byte line as BASELINE-RELATIVE rather than absolute: the re-run `phase-03-budget total 61355 ceiling 61440 headroom 85` is compared `total`-to-`total` against `.planning/phases/06-projetos-experi-ncia-contato/06-budget-baseline.txt` and is unmoved (0 bytes), because the probe's gzip-9 output is zlib-version-sensitive and `06-UI-SPEC.md:362`'s `61358 / 82` is stale by this machine's measurement. The `ceiling` is the spec-derived 61440 and is never widened.
 - [Phase 06-projetos-experi-ncia-contato]: Plan 06-05 detected the Lenis instance by Lenis's own `lenis` class on `documentElement` (added because `LENIS_CONFIG.smoothWheel` is true) rather than by a global handle, because the provider exposes none: a page that never constructed the engine cannot carry the class, which is exactly the discrimination R-5's reduce and no-JS negatives need. The `js` axis shows a glide (5816 -> 2821 -> 1050 -> 110 -> 7 -> 0 over about 2s) against an immediate landing on the other two axes.
 - [Phase 06-projetos-experi-ncia-contato]: Plan 06-05 recorded that R-6's overflow scan is not a clean sweep: one decorative absolutely-positioned layer from **Phase 4** (`hero-pointer-overlay.tsx`'s `div.absolute top-0 left-0`, rect 0 -> 520) paints past the 320px edge but sits inside a `fixed inset-0 ... overflow-hidden` parent, so `documentElement.scrollWidth` stays 320. Recorded so the read is not mistaken for a page with nothing to find.
+- [Phase 07-header-i18n-metadata]: Plan 07-01 added the dock contents' hidden base state and their reveal to `src/globals.css`: the plan's three stylesheet blocks describe the morph's steps but never say what the top state does with the dock's contents, so without a base `opacity: 0` / `visibility: hidden` pair the dock painted over the nav and the `nth-child` delays had nothing to delay.
+- [Phase 07-header-i18n-metadata]: Plan 07-01 gave the reduced-motion override the belt's own `!important` idiom: the belt is declared earlier in the stylesheet than the morph blocks, so at equal specificity the morph's 380ms transition won under `prefers-reduced-motion: reduce` (measured `0.38s, 0.38s, 0.38s`), against §Reduced-Motion Behaviour Per Surface.
+- [Phase 07-header-i18n-metadata]: Plan 07-01 fixed the plan's own built-output clause rather than working around it: it required the quoted form of `[data-dock-state='docked']`, which Lightning CSS minifies to the unquoted form, so the docked-state assertion could never pass on a correct tree.
+- [Phase 07-header-i18n-metadata]: Plan 07-01 removed the redundant colour token from the five section headings so `prettier` keeps `<h2 id="sobre-heading"` on one line: `phase-04-about.ts` pins that contiguous string, and the colour is inherited from the shell's own `SURFACES` token, so the removal is visually inert.
+- [Phase 07-header-i18n-metadata]: Plan 07-01 recorded the `anchors` amendment's measured delta as 23 gzipped bytes (61355 -> 61378), not the 16 measured before the commit: the extra 7 came from the pre-commit `prettier --write` normalising the charged file from the CRLF a `core.autocrlf=true` checkout had written to LF, and the record carries both numbers with the decomposition rather than the flattering one.
+- [Phase 07-header-i18n-metadata]: Plan 07-01 read the `DOCK_THEMES` variant map from the module's text rather than from the runtime object: `class-variance-authority@0.7.1`'s CommonJS build returns the class-name function without attaching its `variants` map, so the key-anchored regex over the source is what keeps that read specific.
 
 ## Deferred Verification
 

@@ -330,20 +330,24 @@ Plans:
   5. Switching to EN or PT-BR flips every label on the page — nav, dock, cursor labels, buttons, headings and body copy — with the Flip pill animation, and no English or Portuguese string is left hardcoded inside a component.
   6. Each locale serves its own `<html lang>`, title, description and OG image for the AI Full-Stack positioning, verified through a share-preview render of both locales.
 
-**Plans**: 5 plans
+**Plans**: 1/5 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 07-01-PLAN.md — The one shared node, both states and one click: the header root, its morphing nav child, the always-mounted dock, the anchor path and the one charged `anchors` amendment (wave 1, tracer)
+
+- [x] 07-01-PLAN.md — The one shared node, both states and one click: the header root, its morphing nav child, the always-mounted dock, the anchor path and the one charged `anchors` amendment (wave 1, tracer)
 
 **Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 07-02-PLAN.md — The detector, the progress write and the dock theme: six `IntersectionObserver`s, the fixed 96px bar and one change-guarded colour tween (wave 2)
 - [ ] 07-03-PLAN.md — Locale-complete copy and per-locale metadata: the message sweep, the toggle, `DEFAULT_LOCALE`, the six metadata facts and the build-time `next/og` image (wave 2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 07-04-PLAN.md — The top nav, the sliding indicator and the magnetic CV affordance: the spec's own geometry, a real `<a href download>` and the section-local magnet (wave 3)
 
 **Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 07-05-PLAN.md — The six remaining rendered reads, the coverage ledger and the canonical phase gate (wave 4)
 
 **UI hint**: yes
@@ -394,5 +398,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 4. Hero v2 & Sobre | 7/7 | In Progress|  |
 | 5. Skills Physics Section | 5/5 | Complete    | 2026-10-18 |
 | 6. Projetos, Experiência & Contato | 5/5 | Complete |  |
-| 7. Header, i18n & Metadata | 0/? | Not started | - |
+| 7. Header, i18n & Metadata | 1/5 | In Progress|  |
 | 8. Custom Cursor, Cross-section Motion & Hardening | 0/? | Not started | - |
