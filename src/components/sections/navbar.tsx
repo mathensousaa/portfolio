@@ -27,6 +27,14 @@ import { useTranslations } from 'next-intl'
  * wrapping link row with no fill and no fixed widths, which is what keeps the 320px contract
  * satisfiable without a single 320px-specific number.
  *
+ * ── Why `md:flex-nowrap` is load-bearing ────────────────────────────────────────────────────
+ * In the docked state the stylesheet pins this node's width to `--dock-width`, which is narrower
+ * than the four items' combined width. Without a nowrap the `<ul>` would break onto a second row,
+ * the nav would grow from 56px to ~100px and the header would grow from 80px to 124px on the first
+ * scroll. `md:flex-nowrap` keeps the items on one row at `md+` — they stay in the tree and keep
+ * their `[data-nav-item]` carriers and their `visibility: hidden` docked state, they simply stop
+ * contributing a second row. Below `md` the wrapping link row is unchanged.
+ *
  * ── The morph ───────────────────────────────────────────────────────────────────────────────
  * `data-dock-nav` is the attribute the stylesheet's `transition` hangs off. The node is `relative`
  * because the dock's contents are its absolutely-positioned overlay, so the morph never leaves the
@@ -83,7 +91,7 @@ export const NavBar = ({
       data-dock-nav
       aria-label={t('ariaLabel')}
       className={cn(
-        'relative flex flex-wrap items-center justify-center gap-[var(--dock-gap)]',
+        'relative flex flex-wrap items-center justify-center gap-[var(--dock-gap)] md:flex-nowrap',
         'md:gap-0 md:rounded-[var(--radius-pill)] md:bg-[var(--nav-pill-surface)] md:p-[var(--nav-pill-padding)]',
         className,
       )}
@@ -103,7 +111,7 @@ export const NavBar = ({
       <ul
         data-dock-items
         onMouseLeave={onLeave}
-        className="relative flex flex-wrap items-center gap-[var(--dock-gap)] md:gap-0"
+        className="relative flex flex-wrap items-center gap-[var(--dock-gap)] md:flex-nowrap md:gap-0"
       >
         {NAV_ITEMS.map((item, index) => (
           <NavBarLink
