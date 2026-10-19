@@ -302,3 +302,130 @@ seam rather than tracing it continuously, and the seam #1 rows 0.25/0.50 are fla
 reads one offset per seam at each width. M-4d samples four scroll offsets and does not trace the
 stack frame by frame. The frame-budget question R5 names belongs to plan 08-05.
 
+---
+
+## Plan 08-03 — the five owed micro-interactions on their targets (M-5a … M-5d)
+
+**Command** — one production server, one process, one context:
+
+```bash
+rm -rf .next && npm run build && npx next start -p 3903 &
+node .playwright-mcp/gsd-08-03-m5.cjs        # READ_BASE=http://localhost:3903
+```
+
+**Build mode.** A production build (`npm run build` then `npx next start -p 3903`). `next dev` was
+never started. Chromium (bundled, Playwright 1.64.1), `viewport: 1440×900`, `deviceScaleFactor: 1`;
+the context is the default desktop one, so `(hover: hover) and (pointer: fine)` reads **true**
+(measured, M-5a) and `(prefers-reduced-motion: reduce)` reads **false**. No page error was raised
+(`errors: []`).
+
+### M-5a — every owed row's target resolves at 1440px
+
+| Target selector | Resolves to |
+|---|---|
+| `[data-link-underline]` | **8** — 2 hero socials + 2 contact outline anchors + 1 back-to-top + 3 card arrows |
+| `[data-card-image-inner]` | **4** — one per project card |
+| `[data-slot="skill-tile"]` | **27** |
+| `[data-tile-label]` | **27** |
+| `(hover: hover) and (pointer: fine)` | **true** |
+| `?debug=1` `bodies` at the document top | `bodies 0` — see the limit below |
+
+The `8` is the enumerated set's real cardinality: the four **files** carry one attribute each, and
+the two `visibleSocialLinks` maps emit two anchors apiece while `card-arrow.tsx` emits one `<a>`
+(the fourth card's `url: null` renders the `<span>` branch, which is not a text link and carries no
+underline).
+
+**Recorded limit.** `bodies 0` at the document top is **not** a failure: the physics engine loads
+only within `ENGINE_LOAD_MARGIN_PX` (200px) of the viewport, and the skills box is far below the
+hero. The body-count assertion is M-5c's, taken with the skills box in view.
+
+### M-5b — the underline's `::after` `scaleX(0)` → `scaleX(1)` reveal over 300ms
+
+Read through `getComputedStyle(el, '::after')` — the only route to a pseudo-element's computed
+style — on the first `[data-link-underline]` carrier (a hero social).
+
+| Read | before hover | after hover (600ms settle) |
+|---|---|---|
+| `transform` | `matrix(0, 0, 0, 1, 0, 0)` | `matrix(1, 0, 0, 1, 0, 0)` |
+| `transition-duration` | `0.3s` | `0.3s` |
+| `height` | `1.5px` | `1.5px` |
+| `pointer-events` | `none` | `none` |
+| `background-color` | `oklch(0.709 0.01 56.259)` (`currentColor`) | unchanged |
+
+**Observed.** The reveal is a `scaleX` rule and nothing else: the start state is `scaleX(0)`, the
+hover state is `scaleX(1)`, the transition is `0.3s`, the rule is `1.5px` tall, it follows
+`currentColor`, and it carries `pointer-events: none` — so the pseudo-element can never become a
+second hit target over its own link (T-08-15). No `background-size` appears in the emitted
+stylesheet (asserted by `phase-08-micro`).
+
+### M-5c — the highlight's outline, the dim, and the 27-body read
+
+One category pill clicked (`[role="group"][aria-labelledby="skills-categories"] button[aria-pressed]`,
+the first), read 700ms later with the skills box in view.
+
+| Quantity | Value |
+|---|---|
+| tile roots | **27** |
+| `data-tile-highlight="true"` (matching) | **5** |
+| `data-tile-highlight="false"` (others) | **22** |
+| matching tile `outline-width` | `2px` |
+| matching tile `outline-style` | `solid` |
+| matching tile `outline-color` | `oklch(0.98611 0.03648 102.074)` |
+| the resolved `--primary` (control element) | `oklch(0.98611 0.03648 102.074)` — **equal** |
+| matching tile `opacity` | `1` |
+| matching tile `transform` | `matrix(1.06, 0, 0, 1.06, 0, -4)` (`scale 1.06` + `-4px` lift) |
+| non-matching tile `opacity` | **`0.4`** |
+| non-matching tile `outline-style` | `none` — no ring is painted |
+| non-matching tile `transform` | `none` |
+| `?debug=1` `bodies`, before the click | **`bodies 27`** |
+| `?debug=1` `bodies`, after the click | **`bodies 27`** |
+| both tile classes' `transition-duration` | `0.35s, 0.35s` (`0.35` / `ui`, the amended Phase 5 value) |
+
+**Observed.** The ring is an **outline** whose colour is exactly `--primary` (cream), the matching
+tiles carry the `1.06` scale and the `-4px` lift, the non-matching tiles keep the shipped `0.4` dim,
+and the physics body count is **27 before and after** the press — the write is a per-tile state
+attribute, removes no body and branches on no count (T-08-16). The matching tiles' `transform` is
+the **stylesheet's** value and their inline `style.transform` is empty: the engine writes each
+tile's `transform` on the `[data-tile-slot]` **wrapper**, not on the tile root, so the highlight's
+lift and scale are not inert.
+
+**Recorded reading.** A non-matching tile's computed `outline-width` reads `3px` while its
+`outline-style` reads `none`. That `3px` is the UA's `medium` for a `none` outline — **no ring is
+painted** — so the `2px` that matters is the matching tile's, read alongside `outline-style: solid`.
+Recorded so the bare width is not mistaken for a ring on the dimmed tiles.
+
+### M-5d — the slot's `clip-path` and `0.6s` transition after the reveal trigger
+
+The projects stack scrolled to the viewport centre, 2500ms settle, then read on the first
+`[data-card-image-inner]` slot.
+
+| Read | Value |
+|---|---|
+| computed `clip-path` | **`inset(0px)`** |
+| `-webkit-clip-path` | `inset(0px)` |
+| inline `style.clipPath` | `inset(0px)` — written by the unmask's `to` state |
+| computed `transition-duration` | **`0.6s`** (`--image-hover-duration`, the row-6 duration split) |
+| computed `transition-property` | `transform` |
+| `[data-card-image-content]` nodes | **4** — the persistent inner scale targets, one per slot |
+
+**Observed.** The section's **existing** reveal trigger fired and the unmask's wrapper tween landed
+at `inset(0)` with no trigger added (`phase-06-projects.ts`'s exactly-one-trigger clause and
+`phase-08-micro`'s own projects budget both stay green), the image element's transition now runs at
+the row-6 `600ms` rather than `card.hover`'s 250ms, and the persistent inner node survives — the
+marker is present on all four slots, in the shipped `imageUrl: null` state that is the only state
+today.
+
+### Falsified expectations
+
+None for this plan's reads. Two readings are recorded as limits rather than as failures and are
+named in their sections above: M-5a's `bodies 0` at the document top (the engine's load margin),
+and M-5c's `3px`/`none` pair on the dimmed tiles (the UA's `medium` for an unpainted outline).
+
+**What these reads do not cover.** They are single-pass reads on one machine: no statistical
+repetition, no throttling, and no device emulation beyond the viewport. M-5b samples one carrier of
+the eight `data-link-underline` elements and one hover transition, not all eight. M-5c reads one
+matching and one non-matching tile of 27, at one pill selection, and does not trace the `0.35s`
+transition frame by frame. M-5d reads one slot of four and does not measure the unmask's `0.9s` /
+`1.2s` split over time. No read here exercises reduced motion — the belt's own behaviour is asserted
+at source level by `phase-08-micro` and by `phase-03-raf.ts`'s belt clause.
+

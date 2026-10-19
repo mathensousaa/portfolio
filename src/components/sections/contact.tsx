@@ -94,17 +94,24 @@ export function Contact({ email, socialLinks }: { email: string; socialLinks: So
         aria-label={t('actionsLabel')}
         className="flex flex-wrap gap-[var(--actions-row-gap)]"
       >
-        {visibleSocialLinks(socialLinks).map((link) => (
-          <a
-            key={link.id}
-            href={link.url}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-[var(--touch-target)] items-center justify-center rounded-[var(--radius-pill)] border-[length:var(--border-width-strong)] border-current px-[var(--pad-btn-x)] text-body-compact text-tertiary-foreground"
-          >
-            {link.label}
-          </a>
-        ))}
+        {visibleSocialLinks(socialLinks).map((link) => {
+          // One of the four enumerated `link.underline.reveal` carriers (Phase 8, row 4). The
+          // bespoke CV `<button>` below is **not** a text link and is deliberately excluded, and the
+          // email link above keeps its own `email.hover` border-bottom (Phase 6's, a different row),
+          // so no element carries two underlines.
+          return (
+            <a
+              key={link.id}
+              href={link.url}
+              target="_blank"
+              rel="noreferrer"
+              data-link-underline
+              className="inline-flex min-h-[var(--touch-target)] items-center justify-center rounded-[var(--radius-pill)] border-[length:var(--border-width-strong)] border-current px-[var(--pad-btn-x)] text-body-compact text-tertiary-foreground"
+            >
+              {link.label}
+            </a>
+          )
+        })}
         <ContactCvAction />
       </div>
     </div>

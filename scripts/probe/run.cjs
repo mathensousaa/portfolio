@@ -161,6 +161,16 @@ const PROBES = [
   // runtime-import-free, and is therefore in `tsconfig.probe.json`'s `include`. Appended, never
   // replacing an entry.
   { file: 'phase-08-handoff.ts', label: 'handoff', conditions: ['react-server'] },
+  // Phase 8's owed micro-interaction sweep: the 16-id closed set equal to the spec's
+  // `microInteractions[].id` and the 11-shipped / 4-owed / 1-out-of-scope ledger, each owed row's
+  // constants against its own spec row (captured out of the spec's strings at run time), the
+  // preserved `backgroundSize` absence, the three-way `--link-underline-ease` mirror equality, the
+  // four enumerated `data-link-underline` carriers by file, the unmask's zero new triggers, the
+  // highlight's single write site with no count branch, and the persistent inner marker. It
+  // additionally requires `projects-constants.ts` and `skills-constants.ts` in process, both
+  // directive-free and runtime-import-free and therefore in `tsconfig.probe.json`'s `include`.
+  // Appended, never replacing an entry.
+  { file: 'phase-08-micro.ts', label: 'micro', conditions: ['react-server'] },
 ]
 
 /**

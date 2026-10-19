@@ -23,6 +23,9 @@ const RING_CLASS =
 export function CardArrow({ url, label }: { url: string | null; label: string }) {
   const href = servableProjectUrl(url)
 
+  // One of the four enumerated `link.underline.reveal` carriers (Phase 8, row 4) — the **anchor**
+  // branch only: a card with `url: null` renders the same 48px ring as a `<span>`, which is not a
+  // text link and is deliberately excluded, so the element never carries two underlines.
   return href === null ? (
     <span data-card-arrow className={cn(RING_CLASS)}>
       <ArrowUpRight aria-hidden="true" data-card-arrow-icon className="h-5 w-5" />
@@ -30,6 +33,7 @@ export function CardArrow({ url, label }: { url: string | null; label: string })
   ) : (
     <a
       data-card-arrow
+      data-link-underline
       href={href}
       target="_blank"
       rel="noreferrer"

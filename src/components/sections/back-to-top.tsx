@@ -45,10 +45,14 @@ export function BackToTop() {
   }
 
   return (
+    // One of the four enumerated `link.underline.reveal` carriers (Phase 8, row 4): the row's
+    // `::after` rule **is** the underline, so no `hover:underline` utility sits here and the element
+    // never carries two underlines.
     <a
       href="#top"
       onClick={onClick}
       data-back-to-top
+      data-link-underline
       className="inline-flex min-h-[var(--touch-target)] items-center text-mono-tiny text-muted-foreground"
     >
       {t('backToTop')}

@@ -70,13 +70,19 @@ export default function Hero({
           {links.map((link) => {
             const Icon = link.icon ? SOCIAL_ICONS[link.icon] : undefined
 
+            // One of the four enumerated `link.underline.reveal` carriers (Phase 8, row 4). The row's
+            // `::after` rule **is** the underline, so the Phase 4 `hover:underline` utility is
+            // removed here: an element that kept it would carry two underlines — a native line at the
+            // text and the animated one 4px below — and the reveal would read as a duplicate. The nav
+            // items keep their own `nav.item.hover` underline (Phase 7's, a different row).
             return (
               <Link
                 key={link.id}
                 href={link.url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 px-[var(--pad-social-x)] py-[var(--pad-social-y)] text-body-compact text-muted-foreground hover:underline hover:underline-offset-4"
+                data-link-underline
+                className="flex items-center gap-2 px-[var(--pad-social-x)] py-[var(--pad-social-y)] text-body-compact text-muted-foreground"
               >
                 {Icon ? <Icon className="h-4 w-4" aria-hidden="true" /> : null}
                 {link.label}
