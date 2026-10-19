@@ -359,6 +359,7 @@
   --timeline-node-border: 2px;
   --timeline-entry-inset: 56px;
   --timeline-entry-gap: 72px;
+  --experience-columns-gap: 64px;
   --timeline-node-focus-scale: 1.35;
   --timeline-node-focus-duration: 400ms;
   --timeline-company-shift: 4px;

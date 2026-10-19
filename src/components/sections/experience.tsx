@@ -27,8 +27,9 @@ import type { Experience as ExperienceEntity } from '@/types/entities'
  *
  * Plan 06-03 mounts `<Timeline>` here: the six `<TimelineEntry>` elements are its `children`, so the
  * server renders the content and the leaf holds only the rail, the fill, the one scrubbed trigger
- * and the DOM queries (D-05, D-11). The `<h2>` and the eyebrow are **siblings** of the timeline
- * container, so no heading can ever meet the rail (A15).
+ * and the DOM queries (D-05, D-11). The `<h2>` and the eyebrow live in the left column of a
+ * `lg:grid-cols-2` grid and the `<Timeline>` in the right, so the two are **sibling columns** and no
+ * heading can ever meet the rail (A15).
  *
  * `transitions[4]`'s handoff choreography — the rail's `62% → 100%` continuation and the last
  * node's `1 → 1.3 → 1` pulse — is **Phase 8's** (§Spec conflicts #1). Phase 6 ships the fill over
@@ -52,20 +53,32 @@ export function Experience({ experiences }: { experiences: ExperienceEntity[] })
   const locale: Locale = isValidLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE
 
   return (
-    <>
-      {/* The spec's `sections[4].index` literal, the locked separator, then the localized word. The
-          eyebrow is a `<p>`, never a heading, so Experiência carries exactly one heading (A2). */}
-      <p className="text-eyebrow text-muted-on-cream">{`04${EYEBROW_SEPARATOR}${t('eyebrow')}`}</p>
-      <SplitReveal variant="heading">
-        <h2
-          id="experiencia-heading"
-          tabIndex={ANCHOR_FOCUS_TABINDEX}
-          className="text-section-display-md"
-        >
-          {t('heading')}
-          <span className="font-serif text-tertiary italic">{t('headingAccent')}</span>
-        </h2>
-      </SplitReveal>
+    /*
+      The two-column shell (post-milestone polish, defect 3): at `lg` and up the eyebrow and the
+      `<h2>` occupy the left column and the `<Timeline>` the right, so the heading sits beside the
+      rail rather than above it. Below `lg` the grid collapses to one column and the section keeps
+      its previous stacked order. The `<h2>` still precedes `<Timeline>` in source order, so the
+      rail's ancestor chain can never reach a heading (A15) — the columns are siblings, not nested.
+    */
+    <div className="grid gap-[var(--experience-columns-gap)] lg:grid-cols-2 lg:items-start">
+      <div className="flex flex-col">
+        {/* The spec's `sections[4].index` literal, the locked separator, then the localized word. The
+            eyebrow is a `<p>`, never a heading, so Experiência carries exactly one heading (A2). */}
+        <p className="text-eyebrow text-muted-on-cream">{`04${EYEBROW_SEPARATOR}${t('eyebrow')}`}</p>
+        <SplitReveal variant="heading">
+          <h2
+            id="experiencia-heading"
+            tabIndex={ANCHOR_FOCUS_TABINDEX}
+            className="text-section-display-md"
+          >
+            {t('heading')}
+            {/* `lg:block` breaks the accent onto its own line at `lg+` only: `experi` on the first
+                line and `ência` on the second, with no JSX space literal, so the one-word clause
+                still holds and below `lg` the heading stays the single word `experiência`. */}
+            <span className="font-serif text-tertiary italic lg:block">{t('headingAccent')}</span>
+          </h2>
+        </SplitReveal>
+      </div>
 
       {/*
         The timeline container. The `<ol>` is the accessible content: a screen-reader visitor reads
@@ -77,6 +90,6 @@ export function Experience({ experiences }: { experiences: ExperienceEntity[] })
           <TimelineEntry key={experience.id} experience={experience} locale={locale} />
         ))}
       </Timeline>
-    </>
+    </div>
   )
 }

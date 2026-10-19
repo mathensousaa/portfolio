@@ -74,7 +74,11 @@ export function TimelineEntry({ experience, locale }: { experience: Experience; 
       <p className="text-mono-tiny text-muted-on-cream">{experience.meta[locale]}</p>
       <p className="text-body-compact text-muted-on-cream">{experience.text[locale]}</p>
 
-      <div className="flex flex-wrap gap-[var(--pill-row-gap)]">
+      {/* The chips take the section's own secondary token at the row, not the badge's dark-theme
+          `text-foreground`: the shared `CardPill` is composed verbatim (never forked), and its
+          near-white text measures 1.01:1 on the cream panel. The descendant override is scoped to
+          this row, so the same primitive keeps its own colour on the dark project cards. */}
+      <div className="flex flex-wrap gap-[var(--pill-row-gap)] [&_[data-card-pill]]:text-muted-on-cream">
         {experience.tags.map((tag) => (
           <CardPill key={tag} label={tag} />
         ))}
