@@ -4,11 +4,11 @@ import gsap from 'gsap'
 import { Download, type LucideIcon } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useRef } from 'react'
+import type { RefObject } from 'react'
 
 import {
   DOCK_ICON_GLYPH,
   DOCK_LABEL_INDEX_PAD,
-  DOCK_LABEL_NO_INDEX,
   DOCK_LABEL_SEPARATOR,
   DOCK_SECTIONS,
   DOCK_THEMES,
@@ -21,6 +21,7 @@ import {
 } from '@/components/sections/dock-constants'
 import { NAV_ITEMS } from '@/components/sections/header-constants'
 import { useCvDownload } from '@/hooks/use-cv-download'
+import type { ActiveSectionBg } from '@/hooks/use-active-section'
 import { DEFAULT_LOCALE, isValidLocale, type Locale } from '@/i18n/locales'
 import { resolveLocalized } from '@/lib/i18n/localized'
 import { EASES } from '@/lib/motion/eases'
@@ -29,7 +30,7 @@ import { cn } from '@/lib/utils'
 import { usePrefersReducedMotion } from '@/providers/motion-provider'
 
 /**
- * The dock — the always-mounted contents of the header's second state (D-01, D-08).
+ * The dock — the always-mounted contents of the header's second state (D-01, D-07, D-08).
  *
  * ── What this file is ───────────────────────────────────────────────────────────────────────
  * The dock is **not** a second fixed chrome node: it is the contents of the one shared node's
@@ -37,6 +38,14 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * only their `opacity`, `visibility` and `transition-delay` change — so the `[data-nav-item]`
  * carriers survive the morph, the accessibility tree keeps its links, and the progress fill's
  * element reference stays stable.
+ *
+ * ── The label ───────────────────────────────────────────────────────────────────────────────
+ * The section name comes from the active entry's `navId` through `NAV_ITEMS` for the four
+ * nav-backed shells and from `SECTION_LABELS` for the two `navId: null` shells, always through
+ * `resolveLocalized(label, locale)`. The `{index} · ` prefix and the separator are rendered
+ * **together** and only while the index is non-null, so the hero's label is the section name alone.
+ * `text-overflow: ellipsis` never changes `textContent`, so a screen reader reads the full string
+ * even when the box truncates.
  *
  * ── Why the theme tween spreads a vars object ───────────────────────────────────────────────
  * `scripts/probe/phase-03-props.ts` is a **positive allowlist**: a key that is neither an allowed
@@ -52,12 +61,41 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * the two custom properties resolve. Tweening the header root instead would paint a full-width bar
  * across the chrome; the header root owns the `data-dock-theme` attribute, this node owns the
  * surface.
+ *
+ * ── The theme tween's change guard ──────────────────────────────────────────────────────────
+ * The effect compares the resolved theme against the one it last applied and returns early when
+ * they agree, so the tween fires **at most once per section change** — at most six times over a
+ * full pass, never per frame.
  */
 
 /** The closed glyph map the icon's spec name is looked up through — never a conditional render. */
 const DOCK_ICONS: Record<string, LucideIcon> = { [DOCK_ICON_GLYPH]: Download }
 
-export function Dock({ className }: { className?: string }) {
+/** The hero's index — the initial active entry, and the only one whose label omits the prefix. */
+const DOCK_INITIAL_ACTIVE_INDEX = 0
+
+/**
+ * The dock's inputs. Every one is optional and defaults to the hero's static state, so the dock
+ * renders its four always-mounted contents even for a caller that supplies no detector — which is
+ * what keeps the mount/unmount pair out of this node entirely. `header.tsx` supplies all five.
+ */
+export type DockProps = {
+  rootRef?: RefObject<HTMLElement | null>
+  fillRef?: RefObject<HTMLElement | null>
+  activeIndex?: number
+  progress?: number
+  bg?: ActiveSectionBg
+  className?: string
+}
+
+export function Dock({
+  rootRef,
+  fillRef,
+  activeIndex = DOCK_INITIAL_ACTIVE_INDEX,
+  progress = PROGRESS_MIN,
+  bg = SECTION_BG_VALUES[0],
+  className,
+}: DockProps) {
   const rawLocale = useLocale()
   // `useLocale()` is typed as a plain string, so it is narrowed through the project's own type guard
   // before it reaches `resolveLocalized`, exactly as the Skills and Experiência sections do.
@@ -66,41 +104,41 @@ export function Dock({ className }: { className?: string }) {
   const tDock = useTranslations('dock')
   const { cvConfig } = useCvDownload()
   const reducedMotion = usePrefersReducedMotion()
-  const rootRef = useRef<HTMLDivElement>(null)
+  const surfaceRef = useRef<HTMLDivElement>(null)
 
-  // The dock's theme variant. The header's own static value is the first member of the closed
-  // alphabet; the detector that follows the active section lands in plan 07-02.
-  const theme = SECTION_BG_VALUES[0]
+  // The theme the surface last applied. Seeded with the first render's value so the mount is not a
+  // section change: the initial palette comes from the variant class, not from a tween.
+  const appliedTheme = useRef<ActiveSectionBg>(bg)
 
-  const cv = cvConfig[locale as keyof typeof cvConfig] || cvConfig.en
-  const Glyph = DOCK_ICONS[DOCK_ICON_GLYPH]
-
-  // The hero is the single no-index entry, so the static first render exercises the null-index
-  // branch directly — the dock appears at 80px of scroll while the hero is still the active shell.
-  const entry =
-    DOCK_SECTIONS.find((section) => section.index === DOCK_LABEL_NO_INDEX) ?? DOCK_SECTIONS[0]
+  const entry = DOCK_SECTIONS[activeIndex] ?? DOCK_SECTIONS[0]
   const navItem = entry.navId === null ? null : NAV_ITEMS.find((item) => item.id === entry.navId)
   const label = navItem
     ? resolveLocalized(navItem.label, locale)
     : resolveLocalized(SECTION_LABELS[entry.id], locale)
 
+  const cv = cvConfig[locale as keyof typeof cvConfig] || cvConfig.en
+  const Glyph = DOCK_ICONS[DOCK_ICON_GLYPH]
+
   useEffect(() => {
-    const root = rootRef.current
-    if (!root || reducedMotion) return
-    gsap.to(root, {
+    const surface = surfaceRef.current
+    if (appliedTheme.current === bg) return
+    appliedTheme.current = bg
+    rootRef?.current?.setAttribute('data-dock-theme', bg)
+    if (!surface || reducedMotion) return
+    gsap.to(surface, {
       ...DOCK_THEME_TWEEN,
       duration: DOCK_THEME_DURATION_S,
       ease: EASES[DOCK_THEME_EASE].gsap,
     })
-  }, [reducedMotion, theme])
+  }, [bg, reducedMotion, rootRef])
 
   return (
     <div
-      ref={rootRef}
+      ref={surfaceRef}
       data-slot="dock"
       data-dock-contents
       className={cn(
-        DOCK_THEMES({ theme }),
+        DOCK_THEMES({ theme: bg }),
         'absolute inset-0 flex items-center gap-[var(--dock-gap)] rounded-[var(--radius-pill)] px-[var(--nav-pill-padding)]',
         className,
       )}
@@ -127,10 +165,14 @@ export function Dock({ className }: { className?: string }) {
         aria-label={tDock('progress')}
         aria-valuemin={PROGRESS_MIN}
         aria-valuemax={PROGRESS_MAX}
-        aria-valuenow={PROGRESS_MIN}
+        aria-valuenow={progress}
         className="relative block h-[var(--dock-progress-height)] w-[var(--dock-progress-width)] flex-none rounded-[var(--dock-progress-radius)] bg-[var(--dock-progress-track)]"
       >
-        <span className="absolute inset-0 origin-left [transform:scaleX(var(--p))] bg-current" />
+        <span
+          ref={fillRef}
+          aria-hidden="true"
+          className="absolute inset-0 origin-left [transform:scaleX(var(--p))] bg-current"
+        />
       </span>
       <a
         data-dock-icon

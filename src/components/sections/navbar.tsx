@@ -1,5 +1,5 @@
 import { DownloadCvButton } from '@/components/download-cv-button'
-import { Dock } from '@/components/sections/dock'
+import { Dock, type DockProps } from '@/components/sections/dock'
 import { NAV_ITEMS } from '@/components/sections/header-constants'
 import { NavBarLink } from '@/components/sections/navbar-link'
 import { cn } from '@/lib/utils'
@@ -25,7 +25,11 @@ import type { ComponentProps } from 'react'
  * one node and nothing is unmounted.
  */
 
-export const NavBar = ({ className, ...props }: ComponentProps<'nav'>) => {
+export const NavBar = ({
+  className,
+  dockProps,
+  ...props
+}: ComponentProps<'nav'> & { dockProps?: DockProps }) => {
   const t = useTranslations('navbar')
 
   return (
@@ -46,7 +50,7 @@ export const NavBar = ({ className, ...props }: ComponentProps<'nav'>) => {
         ))}
       </ul>
       <DownloadCvButton />
-      <Dock />
+      <Dock {...dockProps} />
     </nav>
   )
 }

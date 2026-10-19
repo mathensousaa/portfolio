@@ -1,12 +1,16 @@
 'use client'
 
+import { useCallback, useRef } from 'react'
+import type { ComponentProps } from 'react'
+
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { PROGRESS_MIN, SECTION_BG_VALUES } from '@/components/sections/dock-constants'
 import { DOCK_STATE_TOP } from '@/components/sections/header-constants'
 import { NavBar } from '@/components/sections/navbar'
 import { Logo } from '@/components/ui/logo'
+import { useActiveSection } from '@/hooks/use-active-section'
+import { useScrollProgress } from '@/hooks/use-scroll-progress'
 import { cn } from '@/lib/utils'
-import type { ComponentProps } from 'react'
 
 /**
  * The header — **the one shared node** (D-01).
@@ -23,29 +27,56 @@ import type { ComponentProps } from 'react'
  * so there is exactly one nav landmark and one carrier of the entrance's stagger attribute per
  * element. A React branch would render two different navs and duplicate the carrier.
  *
- * ── The static values ───────────────────────────────────────────────────────────────────────
+ * ── The static values, and the two hooks that replace them at runtime ────────────────────────
  * Every value below is a **server** value, so the prerendered document already carries the state
  * contract the stylesheet keys off: the top state, the first member of the closed background
- * alphabet, its matching theme and the progress minimum. The detector that follows the active
- * section replaces them at runtime (plan 07-02).
+ * alphabet, its matching theme and the progress minimum. `useActiveSection()` (the six-observer
+ * detector) and `useScrollProgress()` (the dock-state writer and the bar's one write path) take
+ * over from there; both write imperatively, and the values they also return drive this render — so
+ * the attributes and the render cannot drift. The static values stay constant across renders, so
+ * React never re-writes the attributes the hooks own.
+ *
+ * ── Where the dock's values go ──────────────────────────────────────────────────────────────
+ * The dock is mounted inside `<NavBar />` — it is the nav pill's absolutely-positioned overlay, so
+ * it cannot be a direct child of this root without filling the whole header. The hook's values are
+ * therefore forwarded through `NavBar` as one `dockProps` object.
  */
 
-export const Header = ({ className, ref, style, ...props }: ComponentProps<'header'>) => (
-  <header
-    ref={ref}
-    data-nav-item
-    data-dock-state={DOCK_STATE_TOP}
-    data-bg={SECTION_BG_VALUES[0]}
-    data-dock-theme={SECTION_BG_VALUES[0]}
-    style={{ ...style, ['--p' as string]: PROGRESS_MIN }}
-    className={cn(
-      'fixed inset-x-0 z-70 mx-auto flex w-full flex-wrap items-center justify-between gap-[var(--dock-gap)] px-3 py-3',
-      className,
-    )}
-    {...props}
-  >
-    <Logo />
-    <NavBar />
-    <LanguageSwitcher />
-  </header>
-)
+export const Header = ({ className, ref, style, ...props }: ComponentProps<'header'>) => {
+  const rootRef = useRef<HTMLElement | null>(null)
+  const fillRef = useRef<HTMLSpanElement | null>(null)
+  const { activeIndex, progress, bg } = useActiveSection()
+
+  useScrollProgress({ rootRef, fillRef, progress })
+
+  // The root ref is the detector's write target, so it is attached through a callback that also
+  // forwards any ref the caller passed, rather than letting one of the two silently win.
+  const attachRoot = useCallback(
+    (node: HTMLElement | null) => {
+      rootRef.current = node
+      if (typeof ref === 'function') ref(node)
+      else if (ref) ref.current = node
+    },
+    [ref],
+  )
+
+  return (
+    <header
+      ref={attachRoot}
+      data-nav-item
+      data-dock-state={DOCK_STATE_TOP}
+      data-bg={SECTION_BG_VALUES[0]}
+      data-dock-theme={SECTION_BG_VALUES[0]}
+      style={{ ...style, ['--p' as string]: PROGRESS_MIN }}
+      className={cn(
+        'fixed inset-x-0 z-70 mx-auto flex w-full flex-wrap items-center justify-between gap-[var(--dock-gap)] px-3 py-3',
+        className,
+      )}
+      {...props}
+    >
+      <Logo />
+      <NavBar dockProps={{ rootRef, fillRef, activeIndex, progress, bg }} />
+      <LanguageSwitcher />
+    </header>
+  )
+}
