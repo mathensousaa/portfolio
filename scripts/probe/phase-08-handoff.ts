@@ -36,6 +36,28 @@
  *       the footer's `anchor: undefined` and the `data-index={index}` attribute the footer
  *       resolution keys on are both asserted exactly once, and `section.tsx` stays byte-untouched.
  *
+ * Plan 08-02 appends seven more groups, none of which amends the ten above:
+ *
+ *   11. **The hook's shape.** One `scrollTrigger:` config site, one `gsap.timeline(`, zero
+ *       `ScrollTrigger.create(` / `ScrollTrigger.refresh(` / `pin:` / `pinSpacing` /
+ *       `toggleActions` / `overflow-hidden`, one `matchMedia(`, and the `if (reducedMotion) return`
+ *       guard ahead of every DOM lookup and style write.
+ *   12. **The loop's invocation set.** `count(hookBody, 'of HANDOFF_HOOK_ROWS') === 1` and
+ *       `count(hookBody, 'of HANDOFF_TRANSITIONS') === 0`, with the row set asserted as data — so the
+ *       invocation count is the list length and a sixth row would fail.
+ *   13. **The per-row resolution.** `getElementById(row.fromId)` once, the single declared
+ *       `row.toId ?` branch once, one `[data-index=` selector site — plus `section.tsx` still
+ *       writing its `data-index={index}` and still carrying `anchor: undefined`.
+ *   14. **The sticky pair and the created scrim.** Both inline writes, both `removeProperty` calls
+ *       in the cleanup, and the created child's attribute, class, opacity write and `remove()`.
+ *   15. **The one unmask and the vertical-only rule.** The two spread sources reach exactly one
+ *       `fromTo` while the descriptor's own members are never reached, and no `left:` / `width:` /
+ *       `height:` / `top:` / `x:` key exists in the hook.
+ *   16. **The mount.** The leaf is a client leaf calling the hook once and rendering null, and the
+ *       layout mounts `<SectionHandoffs` exactly once beside `<CustomCursor` inside `<MotionProvider`.
+ *   17. **The held pins.** `section.tsx` names neither `position` nor `sticky`, and the charged
+ *       `tokens.ts` gains no handoff identifier.
+ *
  * Every expectation about the spec is read out of `docs/mockup-spec.json` at run time. It reads
  * every file as **text** with `node:fs` and never imports a React leaf under `src/` (Pitfall 10).
  * The one module it *requires* in process — `handoff-constants.ts` — is directive-free and
@@ -48,6 +70,14 @@ import { join } from 'node:path'
 const CONSTANTS_FILE = 'src/components/sections/handoff-constants.ts'
 /** The shell primitive the id bridge mirrors. */
 const SECTION_FILE = 'src/components/sections/section.tsx'
+/** The handoff hook plan 08-02 lands, whose loop and per-row resolution the clauses below assert. */
+const HOOK_FILE = 'src/hooks/use-section-handoff.ts'
+/** The hook's one client leaf — the single call site the five invocations come from. */
+const LEAF_FILE = 'src/components/sections/section-handoffs.tsx'
+/** The layout the leaf mounts from, which must stay a Server Component. */
+const LAYOUT_FILE = 'src/app/[locale]/layout.tsx'
+/** The charged motion token module, which this plan must not add a handoff token to. */
+const TOKENS_FILE = 'src/lib/motion/tokens.ts'
 /** The shipped transition #1, whose shape this phase's trigger copies and whose values are not retyped. */
 const SEAM_FILE = 'src/components/sections/hero-seam.tsx'
 /** The committed probe runner, whose `PROBES` list is the suite's own manifest. */
@@ -145,6 +175,18 @@ function matches(text: string, pattern: RegExp): number {
   return (text.match(pattern) || []).length
 }
 
+/**
+ * Removes import declarations, walking each one to its own `from '<specifier>'` terminator.
+ *
+ * The identifier clauses count *use* sites, and an imported constant's name also appears once in the
+ * import block — so a clause that expects `HANDOFF_DARKEN_ATTR` exactly once would measure two on
+ * correct code. The specifier is never a substring of a later line, so the lazy form cannot cross an
+ * import boundary.
+ */
+function stripImports(text: string): string {
+  return text.replace(/^import\b[\s\S]*?from\s+'[^']+'$/gm, '')
+}
+
 function assertDeepEqual(label: string, actual: unknown, expected: unknown): void {
   const a = JSON.stringify(actual)
   const e = JSON.stringify(expected)
@@ -165,7 +207,9 @@ export async function run(): Promise<void> {
   if (!handoff) fail(`${SPEC_JSON} carries no interactionArchitecture.sectionHandoff block`)
   const specRows = handoff.transitions ?? []
   if (specRows.length !== 6) {
-    fail(`${SPEC_JSON}'s sectionHandoff.transitions does not carry six rows, measured ${specRows.length}`)
+    fail(
+      `${SPEC_JSON}'s sectionHandoff.transitions does not carry six rows, measured ${specRows.length}`,
+    )
   }
   const mechanics = handoff.mechanics ?? {}
   const outgoing = mechanics.outgoing ?? {}
@@ -211,7 +255,9 @@ export async function run(): Promise<void> {
       )
     }
 
-    const specScale = Number(capture(specRow.outgoing?.containerScale, /->\s*([\d.]+)/, `${where} containerScale`))
+    const specScale = Number(
+      capture(specRow.outgoing?.containerScale, /->\s*([\d.]+)/, `${where} containerScale`),
+    )
     if (row.scaleTo !== specScale) {
       fail(`${where}: scaleTo is ${row.scaleTo}, not the spec row's ${specScale}`)
     }
@@ -238,7 +284,9 @@ export async function run(): Promise<void> {
 
     const specIncoming = specRow.incoming?.from
     const expectedIncoming =
-      typeof specIncoming === 'string' ? Number(capture(specIncoming, /(\d+)vh/, `${where} incoming.from`)) : null
+      typeof specIncoming === 'string'
+        ? Number(capture(specIncoming, /(\d+)vh/, `${where} incoming.from`))
+        : null
     if (row.incomingFromVh !== expectedIncoming) {
       fail(
         `${where}: incomingFromVh is ${JSON.stringify(row.incomingFromVh)}, not the spec row's ${JSON.stringify(expectedIncoming)}`,
@@ -270,12 +318,18 @@ export async function run(): Promise<void> {
       } else {
         const insets = [...specReveal.matchAll(/inset\([^)]+\)/g)].map((match) => match[0])
         if (insets.length !== 2) {
-          fail(`${where}: could not read two insets out of the spec's reveal string "${specReveal}"`)
+          fail(
+            `${where}: could not read two insets out of the spec's reveal string "${specReveal}"`,
+          )
         }
-        assertDeepEqual(`${where}: clipPath vs the spec row's reveal`, { ...declaredClipPath }, {
-          from: insets[0],
-          to: insets[1],
-        })
+        assertDeepEqual(
+          `${where}: clipPath vs the spec row's reveal`,
+          { ...declaredClipPath },
+          {
+            from: insets[0],
+            to: insets[1],
+          },
+        )
       }
     } else if (declaredClipPath) {
       fail(`${where}: the descriptor carries a clipPath the spec row does not name`)
@@ -283,7 +337,9 @@ export async function run(): Promise<void> {
 
     const specDarkenColor = specRow.outgoing?.darkenColor
     const expectedDarkenColor =
-      typeof specDarkenColor === 'string' ? constants.HANDOFF_DARKEN_INK : constants.HANDOFF_DARKEN_DEFAULT
+      typeof specDarkenColor === 'string'
+        ? constants.HANDOFF_DARKEN_INK
+        : constants.HANDOFF_DARKEN_DEFAULT
     if (row.darkenColor !== expectedDarkenColor) {
       fail(
         `${where}: darkenColor is ${JSON.stringify(row.darkenColor)}, not ${JSON.stringify(expectedDarkenColor)}`,
@@ -295,7 +351,7 @@ export async function run(): Promise<void> {
   }
 
   assertDeepEqual(
-    'the spec rows\' own section names',
+    "the spec rows' own section names",
     specRows.map((row) => row.from),
     [...SPEC_SECTION_NAMES],
   )
@@ -356,14 +412,24 @@ export async function run(): Promise<void> {
   }
 
   // ── 3. The shared mechanics, captured out of the spec's own text (D-09) ───────────────────
-  const specScaleFrom = Number(capture(outgoing.scale, /([\d.]+)\s*->/, 'mechanics.outgoing.scale from'))
-  const specScaleTo = Number(capture(outgoing.scale, /->\s*([\d.]+)/, 'mechanics.outgoing.scale to'))
+  const specScaleFrom = Number(
+    capture(outgoing.scale, /([\d.]+)\s*->/, 'mechanics.outgoing.scale from'),
+  )
+  const specScaleTo = Number(
+    capture(outgoing.scale, /->\s*([\d.]+)/, 'mechanics.outgoing.scale to'),
+  )
   const specYFrom = Number(capture(outgoing.y, /(-?[\d.]+)\s*->/, 'mechanics.outgoing.y from'))
   const specYTo = Number(capture(outgoing.y, /->\s*(-?[\d.]+)px/, 'mechanics.outgoing.y to'))
-  const specBlurFrom = Number(capture(outgoing.blur, /([\d.]+)\s*->/, 'mechanics.outgoing.blur from'))
+  const specBlurFrom = Number(
+    capture(outgoing.blur, /([\d.]+)\s*->/, 'mechanics.outgoing.blur from'),
+  )
   const specBlurTo = Number(capture(outgoing.blur, /->\s*(\d+)px/, 'mechanics.outgoing.blur to'))
-  const specDarkenFrom = Number(capture(outgoing.darkenOverlay, /([\d.]+)\s*->/, 'mechanics.outgoing.darkenOverlay from'))
-  const specDarkenTo = Number(capture(outgoing.darkenOverlay, /->\s*([\d.]+)/, 'mechanics.outgoing.darkenOverlay to'))
+  const specDarkenFrom = Number(
+    capture(outgoing.darkenOverlay, /([\d.]+)\s*->/, 'mechanics.outgoing.darkenOverlay from'),
+  )
+  const specDarkenTo = Number(
+    capture(outgoing.darkenOverlay, /->\s*([\d.]+)/, 'mechanics.outgoing.darkenOverlay to'),
+  )
   assertDeepEqual(
     `${CONSTANTS_FILE}'s HANDOFF_MECHANICS vs mechanics.outgoing and mechanics.scrub`,
     { ...constants.HANDOFF_MECHANICS },
@@ -399,13 +465,19 @@ export async function run(): Promise<void> {
     )
   }
   if (constants.HANDOFF_FPS_FLOOR !== 60) {
-    fail(`${CONSTANTS_FILE}'s HANDOFF_FPS_FLOOR is ${constants.HANDOFF_FPS_FLOOR}, expected the coined 60`)
+    fail(
+      `${CONSTANTS_FILE}'s HANDOFF_FPS_FLOOR is ${constants.HANDOFF_FPS_FLOOR}, expected the coined 60`,
+    )
   }
-  assertDeepEqual(`${CONSTANTS_FILE}'s HANDOFF_TRIGGER`, { ...constants.HANDOFF_TRIGGER }, {
-    start: 'top top',
-    end: `+=${constants.HANDOFF_SCROLL_SPAN_VH}%`,
-    once: false,
-  })
+  assertDeepEqual(
+    `${CONSTANTS_FILE}'s HANDOFF_TRIGGER`,
+    { ...constants.HANDOFF_TRIGGER },
+    {
+      start: 'top top',
+      end: `+=${constants.HANDOFF_SCROLL_SPAN_VH}%`,
+      once: false,
+    },
+  )
 
   // ── 5. The one unmask (D-11) ─────────────────────────────────────────────────────────────
   const clipRows = rows.filter((row) => 'clipPath' in row)
@@ -417,10 +489,14 @@ export async function run(): Promise<void> {
   if (clipRows[0].n !== 4) {
     fail(`the clipPath row is #${clipRows[0].n}, expected #4`)
   }
-  assertDeepEqual(`${CONSTANTS_FILE}'s HANDOFF_CLIP_PATH`, { ...constants.HANDOFF_CLIP_PATH }, {
-    from: 'inset(100% 0 0 0)',
-    to: 'inset(0% 0 0 0)',
-  })
+  assertDeepEqual(
+    `${CONSTANTS_FILE}'s HANDOFF_CLIP_PATH`,
+    { ...constants.HANDOFF_CLIP_PATH },
+    {
+      from: 'inset(100% 0 0 0)',
+      to: 'inset(0% 0 0 0)',
+    },
+  )
 
   // ── 6. The two scrims (conflict #11) ─────────────────────────────────────────────────────
   for (const [label, scrim] of [
@@ -481,7 +557,9 @@ export async function run(): Promise<void> {
 
   // ── 9. The runner carries exactly one entry, appended ────────────────────────────────────
   if (count(read(RUNNER_FILE), 'phase-08-handoff.ts') !== 1) {
-    fail(`${RUNNER_FILE} does not carry exactly one phase-08-handoff.ts entry (append, never replace)`)
+    fail(
+      `${RUNNER_FILE} does not carry exactly one phase-08-handoff.ts entry (append, never replace)`,
+    )
   }
   if (count(read(RUNNER_FILE), 'phase-08-cursor.ts') !== 1) {
     fail(`${RUNNER_FILE} lost its phase-08-cursor.ts entry — entries are appended, never replaced`)
@@ -521,7 +599,9 @@ export async function run(): Promise<void> {
     )
   }
   if (count(section, 'index: 7') !== 1) {
-    fail(`${SECTION_FILE}'s SHELLS no longer carries exactly one index: 7 — the seventh shell is the footer`)
+    fail(
+      `${SECTION_FILE}'s SHELLS no longer carries exactly one index: 7 — the seventh shell is the footer`,
+    )
   }
 
   // The shipped transition #1's trigger, which this phase's trigger mirrors and never retypes.
@@ -532,7 +612,299 @@ export async function run(): Promise<void> {
     )
   }
 
+  // ── 11-12. The hook's shape and its invocation set (D-02, D-12) ───────────────────────────
+  const hook = stripComments(read(HOOK_FILE))
+  const hookBody = stripImports(hook)
+  for (const needle of [
+    'useSectionHandoff',
+    'useGSAP',
+    'usePrefersReducedMotion()',
+    'HANDOFF_HOOK_ROWS',
+    'HANDOFF_TRIGGER',
+    'HANDOFF_MECHANICS',
+    'HANDOFF_BLUR_QUERY',
+    'HANDOFF_CLIP_PATH_FROM',
+    'HANDOFF_CLIP_PATH_TO',
+    'HANDOFF_DARKEN_ATTR',
+    'HANDOFF_DARKEN_CLASS',
+    'HANDOFF_DARKEN_OPACITY_FROM',
+    'document.getElementById',
+    'querySelector(',
+    'data-index',
+    'document.createElement',
+    'appendChild',
+    'removeProperty',
+    'invalidateOnRefresh',
+    'revertOnUpdate',
+  ]) {
+    if (hookBody.indexOf(needle) === -1) fail(`${HOOK_FILE} is missing ${needle}`)
+  }
+
+  const hookCounts: readonly { needle: string; expected: number; reason: string }[] = [
+    {
+      needle: 'scrollTrigger:',
+      expected: 1,
+      reason: 'the five triggers come from ONE config site',
+    },
+    { needle: 'gsap.timeline(', expected: 1, reason: 'one timeline head, five invocations' },
+    {
+      needle: 'of HANDOFF_HOOK_ROWS',
+      expected: 1,
+      reason:
+        'the loop must name the 5-row list (rows 2-6) exactly once, so the invocation count is the list length',
+    },
+    {
+      needle: 'of HANDOFF_TRANSITIONS',
+      expected: 0,
+      reason:
+        'that 6-row list includes row 1, which hero-seam.tsx already drives (D-12), so the hero shell would be written twice and a sixth trigger created',
+    },
+    {
+      needle: 'ScrollTrigger.create(',
+      expected: 0,
+      reason: 'the shipped config form is used instead',
+    },
+    {
+      needle: 'ScrollTrigger.refresh(',
+      expected: 0,
+      reason: 'the provider owns the refresh policy',
+    },
+    {
+      needle: 'pin:',
+      expected: 0,
+      reason: 'the +15% pin is skipped (D-11) and sticky is the mechanism',
+    },
+    {
+      needle: 'pinSpacing',
+      expected: 0,
+      reason: 'the +15% pin is skipped (D-11) and sticky is the mechanism',
+    },
+    {
+      needle: 'toggleActions',
+      expected: 0,
+      reason: 'a scrubbed trigger has no play/reverse pair, so reversal is free',
+    },
+    { needle: 'overflow-hidden', expected: 0, reason: 'a shell root must not clip its overflow' },
+    {
+      needle: 'matchMedia(',
+      expected: 1,
+      reason: 'the blur gate is the only media query the hook owns',
+    },
+    { needle: 'style.position', expected: 1, reason: 'the inline sticky is the mechanism' },
+    { needle: 'left:', expected: 0, reason: 'every handoff transform is vertical-only' },
+    { needle: 'width:', expected: 0, reason: 'every handoff transform is vertical-only' },
+    { needle: 'height:', expected: 0, reason: 'every handoff transform is vertical-only' },
+    { needle: 'top:', expected: 0, reason: 'every handoff transform is vertical-only' },
+    { needle: 'x:', expected: 0, reason: 'every handoff transform is vertical-only' },
+  ]
+  for (const clause of hookCounts) {
+    const measured = count(hookBody, clause.needle)
+    if (measured !== clause.expected) {
+      fail(
+        `${HOOK_FILE} carries ${measured} "${clause.needle}" occurrences, expected ${clause.expected} — ${clause.reason}`,
+      )
+    }
+  }
+
+  const guardAt = hookBody.indexOf('if (reducedMotion) return')
+  if (guardAt === -1) fail(`${HOOK_FILE} does not guard on reducedMotion before doing any work`)
+  for (const needle of ['getElementById', 'createElement', 'style.position']) {
+    const at = hookBody.indexOf(needle)
+    if (at !== -1 && at < guardAt) {
+      fail(`${HOOK_FILE} performs ${needle} before the reducedMotion guard`)
+    }
+  }
+
+  const explicitRowSet = hookRowNumbers.every((rowNumber) => rowNumber !== 1)
+  if (!explicitRowSet) {
+    fail(
+      `${CONSTANTS_FILE}'s HANDOFF_HOOK_ROWS carries row 1 — the row set the hook iterates must exclude the shipped transition #1`,
+    )
+  }
+
+  // ── 13. The per-row resolution on the shipped DOM (D-10, conflict #20) ────────────────────
+  const resolution: readonly { needle: string; expected: number; reason: string }[] = [
+    {
+      needle: 'getElementById(row.fromId)',
+      expected: 1,
+      reason:
+        'the outgoing end must come from the HANDOFF_SHELL_IDS bridge, so it names an id the DOM emits',
+    },
+    {
+      needle: 'row.toId ?',
+      expected: 1,
+      reason:
+        'exactly one row declares toId null and needs the declared fallback, and an unguarded lookup would return null and silently skip it',
+    },
+    {
+      needle: '[data-index=',
+      expected: 1,
+      reason: 'the footer resolution is ONE declared fallback, not a second lookup path',
+    },
+  ]
+  for (const clause of resolution) {
+    const measured = count(hookBody, clause.needle)
+    if (measured !== clause.expected) {
+      fail(
+        `${HOOK_FILE} carries ${measured} "${clause.needle}" occurrences, expected ${clause.expected} — ${clause.reason}`,
+      )
+    }
+  }
+  const sectionForResolution = stripComments(read(SECTION_FILE))
+  if (count(sectionForResolution, 'data-index={index}') !== 1) {
+    fail(
+      `${SECTION_FILE} no longer writes data-index={index} — the footer row's declared resolution has no handle without it`,
+    )
+  }
+  if (count(sectionForResolution, 'anchor: undefined') !== 1) {
+    fail(
+      `${SECTION_FILE} no longer carries anchor: undefined — the footer shell emits no id, which is the whole reason row 6 needs its declared fallback`,
+    )
+  }
+
+  // ── 14. The sticky pair and the created scrim (T-08-09, T-08-10) ──────────────────────────
+  const writeClauses: readonly { needle: string; expected: number; reason: string }[] = [
+    {
+      needle: "style.position = 'sticky'",
+      expected: 1,
+      reason: 'the sticky is a raw inline write at runtime',
+    },
+    { needle: "style.top = '0'", expected: 1, reason: 'the sticky needs its top offset' },
+    {
+      needle: "removeProperty('position')",
+      expected: 1,
+      reason: 'every inline write is torn down in the cleanup',
+    },
+    { needle: "removeProperty('top')", expected: 1, reason: 'every inline write is torn down' },
+    {
+      needle: "document.createElement('div')",
+      expected: 1,
+      reason: 'one created scrim per outgoing shell',
+    },
+    { needle: 'HANDOFF_DARKEN_ATTR', expected: 1, reason: 'the scrim is addressable' },
+    { needle: 'aria-hidden', expected: 1, reason: 'the scrim is decorative' },
+    {
+      needle: 'HANDOFF_DARKEN_CLASS',
+      expected: 1,
+      reason: 'the scrim carries pointer-events: none',
+    },
+    {
+      needle: 'darken.style.opacity',
+      expected: 1,
+      reason: 'the scrim starts at the mechanics value',
+    },
+    {
+      needle: 'darken.remove()',
+      expected: 1,
+      reason: 'the created node is removed, never left behind',
+    },
+    {
+      needle: 'HANDOFF_DARKEN_OPACITY_FROM',
+      expected: 2,
+      reason: 'one home for the child start opacity and the tween from value',
+    },
+  ]
+  for (const clause of writeClauses) {
+    const measured = count(hookBody, clause.needle)
+    if (measured !== clause.expected) {
+      fail(
+        `${HOOK_FILE} carries ${measured} "${clause.needle}" occurrences, expected ${clause.expected} — ${clause.reason}`,
+      )
+    }
+  }
+
+  // ── 15. The one unmask and the hoist-and-spread rule (D-04, D-11, T-08-13) ────────────────
+  for (const [label, needle] of [
+    ['HANDOFF_CLIP_PATH_FROM', 'HANDOFF_CLIP_PATH_FROM'],
+    ['HANDOFF_CLIP_PATH_TO', 'HANDOFF_CLIP_PATH_TO'],
+  ] as const) {
+    if (count(hookBody, needle) !== 1) {
+      fail(
+        `${HOOK_FILE} reaches ${label} ${count(hookBody, needle)} times, expected exactly one fromTo`,
+      )
+    }
+  }
+  if (count(hookBody, 'HANDOFF_CLIP_PATH.') !== 0) {
+    fail(
+      `${HOOK_FILE} reaches the descriptor's own members — only the two spread sources may reach a tween, so the from/to keys never enter a config`,
+    )
+  }
+  const spreadClauses: readonly { needle: string; expected: number }[] = [
+    { needle: 'const outgoingVars = {', expected: 1 },
+    { needle: 'const darkenFrom = {', expected: 1 },
+    { needle: 'const darkenTo = {', expected: 1 },
+    { needle: 'const incomingFrom = {', expected: 1 },
+    { needle: 'const incomingTo = {', expected: 1 },
+    { needle: 'timeline.to(outgoing, outgoingVars)', expected: 1 },
+    { needle: 'timeline.fromTo(darken, darkenFrom, darkenTo', expected: 1 },
+    { needle: 'timeline.fromTo(incoming, incomingFrom, incomingTo', expected: 1 },
+    {
+      needle: 'timeline.fromTo(incoming, HANDOFF_CLIP_PATH_FROM, HANDOFF_CLIP_PATH_TO',
+      expected: 1,
+    },
+  ]
+  for (const clause of spreadClauses) {
+    const measured = count(hookBody, clause.needle)
+    if (measured !== clause.expected) {
+      fail(
+        `${HOOK_FILE} carries ${measured} "${clause.needle}" occurrences, expected ${clause.expected} — every tween vars object must be hoisted above its call and passed by name (D-04)`,
+      )
+    }
+  }
+
+  // ── 16. The mount (D-02) ─────────────────────────────────────────────────────────────────
+  const leaf = stripComments(read(LEAF_FILE))
+  if (leaf.indexOf('use client') === -1) fail(`${LEAF_FILE} is not a client leaf`)
+  if (count(leaf, 'useSectionHandoff(') !== 1) {
+    fail(`${LEAF_FILE} does not call useSectionHandoff exactly once`)
+  }
+  if (leaf.indexOf('null') === -1) {
+    fail(
+      `${LEAF_FILE} does not render null — every node it touches exists or is created by the hook`,
+    )
+  }
+  const layout = stripComments(read(LAYOUT_FILE))
+  if (count(layout, '<SectionHandoffs') !== 1) {
+    fail(`${LAYOUT_FILE} does not mount <SectionHandoffs exactly once`)
+  }
+  if (count(layout, '<CustomCursor') !== 1) {
+    fail(`${LAYOUT_FILE} lost its <CustomCursor mount — the cursor leaf is not this plan's to move`)
+  }
+  if (count(layout, '<MotionProvider') !== 1) {
+    fail(`${LAYOUT_FILE} does not mount <MotionProvider exactly once`)
+  }
+  if (layout.indexOf('use client') !== -1) {
+    fail(`${LAYOUT_FILE} carries a use client directive — the layout stays a Server Component`)
+  }
+
+  // ── 17. The held pins: the shell primitive and the charged token module ───────────────────
+  if (count(sectionForResolution, 'sticky') !== 0) {
+    fail(
+      `${SECTION_FILE} names sticky — the sticky is written by the hook at runtime, never by the shell primitive`,
+    )
+  }
+  if (count(sectionForResolution, 'position') !== 0) {
+    fail(
+      `${SECTION_FILE} names position — the sticky is written by the hook at runtime, never by the shell primitive`,
+    )
+  }
+  const tokensStripped = stripComments(read(TOKENS_FILE))
+  if (count(tokensStripped, 'HANDOFF_') !== 0) {
+    fail(
+      `${TOKENS_FILE} gains a handoff identifier — the charged module must gain nothing from this plan`,
+    )
+  }
+  if (count(tokensStripped, 'handoff') !== 0) {
+    fail(
+      `${TOKENS_FILE} names a handoff value — the charged module must gain nothing from this plan`,
+    )
+  }
+
   console.log(
     `phase-08-handoff rows ${rows.length} hookRows ${hookRows.length} newCount ${constants.HANDOFF_NEW_COUNT} blurCap ${constants.HANDOFF_BLUR_CAP_PX} spanVh ${constants.HANDOFF_SCROLL_SPAN_VH} fpsFloor ${constants.HANDOFF_FPS_FLOOR} trigger ${JSON.stringify({ ...constants.HANDOFF_TRIGGER })} ids ${JSON.stringify(Object.values(bridge))} footerIndex ${constants.HANDOFF_FOOTER_SHELL_INDEX} blurQuery ${JSON.stringify(constants.HANDOFF_BLUR_QUERY)} clipRows ${clipRows.length} inkRows ${inkRows.length} mechanics ${JSON.stringify({ ...constants.HANDOFF_MECHANICS })}`,
+  )
+
+  console.log(
+    `phase-08-handoff-hook configSites ${count(hookBody, 'scrollTrigger:')} timelineHeads ${count(hookBody, 'gsap.timeline(')} hookRows ${count(hookBody, 'of HANDOFF_HOOK_ROWS')} row1Skips ${count(hookBody, 'of HANDOFF_TRANSITIONS')} createCalls ${count(hookBody, 'ScrollTrigger.create(')} refreshCalls ${count(hookBody, 'ScrollTrigger.refresh(')} pins ${count(hookBody, 'pin:') + count(hookBody, 'pinSpacing')} toggleActions ${count(hookBody, 'toggleActions')} mediaQueries ${count(hookBody, 'matchMedia(')} stickyWrites ${count(hookBody, "style.position = 'sticky'")} topWrites ${count(hookBody, "style.top = '0'")} removePosition ${count(hookBody, "removeProperty('position')")} removeTop ${count(hookBody, "removeProperty('top')")} scrims ${count(hookBody, "document.createElement('div')")} scrimRemovals ${count(hookBody, 'darken.remove()')} unmaskSources ${count(hookBody, 'HANDOFF_CLIP_PATH_FROM') + count(hookBody, 'HANDOFF_CLIP_PATH_TO')} descriptorReaches ${count(hookBody, 'HANDOFF_CLIP_PATH.')} hookRowNumbers ${JSON.stringify(hookRowNumbers)}`,
   )
 }

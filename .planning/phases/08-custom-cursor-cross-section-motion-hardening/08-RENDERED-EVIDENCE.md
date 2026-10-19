@@ -138,3 +138,167 @@ the id comes from `SHELLS[].anchor`, never from `SHELLS[].id`.
 rows, not a rendered one — no handoff tween has been created yet, because the hook itself is 08-02's
 deliverable. The trigger budget, the refresh hazard and the reversal behaviour are named in
 `08-VALIDATION.md` as the rows 08-02 and 08-05 carry.
+
+---
+
+## Plan 08-02 — the hook's own invocation count and the six seams (M-4a … M-4d)
+
+**Command** — one production server, one process, four contexts:
+
+```bash
+rm -rf .next && npm run build && npx next start -p 3902 &
+node .playwright-mcp/gsd-08-02-m4.cjs        # READ_BASE=http://localhost:3902
+```
+
+**Build mode.** A production build (`npm run build` then `npx next start -p 3902`). `next dev` was
+never started, so no Turbopack rewrite of `.next/` can have corrupted a read. Chromium (bundled,
+Playwright 1.64.1), `viewport: 1440×900` unless a read states its own; the motion-on context is the
+default desktop one, so `(hover: hover) and (pointer: fine)` reads **true** and
+`(prefers-reduced-motion: reduce)` reads **false**; the reduce context is created with the
+**top-level** `reducedMotion: 'reduce'` option (the `emulateMedia` form of `newContext` is a silent
+no-op — the 05-05 deviation). No page error was raised in any context (`errors: []`).
+
+### M-4a — the hook's own invocation count, read from the DOM
+
+| Quantity | motion-on | `reducedMotion: 'reduce'` |
+|---|---|---|
+| `[data-handoff-darken]` children | **5** | **0** |
+| their parents, by id | `sobre`, `skills`, `projetos`, `experiencia`, `contato` | — |
+| shells carrying an inline `position: sticky` | **5** — `sobre`, `skills`, `projetos`, `experiencia`, `contato` | **0** |
+| shells carrying an inline `top` | **5** — the same five, each `0px` | **0** |
+| `#hero` (the id `top` emits) carries a darken child | **no** | **no** |
+| `#hero` carries an inline `position` / `top` | **no** / **no** (both `""`) | **no** / **no** |
+| `?debug=1` `triggers` readout (absolute) | `triggers 19` | `triggers 0` |
+| `?debug=1` `fps` readout | `fps 60.0` | `fps 60.0` |
+
+**The per-row resolution table** — the read that makes a count of four fail by name instead of reading
+as five. Each row's outgoing end is `document.getElementById(row.fromId)`; each row's incoming end is
+`row.toId ? document.getElementById(row.toId) : document.querySelector('[data-index="' + row.toIndex + '"]')`.
+
+| row | outgoing id | resolved | incoming resolution | resolved |
+|---|---|---|---|---|
+| 2 | `sobre` | yes | `skills` | yes |
+| 3 | `skills` | yes | `projetos` | yes |
+| 4 | `projetos` | yes | `experiencia` | yes |
+| 5 | `experiencia` | yes | `contato` | yes |
+| 6 | `contato` | yes | `[data-index="7"]` — the footer emits no id | yes |
+
+**Rows that resolved both ends: 5.** No row is skipped, so the five darken children and the five
+sticky shells are five invocations of the loop and not four.
+
+**The `?debug=1` `triggers` figures are recorded as absolutes, and their delta is NOT the
+assertion.** Every trigger-creating site in the tree is `if (reducedMotion) return`-guarded, so the
+reduce pass creates **zero** scroll triggers and a motion-on↔reduce delta equals the whole motion-on
+population — an environment-relative figure, not a statement about the five triggers this phase adds.
+The assertion is the darken-child count and the sticky-shell set above.
+
+**Recorded limit — the resolution table is a DOM fact, not the hook's own count.** The five rows'
+two ends are queryable on **both** passes, because the shells are the same static markup either way;
+the reduce table therefore also reads five. What the reduce pass proves is that the hook itself
+performed **zero** resolutions — the callback returns before the loop — and the evidence for that is
+the `0` darken children and the `0` sticky shells, exactly five fewer than the motion-on pass. The
+"zero resolved rows" figure in `08-VALIDATION.md`'s M-4 row is that hook-level count; it is not the
+DOM queryability of the shells, which is 5 on both axes.
+
+### M-4b — the six seams, both directions
+
+Every seam's start is measured with the document at rest at scroll 0, so no shell is stuck when its
+offset is read. Each sample is reached by a **swept** approach in ~300px steps (900 ms settle),
+because `scrub: 0.6` means a large jump reads a tween mid-flight; each pass is therefore monotonic and
+each sample is the settled value. Fractions are of the 900px viewport height.
+
+| seam | start | fraction | outgoing `transform` | `filter` | darken `opacity` | incoming `transform` |
+|---|---|---|---|---|---|---|
+| `top`→`sobre` (#1) | 0 | 0.25 / 0.50 / 0.75 | `none` / `none` / `matrix(0.9708, 0, 0, 0.9708, 0, -29.184)` | `none` / `none` / `blur(4.3776px)` | — (the hero's own `[data-hero-darken]` child) | `ty` 540 → 540 → 301.121 |
+| `sobre`→`skills` | 1632 | 0.25 / 0.50 / 0.75 | `matrix(0.9738, …, -21)` / `matrix(0.955, …, -36)` / `matrix(0.9438, …, -45)` | `blur(2.1875px)` / `blur(3.75px)` / `blur(4.6875px)` | 0.175 / 0.3 / 0.375 | `ty` 464.062 → 247.5 → 30.9375 |
+| `skills`→`projetos` | 2569 | 0.25 / 0.50 / 0.75 | `matrix(0.9738, …, -3.5977)` / `matrix(0.955, …, -28.2656)` / `matrix(0.9438, …, -43.0664)` | `blur(2.625px)` / `blur(4.5px)` / `blur(5.625px)` | 0.1531 / 0.2625 / 0.3281 | `ty` 379.688 → 202.5 → 25.3125 |
+| `projetos`→`experiencia` (#4) | 3427 | 0.25 / 0.50 / 0.75 | `matrix(0.9738, …, -6.7617)` / `matrix(0.955, …, -29.6719)` / `matrix(0.9438, …, -43.418)` | `blur(2.625px)` / `blur(4.5px)` / `blur(5.625px)` | 0.2625 / 0.45 / 0.5625 | `none` — the unmask is a `clip-path`, not a transform |
+| `experiencia`→`contato` | 5706 | 0.25 / 0.50 / 0.75 | `matrix(0.9738, …, -21)` / `matrix(0.955, …, -36)` / `matrix(0.9438, …, -45)` | `blur(2.1875px)` / `blur(3.75px)` / `blur(4.6875px)` | 0.1313 / 0.225 / 0.2813 | `ty` 421.875 → 225 → 28.125 |
+| `contato`→`[data-index="7"]` | 8272 | 0.25 / 0.50 / 0.75 | `matrix(0.9825, …, -21)` / `matrix(0.97, …, -36)` / `matrix(0.9625, …, -45)` | `blur(1.75px)` / `blur(3px)` / `blur(3.75px)` | 0.1094 / 0.1875 / 0.2344 | `ty` 337.5 → 180 → 22.5 |
+
+**Observed.** Progress is monotonic on the way down and monotonic in reverse on the way up: every
+value in the up pass at a given offset is **byte-identical** to the value the down pass recorded at the
+same offset, for all six seams and all four axes. `outgoingMounted` is `true` at every sample and the
+incoming node is present at every sample — **no node is unmounted at any point**. The seam #1 rows
+0.25 and 0.50 read at rest on the transform axis because `hero-seam.tsx`'s own timeline fades the cue
+and the lead/socials layers before the yield begins (its shipped design), and the incoming shell of
+seam #4 reads `none` because its reveal is the clip path.
+
+**A fast scroll-up.** From the document end back to the top in one jump: `darkenCount` stays **5**,
+the sticky set stays the same five shells, `#hero` still carries neither, the `?debug=1` `triggers`
+readout stays at its absolute figure, and the fps readout returns to `60.0` — **no snap and no stuck
+pin**, and nothing left half-applied.
+
+### M-4c — the blur gate at two widths
+
+| width | `(min-width: 1024px)` | seam `top` | `sobre` | `skills` | `projetos` | `experiencia` | `contato` |
+|---|---|---|---|---|---|---|---|
+| 1440px | `true` | `blur(4.3776px)` | `blur(3.671px)` | `blur(4.5px)` | `blur(4.6431px)` | `blur(4.6875px)` | `blur(1.9392px)` |
+| 768px | `false` | `none` | `none` | `none` | `none` | `none` | `none` |
+
+**Observed.** The blur is present only at ≥ 1024px and its radius never exceeds
+`HANDOFF_BLUR_CAP_PX` (6) — the largest value seen is `4.6875px`, including handoff #1, whose spec row
+names `8px` and whose shipped behaviour is the clamp. The **darken survives where the blur is
+dropped**: the created children's opacities are identical at both widths (`sobre` 0.2937, `skills`
+0.2625, `experiencia` 0.2813, `contato` 0.1212), so the mobile and lowEnd axes keep the scrim. The
+768px read is a **fresh context**, because the hook reads its media query once at creation.
+
+### M-4d — the projects stack across handoff #4 (the phase's one named layout risk)
+
+`#projetos` is handoff #4's outgoing shell, so it carries both the inline sticky and the handoff's
+`transform`, and the four `[data-project-card]` nodes are CSS-`sticky` descendants of it.
+
+**Command** — a monotonic sweep, one offset at a time, 1200 ms settle each:
+
+```bash
+node .playwright-mcp/gsd-08-02-m4d.cjs        # READ_BASE=http://localhost:3902
+```
+
+`maxScroll` is **9026** at this viewport, so every offset below is reachable and none is clamped.
+
+| `scrollY` | `#projetos` inline `position`/`top` | `#projetos` computed `transform` | `rectTop` | card 1 `position`/`top`/`rectTop` | card 2 | card 3 | card 4 | `scrollWidth` |
+|---|---|---|---|---|---|---|---|---|
+| 3177 (before) | `sticky` / `0px` | `matrix(1, 0, 0, 1, 0, 55.3266)` | 55 | `sticky`/`0px`/**356** | `sticky`/`130px`/916 | `sticky`/`260px`/1476 | `sticky`/`390px`/2036 | **1440** (= viewport) |
+| 3877 (during) | `sticky` / `0px` | `matrix(0.955, 0, 0, 0.955, 0, 0)` | 0 | `sticky`/`0px`/**287** | `sticky`/`130px`/822 | `sticky`/`260px`/1357 | `sticky`/`390px`/1891 | **1440** |
+| 4477 (after) | `sticky` / `0px` | `matrix(0.94, 0, 0, 0.94, 0, -48)` | -48 | `sticky`/`0px`/**235** | `sticky`/`130px`/761 | `sticky`/`260px`/1287 | `sticky`/`390px`/1814 | **1440** |
+| 4740 | `sticky` / `0px` | `matrix(0.94, 0, 0, 0.94, 0, -48)` | -48 | `sticky`/`0px`/**235** | `sticky`/`130px`/761 | `sticky`/`260px`/1287 | `sticky`/`390px`/1814 | **1440** |
+| 5200 | `sticky` / `0px` | `matrix(0.94, 0, 0, 0.94, 0, -48)` | -48 | `sticky`/`0px`/**235** | `sticky`/`130px`/761 | `sticky`/`260px`/1287 | `sticky`/`390px`/1814 | **1440** |
+| 5600 | `sticky` / `0px` | `matrix(0.94, 0, 0, 0.94, 0, -48)` | -48 | `sticky`/`0px`/**235** | `sticky`/`130px`/761 | `sticky`/`260px`/1287 | `sticky`/`390px`/1814 | **1440** |
+
+**Observed, verbatim.** Every card keeps its declared computed `position: sticky` and its own `top`
+(`0px` / `130px` / `260px` / `390px`) at every offset, and `scrollWidth` stays **1440** — equal to the
+viewport width, so handoff #4 introduces **no horizontal overflow**. The cards travel between 3177 and
+4477 (card 1's `rectTop` 356 → 287 → 235) — and then **stop**: from 4477 onward, at 4740, 5200 and
+5600, every card's `rectTop` is frozen at the same value.
+
+### Falsified expectations
+
+1. **The four project cards stop travelling once handoff #4 pins their shell.** `08-RESEARCH.md`
+   §Common Pitfall 7 names handoff #4's transform on `#projetos` as the risk to a CSS-`sticky`
+   descendant. The measurement falsifies the *benign* expectation: the cards compute
+   `position: sticky` with their declared tops at every offset, but they never reach those tops, and
+   from scrollY **4477** onward their `rectTop` is frozen at `235 / 761 / 1287 / 1814` through 5600 —
+   i.e. their sticky **travel is 0**. Phase 6's `06-RENDERED-EVIDENCE.md` R-1 recorded the same four
+   cards **pinned at `0 / 130 / 260 / 390`** at scrollY 4740; on this tree that read no longer holds.
+   **The mechanism the read names:** `#projetos` itself is `position: sticky; top: 0`, so the whole
+   section pins to the viewport top before any card could reach its own `top` — the cards are carried
+   by their pinned ancestor, and the `transform` then shifts the pinned shell by `-48` and scales it
+   to `0.94` (relative to the shell, card 1's offset is 287 at 3877 and 283 at 4477, i.e. unchanged
+   apart from the scale). **Its limit:** this is a sampling of four scroll offsets, not a continuous
+   trace, and it says nothing about the visual quality of the pinned stack — only that the cards'
+   own travel is zero while the shell is stuck. **No source change is made in this plan to
+   accommodate it**, exactly as the plan directs, so the verifier sees the finding as it is.
+2. **The seam #1 rows at fractions 0.25 and 0.50 read at rest on the transform axis.** That is
+   `hero-seam.tsx`'s own shipped design (the cue and the lead/socials layers fade before the yield
+   begins), not a defect: at 0.75 the seam reads `scale 0.9708`, `blur(4.3776px)` and an incoming
+   `ty` of 301.121, and the up pass reproduces all three exactly. Recorded so a flat reading is not
+   mistaken for a missing trigger.
+
+**What these reads do not cover.** They are single-pass reads on one machine: no statistical
+repetition, no CPU or network throttling, and no device emulation beyond the viewport and the
+`reducedMotion` media option. M-4a's motion-on↔reduce delta is not an assertion (every trigger site
+is reduce-guarded, so the reduce pass creates zero triggers). M-4b samples three offsets inside each
+seam rather than tracing it continuously, and the seam #1 rows 0.25/0.50 are flat by design. M-4c
+reads one offset per seam at each width. M-4d samples four scroll offsets and does not trace the
+stack frame by frame. The frame-budget question R5 names belongs to plan 08-05.
+
