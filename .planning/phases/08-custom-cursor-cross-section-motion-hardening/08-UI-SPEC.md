@@ -1043,11 +1043,11 @@ value.
 
 ## Spec conflicts recorded
 
-Twenty-five conflicts. **None is left open.** Every resolution favours a locked contract, a locked token
+Twenty-six conflicts. **None is left open.** Every resolution favours a locked contract, a locked token
 or a locked decision over a spec row, and states which. **#20–#25 are the research's HIGH-confidence
 corrections** (the sticky mechanism's ownership contradiction, the reduce clause's scoping, the
 `HANDOFF_TRIGGER` gaps, the clause-level amendment width, and two latent implementation gaps), folded
-in on review.
+in on review. **#26 is a post-review calibration** found by the phase's own code review.
 
 | # | Conflict | Resolution |
 |---|----------|------------|
@@ -1076,6 +1076,7 @@ in on review.
 | 23 | **The "exactly two amendments" claim is understated at CLAUSE level.** The contract named three bullets for `phase-04-hero.ts` and one clause for `phase-07-header.ts`; the probes carry **six** clause groups and **two** clauses | **§3d's amendment record is rewritten to the full clause-level inventory** (A1–A6: `OVERLAY_FILE`, clause 9's needle list, clause 9's ticker pair, clause 6's `ringGateTokens`, clause 6's `surfaceTokens`, clause 10's layout mount) and **C9 is widened to both `phase-07-header.ts` clauses** (B1 the deep-equal pin, B2 the strict-narrowing `4 >= 4` guard). File-level "two amended probes" stays correct; clause-level the width is stated so an executor cannot land a one-line edit and discover five more failures at `npm run probe`. **This is the load-bearing correction** — amending only the named clauses leaves the suite RED on a correct tree |
 | 24 | `data-card-image` and `data-card-image-inner` sit on the **placeholder div only** (`project-image-slot.tsx:52-60`); when an image loads the placeholder unmounts and **both markers vanish**, so the unmask and the hover scale lose their target | **The plan moves `data-card-image-inner` onto a PERSISTENT node** (or makes the outer div the wrapper), so the unmask and the hover scale keep a target that survives a loaded image. All four `imageUrl`s are `null` in the shipped payload today, so the placeholder is the only state and the gap is **latent** — recorded rather than left to surface when the payload gains images |
 | 25 | `magnetic-button.tsx:112` **hardcodes `data-cv-top`**, while `phase-07-header.ts:653-654` asserts each prerendered document carries it and this phase reuses the component at **four** magnet sites | **`data-cv-top` becomes a PROP** (present only on the CV instance). Otherwise `globals.css:712`'s `[data-dock-state='docked'] [data-cv-top] { opacity: 0; visibility: hidden }` would **hide** the contact buttons, the project arrow and the back-to-top whenever the dock is docked, and `globals.css:723`'s `[data-cv-top] [data-nav-item]::before` rule would apply where it has no business. The prerendered documents still carry exactly one |
+| 26 | **Row 4's scope is extended to an icon-only link.** `microInteractions[link.underline.reveal]` describes *"text link hover"* and resolves it as *"a 1.5px `scaleX(0 → 1)` underline **inside the link's own line box**"*, while `card-arrow.tsx`'s anchor branch is a 48px circular icon ring with `border-current` — so `[data-link-underline]::after` (`left: 0; right: 0; bottom: -4px`) paints a 48px-wide rule 4px below the circle, not an underline inside a line box. `phase-08-micro.ts:200-204` enumerates this file as one of the four carriers, so the divergence is a pinned contract rather than an accident | **The extension is recorded, not silently dropped.** `card-arrow.tsx` **stays** an enumerated `link.underline.reveal` carrier: the row's intent ("a link reveals a `currentColor` rule on hover, driven by the `entrance` ease") is honoured on an icon-only link as well as a text link, and the arrow's own `[data-card-arrow]` hover rule (`globals.css:719-728`) is unchanged, so the two do not conflict — they compose. The visible consequence is named: on the arrow the rule sits **4px below the 48px circle** rather than inside a line box. The alternative (dropping `card-arrow.tsx` from the carrier set) was considered and **not taken**: it would remove a real hover affordance from the three servable cards and change the `[data-link-underline]` census from 8 to 5 in a read the phase has already committed |
 
 ---
 
