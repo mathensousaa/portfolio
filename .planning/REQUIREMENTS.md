@@ -26,7 +26,7 @@
 ### Motion system
 
 - [x] **MOTION-01**: Lenis and the GSAP ticker share a single RAF loop; reduced-motion destroys Lenis and falls back to native scroll
-- [ ] **MOTION-02**: 6 section handoffs (sticky + scrubbed ScrollTrigger, scale/blur/darken) that reverse cleanly on scroll-up
+- [x] **MOTION-02**: 6 section handoffs (sticky + scrubbed ScrollTrigger, scale/blur/darken) that reverse cleanly on scroll-up
 - [x] **MOTION-03**: Entrance sequence (curtain → flashlight ignite → title unmask → nav/lead stagger) plays once per session
 - [x] **MOTION-04**: SplitText reveal primitives (heading lines+chars, serif accent, paragraph lines, eyebrow chars); the hero title is never split
 - [ ] **MOTION-05**: All 16 micro-interactions from the spec (nav underline, magnetic buttons, image unmask, card hover, pill highlight, …)
@@ -156,7 +156,7 @@ Deferred to a future release. Tracked but not in the current roadmap.
 | DATA-04 | Phase 2 | Complete |
 | DATA-05 | Phase 2 | Complete |
 | MOTION-01 | Phase 3 | Complete |
-| MOTION-02 | Phase 8 | Pending |
+| MOTION-02 | Phase 8 | Complete (08-02) |
 | MOTION-03 | Phase 4 | Complete |
 | MOTION-04 | Phase 3 | Complete |
 | MOTION-05 | Phase 8 | Pending |

@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 8
 current_phase_name: Custom Cursor, Cross-section Motion & Hardening
 status: executing
-stopped_at: Completed 08-01-PLAN.md
-last_updated: "2026-10-19T06:50:00.000Z"
+stopped_at: Completed 08-02-PLAN.md
+last_updated: "2026-10-19T09:40:00.000Z"
 last_activity: 2026-10-19
-last_activity_desc: 08-01 executed — the global custom cursor (one layer-80 root, the delegated pointer pair, one shared ticker, the closed 7-state machine, both inversion paths, the mount and low-end gates) with the hero overlay deleted and its 520px glow re-parented, the six phase-04-hero.ts clause groups amended in the same commit, plus the handoff constants surface; the canonical chain green at 30 probes with the byte line unmoved
-state_head: 7179b517f9b019b1a5e2e809c77a4be04957bf44
+last_activity_desc: 08-02 executed — the handoff hook (five scrubbed triggers from one config site, the runtime inline sticky, the created darken scrim, the one clip-path unmask, no pin, no refresh call), the one client leaf and the layout mount, with the probe's clause groups 11-17 and the M-4 rendered reads (five darken children and five sticky shells on rows 2-6, both directions byte-identical, the blur gate, the projects stack across handoff #4); the canonical chain green at 30 probes with the byte line unmoved
+state_head: 6e6b8c2ffd6840e582ac8139e0b7c566443385ac
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 45
-  completed_plans: 40
+  completed_plans: 41
 ---
 
 # Project State
@@ -22,29 +22,32 @@ progress:
 ## Current Position
 
 Phase: 8 (Custom Cursor, Cross-section Motion & Hardening) — EXECUTING
-Plan: 1 of 6 complete (08-01); 08-02 … 08-06 remain
-Status: Executing — the cursor and the handoff constants surface are landed; `/gsd-execute-phase 8` resumes at 08-02
-Last activity: 2026-10-19 — 08-01 executed: the `z-80` cursor mounted inside `<MotionProvider>` with the 8px dot, the 28px ring, the closed 7-state machine and the three `cursor.*` labels; `hero-pointer-overlay.tsx` deleted whole, its ring retired and its 520px glow re-parented as a child of the cursor root, with `phase-04-hero.ts`'s six clause groups amended in the same commit; `handoff-constants.ts` and its probe landed as wave 1's second foundation; the canonical chain green at **30** probes with the byte line unmoved at `61378 / 61440 / 62`
+Plan: 2 of 6 complete (08-01, 08-02); 08-03 … 08-06 remain
+Status: Executing — the cursor, the handoff constants surface and the handoff hook are landed; `/gsd-execute-phase 8` resumes at 08-03
+Last activity: 2026-10-19 — 08-02 executed: `src/hooks/use-section-handoff.ts` writes `position: sticky; top: 0` inline on the five outgoing shells of rows 2–6, creates five scrubbed `ScrollTrigger`s from **one** config site in the shipped transition #1's own form (`start: 'top top'`, `end: '+=100%'`, `scrub: 0.6`, `invalidateOnRefresh: true`), drives each shell's `scale`/`y`/`filter` and each created `[data-handoff-darken]` child's `opacity` from the per-transition rows, implements the one projetos→experiência clip-path unmask with the `+15%` pin skipped, and tears every write down symmetrically; `src/components/sections/section-handoffs.tsx` is the one client leaf and the layout mounts it inside `<MotionProvider>`; the canonical chain green at **30** probes with the byte line unmoved at `61378 / 61440 / 62`
 
 ## Next Action
 
-**08-02 is next: the handoff hook.** It reads `src/components/sections/handoff-constants.ts` — the
-surface 08-01 landed — and builds the inline sticky, the five scrubbed triggers from one config site,
-the created darken scrim, the one clip-path unmask and the six seams' rendered reads. `HANDOFF_HOOK_ROWS`
-is the array the hook iterates (rows 2–6; row 1 is `hero-seam.tsx`'s and is not rebuilt), and
-`HANDOFF_SHELL_IDS` / `HANDOFF_FOOTER_SHELL_INDEX` are the bridge its targets are keyed on.
+**08-03 is next: the owed micro-interactions.** It reads the closed 7 state names, `CURSOR_STATE_ATTR`
+(`data-cursor`) and `CURSOR_TARGET_SELECTOR` from `src/components/cursor/cursor-constants.ts` and
+**attaches the attributes** to the 27 tiles / 4 cards / 6 timeline nodes / 4 nav items — it does not
+build a second state machine. Its constants route to a section-local module the same way (D-01/D-02).
 
-**What 08-01 leaves for the rest of the phase.**
+**What 08-02 leaves for the rest of the phase.**
 
-- The cursor's 7 state names (`default | link | nav | drag | view | media | text`), `CURSOR_STATE_ATTR`
-  (`data-cursor`) and `CURSOR_TARGET_SELECTOR` are the contract the micro-interaction sweep's targets
-  carry — 08-03 attaches the attributes, not a second state machine.
-- `CURSOR_LABEL_KEYS` resolves `cursor.drag` / `cursor.view` / `cursor.open`, which now exist in both
-  message files as a **15th** top-level sibling. No v2 polish key may enter either file.
-- The charged byte line is at `61378 / 61440 / 62` and `src/lib/motion/tokens.ts` gained nothing: every
-  remaining plan routes its constants the same way (D-01/D-02).
-- `08-RENDERED-EVIDENCE.md` is opened and carries the tracer read plus the constants-surface half of
-  M-4, with the two falsified expectations recorded verbatim.
+- The five handoff triggers are live and their darken children are the phase's own artifact count:
+  **five** on the motion-on pass, **zero** under `reduce`. `phase-08-fallback.ts` (08-04) and
+  `phase-08-perf.ts` (08-05) both read that count — never a `ScrollTrigger.getAll().length` delta.
+- `08-RENDERED-EVIDENCE.md` now carries M-4a … M-4d. Its `## Falsified expectations` section holds the
+  phase's one named layout risk **as observed**: handoff #4's inline sticky pins `#projetos` itself, so
+  the four `[data-project-card]` nodes keep `position: sticky` and their declared tops but never reach
+  them — their travel is 0 from scrollY 4477. **No source change was made for it**; 08-05's R5 read and
+  the phase gate see the finding as it is.
+- The charged byte line is still at `61378 / 61440 / 62` and `src/lib/motion/tokens.ts` gained nothing:
+  `src/hooks/` and `src/components/sections/` are both outside the charged set.
+- `phase-03-props.ts`'s violating-file set is still the closed two entries, because every tween vars
+  object in the hook is hoisted above its call and passed by name (D-04).
+
 **2188.4** (`2073 + 115.4` = `2018 + 170.4`) — which is 07-01 Task 2's `anchors` amendment made visible:
 **the −56 offset now applies**, where 07-01 measured effective offset 0.
 
@@ -481,8 +484,8 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-19T03:03:30.000Z
-**Stopped at:** Completed 07-05-PLAN.md
+**Last session:** 2026-10-19T09:40:00.000Z
+**Stopped at:** Completed 08-02-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -527,6 +530,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | Phase 7 P03 | 18 min | 3 tasks | 13 files |
 | Phase 7 P04 | 15 min | 3 tasks | 10 files |
 | Phase 7 P05 | 34 min | 2 tasks | 2 files |
+| Phase 8 P02 | 75 min | 2 tasks | 6 files |
 
 ## Decisions
 
@@ -764,6 +768,12 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 8]: Plan 08-01 fixed the label reveal's vars rather than transcribing the plan's literal form: `gsap.to(label, { ...CURSOR_TWEEN_KEYS, duration, ease })` spreads the map's **key names as property values**, so GSAP would tween `x`/`y`/`scale`/`autoAlpha` to the strings `'x'`/`'y'`/`'scale'`/`'autoAlpha'` — NaN transforms and a label that never reveals. The vars object is hoisted out of the call (so `phase-03-props.ts` extracts no key from it), spreads `CURSOR_TWEEN_KEYS` as the plan requires, and then gives every member its own numeric target. The label's position is written by the tick callback onto a zero-size flex wrapper, so the reveal's own transform rests at `translate(0,0) scale(1)` and cannot fight the follow.
 - [Phase 8]: Plan 08-01 amended **two** committed Phase 7 probes in the same commit as the deletion, which the plan's file list did not name: `phase-07-i18n.ts` carried the three `cursor.*` keys on its `EXCLUDED` list (asserted absent) and `phase-07-metadata.ts` pinned `<HeroPointerOverlay` in the layout. Both are at-clause amendments that keep the same property on the same tree — the three keys move to `COVER` (the list is asserted exhaustive, so a present key on neither list fails) and the layout pin names `<CustomCursor`. Without them Task 1's own verify (`npm run probe` at 29) was RED, and the alternative — loosening or deleting a clause — is what C2 forbids.
 - [Phase 8]: Plan 08-01 recorded one rendered expectation as **falsified** rather than adjusting the code: the plan's read asserts `getComputedStyle(ring).borderTopWidth === '1.5px'` and the observed value is `1px`, because Chromium snaps computed border widths to integer CSS pixels (a control `div` with `style.border = '1.5px solid red'` computes to `1px` while its own `style.borderTopWidth` reads `1.5px`). The clause now asserts the ring's **declared** border width; `CURSOR_RING.borderPx` is still the spec's `1.5` and the source writes it verbatim.
+- [Phase 8]: Plan 08-02 hoisted the incoming end's footer resolution into a module-level `footerShell(slot)` helper instead of the plan's inline template literal: the plan's literal form is 123 characters at its real indentation, prettier (`printWidth: 100`) breaks it across three lines, and `lint-staged` runs `prettier --write` on every staged `src/**` file at pre-commit — so the probe's `count(hook, 'row.toId ?') === 1` clause would have gone red on the committed file. The branch is still one declared `row.toId ? … : …`, and `count(hook, '[data-index=') === 1` still holds because the template literal lives in the helper. The helper's parameter is named `slot` and not `index` for the same class of reason: the probe's vertical-only clause counts `x:` occurrences and `index:` contains `x:`.
+- [Phase 8]: Plan 08-02 resolved the spec's clip-path descriptor against GSAP's own config surface by declaring two spread sources (`HANDOFF_CLIP_PATH_FROM`/`HANDOFF_CLIP_PATH_TO`) in `handoff-constants.ts` rather than spreading `HANDOFF_CLIP_PATH` itself: the descriptor's `from`/`to` keys appear on neither of `phase-03-props.ts`'s lists, so spreading the descriptor into a tween would have put the hook into the probe's violating-file set and grown the closed two-entry exception list. `count(hook, 'HANDOFF_CLIP_PATH.') === 0` is the assertion that the descriptor's own members never reach a call.
+- [Phase 8]: Plan 08-02's probe counts an imported identifier's **use** sites, not its import: a `stripImports` helper walks each import declaration to its own `from '<specifier>'` terminator before the counts, because `HANDOFF_DARKEN_ATTR`, `HANDOFF_DARKEN_CLASS` and the two clip-path spread sources each appear once in the import block and once at their use site — the raw-text form measured 2 where the clause expected 1.
+- [Phase 8]: Plan 08-02 corrected the charged-token clause to the comment-stripped text: `src/lib/motion/tokens.ts` already carries the word `handoff` in one whole-line JSDoc line (`The hero→Sobre section handoff, transition #1 only (D-13)`), so the plan's `count(read(TOKENS_FILE), 'handoff') === 0` form was RED on a tree that had gained nothing. The corrected clause asserts zero `HANDOFF_` identifiers and zero `handoff` occurrences after comments are dropped, and a mutant that renames `SEAM` to `HANDOFF_SEAM` reports `gains a handoff identifier`.
+- [Phase 8]: Plan 08-02 recorded the phase's one named layout risk **as falsified, not smoothed**, and made no source change for it: the four `[data-project-card]` nodes keep their computed `position: sticky` and their declared `top` values at every sampled offset and `documentElement.scrollWidth` stays 1440, but their `rectTop` is frozen from scrollY **4477** onward — their sticky travel is 0 — because handoff #4's inline sticky pins `#projetos` itself before any card could reach its own top. Phase 6's R-1 recorded the same four cards **pinned at `0 / 130 / 260 / 390`** at scrollY 4740; that read no longer holds on this tree. Recorded in `08-RENDERED-EVIDENCE.md`'s `## Falsified expectations` with its limit named (four sampled offsets, not a continuous trace).
+- [Phase 8]: Plan 08-02's M-4a per-row resolution table is a **DOM** fact on both axes — the shells are queryable under `reduce` too, so the reduce table also reads five. What the reduce pass proves about the hook is the **0** `[data-handoff-darken]` children and **0** sticky shells, exactly five fewer than the motion-on pass, and that distinction is recorded as the read's limit rather than restated as a DOM count. The `?debug=1` `triggers` readout is recorded as an absolute (19 motion-on, 0 under reduce) and its delta is explicitly **not** the assertion, because every trigger-creating site in the tree is `if (reducedMotion) return`-guarded.
 - [Phase 8]: Plan 08-01 landed the **DOM-id bridge** rather than keying the handoff descriptors on the spec's section names: `section.tsx` writes `id={shell.anchor?.slice(1)}`, so the hero shell's DOM id is **`top`** (its `anchor` is `'#top'`) and never `hero`, and the footer shell's `anchor` is `undefined`, so it emits **no id at all**. `HANDOFF_SHELL_IDS` states that mapping once, row 6 carries `toId: null` with `toIndex: HANDOFF_FOOTER_SHELL_INDEX` (7 — the `data-index={index}` attribute the shell already writes), and `phase-08-handoff.ts` proves every value against `section.tsx`'s own `anchor:` literals. `section.tsx` stays byte-untouched.
 - [Phase 8]: Plan 08-01 declared the two handoff clamps as **constants with their own assertions** instead of transcribing the plan's arithmetic: row 1's blur is `Math.min(specBlur, HANDOFF_BLUR_CAP_PX)` (the spec's `8` against the cap's `6`) and the probe also asserts the spec row still reads `8`, so the clamp cannot silently become a no-op; and row 4's `+15%` pin is skipped, with the probe asserting the spec's `transitions[3].extra` still names the string. The `HANDOFF_INCOMING_FROM_VH` map holds rows 2/3/5/6 only (row 1's `60` is `SEAM`'s, row 4's reveal is the clip path) and the probe asserts both directions of that split.
 - [Phase 8]: Plan 08-01 kept the charged byte line **unmoved** — `phase-03-budget total 61378 ceiling 61440 headroom 62`, identical to the `08-budget-baseline.txt` captured before the first edit — because the cursor lives in the uncharged `src/components/cursor/` (D-01) and `src/lib/motion/tokens.ts` gained nothing. `docs/CONVENTIONS.md`, `src/components/ui` and `src/lib/motion/tokens.ts` are all byte-untouched, and the suite grew 28 → **30** probes (`cursor`, `handoff`).

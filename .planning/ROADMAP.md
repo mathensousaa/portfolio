@@ -382,7 +382,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 08-02-PLAN.md — The handoff hook: the inline sticky, five scrubbed triggers from one config site, the created darken scrim, the one clip-path unmask and the six seams' rendered reads (wave 2)
+- [x] 08-02-PLAN.md — The handoff hook: the inline sticky, five scrubbed triggers from one config site, the created darken scrim, the one clip-path unmask and the six seams' rendered reads (wave 2) — `src/hooks/use-section-handoff.ts` writes `position: sticky; top: 0` inline on the five outgoing shells of rows 2–6, creates the five scrubbed triggers from **one** config site in the shipped #1's own form, creates and removes the per-shell darken scrim, implements the one unmask with the `+15%` pin skipped, and tears every write down symmetrically; the one client leaf mounts inside `<MotionProvider>`; M-4a … M-4d are recorded in `08-RENDERED-EVIDENCE.md`, with the projects-stack finding falsified verbatim rather than smoothed
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -425,4 +425,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 5. Skills Physics Section | 5/5 | Complete    | 2026-10-18 |
 | 6. Projetos, Experiência & Contato | 5/5 | Complete |  |
 | 7. Header, i18n & Metadata | 5/5 | Complete | 2026-10-19 |
-| 8. Custom Cursor, Cross-section Motion & Hardening | 1/6 | In Progress |  |
+| 8. Custom Cursor, Cross-section Motion & Hardening | 2/6 | In Progress |  |
