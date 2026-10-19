@@ -13,6 +13,14 @@ import { DebugOverlay } from '@/components/motion/debug-overlay'
 import { HeroPointerOverlay } from '@/components/sections/hero-pointer-overlay'
 import { ENTRANCE_GATE_SAFETY_MS } from '@/components/sections/hero-constants'
 import { routing } from '@/i18n/routing'
+import { LOCALE_LANG_CODES, type Locale } from '@/i18n/locales'
+import {
+  alternateLanguages,
+  canonicalUrl,
+  OG_SIZE,
+  SITE_ORIGIN,
+  SITE_ROLE,
+} from '@/lib/seo/metadata'
 import { ThemeProvider } from '@/components/theme-provider'
 import { MotionProvider } from '@/providers/motion-provider'
 import { Inter, Source_Serif_4, JetBrains_Mono } from 'next/font/google'
@@ -76,10 +84,39 @@ export async function generateMetadata({
     keywords: string
   }
 
+  const canonical = canonicalUrl(locale as Locale)
+
   return {
+    metadataBase: new URL(SITE_ORIGIN),
     title: metadata.title,
     description: metadata.description,
     keywords: metadata.keywords,
+    alternates: {
+      canonical,
+      languages: alternateLanguages(),
+    },
+    openGraph: {
+      title: metadata.title,
+      description: metadata.description,
+      siteName: metadata.title,
+      locale,
+      type: 'website',
+      url: canonical,
+      images: [
+        {
+          url: '/opengraph-image',
+          width: OG_SIZE.width,
+          height: OG_SIZE.height,
+          alt: SITE_ROLE,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: metadata.title,
+      description: metadata.description,
+      images: ['/opengraph-image'],
+    },
   }
 }
 
@@ -105,7 +142,7 @@ export default async function RootLayout({
 
   return (
     <>
-      <html lang={locale} className="dark" suppressHydrationWarning>
+      <html lang={LOCALE_LANG_CODES[locale as Locale]} className="dark" suppressHydrationWarning>
         <body className={cn(sans.variable, serif.variable, mono.variable)}>
           <script dangerouslySetInnerHTML={{ __html: ENTRANCE_GATE_SCRIPT }} />
           <ThemeProvider
