@@ -92,9 +92,8 @@ export function useSectionHandoff(): void {
         // emits an id, so the branch is only ever taken through `toId`; the `else` arm still names
         // the footer's declared `data-index` handle explicitly (post-milestone polish, defect 4:
         // the contato → footer row is gone, and this handle is the site that stays real).
-        const incoming = row.toId
-          ? document.getElementById(row.toId)
-          : footerShell(HANDOFF_FOOTER_SHELL_INDEX)
+        const footerIncoming = footerShell(HANDOFF_FOOTER_SHELL_INDEX)
+        const incoming = row.toId ? document.getElementById(row.toId) : footerIncoming
         if (!outgoing || !incoming) continue
 
         // A raw style write on purpose, the `hero-seam.tsx` `setProperty` mechanism: `section.tsx`
