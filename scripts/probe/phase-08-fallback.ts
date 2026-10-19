@@ -53,11 +53,13 @@
  * It reads `docs/mockup-spec.json`, the evidence file and every source file as **text**, and requires
  * `handoff-constants.ts` in process for `HANDOFF_NEW_COUNT` and `HANDOFF_HOOK_ROWS`. That module is
  * directive-free and runtime-import-free, which is why `tsconfig.probe.json`'s `include` carries it.
- * The `react-server` condition it is registered under is **inert** — no module it resolves differs
- * between the two resolution modes.
+ * The evidence file is resolved live-or-archived through `./planning-artifact`, because the milestone
+ * close moved it under `.planning/milestones/`. The `react-server` condition it is registered under
+ * is **inert** — no module it resolves differs between the two resolution modes.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, sep } from 'node:path'
+import { readPlanningArtifact } from './planning-artifact'
 
 /** The committed spec, read as data at run time — never transcribed. */
 const SPEC_JSON = 'docs/mockup-spec.json'
@@ -67,7 +69,10 @@ const MATRIX_FILE = 'src/lib/motion/fallback-matrix.ts'
 const PHASE3_PROBE = 'scripts/probe/phase-03-fallback.ts'
 /** The committed probe runner, whose `PROBES` list is the suite's own manifest. */
 const RUNNER_FILE = 'scripts/probe/run.cjs'
-/** The file the 32 observations and the four axes' reads are recorded in. */
+/**
+ * The file the 32 observations and the four axes' reads are recorded in. The milestone close moved
+ * it under `.planning/milestones/v1.0-phases/`, so the read resolves live-or-archived at run time.
+ */
 const EVIDENCE_FILE =
   '.planning/phases/08-custom-cursor-cross-section-motion-hardening/08-RENDERED-EVIDENCE.md'
 /** The rendered source tree walked by the no-display-import clause. */
@@ -273,7 +278,7 @@ export async function run(): Promise<void> {
   }
 
   // ── 3. The 32 named observations are present and complete ──────────────────────────────────
-  const evidence = read(EVIDENCE_FILE)
+  const evidence = readPlanningArtifact(EVIDENCE_FILE)
   const ledger = parseLedger(evidence)
   const missing: string[] = []
   const mismatched: string[] = []

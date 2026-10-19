@@ -52,10 +52,13 @@
  * the motion layer carries `'use client'` and imports React and GSAP, so requiring it fails under
  * the CommonJS probe program. It runs under `--conditions=react-server` for consistency with the
  * majority of the suite; the condition is inert here because no module it resolves differs between
- * the two resolution modes.
+ * the two resolution modes. The one planning artifact it reads — the roadmap — is resolved
+ * live-or-archived through `./planning-artifact`, because the milestone close moved the phase detail
+ * to `.planning/milestones/v1.0-ROADMAP.md`.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, sep } from 'node:path'
+import { readPlanningArtifact } from './planning-artifact'
 
 /** The section-local constants module — read as text, never loaded. */
 const CONSTANTS_FILE = 'src/components/sections/hero-constants.ts'
@@ -71,7 +74,11 @@ const GLOW_FILE = 'src/components/cursor/cursor-glow.tsx'
 const LAYOUT_FILE = 'src/app/[locale]/layout.tsx'
 /** The hero Server Component that renders the three-layer stack this file's values feed (HERO-01). */
 const HERO_FILE = 'src/components/sections/hero.tsx'
-/** The roadmap, read as data for the stillness gate's own 4s fact (A1) — never transcribed. */
+/**
+ * The roadmap, read as data for the stillness gate's own 4s fact (A1) — never transcribed. The
+ * milestone close moved the phase detail to the archived roadmap, so the read resolves live-or-
+ * archived and takes whichever location carries the phrase the clause asserts.
+ */
 const ROADMAP_FILE = '.planning/ROADMAP.md'
 /** The source tree the negative checks are scoped to. */
 const SRC_DIR = 'src'
@@ -480,7 +487,11 @@ export async function run(): Promise<void> {
   // The breath's own 4s fact: the spec's `hero.flashlight.idle.params.breathDuration`.
   const breathSeconds = capture(idle.breathDuration, /([\d.]+)s/, 'hero.flashlight.idle.params.breathDuration')
   // The stillness gate's own 4s fact: the ROADMAP's "after 4s of stillness" — a different source.
-  const gateSeconds = capture(read(ROADMAP_FILE), /after (\d+)s of stillness/, 'the ROADMAP stillness gate')
+  const gateSeconds = capture(
+    readPlanningArtifact(ROADMAP_FILE, /after (\d+)s of stillness/),
+    /after (\d+)s of stillness/,
+    'the ROADMAP stillness gate',
+  )
 
   const cursorConstants = read(CURSOR_CONSTANTS_FILE)
   const glowTokens: { label: string; needle: string }[] = [

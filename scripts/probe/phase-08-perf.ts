@@ -57,15 +57,24 @@
  * It reads `08-RENDERED-EVIDENCE.md` as text and requires `skills-constants.ts` (for `FPS_FLOOR`)
  * and `handoff-constants.ts` (for the frame floors and the hook's row set) **in process**; both are
  * directive-free and runtime-import-free, which is why `tsconfig.probe.json`'s `include` carries
- * them. The `react-server` condition it is registered under is **inert**.
+ * them. The evidence file and the byte-line baseline are resolved live-or-archived through
+ * `./planning-artifact`, because the milestone close moved them under `.planning/milestones/`. The
+ * `react-server` condition it is registered under is **inert**.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { readPlanningArtifact } from './planning-artifact'
 
-/** The rendered-evidence file the reads are recorded in. */
+/**
+ * The rendered-evidence file the reads are recorded in. The milestone close moved it under
+ * `.planning/milestones/v1.0-phases/`, so the read resolves live-or-archived at run time.
+ */
 const EVIDENCE_FILE =
   '.planning/phases/08-custom-cursor-cross-section-motion-hardening/08-RENDERED-EVIDENCE.md'
-/** The phase-start byte-line baseline the budget read is compared against. */
+/**
+ * The phase-start byte-line baseline the budget read is compared against. Resolved live-or-archived
+ * for the same reason as the evidence file.
+ */
 const BASELINE_FILE =
   '.planning/phases/08-custom-cursor-cross-section-motion-hardening/08-budget-baseline.txt'
 /** The committed spec, read as data at run time (never transcribed). */
@@ -132,7 +141,7 @@ function capture(source: string, pattern: RegExp, label: string): string {
 }
 
 export async function run(): Promise<void> {
-  const evidence = read(EVIDENCE_FILE)
+  const evidence = readPlanningArtifact(EVIDENCE_FILE)
   const readings = parseReadings(evidence)
 
   const skillsConstants =
@@ -395,7 +404,7 @@ export async function run(): Promise<void> {
   }
 
   // ── 7. The budget line ─────────────────────────────────────────────────────────────────────
-  const baseline = read(BASELINE_FILE).split('\n')[0].trim()
+  const baseline = readPlanningArtifact(BASELINE_FILE).split('\n')[0].trim()
   const recordedBudget = readings.get('R7-budget-line') ?? ''
   if (recordedBudget !== baseline) {
     fail(
