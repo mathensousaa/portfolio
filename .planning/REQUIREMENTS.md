@@ -42,9 +42,9 @@
 ### Header
 
 - [x] **HEADER-01**: Top state — `ms` logo, nav pill with 350ms sliding indicator, 4 nav items, language toggle, magnetic CV button (35%)
-- [ ] **HEADER-02**: Docked pill appearing after 80px of scroll via Flip (ms badge, `02 · skills` label, progress bar, CV icon)
-- [ ] **HEADER-03**: Active-section tracking drives the dock label and progress bar; the dock theme inverts per section background
-- [ ] **HEADER-04**: Anchor clicks scroll through Lenis with the −56px offset and move focus to the target heading
+- [x] **HEADER-02**: Docked pill appearing after 80px of scroll via Flip (ms badge, `02 · skills` label, progress bar, CV icon)
+- [x] **HEADER-03**: Active-section tracking drives the dock label and progress bar; the dock theme inverts per section background
+- [x] **HEADER-04**: Anchor clicks scroll through Lenis with the −56px offset and move focus to the target heading
 
 ### Hero
 
@@ -91,9 +91,9 @@
 
 ### Internationalization
 
-- [ ] **I18N-01**: Every new string lives in `messages/en.json` and `messages/pt-BR.json` — no hardcoded copy
-- [ ] **I18N-02**: Nav labels, cursor labels, and dock labels are localized
-- [ ] **I18N-03**: The language toggle switches locale client-side with the Flip pill animation
+- [x] **I18N-01**: Every new string lives in `messages/en.json` and `messages/pt-BR.json` — no hardcoded copy
+- [x] **I18N-02**: Nav labels, cursor labels, and dock labels are localized
+- [x] **I18N-03**: The language toggle switches locale client-side with the Flip pill animation
 
 ### Engineering standards
 
@@ -106,7 +106,7 @@
 
 ### SEO
 
-- [ ] **SEO-01**: Per-locale metadata (title, description, OG image) refreshed to the AI Full-Stack positioning
+- [x] **SEO-01**: Per-locale metadata (title, description, OG image) refreshed to the AI Full-Stack positioning
 
 ## v2 Requirements
 
@@ -166,9 +166,9 @@ Deferred to a future release. Tracked but not in the current roadmap.
 | CURSOR-02 | Phase 8 | Pending |
 | CURSOR-03 | Phase 8 | Pending |
 | HEADER-01 | Phase 7 | Complete |
-| HEADER-02 | Phase 7 | Pending |
-| HEADER-03 | Phase 7 | Pending |
-| HEADER-04 | Phase 7 | Pending |
+| HEADER-02 | Phase 7 | Complete |
+| HEADER-03 | Phase 7 | Complete |
+| HEADER-04 | Phase 7 | Complete |
 | HERO-01 | Phase 4 | Complete |
 | HERO-02 | Phase 4 | Complete |
 | HERO-03 | Phase 4 | Complete |
@@ -194,16 +194,16 @@ Deferred to a future release. Tracked but not in the current roadmap.
 | CONTACT-01 | Phase 6 | Complete |
 | CONTACT-02 | Phase 6 | Complete |
 | CONTACT-03 | Phase 6 | Complete |
-| I18N-01 | Phase 7 | Pending |
-| I18N-02 | Phase 7 | Pending |
-| I18N-03 | Phase 7 | Pending |
+| I18N-01 | Phase 7 | Complete |
+| I18N-02 | Phase 7 | Complete |
+| I18N-03 | Phase 7 | Complete |
 | QUALITY-01 | Phase 1 | Complete |
 | QUALITY-02 | Phase 2 | Complete |
 | QUALITY-03 | Phase 1 | Complete |
 | QUALITY-04 | Phase 8 | Pending |
 | QUALITY-05 | Phase 8 | Pending |
 | QUALITY-06 | Phase 8 | Pending |
-| SEO-01 | Phase 7 | Pending |
+| SEO-01 | Phase 7 | Complete |
 
 **Coverage:**
 

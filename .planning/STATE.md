@@ -5,26 +5,100 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 7
 current_phase_name: Header, i18n & Metadata
 status: executing
-stopped_at: Completed 07-04-PLAN.md
-last_updated: "2026-10-19T02:47:09.000Z"
+stopped_at: Completed 07-05-PLAN.md
+last_updated: "2026-10-19T03:03:30.000Z"
 last_activity: 2026-10-19
-last_activity_desc: 07-04 executed — the nav pill at the spec's own geometry with a two-part-gated sliding indicator, the capability-gated item hover, the CV affordance as a real <a href download> moved out of the morphing node, and the section-local magnet, with the byte line unmoved
-state_head: d68872f5ce8561c1a61eee66f7507f425c7435f3
+last_activity_desc: 07-05 executed — the six remaining rendered reads on one production server with R-1/R-4 re-taken, the phase's 46-row coverage ledger and C1–C15 evidence table, the canonical gate green at 28 probes with the byte line +23 bytes against its baseline, and WINDOWS.md's one entry closed and one held open
+state_head: 5ed56e49a585ca0ddea5e987a51ef2147d2d8860
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 39
-  completed_plans: 38
+  completed_plans: 39
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 7 (Header, i18n & Metadata) — EXECUTING
-Plan: 4 of 5 complete (07-01, 07-02, 07-03, 07-04)
-Status: Executing — 07-04 landed; 07-05 is the next plan
-Last activity: 2026-10-19 — 07-04 executed: the top nav rebuilt at the spec's own geometry, the sliding indicator gated out of both prerendered documents, the CV affordance moved out of the morphing node as a real `<a href download>`, and the section-local magnet, with the byte line unmoved
+Phase: 7 (Header, i18n & Metadata) — PLAN-COMPLETE
+Plan: 5 of 5 complete (07-01, 07-02, 07-03, 07-04, 07-05)
+Status: Plan-complete — the phase's rendered reads, coverage ledger and gate are recorded; `/gsd-verify-work 7` is the next step
+Last activity: 2026-10-19 — 07-05 executed: six rendered reads (the indicator slide and its absence below `md`, the dock across three surfaces, the focus move under reduced motion, the 320px contract, the no-JS axis, both locales' share preview) plus R-1/R-4 re-taken with every moved value recorded verbatim; the 46-row UI-consideration ledger and the C1–C15 evidence table; the canonical chain green at 28 probes with the byte line `61378 / 61440 / 62` against the `61355 / 61440 / 85` baseline; `WINDOWS.md` entry 16 closed and entry 4 held open
+
+## Next Action
+
+**Phase 7 is plan-complete, and `07-RENDERED-EVIDENCE.md` — not a SUMMARY — is its verification
+surface.** Every criterion this phase owns has a rendered half that no in-process harness can reach, so
+all eight reads (R-1…R-8) are recorded there as **one command plus one observed value** with the port
+(3801, production build at `96d5491`), the build mode and the read's own limits. **`/gsd-verify-work 7`
+reads that file.**
+
+**Six of the eight reads held.** R-2: the indicator's inline `translateX`/`width` follow each hovered
+item (`0/92`, `92/88`, `180/108`, `288/138`), `mouseleave` returns it to item 0 byte-identically, and it
+is **absent from the DOM** at 320px (count 0) — and the `md+` pill now measures **438px**, the spec's
+own number, where 07-01 could only measure 563.016px. R-3: three surfaces, three themes (green / dark /
+cream), exactly **one** `data-active="true"` of six, and `aria-valuenow` changing (`0.5` → `0.759`) and
+equal to the fill's computed `scaleX` at every sample. R-5: `reducedMotion: 'reduce'` as a top-level
+context option, `transition-duration: 0s`, `location.hash === '#skills'`, **no `lenis` class**, and the
+dock's CV icon outside the magnet wrapper. R-6: `scrollWidth` **320**, `overflow-x: visible` on both
+`html` and `body`, and the label truncated (`04 · Experiência` 141 > 76) while `textContent` is the full
+string. R-7: four real `<a>` with `#` hrefs, zero indicators, and the CV `href` resolving to a
+**104663-byte `%PDF-`** under `public/cv/`. R-8's document half: both locales' `lang`/title/canonical and
+the full `hreflang` set **including `x-default`**, with `/` answering **307 → `/pt-BR`** and no pt-BR
+string in `/en`'s chrome.
+
+**Two reads did not behave as the plan expected, and both are recorded rather than smoothed.**
+(1) **R-8's 1200 × 630 image read is BLOCKED**: both OG routes answer **HTTP 500** on this Windows host
+(`WINDOWS.md` entry 19 — `next@15.2.4`'s compiled `@vercel/og` builds an invalid `file:` URL for its
+bundled font), and the read is recorded with its exact `curl` and its status instead of as a pass.
+(2) **Five expected values are falsified** in a first-class `## Falsified expectations` section: R-7's
+"zero dock elements / no `[data-dock-state]`" (the attribute is a **static server value** and the dock's
+four contents are **always mounted** — D-01's invariant — so the claim that holds is that the state
+stays `top` and the contents compute `visibility: hidden` / `opacity: 0`); R-5's
+`activeElement.id === 'skills-heading'` under reduce (the mandated synchronous move **runs** — the
+heading's own `focus` event is in the log — but the native fragment navigation that follows resets focus
+to `<body>`, reproducing 07-01's R-4/reduce exactly); R-2's and R-6's `min-height: 44px` forms (at `md+`
+the carrier is the box `height` and the dock icon's is a `size-[…]` box); and R-3's label strings
+(`02 · Skills` / `04 · Experience` in `/en`, `04 · Experiência` in `/pt-BR` — the nav labels are
+bilingual **content**, D-05).
+
+**R-1 and R-4 were re-taken and every moved value carries its cause.** The crossing now actually fires
+(`top` at 40/80, **`docked`** at 120 with the nav at 320px and the items hidden, back to `top` at 40) —
+07-01's natural samples all read `top` because `use-scroll-progress.ts` had not landed. The pill moved
+**563.016px → 438px** (07-04's CV-mount move). R-4's landing moved **scrollY 2073 → 2018** and the
+heading's rect top **115.4 → 170.4**, while the heading's **absolute** document position is unchanged at
+**2188.4** (`2073 + 115.4` = `2018 + 170.4`) — which is 07-01 Task 2's `anchors` amendment made visible:
+**the −56 offset now applies**, where 07-01 measured effective offset 0.
+
+**The coverage ledger closes the phase the way 04/05/06 closed.** All **46** UI-SPEC §UI Considerations
+rows are named with a carrier plan-and-truth or a restated dismissal reason — 37 `explicit`, **1
+`backstop`** lifted verbatim with `verification: backstop` (row 42, the 320px aggregate), and **8
+`dismissed`** (rows 2/3/5/12 inside the pair table plus rows 43–46 at the element level). The
+**C1–C15 evidence table** carries each row's observed line **and its source** — the `git diff --stat` for
+C9 (exactly one `src/components/ui/` file, `logo.tsx`, of 57), the `registerPlugin` count of 0 for C5,
+the two-entry props-probe line for C6, and the `GET /` 307 for C15.
+
+**The canonical gate is green and the byte line is baseline-relative.** `rm -rf .next && npx tsc --noEmit
+&& npm run lint && npm run build && npx tsc -p tsconfig.probe.json && npm run probe` exits **0** with
+**`✓ all 28 probes passed`** and `phase-03-budget total 61378 ceiling 61440 headroom 62` against
+`.planning/phases/07-header-i18n-metadata/07-budget-baseline.txt`'s `61355 / 61440 / 85` — a **+23 byte**
+delta, all of it 07-01 Task 2's charged `anchors` amendment. **Phase 8 inherits 62 bytes of charged
+headroom**; this plan touched no charged path and **no source file at all**.
+
+**`WINDOWS.md` shows the one entry this phase resolves and the one it deliberately leaves open.**
+Entry **16** (the `anchors: true` deferral) is `fixed` with 07-01 Task 2, the commit `386e426` and the
+61355 → 61378 pair named plus this plan's rendered re-confirmation. Entry **4** (the boundary's
+`Try again` label) stays **`open`** with its disposition and the **`NextIntlClientProvider`** escalation
+named. The frontmatter counts (6 open / 1 waived / 12 fixed / 19 total) match the table's rows, and **no
+new entry was opened** — every divergence this phase found was resolved and recorded in its own plan.
+The ledger was edited with the scoped `Edit` tool rather than the `windows append` verb because neither
+`gsd_run` nor `gsd-tools` is on `PATH` here, and that reason is stated in the ledger itself.
+
+**Two hand-offs for Phase 8.** (1) Entry 19 blocks any OG-image read on Windows. (2) The theme tween's
+cross-fade endpoints are equal on this tree (07-02's recorded stub) and the toggle's label cross-fade is
+declared with equal endpoints (07-03's), so a real cross-fade needs either a literal colour key (banned
+by the props probe) or a two-phase class application — a contract-level choice, not an executor one.
 
 ## Next Action
 
@@ -430,8 +504,8 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-19T02:47:09.000Z
-**Stopped at:** Completed 07-04-PLAN.md
+**Last session:** 2026-10-19T03:03:30.000Z
+**Stopped at:** Completed 07-05-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -475,6 +549,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | Phase 7 P02 | 21 min | 2 tasks | 6 files |
 | Phase 7 P03 | 18 min | 3 tasks | 13 files |
 | Phase 7 P04 | 15 min | 3 tasks | 10 files |
+| Phase 7 P05 | 34 min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -698,6 +773,16 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 07-header-i18n-metadata]: Plan 07-04 created `src/components/magnetic-button.tsx` and its `MAGNET*` constants in Task 1 rather than Task 2, because Task 1's mandated `<MagneticButton><DownloadCvButton /></MagneticButton>` sibling mount in `header.tsx` cannot resolve for `tsc`/`build` without the module — and Task 1's own first verify runs both. The leaf was written in full, so no throwaway stub was committed; recorded as a Rule 3 blocking deviation.
 - [Phase 07-header-i18n-metadata]: Plan 07-04 scoped Task 2's built-output `target` clause to the CV anchor itself. The document-wide form scanned each prerendered document for `target="_blank"` anywhere, and the hero's two social links plus the project cards' arrow links legitimately carry seven of them — Phase 4/6 surfaces this plan does not touch — so the clause was RED on correct code and unsatisfiable without editing files outside the plan.
 - [Phase 07-header-i18n-metadata]: Plan 07-04 recorded rather than smoothed the one residual the mandated composition produces: `buttonVariants`' base string carries `font-medium`, and the emitted stylesheet places `.font-medium` (offset 44105) AFTER the custom `@utility .text-body-compact` (offset 40743), so the CV label renders at 500 where conflict #18 resolves the spec's 600 to the role's locked 400. `cn` cannot dedupe `font-medium` against an arbitrary-property override (measured with the project's own extended `twMerge`), and every weight utility that would win is on the UI-SPEC's own banned list — so the residual is disclosed in the SUMMARY's `## Known Stubs` rather than fixed by inventing a value or reaching for `!important`.
+- [Phase 07-header-i18n-metadata]: Plan 07-05 recorded R-7's two no-JS expectations as FALSIFIED rather than adjusting them: the `data-dock-state` attribute is a **static server value** (`DOCK_STATE_TOP`) that 07-01 ships deliberately and the dock's four contents are **always mounted** and never conditional on the state attribute (D-01's invariant — the morph is a CSS transition on one node, so nothing unmounts), so the no-JS document carries `[data-dock-state]` count 1 (value `top`) and each of the dock's seven elements once. The claim §Reduced-Motion actually makes holds and is named beside them: the state **stays `top`** and the contents compute `visibility: hidden` / `opacity: 0`. Unmounting the dock without JS would break the invariant the phase exists to hold.
+- [Phase 07-header-i18n-metadata]: Plan 07-05 split R-5's focus move into two recorded facts by instrumenting the heading's own `focus` event before the click: the mandated synchronous move **runs** (`focusLog: ["skills-heading","focusin:skills-heading"]`) while the **observable end state is `BODY`**, because the native fragment navigation that follows resets focus. That is the mandated branch's own limitation and it reproduces 07-01's R-4/reduce reading exactly; A7's criterion, `location.hash === '#skills'`, holds. The read states both rather than guessing one.
+- [Phase 07-header-i18n-metadata]: Plan 07-05 recorded the 44px claims with BOTH numbers instead of the one form that does not hold: at `md+` each nav item's computed `min-height` is `0px` (the `md:min-h-0` branch) while its box `height` is 44px through `md:h-[var(--nav-item-height)]`; below `md` the `min-height` form is the carrier; and the dock's CV icon computes `min-height: auto` with its 44px carried as a `size-[…]` **box**. Recorded as a partially-falsified expectation rather than smoothed.
+- [Phase 07-header-i18n-metadata]: Plan 07-05 moved the 320px truncation read to the **longest** shipped label: at `scrollY = 200` the active section is the hero, whose label `Home` measures `scrollWidth === clientWidth === 76`, so the plan's truncation read at the top state would have shown no truncation and proved nothing. The re-take at Experiência reads `04 · Experiência` at 16 characters with `scrollWidth` 141 > `clientWidth` 76 — the box truncates while `textContent` is the full string (A4).
+- [Phase 07-header-i18n-metadata]: Plan 07-05 recorded the theme read's own limit: the `DOCK_THEMES` `green` and `cream` rows are **identical class strings** (C11's premise), so both resolve the pill to the same ink pair and only `data-dock-theme` distinguishes them. The read takes the attribute *and* the computed `background-color` and says which one is load-bearing rather than implying two palettes were observed.
+- [Phase 07-header-i18n-metadata]: Plan 07-05 recorded the byte line BASELINE-RELATIVE with its attribution: the gate reads `phase-03-budget total 61378 ceiling 61440 headroom 62` against `.planning/phases/07-header-i18n-metadata/07-budget-baseline.txt`'s `61355 / 61440 / 85` — a **+23 byte** delta, all of it 07-01 Task 2's charged `anchors` amendment, confirmed by `git diff --stat 2a0bfd1` over the six charged paths listing exactly one file (`src/lib/motion/tokens.ts`, +29/−15). This plan touched no charged path and **no source file at all**. **Phase 8 inherits 62 bytes of charged headroom.**
+- [Phase 07-header-i18n-metadata]: Plan 07-05 closed `WINDOWS.md` entry 16 and held entry 4 open, editing the ledger with the scoped `Edit` tool rather than the `windows append` verb because neither `gsd_run` nor `gsd-tools` is on `PATH` in this environment — and that reason is stated in the ledger's own reason column so a reader knows why the mechanism differs. Entry 16 names 07-01 Task 2, the commit `386e426` and the 61355 → 61378 pair plus this plan's rendered re-confirmation; entry 4 names its disposition and the `NextIntlClientProvider` escalation. The frontmatter counts (6 open / 1 waived / 12 fixed / 19 total) were re-checked against the table's rows, and **no new entry was opened**.
+- [Phase 07-header-i18n-metadata]: Plan 07-05 counted BOTH dismissal levels in the coverage ledger rather than collapsing them: rows 1–42 carry 37 `explicit` + 1 `backstop` + 4 `dismissed`, and rows 43–46 are four further element-level dismissals — **all 46 rows are named** with a carrier plan-and-truth or a restated reason, so neither group can hide a silent drop. The `backstop` (row 42, the 320px aggregate) is lifted verbatim with `verification: backstop`, and the morph's visual quality travels as `human_judgment: true` — the same shape 07-01's D8/D9 and 07-04's D10 use.
+- [Phase 07-header-i18n-metadata]: Plan 07-05 recorded R-8's image half as **BLOCKED**, not as a pass: both OG routes answer HTTP 500 on this Windows host (`WINDOWS.md` entry 19), the read carries its exact `curl` and its two statuses, and the 1200 × 630 dimensions are **not** measured or claimed. The document half holds — both locales' `<html lang>`, title, canonical and the full `hreflang` set including `x-default`, `GET /` answering 307 → `/pt-BR`, and no pt-BR string in `/en`'s chrome.
+- [Phase 07-header-i18n-metadata]: Plan 07-05 re-took R-1 and R-4 and recorded every moved value with its cause rather than beside it: the crossing now actually fires (`top` at 40/80, `docked` at 120, back to `top` at 40) where 07-01's samples all read `top` because the writer had not landed; the `md+` pill moved **563.016px → 438px** (07-04's CV-mount move); and R-4's landing moved **scrollY 2073 → 2018** with the heading's rect top **115.4 → 170.4** while the heading's absolute document position stayed at **2188.4** — 07-01 Task 2's `anchors` amendment made visible, since the −56 offset now applies where 07-01 measured effective offset 0.
 
 ## Deferred Verification
 

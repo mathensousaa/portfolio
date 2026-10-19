@@ -31,7 +31,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [ ] **Phase 4: Hero v2 & Sobre** - The entrance sequence, the three-layer masked flashlight, cursor glow, and Sobre rising over the hero
 - [x] **Phase 5: Skills Physics Section** - The green section with the dashed box, 27 tiles and a real matter-js drag/throw/stack pile
 - [ ] **Phase 6: Projetos, Experiência & Contato** - Stacked sticky project cards, the cream timeline with a scroll-linked rail, and the green closing section + footer
-- [ ] **Phase 7: Header, i18n & Metadata** - Top nav → Flip docked pill with active-section tracking, locale-complete copy, per-locale metadata
+- [x] **Phase 7: Header, i18n & Metadata** - Top nav → Flip docked pill with active-section tracking, locale-complete copy, per-locale metadata
 - [ ] **Phase 8: Custom Cursor, Cross-section Motion & Hardening** - Global cursor, the 6 handoffs, the 16 micro-interactions, and the fallback / a11y / responsive / performance bar
 
 ## Phase Details
@@ -330,7 +330,7 @@ Plans:
   5. Switching to EN or PT-BR flips every label on the page — nav, dock, cursor labels, buttons, headings and body copy — with the Flip pill animation, and no English or Portuguese string is left hardcoded inside a component.
   6. Each locale serves its own `<html lang>`, title, description and OG image for the AI Full-Stack positioning, verified through a share-preview render of both locales.
 
-**Plans**: 4/5 plans executed
+**Plans**: 5/5 plans executed
 
 Plans:
 **Wave 1**
@@ -348,7 +348,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 07-05-PLAN.md — The six remaining rendered reads, the coverage ledger and the canonical phase gate (wave 4)
+- [x] 07-05-PLAN.md — The six remaining rendered reads, the coverage ledger and the canonical phase gate (wave 4)
 
 **UI hint**: yes
 **Engineering standards**: QUALITY-04 (nav items are real keyboard-reachable links, dock progress exposes an accessible value, 44px targets, visible focus) is the primary standard here alongside QUALITY-02 (the dock is its own file; the section-tracking hooks own the IO). QUALITY-01 (nav pill and button compose shadcn primitives), QUALITY-03, QUALITY-05 and QUALITY-06 remain binding. Note: `interactionArchitecture.microInteractions` entries `nav.item.hover`, `nav.indicator.slide` and `magnetic.button` are delivered here as part of HEADER-01; the unified 16-item sweep and its audit are Phase 8's MOTION-05.
@@ -398,5 +398,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 4. Hero v2 & Sobre | 7/7 | In Progress|  |
 | 5. Skills Physics Section | 5/5 | Complete    | 2026-10-18 |
 | 6. Projetos, Experiência & Contato | 5/5 | Complete |  |
-| 7. Header, i18n & Metadata | 3/5 | In Progress|  |
+| 7. Header, i18n & Metadata | 5/5 | Complete | 2026-10-19 |
 | 8. Custom Cursor, Cross-section Motion & Hardening | 0/? | Not started | - |
