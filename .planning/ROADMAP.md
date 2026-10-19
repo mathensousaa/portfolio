@@ -372,7 +372,33 @@ Plans:
   7. At 320px there is no horizontal overflow on any section and no heading collides with the timeline rail.
   8. On a throttled slow-4G / 4× CPU profile, Lighthouse reports LCP < 2.0s, CLS < 0.05 and INP < 200ms, the handoffs hold ~60fps and the physics stays ≥45fps.
 
-**Plans**: TBD
+**Plans**: 6 plans
+
+Plans:
+
+**Wave 1**
+
+- [ ] 08-01-PLAN.md — Tracer: the cursor end-to-end (the `z-80` root mounted inside the provider, the delegated pointer pair, the closed 7-state machine, the blend inversion, the mount gate and the low-end gate) with the overlay deleted, the 520px glow re-parented and `phase-04-hero.ts`'s **six** clause groups amended in the same commit; plus the handoff constants surface (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 08-02-PLAN.md — The handoff hook: the inline sticky, five scrubbed triggers from one config site, the created darken scrim, the one clip-path unmask and the six seams' rendered reads (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 08-03-PLAN.md — The owed micro-interactions: the `scaleX` underline on four enumerated carriers, the persistent image marker with its unmask, the 600 ms hover duration split, the pill highlight's ring/lift/scale and the tile label's opacity (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 08-04-PLAN.md — The magnet site-wide with `data-cv-top` as a prop, and `phase-07-header.ts`'s **two** clauses amended in one commit with the `MAGNET_TARGETS` widening; the 16-row ledger closure (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 08-05-PLAN.md — The hardening bar: the a11y and 320px enforcement with their rendered reads, the Lighthouse run with INP's `not-taken` route, the two frame-delta samples and `FPS_FLOOR`'s first consumer closing `WINDOWS.md` entry 18 (wave 5)
+
+**Wave 6** *(blocked on Wave 5 completion)*
+
+- [ ] 08-06-PLAN.md — The 32-cell fallback ledger with no cell changed, the UI-considerations coverage ledger, the clause-level pin-amendment record and the canonical phase gate at 34 probes (wave 6)
 **UI hint**: yes
 **Engineering standards**: QUALITY-04, QUALITY-05 and QUALITY-06 are delivered and verified in this phase; QUALITY-01, QUALITY-02 and QUALITY-03 remain binding (the cursor and handoff code is strict-typed, constant-driven and split into single-purpose files).
 
@@ -399,4 +425,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 5. Skills Physics Section | 5/5 | Complete    | 2026-10-18 |
 | 6. Projetos, Experiência & Contato | 5/5 | Complete |  |
 | 7. Header, i18n & Metadata | 5/5 | Complete | 2026-10-19 |
-| 8. Custom Cursor, Cross-section Motion & Hardening | 0/? | Not started | - |
+| 8. Custom Cursor, Cross-section Motion & Hardening | 0/6 | Planned |  |
