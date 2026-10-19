@@ -18,6 +18,7 @@ import {
   alternateLanguages,
   canonicalUrl,
   OG_SIZE,
+  SITE_NAME,
   SITE_ORIGIN,
   SITE_ROLE,
 } from '@/lib/seo/metadata'
@@ -98,7 +99,7 @@ export async function generateMetadata({
     openGraph: {
       title: metadata.title,
       description: metadata.description,
-      siteName: metadata.title,
+      siteName: SITE_NAME,
       locale,
       type: 'website',
       url: canonical,
