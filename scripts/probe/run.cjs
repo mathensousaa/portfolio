@@ -180,6 +180,13 @@ const PROBES = [
   // which is directive-free and runtime-import-free and therefore in `tsconfig.probe.json`'s
   // `include`. Appended, never replacing an entry.
   { file: 'phase-08-a11y.ts', label: 'a11y', conditions: ['react-server'] },
+  // Phase 8's performance bar: it parses the numbers R1-R7 out of 08-RENDERED-EVIDENCE.md and
+  // asserts them, so a recorded value that fails its threshold reds the suite. It requires
+  // `FPS_FLOOR` from skills-constants (its FIRST code consumer, closing WINDOWS.md entry 18) and the
+  // frame floors plus the hook's row set from handoff-constants, both directive-free and
+  // runtime-import-free and therefore in `tsconfig.probe.json`'s `include`. Appended, never
+  // replacing an entry.
+  { file: 'phase-08-perf.ts', label: 'perf', conditions: ['react-server'] },
 ]
 
 /**
