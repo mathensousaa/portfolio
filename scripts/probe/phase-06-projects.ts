@@ -207,6 +207,7 @@ export async function run(): Promise<void> {
 
   assertDeepEqual(`${CONSTANTS_FILE}'s STACK_REVEAL_TRIGGER`, constants.STACK_REVEAL_TRIGGER, {
     start: 'top 82%',
+    end: 'bottom bottom',
     once: true,
   })
   assertDeepEqual(`${CONSTANTS_FILE}'s PILL_STAGGER`, constants.PILL_STAGGER, {

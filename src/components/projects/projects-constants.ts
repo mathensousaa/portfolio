@@ -150,9 +150,16 @@ export const PROJECT_CARD_GROUP_STAGGER_S = 0.5
 /**
  * The section's one new `ScrollTrigger` — the locked reveal threshold
  * (`REVEAL_DEFAULTS.threshold` = 82), not the spec's prose.
+ *
+ * `end` is declared rather than left to ScrollTrigger's default, so this section's own scroll
+ * window is **bounded**: it must close before Experiência takes over, so that the two sections'
+ * scrolls are strictly serial (post-milestone polish, defect 1). `'bottom bottom'` closes the
+ * window once the whole stack has entered the viewport — before Experiência's shell arrives and
+ * before its rail opens. `once` still makes the reveal itself fire exactly once.
  */
 export const STACK_REVEAL_TRIGGER = {
   start: 'top 82%',
+  end: 'bottom bottom',
   once: true,
 } as const
 

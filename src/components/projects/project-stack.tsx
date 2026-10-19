@@ -106,6 +106,7 @@ export function ProjectStack({ children }: { children: ReactNode }) {
       const trigger = ScrollTrigger.create({
         trigger: root,
         start: STACK_REVEAL_TRIGGER.start,
+        end: STACK_REVEAL_TRIGGER.end,
         once: STACK_REVEAL_TRIGGER.once,
         onEnter: () => {
           const cards = root.querySelectorAll<HTMLElement>('[data-project-card]')
