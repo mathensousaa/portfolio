@@ -11,7 +11,8 @@ import {
   HANDOFF_FOOTER_SHELL_INDEX,
   HANDOFF_HOOK_ROWS,
   HANDOFF_MECHANICS,
-  HANDOFF_TRIGGER,
+  readHandoffEnd,
+  readHandoffStart,
 } from '@/components/sections/handoff-constants'
 import { EASES } from '@/lib/motion/eases'
 import { usePrefersReducedMotion } from '@/providers/motion-provider'
@@ -100,8 +101,15 @@ export function useSectionHandoff(): void {
         // keeps `relative w-full` and its unconditional inline `zIndex`, so the no-JavaScript cell
         // stays true (with no JavaScript no sticky is ever written) and the reduce path never reaches
         // this line. The pre-existing inline `zIndex` 1-7 is the shell's own and is left alone.
+        //
+        // The top offset is the negative of the section's own overhang: `innerHeight − height` is
+        // zero for a section exactly one viewport tall, and negative for a taller one (Projetos,
+        // Experiência), so that section scrolls its whole content first and only then pins — exactly
+        // where the handoff's `bottom bottom` start sits. Pinning at `0` unconditionally would trap
+        // a taller section's lower content below the fold and cut its own animation short.
+        const stickyTop = Math.min(0, window.innerHeight - outgoing.offsetHeight)
         outgoing.style.position = 'sticky'
-        outgoing.style.top = '0'
+        outgoing.style.top = `${stickyTop}px`
 
         // The scrim is a created child, never a `filter` on the shell: `mechanics.outgoing` asks for
         // exactly that (a child, cheaper than filter), which keeps the expensive blur on one element
@@ -119,16 +127,19 @@ export function useSectionHandoff(): void {
         // colon as an object key, and a ternary whose true branch is a template literal is that shape.
         const blurFilter = blurPermitted ? `blur(${row.blurPx}px)` : 'none'
 
-        // The shipped transition #1's own config form, not `ScrollTrigger.create(`, so the tree-wide
-        // creation count the other probes lock is untouched. `start: 'top top'` / `end: '+=100%'`
-        // mirror #1 rather than the reveal threshold, and a scrubbed trigger has no play/reverse pair,
-        // so a fast scroll-up runs the whole choreography backwards for free. `invalidateOnRefresh` is
+        // The shipped transition #1's config form, not `ScrollTrigger.create(`, so the tree-wide
+        // creation count the other probes lock is untouched. The start/end are resolved from layout
+        // offsets (`readHandoffStart` / `readHandoffEnd`): the outgoing shell's bottom reaching the
+        // viewport bottom — its whole content displayed — is the first scroll position at which its
+        // handoff may begin. Layout offsets keep that true even when this section still carries the
+        // previous row's incoming `y` translate. A scrubbed trigger has no play/reverse pair, so a
+        // fast scroll-up runs the whole choreography backwards for free. `invalidateOnRefresh` is
         // how the layout change above is picked up — never a refresh call from this file.
         const timeline = gsap.timeline({
           scrollTrigger: {
             trigger: outgoing,
-            start: HANDOFF_TRIGGER.start,
-            end: HANDOFF_TRIGGER.end,
+            start: () => readHandoffStart(outgoing),
+            end: () => readHandoffEnd(outgoing),
             scrub: HANDOFF_MECHANICS.scrubS,
             invalidateOnRefresh: true,
           },

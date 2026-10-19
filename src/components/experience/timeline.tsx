@@ -12,6 +12,7 @@ import {
   NODE_FOCUS_COMPANY_SHIFT_PX,
   RAIL_FILL,
 } from '@/components/experience/experience-constants'
+import { readDocumentTop } from '@/components/sections/handoff-constants'
 import { EASES } from '@/lib/motion/eases'
 import { usePrefersReducedMotion } from '@/providers/motion-provider'
 
@@ -147,8 +148,12 @@ export function Timeline({ label, children }: { label: string; children: ReactNo
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: root,
-          start: RAIL_FILL.start,
-          end: RAIL_FILL.end,
+          // Layout-derived rather than rect-derived: the section's outgoing handoff may have applied
+          // a transform by creation time. The rail opens when its top reaches the viewport top and
+          // closes when its bottom reaches the viewport bottom, so the fill spans the whole section
+          // and ends 200px (the section's bottom padding) before the handoff begins.
+          start: () => readDocumentTop(root),
+          end: () => readDocumentTop(root) + root.offsetHeight - window.innerHeight,
           scrub: RAIL_FILL.scrub,
           invalidateOnRefresh: true,
         },

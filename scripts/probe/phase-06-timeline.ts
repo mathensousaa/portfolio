@@ -305,7 +305,7 @@ export async function run(): Promise<void> {
   assertDeepEqual(`${CONSTANTS_FILE}'s RAIL_FILL`, constants.RAIL_FILL, {
     scrub: 0.6,
     start: 'top top',
-    end: 'bottom 20%',
+    end: 'bottom bottom',
   })
   assertDeepEqual(`${CONSTANTS_FILE}'s NODE_FOCUS`, constants.NODE_FOCUS, {
     scale: 1.35,

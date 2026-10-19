@@ -11,8 +11,9 @@ import {
   STACK_REVEAL_TRIGGER,
 } from '@/components/projects/projects-constants'
 import { addImageUnmask } from '@/components/projects/project-image-slot'
+import { readDocumentTop } from '@/components/sections/handoff-constants'
 import { EASES } from '@/lib/motion/eases'
-import { WILL_CHANGE_DURING_TWEEN } from '@/lib/motion/tokens'
+import { PERCENT_BASE, REVEAL_DEFAULTS, WILL_CHANGE_DURING_TWEEN } from '@/lib/motion/tokens'
 import { usePrefersReducedMotion } from '@/providers/motion-provider'
 
 /**
@@ -103,10 +104,19 @@ export function ProjectStack({ children }: { children: ReactNode }) {
         for (const pill of pills) pill.style.willChange = ''
       }
 
+      // The reveal window is resolved from layout offsets rather than from the trigger's painted
+      // rect: the section can still carry the previous handoff's incoming `y` translate when this
+      // effect runs, and a rect-derived `top 82%` / `bottom bottom` would be displaced by it. The
+      // start is the reveal threshold (`top 82%`) and the end is the stack's bottom at the viewport
+      // bottom, so the reveal window closes before the section's own handoff may begin.
+      const startAt = () =>
+        readDocumentTop(root) - window.innerHeight * (REVEAL_DEFAULTS.threshold / PERCENT_BASE)
+      const endAt = () => readDocumentTop(root) + root.offsetHeight - window.innerHeight
+
       const trigger = ScrollTrigger.create({
         trigger: root,
-        start: STACK_REVEAL_TRIGGER.start,
-        end: STACK_REVEAL_TRIGGER.end,
+        start: startAt,
+        end: endAt,
         once: STACK_REVEAL_TRIGGER.once,
         onEnter: () => {
           const cards = root.querySelectorAll<HTMLElement>('[data-project-card]')

@@ -64,14 +64,17 @@ export const TIMELINE_PAST_FALLBACK_COUNT = 2
  * pinned one, so a rail keyed to the reveal threshold (`top 82%`) opened ~740px *before* Projetos
  * yielded and the two sections' scrolls ran concurrently. Anchoring `start` to the timeline's own
  * top reaching the viewport top means the rail opens only once this section has arrived — strictly
- * after the Projetos window closes. `end` is a resolved default locked once here. A scrubbed
+ * after the Projetos window closes. `end: 'bottom bottom'` closes the fill when the timeline's own
+ * bottom reaches the viewport bottom — its last role fully displayed and 200px (the section's
+ * bottom padding) before the Experiência → Contato handoff begins — so the incoming section can
+ * never cut the rail short. A scrubbed
  * trigger is inherently reversible — no `toggleActions` play/reverse pair — so scrolling up
  * reverses cleanly with no snap, which is exactly ROADMAP criterion 4.
  */
 export const RAIL_FILL = {
   scrub: 0.6,
   start: 'top top',
-  end: 'bottom 20%',
+  end: 'bottom bottom',
 } as const
 
 /**

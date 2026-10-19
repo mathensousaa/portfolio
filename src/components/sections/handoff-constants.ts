@@ -38,7 +38,7 @@
  * finds no head in it, and it names **no** raw ease string — every ease this surface uses is a
  * registry key resolved by its consumer.
  */
-import { BLUR_MIN_VIEWPORT_PX } from '@/lib/motion/tokens'
+import { BLUR_MIN_VIEWPORT_PX, PERCENT_BASE } from '@/lib/motion/tokens'
 
 /** The five shared outgoing mechanics plus the scrub (`mechanics.outgoing`, `mechanics.scrub`). */
 export const HANDOFF_MECHANICS = {
@@ -257,15 +257,83 @@ export const HANDOFF_TRANSITIONS = [
 export const HANDOFF_HOOK_ROWS = HANDOFF_TRANSITIONS.filter((row) => row.n !== 1)
 
 /**
- * The scrubbed trigger every handoff row shares, mirroring the **shipped** transition #1 exactly.
+ * The scrubbed trigger every handoff row shares, declared once for the whole surface.
+ *
+ * ── Why `bottom bottom`, not the shipped transition #1's `top top` ─────────────────────────────
+ * The site owner's rule is that the handoff may begin only **after the current section has been
+ * fully scrolled** — its whole content displayed — so every section's own animation window (the
+ * projects card stack, the experience rail, the reveals) completes first. `start: 'bottom bottom'`
+ * is that fact stated once: the outgoing section's bottom has reached the viewport bottom, which is
+ * the first scroll position at which all of its content has passed through the viewport. A section
+ * exactly one viewport tall starts its handoff where `top top` would; a taller one (Projetos,
+ * Experiência) defers it until its last screenful has been seen. The hook pins the outgoing shell
+ * with a negative `top` (`innerHeight − height`) so a taller section scrolls its full content
+ * before the sticky takes hold at precisely this boundary.
  *
  * A scrubbed trigger is inherently reversible, so there is no `toggleActions` play/reverse pair and
- * `once` is false. The reveal threshold is deliberately not used here: `REVEAL_DEFAULTS.threshold`
- * is a reveal threshold, and beginning the yield while the outgoing section's top is still most of
- * the way down the viewport would contradict a scrub.
+ * `once` is false. The span stays the spec's one viewport (`HANDOFF_SCROLL_SPAN_VH`).
  */
 export const HANDOFF_TRIGGER = {
-  start: 'top top',
+  start: 'bottom bottom',
   end: `+=${HANDOFF_SCROLL_SPAN_VH}%`,
   once: false,
 } as const
+
+/**
+ * The document top of a `<section>`, summed from the in-flow body children ahead of it.
+ *
+ * `offsetTop` alone is not usable here: Chrome reports a sticky element's *stuck* offset, so a
+ * section read while it is pinned would return its current visual position instead of the position
+ * the browser laid it out at. Summing the preceding siblings' heights and margins (and skipping the
+ * fixed/absolute overlays) gives the same number at scroll 0 and at any scrolled position, which is
+ * what makes the handoff windows stable across a ScrollTrigger refresh.
+ */
+function readSectionTop(section: HTMLElement): number {
+  let top = 0
+  const children = document.body.children
+  for (let index = 0; index < children.length; index += 1) {
+    const child = children[index]
+    if (!(child instanceof HTMLElement)) continue
+    const style = window.getComputedStyle(child)
+    if (style.position === 'absolute' || style.position === 'fixed') continue
+    top += Number.parseFloat(style.marginTop) || 0
+    if (child === section) return top
+    top += child.offsetHeight
+  }
+  return 0
+}
+
+/**
+ * The document top of an element, read from the layout rather than from its painted rect.
+ *
+ * Transforms and `position: sticky` do not survive this read: the section's top comes from its
+ * in-flow siblings and the element's own offset chain is summed only inside the section (where no
+ * ancestor is sticky). This is exactly why the handoff windows are resolved through it — at
+ * creation time the incoming shell of a previous row can already carry a `y` translate, and a
+ * rect-derived start would then be shifted by that translate.
+ */
+export function readDocumentTop(element: HTMLElement): number {
+  const section = element.closest('section')
+  let top = section === null ? 0 : readSectionTop(section)
+  let node: HTMLElement | null = element
+  while (node !== null && node !== section) {
+    top += node.offsetTop
+    node = node.offsetParent instanceof HTMLElement ? node.offsetParent : null
+  }
+  return top
+}
+
+/**
+ * The scroll position at which a shell's handoff begins — its bottom at the viewport bottom.
+ *
+ * This is `HANDOFF_TRIGGER.start`'s `'bottom bottom'` resolved to a number, and it is a function
+ * rather than a string so `ScrollTrigger` re-resolves it on every refresh from layout offsets.
+ */
+export function readHandoffStart(element: HTMLElement): number {
+  return readDocumentTop(element) + element.offsetHeight - window.innerHeight
+}
+
+/** The scroll position at which a shell's handoff ends — one viewport after its start. */
+export function readHandoffEnd(element: HTMLElement): number {
+  return readHandoffStart(element) + (window.innerHeight * HANDOFF_SCROLL_SPAN_VH) / PERCENT_BASE
+}

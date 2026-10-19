@@ -21,8 +21,8 @@
  *       captured out of the spec's own `mechanics` text at run time, and `mechanics.outgoing`'s
  *       `darkenTo` is **not** applied to rows 2–5 — each row's own value wins.
  *    4. **The thresholds and the trigger.** The blur cap, the scroll span and the coined frame floor,
- *       plus `start: 'top top'` / `end: '+=100%'` / `once: false` — the shipped transition #1's
- *       shape, never the reveal threshold.
+ *       plus `start: 'bottom bottom'` / `end: '+=100%'` / `once: false` — the serial handoff's
+ *       shape (post-milestone polish, defect 2), never the reveal threshold.
  *    5. **The one unmask.** `HANDOFF_CLIP_PATH` equals `transitions[3].incoming.reveal`'s two
  *       insets parsed out of the spec string at run time, and it appears on exactly one row.
  *    6. **The two scrims.** Both are `--primary-foreground` at a spec alpha with no hex and no
@@ -482,7 +482,7 @@ export async function run(): Promise<void> {
     `${CONSTANTS_FILE}'s HANDOFF_TRIGGER`,
     { ...constants.HANDOFF_TRIGGER },
     {
-      start: 'top top',
+      start: 'bottom bottom',
       end: `+=${constants.HANDOFF_SCROLL_SPAN_VH}%`,
       once: false,
     },
@@ -629,7 +629,8 @@ export async function run(): Promise<void> {
     'useGSAP',
     'usePrefersReducedMotion()',
     'HANDOFF_HOOK_ROWS',
-    'HANDOFF_TRIGGER',
+    'readHandoffStart',
+    'readHandoffEnd',
     'HANDOFF_MECHANICS',
     'HANDOFF_BLUR_QUERY',
     'HANDOFF_CLIP_PATH_FROM',
@@ -778,7 +779,11 @@ export async function run(): Promise<void> {
       expected: 1,
       reason: 'the sticky is a raw inline write at runtime',
     },
-    { needle: "style.top = '0'", expected: 1, reason: 'the sticky needs its top offset' },
+    {
+      needle: 'style.top = ',
+      expected: 1,
+      reason: 'the sticky offset is computed so a taller section is fully displayed first',
+    },
     {
       needle: "removeProperty('position')",
       expected: 1,
