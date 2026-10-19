@@ -75,6 +75,7 @@ export function useSectionHandoff(): void {
 
       const createdDarken: HTMLDivElement[] = []
       const writtenShells: HTMLElement[] = []
+      const unmaskedShells: HTMLElement[] = []
       const timelines: gsap.core.Timeline[] = []
 
       // The five rows the hook builds — `HANDOFF_HOOK_ROWS` is rows 2-6, and row 1 is excluded by the
@@ -153,6 +154,7 @@ export function useSectionHandoff(): void {
         // implements and a pin would fight the CSS overlap the sections already use for their spacing.
         if ('clipPath' in row) {
           timeline.fromTo(incoming, HANDOFF_CLIP_PATH_FROM, HANDOFF_CLIP_PATH_TO, '<')
+          unmaskedShells.push(incoming)
         } else {
           // The row's own `incoming.from`, and the registry's ease value rather than a raw ease string.
           const incomingFrom = { y: `${row.incomingFromVh}vh` }
@@ -166,15 +168,21 @@ export function useSectionHandoff(): void {
       }
 
       // Every write is paired: each created scrim is removed, each shell loses the two properties it
-      // gained, and each timeline's trigger is killed before the timeline itself. A Strict Mode
-      // double-invoke therefore leaves nothing behind, and a reduced-motion flip mid-life reverts the
-      // whole choreography rather than half of it.
+      // gained, the one unmasked shell loses the `clip-path` the choreography wrote on it, and each
+      // timeline's trigger is killed before the timeline itself. A Strict Mode double-invoke
+      // therefore leaves nothing behind, and a reduced-motion flip mid-life reverts the whole
+      // choreography rather than half of it. The `clipPath` reset is load-bearing: a `clip-path` is
+      // not the identity for painting — it clips descendants' outlines, shadows and overflow at the
+      // border box and creates a stacking/clip context on a 100vh-class section — so leaving
+      // `inset(0px)` on the incoming shell would be a permanent structural change applied by a
+      // choreography.
       return () => {
         for (const darken of createdDarken) darken.remove()
         for (const shell of writtenShells) {
           shell.style.removeProperty('position')
           shell.style.removeProperty('top')
         }
+        for (const shell of unmaskedShells) shell.style.removeProperty('clipPath')
         for (const timeline of timelines) {
           timeline.scrollTrigger?.kill()
           timeline.kill()
