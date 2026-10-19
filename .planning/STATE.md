@@ -792,6 +792,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | 2 | verification_deferred_human | /gsd-verify-work 2 |
 | 4 | verification_deferred_human | /gsd-verify-work 4 |
 | 6 | verification_deferred_human | /gsd-verify-work 6 |
+| 7 | verification_deferred_human | /gsd-verify-work 7 |
 | 3 | verification_unblocked | /gsd-verify-work 3 |
 | 4 | plan_complete_awaiting_verification | /gsd-verify-work 4 |
 | 6 | plan_complete_awaiting_verification | /gsd-verify-work 6 |
