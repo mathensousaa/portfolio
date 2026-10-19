@@ -67,9 +67,6 @@ export function Experience({ experiences }: { experiences: ExperienceEntity[] })
         </h2>
       </SplitReveal>
 
-      {/* The hint line — `text-serif-lead` on the cream panel, the spec's own copy. */}
-      <p className="text-serif-lead text-muted-on-cream">{t('hint')}</p>
-
       {/*
         The timeline container. The `<ol>` is the accessible content: a screen-reader visitor reads
         the six roles in reverse-chronological order from it, and the rail, the fill and the nodes
