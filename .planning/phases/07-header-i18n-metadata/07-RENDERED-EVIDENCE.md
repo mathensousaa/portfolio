@@ -388,3 +388,128 @@ either. The parsed `handoff` ease deliberately does not travel in `LENIS_CONFIG.
 import-free by D-02 and injecting the ease would edit the charged provider). Recorded here as the
 read's **limit** — UI-SPEC conflict #9 and `WINDOWS.md` entry 16's reason — rather than left as a hidden
 gap.
+
+---
+
+# The phase's coverage ledger, the C-row evidence table and the gate record
+
+## UI-consideration coverage ledger
+
+Every row of `07-UI-SPEC.md` §UI Considerations is named below with the **plan and truth** that carries
+it, or with its dismissal reason restated. **A row with neither is a silent drop and is not written.**
+
+The UI-SPEC's own header counts rows **1–42** as `37 explicit (✅ covered), 1 backstop (🧪), 4 dismissed
+with reasons`; rows **43–46** are four further dismissals at the *element* level. Both counts are
+reproduced here rather than collapsed: **37 + 1 + 4 + 4 = 46 rows, and all 46 are named.**
+
+| # | Category · element | Status | Carrier — plan and truth, or the restated dismissal reason |
+|---|---|---|---|
+| 1 | `empty` · list-collection (`E1`) | explicit | `07-04 truth 1` — the `<ul>` is one map site over `NAV_ITEMS` with no length conditional and no invented copy (`phase-07-header widths [92,88,108,138] count 4`) |
+| 2 | `empty` · interactive-control (`E2`) | dismissed | A CV affordance always has a label (`navbar.downloadCV`) and a `href` from `CV_CONFIG`; it cannot be empty |
+| 3 | `empty` · list-collection (`E3`) | dismissed | `routing.locales` always ships 2 entries (`LOCALES` is an `as const` tuple); a 0-length list is not expressible by `routing.ts` |
+| 4 | `empty` · static-content (`E4`) | explicit | `07-01 truth 9` — the null-index branch is real and reachable; R-1's top-state samples read the label with no `·` prefix |
+| 5 | `empty` · static-content (`E7`) | dismissed | Both locales' OG routes are statically generated from `generateStaticParams`, so an absent image is a **build failure**, not a runtime state |
+| 6 | `empty` · static-content (`E8`) | explicit | `07-03 truth 1` — the two key sets are equal and no key resolves to an empty string (`phase-07-i18n parity true empty 0`) |
+| 7 | `loading` · interactive-control (`E2`) | explicit | `07-04 truth 5` — the affordance is a real `<a href download>` with no `disabled` state and no spinner |
+| 8 | `loading` · interactive-control (`E3`) | explicit | `07-03 truth 5` — `disabled={isPending \|\| isChanging}` plus `aria-busy`, no spinner (`phase-07-i18n toggleGroup true`) |
+| 9 | `loading` · static-content (`E4`) | explicit | `07-01 truth 4` + `07-04 truth 14` — the morph is a CSS `transition` on one node and a CV affordance exists at every sample (R-1's four samples) |
+| 10 | `loading` · nav (`E6`) | explicit | `07-01 truth 10` — the `href` is unconditional and the handler carries no queue/`isScrolling` guard |
+| 11 | `error` · interactive-control (`E2`) | explicit | `07-04 truth 5` — the hook's `catch` → `window.open` fallback is unchanged |
+| 12 | `error` · nav (`E3`) | dismissed | A locale switch has no error surface of its own; a failed `router.push` is the `[locale]` route-segment boundary, which is Phase 2's |
+| 13 | `error` · nav (`E6`) | explicit | `07-01 truth 10` — the focus target lookup is null-guarded and `focus()` is never called on `null` |
+| 14 | `error` · static-content (`E7`) | explicit | `07-03 truth 11` — the OG route is build-time; a failure is a build failure (`phase-07-metadata staticParams true`) |
+| 15 | `populated` · list-collection (`E1`) | explicit | `07-04 truth 1` — 4 items at the spec's widths; R-2 measures the pill at **438px** |
+| 16 | `populated` · interactive-control (`E2`) | explicit | `07-03 truth 1` — `navbar.downloadCV` resolves in both files (`Baixar CV` / `Download CV`), never a literal |
+| 17 | `populated` · interactive-control (`E3`) | explicit | `07-03 truth 5` — 2 items in `LOCALES` order with exactly one `aria-pressed="true"` (`phase-07-i18n pressedSites 1`) |
+| 18 | `populated` · static-content (`E4`) | explicit | `07-01 truth 5` + `07-02 truth 4` — the closed 3-key `DOCK_THEMES` and the 6-entry `DOCK_SECTIONS`; R-3 samples three surfaces |
+| 19 | `populated` · nav (`E6`) | explicit | `07-04 truth 1` — all four anchors resolve to real ids; the dock's 6-entry list is a superset |
+| 20 | `populated` · static-content (`E7`) | explicit | `07-03 truth 9` — 2 locales × 6 facts; R-8 reads both documents' head |
+| 21 | `populated` · static-content (`E8`) | explicit | `07-03 truth 1` — matching value types (`phase-07-i18n keys 54 cover 54 parity true`) |
+| 22 | `partial` · list-collection (`E1`) | explicit | `07-04 truth 1` — the row-1 assertion; a short nav renders with no branch and no placeholder |
+| 23 | `partial` · interactive-control (`E3`) | explicit | `07-03 truth 5` — `aria-pressed` sums to exactly 1 |
+| 24 | `partial` · static-content (`E4`) | explicit | `07-02 truth 4` — `DOCK_SECTIONS` carries exactly one `index: null` and the footer is not in the list (`phase-07-dock sections 6 nullIndex 1`) |
+| 25 | `partial` · static-content (`E7`) | explicit | `07-03 truth 9` — the assertion is on the **union** of all six facts, not on one field |
+| 26 | `partial` · static-content (`E8`) | explicit | `07-03 truth 1` + **R-8's rendered half** — no pt-BR string appears in the served `/en` |
+| 27 | `zero-one-many` · list-collection (`E1`) | explicit | `07-04 truth 1` — one map site; 0 / 1 / 4 all render with no branch |
+| 28 | `zero-one-many` · interactive-control (`E3`) | explicit | `07-03 truth 7` — the divider is conditional on the index (`phase-07-i18n dividerConditional true`) |
+| 29 | `zero-one-many` · static-content (`E4`) | explicit | `07-01 truth 7` — the index is zero-padded through `padStart`, never a literal |
+| 30 | `zero-one-many` · static-content (`E8`) | explicit | `07-03 truth 1` — the collection-shaped keys carry the same count in both locales |
+| 31 | `long-text` · list-collection (`E1`) | explicit | `07-04 truth 1` + **R-2** — every item's `scrollWidth <= clientWidth` at 1440px (92/88/108/138) |
+| 32 | `long-text` · interactive-control (`E2`) | explicit | `07-04 truth 5` + **R-6** — the affordance has no fixed width and wraps the header row rather than clipping |
+| 33 | `long-text` · interactive-control (`E3`) | explicit | `07-03 truth 5` + **R-6** — the toggle's items are content-sized with no fixed width |
+| 34 | `long-text` · static-content (`E4`) | explicit | `07-02 truth 13` + **R-6** — the label's flex/ellipsis with no `max-width` literal; truncated at 320px while `textContent` is the full string |
+| 35 | `long-text` · static-content (`E7`) | explicit | `07-03 truth 11` — the composition sets a bounded wrapping text box; **R-8's dimension read is blocked** (`WINDOWS.md` entry 19) |
+| 36 | `long-text` · static-content (`E8`) | explicit | `07-03 truth 1` — no string this phase adds is longer than its predecessor; `metadata.description` is bounded by row 35 |
+| 37 | `overflow` · list-collection (`E1`) | explicit | `07-04 truth 14` + **R-6** — `scrollWidth 320` with `overflow-x: visible` on both `html` and `body` |
+| 38 | `overflow` · interactive-control (`E2`, `E3`) | explicit | `07-04 truth 14` — the header's first row is `flex-wrap` with no fixed width on either control; R-6's row read |
+| 39 | `overflow` · static-content (`E4`) | explicit | `07-01 truth 3` — badge/bar/icon are `flex: none` and the label is `flex: 1 1 auto; min-width: 0`; R-6's docked read |
+| 40 | `overflow` · static-content (`E7`) | explicit | `07-03 truth 11` — the OG canvas is a fixed 1200 × 630 `ImageResponse` (row 35's assertion) |
+| 41 | `overflow` · static-content (`E8`) | explicit | `07-03 truth 1` — rows 31, 34 and 37 are this row's carriers |
+| 42 | `overflow` · all (`E1`–`E8`) — **the aggregate** | **backstop** | **lifted verbatim:** "At 320px the wrapping link row, the two-row header, the dock's 220px of fixed chrome with a shrinking label, the toggle's ~80px and the CV affordance's ~114px all fit, and `overflow-x: hidden` is **not** used on `html`/`body` as the fix." `verification: backstop` — a held-out visual UI-state check, not a unit test |
+| 43 | `empty` … `overflow` · all (`E5` hooks) | dismissed | `E5` owns **no content, no control and no IO**. An `IntersectionObserver` and a `quickSetter` have no in-flight, failure, partial or empty state — their only states are the four fallback axes, which §Reduced-Motion Behaviour Per Surface covers |
+| 44 | `empty` … `overflow` · all (`E9` morph) | dismissed | `E9` owns **no content, no control and no IO**. A CSS transition has no in-flight, failure, partial or empty state; row 9 covers the only thing that could be mistaken for one |
+| 45 | `loading`, `error`, `zero-one-many` · static-content (`E7`) | dismissed | Metadata is generated **at build time** from static messages: it cannot be in flight, cannot fail at request time, and is not a collection |
+| 46 | `empty`, `loading`, `error`, `partial`, `zero-one-many` · interactive-control (`E2`) | dismissed | A CV affordance always has a label and a `href`; it has no collection, no alternative state and no IO of its own (row 11 covers the hook's `catch`) |
+
+**The `backstop` row (42) is the phase's one held-out check**, and it is carried as
+`verification: backstop` on this wave's coverage block. **The human-judgement item is carried explicitly
+too:** the *visual quality* of the morph is a judgement, not a measurement, so it travels as
+`human_judgment: true` rather than being asserted — the same shape 07-01's `D8`/`D9` and 07-04's `D10`
+already use.
+
+## The C1–C15 evidence table
+
+Every one of the fifteen binding considerations the UI-SPEC's probe does not carry has a named carrier
+and a recorded evidence line. Each row names **where the evidence came from**, so a reader can re-run
+it: the probe whose summary line carries it, or the command that produced it.
+
+| # | Claim in one clause | Carrier | Observed evidence (and its source) |
+|---|---|---|---|
+| C1 | Only `tokens.ts`'s `anchors` amendment moves the byte line, and only on 07-01 Task 2 | `07-01 truth 14` | `phase-03-budget total 61378 ceiling 61440 headroom 62 (own files 8)` at this gate vs `phase-03-budget total 61355 ceiling 61440 headroom 85 (own files 8)` in `07-budget-baseline.txt` → a **+23 byte** delta. `git diff --stat 2a0bfd1 -- src/lib/motion src/components/motion src/providers/motion-provider.tsx src/hooks/use-cv-download.ts docs/CONVENTIONS.md package.json` lists **exactly one** file, `src/lib/motion/tokens.ts` (+29/−15) — the one charged edit |
+| C2 | The amendment travels in ONE commit with its D-02 restatement and the `WINDOWS.md` entry-16 citation | `07-01 truth 14` | `git show --stat 386e426` lists `src/lib/motion/tokens.ts` and the plan; the record correction is `f26a95a` (docs). `WINDOWS.md` entry 16's status is **`fixed`** with 07-01 Task 2 named, the commit `386e426` named and the 61355 → 61378 pair named; `npm run probe` is green |
+| C3 | `LENIS_ANCHOR_OFFSET`/`LENIS_ANCHOR_DURATION` are read, never retyped, and `phase-04-about.ts` is unamended | `07-01 truth 13` | `phase-04-about about {h2:1,reveals:4} portrait {image:1,placeholder:3} cta {href:#experiencia} stagger 3/3 offsets 12-24` — green and unamended; `about-cta.tsx:9,37,38` imports and reads both constants; `phase-07-header … anchor offset -56 duration 1.2 ease handoff` is the re-export, and `header-constants.ts` contains neither literal |
+| C4 | The page-surface tuple stays `0/0/0/0` | `07-03 truth 14` | `phase-04-about … pageSurface 0/0/0/0` and `phase-03-primitives … demo surface {"splitWraps":0,"headingWraps":0,"eyebrowWraps":0,"revealWraps":0}` — both green, both unamended |
+| C5 | The registered plugin set stays exactly `{ScrollTrigger, SplitText}` and `gsap.registerPlugin` is called zero times | `07-01 truth 15` | `phase-03-raf layout provider mounts 1` / `raf-ok` (the set-equality clause, unamended); `phase-07-header … engines 1`; `grep -rn 'gsap.registerPlugin'` over the phase's files returns **0** |
+| C6 | The props probe's two-entry exception list is untouched and the theme tween spreads its vars object | `07-01 truth 6` | `phase-03-props tree-wide violating files [{"file":"src/components/ui/number-ticker.tsx","keys":["val"]},{"file":"src/components/ui/text-fill.tsx","keys":["height","height"]}]` — exactly the **two** declared entries, with no `dock.tsx` among them; `phase-07-dock … themeProps ["backgroundColor","color"] tweenKeys ["duration","ease"]` — the call's own keys reduce to the two allowlisted ones because the object is **spread** |
+| C7 | No new `ScrollTrigger` is created | `07-02 truth 10` | `phase-07-dock … triggers 0`; `phase-07-header` creates none; `ScrollTrigger.create(` appears zero times across the phase's files |
+| C8 | The six `[data-nav-item]` carriers are asserted per file | `07-04 truth 13` | `phase-07-header carriers 6` — the new per-file clause the committed `phase-04-entrance.ts` only **logged**; `phase-04-entrance positions […] carriers 6 … entrance-ok` stays unamended |
+| C9 | The `src/components/ui/` diff gate records `logo.tsx`'s single in-scope edit and the 56 byte-untouched files | `07-04 truth 12` | `git diff --stat 2a0bfd1 -- src/components/ui` → **`src/components/ui/logo.tsx \| 24 ++++++++++++++++++++++--`, 1 file changed, 22 insertions(+), 2 deletions(-)**; `ls src/components/ui \| wc -l` reads **57**, so 56 files are byte-untouched and `components.json` is unamended |
+| C10 | Both hooks are in `src/hooks/` and neither is in `src/lib/motion/` | `07-02 truth 1` | `phase-07-dock … hooks 2 chargedHookPaths 0`; `src/hooks/use-active-section.ts` and `src/hooks/use-scroll-progress.ts` exist; `src/lib/motion/` holds only `eases.ts`, `fallback-matrix.ts`, `physics-registry.ts`, `tokens.ts` |
+| C11 | `DOCK_THEMES` is the closed 3-key union and matches both spec rows | `07-01 truth 5` | `phase-07-dock … themes ["cream","dark","green"]` — the dual-row deep-equality clause reads **both** spec rows at run time and asserts them equal to each other and to the map |
+| C12 | `--dock-morph-ease` equals `EASES.entrance.css` and `--nav-indicator-ease` equals the spec's own bezier, which is not `--ease-ui` | `07-01 truth 2` + `07-04 truth 2` | `phase-07-dock … morphEase cubic-bezier(0.16, 1, 0.3, 1) morphDuration 380ms`; `phase-07-header … durationS 0.35 ease cubic-bezier(0.2, 0.8, 0.2, 1)` — asserted equal in four places **and distinct** from `--ease-ui`'s `cubic-bezier(0.33, 1, 0.68, 1)` |
+| C13 | `DOCK_LABEL_SEPARATOR` is its own literal and `EYEBROW_SEPARATOR` is absent from the dock files | `07-01 truth 7` | `phase-07-dock … separatorOwn true`; `grep -c DOCK_LABEL_SEPARATOR src/components/sections/dock-constants.ts` → **1**; `grep -c EYEBROW_SEPARATOR` over `dock.tsx` and `dock-constants.ts` → **0** and **0** |
+| C14 | The two message trees have equal key sets and matching value types | `07-03 truth 1` | `phase-07-i18n keys 54 cover 54 excluded 10 parity true empty 0 metadataAi true` — a recursive walk, with the positive coverage list asserted **exhaustive** |
+| C15 | `DEFAULT_LOCALE` is `'pt-BR'` and a bare `/` redirects to `/pt-BR` | `07-03 truth 4` | `phase-07-i18n … defaultLocale pt-BR`; `phase-07-metadata … default pt-BR xdefault https://matheusousa.dev/pt-BR`; **and the rendered half — R-8:** `GET /` answers **`307`** with `location: /pt-BR` |
+
+## The canonical phase gate
+
+**Command chain** (run from the repository root, in this order):
+
+```bash
+rm -rf .next && npx tsc --noEmit && npm run lint && npm run build && npx tsc -p tsconfig.probe.json && npm run probe
+```
+
+**Exit status: `0`.** The final line is:
+
+```text
+✓ all 28 probes passed
+```
+
+**The byte line, against its baseline.**
+
+| Line | Value | Source |
+|---|---|---|
+| Phase-start baseline | `phase-03-budget total 61355 ceiling 61440 headroom 85 (own files 8)` | `07-budget-baseline.txt` — `.planning/phases/07-header-i18n-metadata/07-budget-baseline.txt` |
+| Observed at this gate | `phase-03-budget total 61378 ceiling 61440 headroom 62 (own files 8)` | the `npm run probe` run above |
+| **Measured delta** | **+23 bytes** (`total` 61378 − 61355), ceiling **61440** unchanged | the two lines compared, `total` to `total` |
+| Attribution | **all 23 bytes are 07-01 Task 2's charged `anchors` amendment** — 07-02, 07-03, 07-04 and this plan touched no charged path | `git diff --stat 2a0bfd1` over the six charged paths lists only `src/lib/motion/tokens.ts` |
+
+**The ordering rule, in one sentence:** the probe compile (`npx tsc -p tsconfig.probe.json`) must follow
+`npm run build` because `next build` wipes `.next/`, which holds the probe output — and the new
+indicator clause reads `.next/server/app/*.html`, so a bare `npm run probe` without a build fails with a
+clear message rather than silently skipping the built-output assertion.
+
+**The human-judgement item, recorded explicitly:** the **visual quality of the morph** is a judgement,
+not a measurement, so it is carried as **`human_judgment: true`** on this wave's coverage block rather
+than asserted. The same applies to the **backstop** row 42 above, which is a held-out visual UI-state
+check.
