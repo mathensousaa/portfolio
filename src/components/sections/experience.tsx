@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from 'next-intl'
 
 import { Timeline } from '@/components/experience/timeline'
 import { TimelineEntry } from '@/components/experience/timeline-entry'
+import { ANCHOR_FOCUS_TABINDEX } from '@/components/sections/header-constants'
 import { SplitReveal } from '@/components/motion/split-reveal'
 import { DEFAULT_LOCALE, isValidLocale, type Locale } from '@/i18n/locales'
 import type { Experience as ExperienceEntity } from '@/types/entities'
@@ -56,7 +57,11 @@ export function Experience({ experiences }: { experiences: ExperienceEntity[] })
           eyebrow is a `<p>`, never a heading, so Experiência carries exactly one heading (A2). */}
       <p className="text-eyebrow text-muted-on-cream">{`04${EYEBROW_SEPARATOR}${t('eyebrow')}`}</p>
       <SplitReveal variant="heading">
-        <h2 id="experiencia-heading" className="text-section-display-md text-primary-foreground">
+        <h2
+          id="experiencia-heading"
+          tabIndex={ANCHOR_FOCUS_TABINDEX}
+          className="text-section-display-md"
+        >
           {t('heading')}
           <span className="font-serif text-tertiary italic">{t('headingAccent')}</span>
         </h2>

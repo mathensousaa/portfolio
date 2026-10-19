@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl'
 
 import { SplitReveal } from '@/components/motion/split-reveal'
+import { ANCHOR_FOCUS_TABINDEX } from '@/components/sections/header-constants'
 import { GravityBox } from '@/components/skills/gravity-box'
 import { HIDDEN_LIST_ID } from '@/components/skills/skills-constants'
 import { DEFAULT_LOCALE, isValidLocale, type Locale } from '@/i18n/locales'
@@ -70,7 +71,11 @@ export function Skills({ skillCategories }: { skillCategories: SkillCategory[] }
           The eyebrow is a `<p>`, never a heading, so Skills carries exactly one heading (SKILLS-07). */}
       <p className="text-eyebrow text-tertiary-foreground">{`02${EYEBROW_SEPARATOR}${t('eyebrow')}`}</p>
       <SplitReveal variant="heading">
-        <h2 id="skills-heading" className="text-section-display-xl text-tertiary-foreground">
+        <h2
+          id="skills-heading"
+          tabIndex={ANCHOR_FOCUS_TABINDEX}
+          className="text-section-display-xl"
+        >
           {t('heading')}{' '}
           {/* Skills has no `accent` key in the spec, so the serif italic accent takes no colour change. */}
           <span className="font-serif italic">{t('headingAccent')}</span>

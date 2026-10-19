@@ -4,6 +4,7 @@ import { Reveal } from '@/components/motion/reveal'
 import { SplitReveal } from '@/components/motion/split-reveal'
 import { AboutCta } from '@/components/sections/about-cta'
 import { AboutPortrait } from '@/components/sections/about-portrait'
+import { ANCHOR_FOCUS_TABINDEX } from '@/components/sections/header-constants'
 import { SOBRE_REVEAL } from '@/components/sections/hero-constants'
 
 /**
@@ -49,7 +50,7 @@ export function About({ avatarUrl }: { avatarUrl: string | null }) {
           The eyebrow is a `<p>`, never a heading, so Sobre carries exactly one heading (ABOUT-01). */}
       <p className="text-eyebrow text-muted-foreground">{`01${EYEBROW_SEPARATOR}${t('eyebrow')}`}</p>
       <SplitReveal variant="heading">
-        <h2 id="sobre-heading" className="text-section-display-xl text-foreground">
+        <h2 id="sobre-heading" tabIndex={ANCHOR_FOCUS_TABINDEX} className="text-section-display-xl">
           {t('heading')}{' '}
           <span className="font-serif text-tertiary italic">{t('headingAccent')}</span>
         </h2>

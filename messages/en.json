@@ -76,6 +76,9 @@
     "home": "Home",
     "links": "Links",
     "downloadCV": "Download CV"
+  },
+  "dock": {
+    "progress": "Section progress"
   }
 }
 

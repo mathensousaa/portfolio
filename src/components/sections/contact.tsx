@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl'
 
 import { SplitReveal } from '@/components/motion/split-reveal'
 import { ContactCvAction } from '@/components/sections/contact-cv-action'
+import { ANCHOR_FOCUS_TABINDEX } from '@/components/sections/header-constants'
 import { visibleSocialLinks } from '@/lib/presentation/social-links'
 import type { SocialLink } from '@/types/entities'
 
@@ -55,7 +56,11 @@ export function Contact({ email, socialLinks }: { email: string; socialLinks: So
        */}
       <p className="text-eyebrow text-tertiary-foreground">{`05${EYEBROW_SEPARATOR}${t('eyebrow')}`}</p>
       <SplitReveal variant="heading">
-        <h2 id="contato-heading" className="text-section-display-xxl text-tertiary-foreground">
+        <h2
+          id="contato-heading"
+          tabIndex={ANCHOR_FOCUS_TABINDEX}
+          className="text-section-display-xxl"
+        >
           {t('heading')} <span className="font-serif italic">{t('headingAccent')}</span>
         </h2>
       </SplitReveal>

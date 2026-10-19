@@ -76,6 +76,9 @@
     "home": "Início",
     "links": "Links",
     "downloadCV": "Baixar CV"
+  },
+  "dock": {
+    "progress": "Progresso da seção"
   }
 }
 

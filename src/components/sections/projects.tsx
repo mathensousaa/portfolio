@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 
 import { SplitReveal } from '@/components/motion/split-reveal'
+import { ANCHOR_FOCUS_TABINDEX } from '@/components/sections/header-constants'
 import { ProjectCard, type ProjectCardVariant } from '@/components/projects/project-card'
 import { ProjectStack } from '@/components/projects/project-stack'
 import type { SideProject } from '@/types/entities'
@@ -55,7 +56,11 @@ export function Projects({ projects }: { projects: SideProject[] }) {
           eyebrow is a `<p>`, never a heading, so Projetos carries exactly one heading (A2). */}
       <p className="text-eyebrow text-muted-foreground">{`03${EYEBROW_SEPARATOR}${t('eyebrow')}`}</p>
       <SplitReveal variant="heading">
-        <h2 id="projetos-heading" className="text-section-display-lg text-foreground">
+        <h2
+          id="projetos-heading"
+          tabIndex={ANCHOR_FOCUS_TABINDEX}
+          className="text-section-display-lg"
+        >
           {t('heading')}{' '}
           <span className="font-serif text-tertiary italic">{t('headingAccent')}</span>
         </h2>
