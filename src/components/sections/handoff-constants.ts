@@ -1,5 +1,5 @@
 /**
- * The six section handoffs' shared constants — the uncharged half of Phase 8's token split (D-02).
+ * The handoff rows' shared constants — the uncharged half of Phase 8's token split (D-02).
  *
  * ── Why this module is uncharged ─────────────────────────────────────────────────────────────
  * The spec's `implementationFiles` puts the handoff hook in `src/lib/motion/`, which the budget
@@ -18,7 +18,15 @@
  * ── Why transition #1 is not here ───────────────────────────────────────────────────────────
  * Transition #1 (hero → Sobre) already ships in `SEAM` and `hero-seam.tsx` with its own layers
  * stagger and its own flashlight collapse. This phase does **not** rebuild it (D-12), so
- * `src/lib/motion/tokens.ts` gains nothing and `HANDOFF_NEW_COUNT` is five, not six.
+ * `src/lib/motion/tokens.ts` gains nothing and `HANDOFF_NEW_COUNT` is four, not six.
+ *
+ * ── Why the contato → footer row is not here either ─────────────────────────────────────────
+ * The spec's `transitions[5]` (contato → footer) is **deliberately unimplemented** (post-milestone
+ * polish, defect 4): the footer is a short landmark row and the site owner asked for no
+ * scroll/blur handoff into it, so the row is dropped from `HANDOFF_TRANSITIONS` rather than
+ * retuned. `HANDOFF_COUNT` is therefore five and `HANDOFF_NEW_COUNT` four. `HANDOFF_SHELL_IDS`
+ * keeps every value — the ids are a property of the shipped DOM, not of the row set — and
+ * `HANDOFF_FOOTER_SHELL_INDEX` is retained as the declared handle the hook's footer branch reads.
  *
  * ── Runtime-import-free ─────────────────────────────────────────────────────────────────────
  * No `gsap`, no `react`, no `next/*`. The one module edge is a value import of
@@ -46,11 +54,11 @@ export const HANDOFF_MECHANICS = {
   scrubS: 0.6,
 } as const
 
-/** The spec's six handoff rows (`sectionHandoff.transitions[]`). */
-export const HANDOFF_COUNT = 6
+/** The handoff rows this phase implements (`sectionHandoff.transitions[]` minus the dropped row 6). */
+export const HANDOFF_COUNT = 5
 
-/** The rows this phase builds — five, because transition #1 is `hero-seam.tsx`'s (D-12). */
-export const HANDOFF_NEW_COUNT = 5
+/** The rows this phase builds — four, because transition #1 is `hero-seam.tsx`'s (D-12). */
+export const HANDOFF_NEW_COUNT = 4
 
 /** The spec's blur cap, restated for this surface: blur is desktop-only and never exceeds six pixels. */
 export const HANDOFF_BLUR_CAP_PX = 6
@@ -59,19 +67,19 @@ export const HANDOFF_BLUR_CAP_PX = 6
 export const HANDOFF_SCROLL_SPAN_VH = 100
 
 /**
- * The per-row incoming offset, in viewport heights — rows 2, 3, 5 and 6 only.
+ * The per-row incoming offset, in viewport heights — rows 2, 3 and 5 only.
  *
- * Row 1's `60` is `SEAM.incomingFromVh` and is **not** retyped here, and row 4 has none at all
- * because its reveal is the clip path below. Each row spells its own number out rather than
- * indexing this map, so the descriptor list carries no bracket expression: the probe's `clipPath`
- * count is scoped to the array region by slicing to its first closing bracket, and a bracket
- * inside a row would truncate that region. The probe asserts the rows and this map agree.
+ * Row 1's `60` is `SEAM.incomingFromVh` and is **not** retyped here, row 4 has none at all
+ * because its reveal is the clip path below, and row 6 is dropped (post-milestone polish,
+ * defect 4), so its `40` goes with it. Each row spells its own number out rather than indexing
+ * this map, so the descriptor list carries no bracket expression: the probe's `clipPath` count is
+ * scoped to the array region by slicing to its first closing bracket, and a bracket inside a row
+ * would truncate that region. The probe asserts the rows and this map agree.
  */
 export const HANDOFF_INCOMING_FROM_VH = {
   2: 55,
   3: 45,
   5: 50,
-  6: 40,
 } as const
 
 /** The one unmask (`transitions[3].incoming.reveal`), verbatim — the projetos → experiência row. */
@@ -153,17 +161,24 @@ export const HANDOFF_SHELL_IDS = {
  * The footer shell's index — its **explicit resolution**, because the footer emits no id.
  *
  * `section.tsx` writes `data-index={index}` on every shell, so `[data-index="7"]` is a real handle
- * rather than an assumption about a name.
+ * rather than an assumption about a name. Retained after row 6's removal (defect 4): the hook's
+ * footer branch still names it as the declared handle, so the `[data-index=` lookup stays a real
+ * site rather than dead text.
  */
 export const HANDOFF_FOOTER_SHELL_INDEX = 7
 
 /**
- * The six per-transition rows, one per `sectionHandoff.transitions[]` entry in order.
+ * The five per-transition rows this phase implements, one per `sectionHandoff.transitions[]` entry
+ * in order for rows 1–5.
+ *
+ * Row 6 (contato → footer) is **absent by decision** (post-milestone polish, defect 4): the footer
+ * is a short landmark row and the site owner asked for no scale/blur/darken handoff and no incoming
+ * rise into it, so the row is dropped rather than retuned.
  *
  * `fromId` is **the id the outgoing shell actually emits**, written through `HANDOFF_SHELL_IDS`
- * (row 1's is `top`, never `hero`); `toId` is the incoming shell's emitted id, or `null` on row 6,
- * whose incoming shell is the footer; and `toIndex` is declared on **every** row so the union has
- * no optional-field narrowing — `null` on rows 1–5, and the footer's own handle on row 6.
+ * (row 1's is `top`, never `hero`); `toId` is the incoming shell's emitted id; and `toIndex` is
+ * declared on **every** row so the union has no optional-field narrowing — `null` on every row
+ * now that the footer row is gone.
  *
  * `blurPx` is each row's own blur **clamped to `HANDOFF_BLUR_CAP_PX`** (row 1's spec value is
  * eight and the cap is six), `darkenTo` is the row's own darken, `darkenColor` is the ink scrim on
@@ -231,24 +246,13 @@ export const HANDOFF_TRANSITIONS = [
     darkenColor: HANDOFF_DARKEN_INK,
     incomingFromVh: 50,
   },
-  {
-    n: 6,
-    fromId: HANDOFF_SHELL_IDS.contato,
-    toId: null,
-    toIndex: HANDOFF_FOOTER_SHELL_INDEX,
-    scaleTo: 0.96,
-    blurPx: 4,
-    darkenTo: 0.25,
-    darkenColor: HANDOFF_DARKEN_DEFAULT,
-    incomingFromVh: 40,
-  },
 ] as const
 
 /**
- * The rows the hook actually iterates — rows 2 to 6.
+ * The rows the hook actually iterates — rows 2 to 5.
  *
- * Row 1 is `hero-seam.tsx`'s and is **not** rebuilt (D-12), so the skip is declared here, once, and
- * the hook's loop names this array rather than the six-row one.
+ * Row 1 is `hero-seam.tsx`'s and is **not** rebuilt (D-12), and row 6 is dropped (defect 4), so
+ * the skip is declared here, once, and the hook's loop names this array rather than the five-row one.
  */
 export const HANDOFF_HOOK_ROWS = HANDOFF_TRANSITIONS.filter((row) => row.n !== 1)
 

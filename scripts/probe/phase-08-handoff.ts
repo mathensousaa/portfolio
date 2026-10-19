@@ -4,17 +4,19 @@
  *
  * Ten clause groups, each an assertion the phase's own architecture depends on:
  *
- *    1. **The six rows deep-equal the spec's `transitions[]`, field by field.** Each row is
+ *    1. **The five implemented rows deep-equal their spec rows, field by field.** Each row is
  *       compared against its own spec row's strings, the two recorded clamps are asserted as
  *       **declared constants** rather than as literal arithmetic (row 1's blur is the spec's `8`
  *       clamped to `HANDOFF_BLUR_CAP_PX`, and row 4's `+15%` pin is **absent** from the descriptor),
  *       and the two id fields are compared **through the declared `HANDOFF_SHELL_IDS` bridge** —
  *       so the descriptor is keyed on the ids the shipped DOM emits rather than on the spec's
  *       section names. The positive form is used throughout: every `fromId` is a member of the
- *       bridge's value set, and every `toId` is either `null` or a member of it.
- *    2. **The counts, and the row set the hook actually builds.** `HANDOFF_COUNT` is six and equal
- *       to the array's length, `HANDOFF_NEW_COUNT` is five, and `HANDOFF_HOOK_ROWS` is exactly rows
- *       2–6 — the row-1 skip is declared once, as data.
+ *       bridge's value set, and every `toId` is either `null` or a member of it. The spec's sixth
+ *       row (contato → footer) is asserted **present in the spec and deliberately unimplemented**
+ *       (post-milestone polish, defect 4), so the drop is recorded rather than silent.
+ *    2. **The counts, and the row set the hook actually builds.** `HANDOFF_COUNT` is five and equal
+ *       to the array's length, `HANDOFF_NEW_COUNT` is four, and `HANDOFF_HOOK_ROWS` is exactly rows
+ *       2–5 — the row-1 skip is declared once, as data.
  *    3. **The shared mechanics.** `HANDOFF_MECHANICS`' five numbers, its origin and its scrub are
  *       captured out of the spec's own `mechanics` text at run time, and `mechanics.outgoing`'s
  *       `darkenTo` is **not** applied to rows 2–5 — each row's own value wins.
@@ -44,7 +46,7 @@
  *       guard ahead of every DOM lookup and style write.
  *   12. **The loop's invocation set.** `count(hookBody, 'of HANDOFF_HOOK_ROWS') === 1` and
  *       `count(hookBody, 'of HANDOFF_TRANSITIONS') === 0`, with the row set asserted as data — so the
- *       invocation count is the list length and a sixth row would fail.
+ *       invocation count is the list length and a fifth hook row would fail.
  *   13. **The per-row resolution.** `getElementById(row.fromId)` once, the single declared
  *       `row.toId ?` branch once, one `[data-index=` selector site — plus `section.tsx` still
  *       writing its `data-index={index}` and still carrying `anchor: undefined`.
@@ -223,12 +225,19 @@ export async function run(): Promise<void> {
   const rows = constants.HANDOFF_TRANSITIONS
   const incomingMap = constants.HANDOFF_INCOMING_FROM_VH as unknown as Record<number, number>
   const mapKeys = Object.keys(incomingMap).map(Number)
-  if (rows.length !== specRows.length) {
+  if (rows.length !== constants.HANDOFF_COUNT) {
     fail(
-      `${CONSTANTS_FILE}'s HANDOFF_TRANSITIONS carries ${rows.length} rows, not the spec's ${specRows.length}`,
+      `${CONSTANTS_FILE}'s HANDOFF_TRANSITIONS carries ${rows.length} rows, not HANDOFF_COUNT (${constants.HANDOFF_COUNT})`,
     )
   }
-  for (let index = 0; index < specRows.length; index += 1) {
+  // The dropped row's positive control: the spec still carries the contato → footer row, and it is
+  // the row this phase deliberately does not implement (post-milestone polish, defect 4).
+  if (specRows[5].from !== 'contato' || specRows[5].to !== 'footer') {
+    fail(
+      `the spec's transitions[5] is ${JSON.stringify({ from: specRows[5].from, to: specRows[5].to })}, not contato → footer — the row this phase drops (defect 4)`,
+    )
+  }
+  for (let index = 0; index < rows.length; index += 1) {
     const specRow = specRows[index]
     const row = rows[index]
     const where = `HANDOFF_TRANSITIONS[${index}] (transition #${specRow.n})`
@@ -292,7 +301,7 @@ export async function run(): Promise<void> {
         `${where}: incomingFromVh is ${JSON.stringify(row.incomingFromVh)}, not the spec row's ${JSON.stringify(expectedIncoming)}`,
       )
     }
-    const mappedRows: readonly number[] = [2, 3, 5, 6]
+    const mappedRows: readonly number[] = [2, 3, 5]
     if (mappedRows.includes(row.n)) {
       if (!mapKeys.includes(row.n)) {
         fail(
@@ -375,21 +384,21 @@ export async function run(): Promise<void> {
   }
 
   // ── 2. The counts and the row set the hook builds (D-12) ──────────────────────────────────
-  if (constants.HANDOFF_COUNT !== 6) {
-    fail(`${CONSTANTS_FILE}'s HANDOFF_COUNT is ${constants.HANDOFF_COUNT}, expected 6`)
+  if (constants.HANDOFF_COUNT !== 5) {
+    fail(`${CONSTANTS_FILE}'s HANDOFF_COUNT is ${constants.HANDOFF_COUNT}, expected 5`)
   }
   if (constants.HANDOFF_COUNT !== constants.HANDOFF_TRANSITIONS.length) {
     fail(
       `${CONSTANTS_FILE}'s HANDOFF_COUNT is ${constants.HANDOFF_COUNT} but HANDOFF_TRANSITIONS carries ${constants.HANDOFF_TRANSITIONS.length} rows`,
     )
   }
-  if (constants.HANDOFF_NEW_COUNT !== 5) {
-    fail(`${CONSTANTS_FILE}'s HANDOFF_NEW_COUNT is ${constants.HANDOFF_NEW_COUNT}, expected 5`)
+  if (constants.HANDOFF_NEW_COUNT !== 4) {
+    fail(`${CONSTANTS_FILE}'s HANDOFF_NEW_COUNT is ${constants.HANDOFF_NEW_COUNT}, expected 4`)
   }
   const hookRows = constants.HANDOFF_HOOK_ROWS
-  if (hookRows.length !== constants.HANDOFF_NEW_COUNT || hookRows.length !== 5) {
+  if (hookRows.length !== constants.HANDOFF_NEW_COUNT || hookRows.length !== 4) {
     fail(
-      `${CONSTANTS_FILE}'s HANDOFF_HOOK_ROWS carries ${hookRows.length} rows, expected HANDOFF_NEW_COUNT (5)`,
+      `${CONSTANTS_FILE}'s HANDOFF_HOOK_ROWS carries ${hookRows.length} rows, expected HANDOFF_NEW_COUNT (4)`,
     )
   }
   const hookRowNumbers: number[] = hookRows.map((row) => row.n)
@@ -398,9 +407,9 @@ export async function run(): Promise<void> {
       `${CONSTANTS_FILE}'s HANDOFF_HOOK_ROWS still carries row 1 — transition #1 is hero-seam.tsx's and is not rebuilt (D-12)`,
     )
   }
-  if (hookRows[0].n !== 2 || hookRows[hookRows.length - 1].n !== 6) {
+  if (hookRows[0].n !== 2 || hookRows[hookRows.length - 1].n !== 5) {
     fail(
-      `${CONSTANTS_FILE}'s HANDOFF_HOOK_ROWS spans rows ${hookRows[0].n}..${hookRows[hookRows.length - 1].n}, expected 2..6`,
+      `${CONSTANTS_FILE}'s HANDOFF_HOOK_ROWS spans rows ${hookRows[0].n}..${hookRows[hookRows.length - 1].n}, expected 2..5`,
     )
   }
   for (const hookRow of hookRows) {

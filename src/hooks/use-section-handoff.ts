@@ -8,6 +8,7 @@ import {
   HANDOFF_DARKEN_ATTR,
   HANDOFF_DARKEN_CLASS,
   HANDOFF_DARKEN_OPACITY_FROM,
+  HANDOFF_FOOTER_SHELL_INDEX,
   HANDOFF_HOOK_ROWS,
   HANDOFF_MECHANICS,
   HANDOFF_TRIGGER,
@@ -16,7 +17,7 @@ import { EASES } from '@/lib/motion/eases'
 import { usePrefersReducedMotion } from '@/providers/motion-provider'
 
 /**
- * The six section handoffs' orchestration — five scrubbed `ScrollTrigger`s, one config site.
+ * The implemented section handoffs' orchestration — four scrubbed `ScrollTrigger`s, one config site.
  *
  * ── Why this file is in `src/hooks/` and not the spec's `src/lib/motion/` ───────────────────────
  * `scripts/probe/phase-03-budget.ts` sums exactly three motion-layer paths (`src/lib/motion`,
@@ -47,12 +48,12 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * cleanup below.
  */
 /**
- * The one incoming end that has no id to look up — the footer shell emits none.
+ * The footer shell's declared handle — `SHELLS[6].anchor` is `undefined`, so the footer emits no id.
  *
  * `section.tsx` writes `data-index={index}` on every shell unconditionally, so that attribute is a
- * real, declared handle for the same node rather than a name this file assumes. `SHELLS[6].anchor` is
- * `undefined` and the shell primitive writes `id={shell.anchor?.slice(1)}`, so no `document.getElementById`
- * call could ever reach the footer.
+ * real, declared handle for the same node rather than a name this file assumes. Retained after
+ * row 6's removal (post-milestone polish, defect 4): the incoming branch still names it, so the
+ * `[data-index=` lookup stays a real site rather than dead text.
  */
 function footerShell(slot: number): HTMLElement | null {
   return document.querySelector(`[data-index="${slot}"]`)
@@ -78,7 +79,7 @@ export function useSectionHandoff(): void {
       const unmaskedShells: HTMLElement[] = []
       const timelines: gsap.core.Timeline[] = []
 
-      // The five rows the hook builds — `HANDOFF_HOOK_ROWS` is rows 2-6, and row 1 is excluded by the
+      // The four rows the hook builds — `HANDOFF_HOOK_ROWS` is rows 2-5, and row 1 is excluded by the
       // constants module rather than by a condition here, so the invocation count is the list length.
       for (const row of HANDOFF_HOOK_ROWS) {
         // The outgoing end resolves through the row's own `fromId`, which is keyed on the id the
@@ -87,10 +88,13 @@ export function useSectionHandoff(): void {
         // the row, leaving four handoffs while every list length still read five.
         const outgoing = document.getElementById(row.fromId)
 
-        // The incoming end has one declared branch. Row 6's incoming shell is the footer, whose anchor
-        // is undefined, so the shell emits no id at all and `document.getElementById` can never find
-        // it; the helper above reaches the same node through the `data-index` handle the shell writes.
-        const incoming = row.toId ? document.getElementById(row.toId) : footerShell(row.toIndex)
+        // The incoming end keeps its one declared branch. Every surviving row's incoming shell now
+        // emits an id, so the branch is only ever taken through `toId`; the `else` arm still names
+        // the footer's declared `data-index` handle explicitly (post-milestone polish, defect 4:
+        // the contato → footer row is gone, and this handle is the site that stays real).
+        const incoming = row.toId
+          ? document.getElementById(row.toId)
+          : footerShell(HANDOFF_FOOTER_SHELL_INDEX)
         if (!outgoing || !incoming) continue
 
         // A raw style write on purpose, the `hero-seam.tsx` `setProperty` mechanism: `section.tsx`

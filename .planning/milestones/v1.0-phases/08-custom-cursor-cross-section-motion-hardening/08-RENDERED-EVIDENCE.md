@@ -849,9 +849,9 @@ R2-handoff-min-seam-fps: 16.6
 R2-handoff-frame-delta-instrument: minimum frame delta across the six seams, throttled (the criterion names ~60fps)
 R3-physics-frame-delta-ms: 16.97
 R4-pointer-loop: cursor subtree nodes 7 -> 7 unchanged (cursor-dot,cursor-ring,cursor-view,cursor-label,cursor-glow); fps 59.8 at rest
-R5-darken-children-motion-on: 5
+R5-darken-children-motion-on: 4
 R5-darken-children-reduce: 0
-R5-hook-rows: 5
+R5-hook-rows: 4
 R5-triggers-motion-on: 19
 R5-triggers-reduce: 0
 R6-frame-budget-ms: 3.04
@@ -1111,7 +1111,7 @@ M7-shells-inline-zindex-reduce: 7
 M7-rail-fill-transform-reduce: none
 M7-slot-clip-path-reduce: none
 M7-slot-transform-reduce: none
-M7-darken-children-motion-on: 5
+M7-darken-children-motion-on: 4
 M7-darken-children-reduce: 0
 M7-sticky-shells-reduce: 0
 M7-triggers-motion-on: 19
