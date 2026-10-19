@@ -69,7 +69,13 @@ export const ANCHOR_FOCUS_TABINDEX = -1
 /** The five headed shells' id suffix — `#top` is the hero's own id and carries no suffix. */
 export const ANCHOR_HEADING_SUFFIX = '-heading'
 
-/** The hero's anchor, which is its own focus target because shell 1 has no `-heading` id. */
+/**
+ * The hero's anchor, which is its own focus target because shell 1 has no `-heading` id.
+ *
+ * The hero shell therefore carries `ANCHOR_FOCUS_TABINDEX` itself (`section.tsx`, gated on the first
+ * shell): a `<section>` is not focusable without it, so the `Home` item's mandated focus move would
+ * otherwise be a silent no-op (WR-02).
+ */
 export const ANCHOR_TOP_TARGET = '#top'
 
 /**

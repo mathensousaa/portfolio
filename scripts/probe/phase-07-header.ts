@@ -21,9 +21,11 @@
  *       guards **before** `preventDefault()`, calls `lenis.scrollTo(`, passes `preventScroll: true`,
  *       null-guards the focus lookup, schedules the focus move on `gsap.delayedCall(` and carries no
  *       queue guard (D-11, D-12).
- *    6. **The five focus targets.** Each headed shell carries `tabIndex={ANCHOR_FOCUS_TABINDEX}` on
+ *    6. **The six focus targets.** Each headed shell carries `tabIndex={ANCHOR_FOCUS_TABINDEX}` on
  *       its existing `<h2 id="…-heading">`, the five ids are unchanged, and `about-cta.tsx`'s own
- *       two-constant pin stays satisfied **unamended** (D-11, `phase-04-about.ts:302-304`).
+ *       two-constant pin stays satisfied **unamended** (D-11, `phase-04-about.ts:302-304`). The
+ *       sixth target is the hero shell itself (`#top` has no `-heading` id), asserted against
+ *       `section.tsx` separately because the shared primitive carries no `<h2>` (WR-02).
  *    7. **The `anchors` object form.** `tokens.ts` carries the two-key object with both constants
  *       declared above `LENIS_CONFIG`, and `motion-provider.tsx` still constructs exactly one engine
  *       (D-09, D-10).
@@ -41,6 +43,8 @@ import { join } from 'node:path'
 
 /** The one shared node — the header root (D-01). */
 const HEADER_FILE = 'src/components/sections/header.tsx'
+/** The shell primitive — the hero's own anchor focus target (WR-02). */
+const SECTION_FILE = 'src/components/sections/section.tsx'
 /** The morphing child — the nav pill. */
 const NAVBAR_FILE = 'src/components/sections/navbar.tsx'
 /** One nav item — the real anchor and its handler. */
@@ -414,7 +418,7 @@ export async function run(): Promise<void> {
     }
   }
 
-  // ── 6. The five focus targets, and the CTA's own pin staying green (D-11) ─────────────────
+  // ── 6. The six focus targets, and the CTA's own pin staying green (D-11) ──────────────────
   for (const [file, id] of ANCHOR_HEADINGS) {
     const source = stripComments(read(file))
     if (source.indexOf(`id="${id}"`) === -1) {
@@ -427,6 +431,21 @@ export async function run(): Promise<void> {
       fail(`${file} carries ${count(source, '<h2')} headings, expected exactly one`)
     }
   }
+  // The hero's own focus target (WR-02). `#top` is the hero `<section>` rather than a `-heading` id,
+  // and a `<section>` is not focusable — so the shell primitive carries D-11's tabindex on the first
+  // shell, or `focusHeading('#top')` is a silent no-op and the `Home` item delivers no focus move.
+  // Asserted separately from the loop above because `section.tsx` is the shared shell primitive: it
+  // carries `{children}` and no `<h2>` of its own, so the heading clause does not apply to it.
+  const sectionSource = stripComments(read(SECTION_FILE))
+  if (sectionSource.indexOf('tabIndex={isFirst ? ANCHOR_FOCUS_TABINDEX : undefined}') === -1) {
+    fail(
+      `${SECTION_FILE} does not make the hero shell focusable — the Home item's focus move would be a silent no-op (WR-02)`,
+    )
+  }
+  if (sectionSource.indexOf('ANCHOR_FOCUS_TABINDEX') === -1) {
+    fail(`${SECTION_FILE} inlines the hero's focus tabindex instead of reading ANCHOR_FOCUS_TABINDEX`)
+  }
+  const focusTargetCount = ANCHOR_HEADINGS.length + 1
   const cta = stripComments(read(CTA_FILE))
   for (const needle of ['LENIS_ANCHOR_OFFSET', 'LENIS_ANCHOR_DURATION', 'EASES.handoff.gsap']) {
     if (cta.indexOf(needle) === -1) {
@@ -873,6 +892,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-07-header carriers ${CARRIER_FILES.length} chrome z-70 widths ${JSON.stringify([...headerConstants.NAV_ITEM_WIDTHS])} count ${headerConstants.NAV_ITEM_COUNT} anchor offset ${headerConstants.ANCHOR_NAV.offset} duration ${headerConstants.ANCHOR_NAV.durationS} ease ${headerConstants.ANCHOR_NAV.ease} tabindex ${ANCHOR_HEADINGS.length} anchorsObjectForm true engines 1 indicator rest ${headerConstants.NAV_INDICATOR_REST_INDEX} durationS ${headerConstants.NAV_INDICATOR_DURATION_S} ease ${headerConstants.NAV_INDICATOR_EASE_CSS} hover ${JSON.stringify({ ...headerConstants.NAV_ITEM_HOVER })} query ${JSON.stringify(headerConstants.NAV_HOVER_QUERY)} magnetStrength ${headerConstants.MAGNET_STRENGTH} magnetScale ${headerConstants.MAGNET_SCALE} magnetRelease ${headerConstants.MAGNET_RELEASE_EASE} magnetTargets ${JSON.stringify([...headerConstants.MAGNET_TARGETS])} specTargets ${specTargets.length} tertiaryVariantSites ${tertiaryVariantSites} dockTertiarySites ${dockTertiarySites} indicatorInPrerender false`,
+    `phase-07-header carriers ${CARRIER_FILES.length} chrome z-70 widths ${JSON.stringify([...headerConstants.NAV_ITEM_WIDTHS])} count ${headerConstants.NAV_ITEM_COUNT} anchor offset ${headerConstants.ANCHOR_NAV.offset} duration ${headerConstants.ANCHOR_NAV.durationS} ease ${headerConstants.ANCHOR_NAV.ease} tabindex ${focusTargetCount} anchorsObjectForm true engines 1 indicator rest ${headerConstants.NAV_INDICATOR_REST_INDEX} durationS ${headerConstants.NAV_INDICATOR_DURATION_S} ease ${headerConstants.NAV_INDICATOR_EASE_CSS} hover ${JSON.stringify({ ...headerConstants.NAV_ITEM_HOVER })} query ${JSON.stringify(headerConstants.NAV_HOVER_QUERY)} magnetStrength ${headerConstants.MAGNET_STRENGTH} magnetScale ${headerConstants.MAGNET_SCALE} magnetRelease ${headerConstants.MAGNET_RELEASE_EASE} magnetTargets ${JSON.stringify([...headerConstants.MAGNET_TARGETS])} specTargets ${specTargets.length} tertiaryVariantSites ${tertiaryVariantSites} dockTertiarySites ${dockTertiarySites} indicatorInPrerender false`,
   )
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { ANCHOR_FOCUS_TABINDEX } from '@/components/sections/header-constants'
 import { cn } from '@/lib/utils'
 
 const SURFACES = {
@@ -42,11 +43,18 @@ export function Section({
   const shell = SHELLS[index - 1]
   const isFirst = index === 1
 
+  // The hero is its own anchor focus target — `#top` is this shell's own id and shell 1 has no
+  // `-heading` id — so the first shell carries D-11's `tabindex` itself. A `<section>` is not
+  // focusable without it, and `HTMLElement.focus()` on a non-focusable element is a silent no-op, so
+  // without this the `Home` item's focus move would never run (WR-02). The six other shells keep no
+  // tabindex: each of the five headed ones focuses its existing `<h2 id="…-heading">` instead, and
+  // the footer has no anchor at all.
   return (
     <section
       id={shell.anchor?.slice(1)}
       data-bg={shell.surface}
       data-index={index}
+      tabIndex={isFirst ? ANCHOR_FOCUS_TABINDEX : undefined}
       className={cn(
         'relative w-full',
         isFirst ? 'min-h-[max(var(--hero-min-height),100svh)]' : 'min-h-svh',
