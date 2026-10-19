@@ -33,9 +33,21 @@ import { useLocale, useTranslations } from 'next-intl'
  * never forking or editing `src/components/ui/button.tsx` (57 files, byte-untouched). That variant
  * is permit #4's one name and is pre-assigned to this element; the docked CV icon is its second
  * state. The box is `--cv-button-height` (56px) at `md+` and `min-height: var(--touch-target)`
- * (44px) below, with `padding: 0 var(--cv-button-padding-x)` and `--radius-pill`; the label takes
- * `text-body-compact` (conflict #18: the spec's 600 rounds to the role's locked weight) in
- * `text-primary` on the `--tertiary` fill.
+ * (44px) below, with `padding: 0 var(--cv-button-padding-x)` and `--radius-pill`.
+ *
+ * ── Why the role and the colour ride a label span, and why the pseudo radius is re-asserted ──
+ * The base carries `text-sm` and `font-medium`, and both are emitted **after** the
+ * `text-body-compact` role in the built stylesheet — so composing the base onto the same element
+ * leaves the role inert and the label renders at the base's 500 weight rather than the role's
+ * locked 400 (measured in `.next/static/css/*.css`, WR-01). The role is therefore carried by the
+ * label's own `<span>`, where a declaration on the element itself beats any inherited base utility,
+ * and the spec's `text-primary` rides the same span so it cannot lose to the variant's
+ * `text-tertiary-foreground` either (conflict #18: the spec's 600 rounds to the role's locked
+ * weight). The base's gradient overlay is the `::before` pseudo-element at `before:rounded-md`, and
+ * the built stylesheet emits that named value **after** an arbitrary `before:rounded-[…]` — so a
+ * class on the element cannot win by source order; the stylesheet's
+ * `[data-cv-top] [data-nav-item]::before` rule carries the pill's own `--radius-pill` instead,
+ * rather than painting a 4px-rounded 16%-white patch inside a 999px pill.
  */
 
 export const DownloadCvButton = () => {
@@ -52,10 +64,10 @@ export const DownloadCvButton = () => {
       aria-label={t('downloadCV')}
       className={cn(
         buttonVariants({ variant: 'tertiary' }),
-        'h-auto min-h-[var(--touch-target)] rounded-[var(--radius-pill)] px-[var(--cv-button-padding-x)] py-0 text-body-compact text-primary md:h-[var(--cv-button-height)]',
+        'h-auto min-h-[var(--touch-target)] rounded-[var(--radius-pill)] px-[var(--cv-button-padding-x)] py-0 md:h-[var(--cv-button-height)]',
       )}
     >
-      {t('downloadCV')}
+      <span className="text-body-compact text-primary">{t('downloadCV')}</span>
     </a>
   )
 }

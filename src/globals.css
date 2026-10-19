@@ -715,6 +715,16 @@ html[data-entrance='play'] [data-curtain] {
   visibility: hidden;
 }
 
+/* The labelled CV affordance's pseudo radius (WR-01). `buttonVariants`' base paints its gradient
+ * overlay through the `::before` pseudo-element at `before:rounded-md`, and the built stylesheet
+ * emits that named value **after** any arbitrary `before:rounded-[…]` candidate — so a class on the
+ * element cannot win by source order (measured in `.next/static/css/*.css`). This rule carries the
+ * pill's own `--radius-pill` with the two-attribute specificity the utility cannot reach, so a
+ * 4px-rounded 16%-white patch is never painted inside a 999px pill. */
+[data-cv-top] [data-nav-item]::before {
+  border-radius: var(--radius-pill);
+}
+
 /* ── type-role utilities (FOUND-02) — top level, never nested inside a layer (P-6) ── */
 @utility text-hero-display {
   font-family: var(--font-sans);
