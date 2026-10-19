@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 8
 current_phase_name: Custom Cursor, Cross-section Motion & Hardening
 status: executing
-stopped_at: Completed 08-04-PLAN.md
-last_updated: "2026-10-19T12:40:00.000Z"
+stopped_at: Completed 08-05-PLAN.md
+last_updated: "2026-10-19T09:35:00.000Z"
 last_activity: 2026-10-19
-last_activity_desc: 08-04 executed — the magnet applied site-wide (MAGNET_TARGETS widened to the spec's closed four-name set, data-cv-top an opt-in prop, four data-magnet-target carriers), the two phase-07-header.ts clauses amended in ONE commit with B2 becoming an equality guard, the declared 16-row ledger closure and the M-5e/M-5f/M-5g rendered reads; the canonical chain green at 31 probes with the byte line unmoved
-state_head: ee48e322cf92e90e0fbcc0e8a4d44df14cec9205
+last_activity_desc: 08-05 executed — the accessibility floor and the 320px contract asserted at source and measured on the rendered page (M-6/M-8), the performance bar carried as a recorded read plus a probe that reads it back (R1-R7), FPS_FLOOR given its first code consumer, and WINDOWS.md entry 18 closed with both halves named; the canonical gate green at 33 probes with the byte line unmoved
+state_head: abb97c47462f35daad024fb7ef763e6b631d00e0
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 45
-  completed_plans: 43
+  completed_plans: 44
 ---
 
 # Project State
@@ -22,9 +22,9 @@ progress:
 ## Current Position
 
 Phase: 8 (Custom Cursor, Cross-section Motion & Hardening) — EXECUTING
-Plan: 4 of 6 complete (08-01, 08-02, 08-03, 08-04); 08-05 and 08-06 remain
-Status: Executing — the cursor, the handoff constants surface, the handoff hook, the owed micro-interactions and the magnet site-wide are landed; `/gsd-execute-phase 8` resumes at 08-05
-Last activity: 2026-10-19 — 08-04 executed: row 3 of the sweep is closed — `MAGNET_TARGETS` is the spec's **closed four-name set** with `MAGNET_TARGET_ATTR` beside it, `data-cv-top` is an **opt-in `cvTop` prop** present only on the CV instance (so the docked-hide rule cannot reach the contact actions, the project arrow or the back-to-top), and the **two** `phase-07-header.ts` clauses the widening breaks travelled in **one** commit — B1's expected value became the closed set and B2's `>= specTargets.length` became an **EQUALITY**, because the old form read `4 >= 4` and was true; B3 and the three held clauses are byte-untouched. The 16-row ledger is now declared **as data** (`MICRO_LEDGER`, 16 ordered `{id, status}` rows) and M-5e/M-5f/M-5g are recorded in `08-RENDERED-EVIDENCE.md`; the canonical chain is green at **31** probes with the byte line unmoved at `61378 / 61440 / 62`
+Plan: 5 of 6 complete (08-01, 08-02, 08-03, 08-04, 08-05); 08-06 remains
+Status: Executing — the cursor, the handoff constants surface, the handoff hook, the owed micro-interactions, the magnet site-wide, the a11y/320px floor and the performance bar are landed; `/gsd-execute-phase 8` resumes at 08-06
+Last activity: 2026-10-19 — 08-05 executed: the hardening bar is closed. **The accessibility floor is a whole-page assertion, not new construction** — the cursor contributes **zero tab stops** and its five named layer kinds are `aria-hidden`, the nine decorative layer kinds are asserted by file, and the M-6 read records the tab order nav → sections → cards → contact with **0** interactive targets below **44px** at both 1440px and 320px, a visible focus ring at every step, and a click at the cursor's coordinates reaching the element beneath it. **The 320px contract is asserted in its positive form** — the computed `overflow-x` of `html` and `body` is the literal `visible` at 320/768/1440 and `scrollWidth` stays **320** with the cursor mounted, the highlight active, the magnet engaged and each of the six seams sampled. **The performance bar is a recorded read plus a probe that reads it back** — Lighthouse **12.8.2** per locale (CLS 0.0063/0.0019), INP **96 ms** from a scripted interaction trace, the handoff and physics frame deltas, the trigger budget and the at-rest `will-change`, all parsed and asserted by `phase-08-perf.ts`, which gives **`FPS_FLOOR` its first code consumer**. The canonical gate is green at **33** probes with the byte line unmoved at `61378 / 61440 / 62`.
 
 ## Next Action
 
@@ -496,8 +496,8 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-19T09:40:00.000Z
-**Stopped at:** Completed 08-02-PLAN.md
+**Last session:** 2026-10-19T09:35:00.000Z
+**Stopped at:** Completed 08-05-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -543,6 +543,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | Phase 7 P04 | 15 min | 3 tasks | 10 files |
 | Phase 7 P05 | 34 min | 2 tasks | 2 files |
 | Phase 8 P02 | 75 min | 2 tasks | 6 files |
+| Phase 8 P05 | ~52 min | 3 tasks | 7 files |
 
 ## Decisions
 

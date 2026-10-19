@@ -394,7 +394,7 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 08-05-PLAN.md — The hardening bar: the a11y and 320px enforcement with their rendered reads, the Lighthouse run with INP's `not-taken` route, the two frame-delta samples and `FPS_FLOOR`'s first consumer closing `WINDOWS.md` entry 18 (wave 5)
+- [x] 08-05-PLAN.md — The hardening bar: the a11y and 320px enforcement with their rendered reads, the Lighthouse run with INP's scripted trace, the two frame-delta samples and `FPS_FLOOR`'s first consumer closing `WINDOWS.md` entry 18 (wave 5) — `phase-08-a11y.ts` asserts the five named cursor layer kinds `aria-hidden` with **zero** tab stops in `src/components/cursor/**`, the nine decorative layer kinds by file, every full-viewport scrim's `pointer-events: none`, the belt's exactly-one head with the phase's overrides inside its brace span, `overflow-x: visible` with no `overflow-x: hidden`, the page-surface tuple at `0/0/0/0` and the `?debug=1` overlay's three readouts held at three; M-6 records the tab order nav → sections → cards → contact with **0** interactive targets below **44px** at both widths, a visible focus ring at every step and a click at the cursor's coordinates reaching the element beneath, and M-8 records `overflow-x` literally `visible` at 320/768/1440 and `scrollWidth <= 320` with the cursor mounted, the highlight active, the magnet engaged and each of the six seams sampled; `phase-08-perf.ts` parses R1–R7 out of `08-RENDERED-EVIDENCE.md` and asserts them — Lighthouse **12.8.2** per locale, INP **96 ms** from a scripted interaction trace, the handoff **minimum** frame delta **16.64 ms** against `1000 / HANDOFF_FPS_FLOOR`, the physics frame delta **16.97 ms** against `1000 / FPS_FLOOR` (**`FPS_FLOOR`'s first code consumer**), the hook's own five-invocation count with the five rows proven to resolve on the shipped DOM, the frame budget and the at-rest `will-change`; the suite is **33** probes and the canonical gate is green with the byte line unmoved at `61378 / 61440 / 62`
 
 **Wave 6** *(blocked on Wave 5 completion)*
 
@@ -425,4 +425,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 5. Skills Physics Section | 5/5 | Complete    | 2026-10-18 |
 | 6. Projetos, Experiência & Contato | 5/5 | Complete |  |
 | 7. Header, i18n & Metadata | 5/5 | Complete | 2026-10-19 |
-| 8. Custom Cursor, Cross-section Motion & Hardening | 4/6 | In Progress |  |
+| 8. Custom Cursor, Cross-section Motion & Hardening | 5/6 | In Progress |  |
