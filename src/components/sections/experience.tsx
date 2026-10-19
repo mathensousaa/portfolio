@@ -55,10 +55,10 @@ export function Experience({ experiences }: { experiences: ExperienceEntity[] })
   return (
     /*
       The two-column shell (post-milestone polish, defect 3): at `lg` and up the eyebrow and the
-      `<h2>` occupy the left column and the `<Timeline>` the right, so the heading sits beside the
-      rail rather than above it. Below `lg` the grid collapses to one column and the section keeps
-      its previous stacked order. The `<h2>` still precedes `<Timeline>` in source order, so the
-      rail's ancestor chain can never reach a heading (A15) — the columns are siblings, not nested.
+      heading occupy the left column and the timeline the right, so the heading sits beside the rail
+      rather than above it. Below `lg` the grid collapses to one column and the section keeps its
+      previous stacked order. The heading still precedes the timeline in source order, so the rail's
+      ancestor chain can never reach a heading (A15) — the columns are siblings, not nested.
     */
     <div className="grid gap-[var(--experience-columns-gap)] lg:grid-cols-2 lg:items-start">
       <div className="flex flex-col">
