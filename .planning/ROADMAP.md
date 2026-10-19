@@ -372,7 +372,7 @@ Plans:
   7. At 320px there is no horizontal overflow on any section and no heading collides with the timeline rail.
   8. On a throttled slow-4G / 4× CPU profile, Lighthouse reports LCP < 2.0s, CLS < 0.05 and INP < 200ms, the handoffs hold ~60fps and the physics stays ≥45fps.
 
-**Plans**: 6 plans
+**Plans**: 6/6 plans executed
 
 Plans:
 
@@ -398,7 +398,7 @@ Plans:
 
 **Wave 6** *(blocked on Wave 5 completion)*
 
-- [ ] 08-06-PLAN.md — The 32-cell fallback ledger with no cell changed, the UI-considerations coverage ledger, the clause-level pin-amendment record and the canonical phase gate at 34 probes (wave 6)
+- [x] 08-06-PLAN.md — The 32-cell fallback ledger with no cell changed, the UI-considerations coverage ledger, the clause-level pin-amendment record and the canonical phase gate at 34 probes (wave 6) — `phase-08-fallback.ts` requires **32 named observations** in `08-RENDERED-EVIDENCE.md`, one per `(system, axis)` pair, each with the axis, the spec's cell text **verbatim** and a non-empty observed behaviour, failing **by name** on a missing pair or a misquoted cell and carrying **no** skip route; the charged declaration stays **byte-untouched** and `phase-03-fallback.ts` gains no phase-8 clause, so the 8 × 4 full-text comparison stays green and unamended (D-15); the four axes are read on a production build in four contexts — under `reducedMotion: 'reduce'` the cursor layer count is **0**, the document `cursor` is **`auto`**, **0** elements sit at an inline `opacity: 0`, the scoped inline `position`/`top`/`transform` count is **0** with the pre-existing inline `zIndex` **7** recorded as **excluded**, the rail and image slots resolve to their **identity** and `[data-handoff-darken]` children read **0** against **5**; at 390px with a coarse pointer the layer is absent, the hover moves nothing, the blur is dropped while the scrim computes `0.2562` and a tap paints **5** highlighted tiles; the `lowEnd` axis is recorded **forced** (a 1300ms main-thread block starves the shared ticker, 5 → 0); and with `javaScriptEnabled: false` the **7** shells stack statically, the rail is fully filled, the slots are unmasked and the native cursor is present. The phase's completeness statement is recorded in the same file — the UI-SPEC's §UI Considerations ledger lifted whole (**50** pairs numbered 1–50, the aggregate **row 51** as `{ statement, verification: backstop }`, all twelve **`C1`–`C12`** considerations and the **`E12`** stateless record), the `## Pin amendments` record at clause level (`phase-04-hero.ts`'s **A1–A6** with commit `6918c93`, A5 **split not deleted**; `phase-07-header.ts`'s **B1**/**B2** with commit `ebe2c8b` and **B3** untouched), and the `## Requirement closure` table with all nine ids. The plan's Rule 2 deviation makes the `cursorSystem.noJs` cell true: the capability block gains `and (scripting: enabled)`, because `cursor: none` was unconditional CSS and left a JS-disabled visitor with **no pointer at all**. The canonical gate is green at **34** probes with the byte line unmoved at `61378 / 61440 / 62`.
 **UI hint**: yes
 **Engineering standards**: QUALITY-04, QUALITY-05 and QUALITY-06 are delivered and verified in this phase; QUALITY-01, QUALITY-02 and QUALITY-03 remain binding (the cursor and handoff code is strict-typed, constant-driven and split into single-purpose files).
 

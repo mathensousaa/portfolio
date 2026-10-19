@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 8
 current_phase_name: Custom Cursor, Cross-section Motion & Hardening
 status: executing
-stopped_at: Completed 08-05-PLAN.md
-last_updated: "2026-10-19T09:35:00.000Z"
+stopped_at: Completed 08-06-PLAN.md
+last_updated: "2026-10-19T09:43:00.000Z"
 last_activity: 2026-10-19
-last_activity_desc: 08-05 executed — the accessibility floor and the 320px contract asserted at source and measured on the rendered page (M-6/M-8), the performance bar carried as a recorded read plus a probe that reads it back (R1-R7), FPS_FLOOR given its first code consumer, and WINDOWS.md entry 18 closed with both halves named; the canonical gate green at 33 probes with the byte line unmoved
-state_head: abb97c47462f35daad024fb7ef763e6b631d00e0
+last_activity_desc: 08-06 executed — MOTION-06 closed as a per-cell ledger (32 named observations, no cell changed, the charged declaration byte-untouched), the four fallback axes read on the finished page with the scoped zIndex exclusion and a forced lowEnd observation, the UI-SPEC's UI Considerations ledger lifted whole (50 pairs + the backstop aggregate + C1-C12), both pin amendments recorded at clause level, and the canonical gate green at 34 probes with the byte line unmoved
+state_head: 86a726afb71019ce326cdd2004a38a0df64e750a
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 45
-  completed_plans: 44
+  completed_plans: 45
 ---
 
 # Project State
@@ -22,79 +22,73 @@ progress:
 ## Current Position
 
 Phase: 8 (Custom Cursor, Cross-section Motion & Hardening) — EXECUTING
-Plan: 5 of 6 complete (08-01, 08-02, 08-03, 08-04, 08-05); 08-06 remains
-Status: Executing — the cursor, the handoff constants surface, the handoff hook, the owed micro-interactions, the magnet site-wide, the a11y/320px floor and the performance bar are landed; `/gsd-execute-phase 8` resumes at 08-06
-Last activity: 2026-10-19 — 08-05 executed: the hardening bar is closed. **The accessibility floor is a whole-page assertion, not new construction** — the cursor contributes **zero tab stops** and its five named layer kinds are `aria-hidden`, the nine decorative layer kinds are asserted by file, and the M-6 read records the tab order nav → sections → cards → contact with **0** interactive targets below **44px** at both 1440px and 320px, a visible focus ring at every step, and a click at the cursor's coordinates reaching the element beneath it. **The 320px contract is asserted in its positive form** — the computed `overflow-x` of `html` and `body` is the literal `visible` at 320/768/1440 and `scrollWidth` stays **320** with the cursor mounted, the highlight active, the magnet engaged and each of the six seams sampled. **The performance bar is a recorded read plus a probe that reads it back** — Lighthouse **12.8.2** per locale (CLS 0.0063/0.0019), INP **96 ms** from a scripted interaction trace, the handoff and physics frame deltas, the trigger budget and the at-rest `will-change`, all parsed and asserted by `phase-08-perf.ts`, which gives **`FPS_FLOOR` its first code consumer**. The canonical gate is green at **33** probes with the byte line unmoved at `61378 / 61440 / 62`.
+Plan: 6 of 6 complete (08-01 … 08-06) — **the phase is plan-complete**
+Status: Executing — every plan has landed and every rendered behaviour the phase claims is a recorded measurement; the next action is `/gsd-verify-work 8`, which reads `08-RENDERED-EVIDENCE.md` (M-1 … M-9 plus the 32-cell ledger) as the phase's verification surface
+Last activity: 2026-10-19 — 08-06 executed: the phase's completeness statement is a recorded artifact. **The accessibility floor is a whole-page assertion, not new construction** — the cursor contributes **zero tab stops** and its five named layer kinds are `aria-hidden`, the nine decorative layer kinds are asserted by file, and the M-6 read records the tab order nav → sections → cards → contact with **0** interactive targets below **44px** at both 1440px and 320px, a visible focus ring at every step, and a click at the cursor's coordinates reaching the element beneath it. **The 320px contract is asserted in its positive form** — the computed `overflow-x` of `html` and `body` is the literal `visible` at 320/768/1440 and `scrollWidth` stays **320** with the cursor mounted, the highlight active, the magnet engaged and each of the six seams sampled. **The performance bar is a recorded read plus a probe that reads it back** — Lighthouse **12.8.2** per locale (CLS 0.0063/0.0019), INP **96 ms** from a scripted interaction trace, the handoff and physics frame deltas, the trigger budget and the at-rest `will-change`, all parsed and asserted by `phase-08-perf.ts`, which gives **`FPS_FLOOR` its first code consumer**. The canonical gate is green at **33** probes with the byte line unmoved at `61378 / 61440 / 62`.
 
 ## Next Action
 
-**08-05 is next: the hardening bar — the a11y lattice, the 320px wrap, the Lighthouse run and the
-frame-delta samples.** It reads the same shells and the same carriers this plan enumerated, so the
-four `data-magnet-target` carriers, the `cvTop`-only `data-cv-top` contract and the persistent
-`data-card-image-inner` / `data-card-image-content` pair are now the DOM contract it must hold.
+**08-06 closed the phase's last plan, and MOTION-06 is a ledger rather than an adjective.** The
+`8 systems × 4 axes` matrix is asserted **with no cell changed**: `src/lib/motion/fallback-matrix.ts`
+is byte-untouched, `scripts/probe/phase-03-fallback.ts` gains no phase-8 clause (zero occurrence), and
+`phase-08-fallback.ts` requires **32 named observations** in `08-RENDERED-EVIDENCE.md` — one per
+`(system, axis)` pair, each carrying the axis, the spec's cell text **verbatim** and a non-empty
+observed behaviour. A missing pair fails **by name**; there is **no skip route**, so no cell can be
+parked as unobservable. The probe walks `src/` and asserts **zero** `.tsx` files import
+`@/lib/motion/fallback-matrix`, so no cell's prose can reach a layout.
 
-**What 08-04 leaves for the rest of the phase.**
+**The four axes were read on a production build in four contexts** (port 3901, Playwright 1.64.1
+bundled Chromium): under `reducedMotion: 'reduce'` the cursor layer count is **0**, the document
+`cursor` is **`auto`** (no `cursor: none` survives), **0** elements sit at an inline `opacity: 0`,
+**0** shells carry an inline `position`/`top`/`transform` against **6** motion-on, the pre-existing
+inline `zIndex` reads **7** on both passes and is recorded as **excluded** from that scoped clause
+(conflict #21), the rail fill and the image slots resolve to their **identity** (`scaleY(1)` /
+`inset(0)` / `scale(1)` — computed as `none`, which IS the identity), and `[data-handoff-darken]`
+children read **0** against **5**. At 390px with a coarse pointer the layer is absent, a card hover
+moves nothing, the blur is dropped while the scrim computes `opacity: 0.2562`, a tap paints **5**
+highlighted tiles, and **0** engine chunks are requested. With `javaScriptEnabled: false` the **7**
+shells stack statically, the rail is fully filled, the slots are unmasked, the darken scrims are
+absent, and the native cursor is present. The `lowEnd` axis is recorded **forced** — a 1300ms
+synchronous main-thread block starves the shared ticker past `CURSOR_FPS_SAMPLE_MS`, and the layer
+unmounts (5 → 0) — never presented as a natural observation.
 
-- **The magnet's four targets are the spec's, and the set cannot drift**: every name in
-  `MAGNET_TARGETS` is asserted to resolve to **exactly one** `data-magnet-target` carrier in `src/`,
-  failing **by name** on a zero or a duplicate. A fifth target or a second carrier turns the suite RED.
-- **`data-cv-top` appears in exactly two files** — the wrapper (inside its conditional spread) and
-  the CV instance. `CV_TOP_ATTR` was removed from `header-constants.ts` to make that true, and
-  `phase-08-micro` asserts the two-file set. Any new magnet site must **not** carry the attribute.
-- **No magnet carrier may add its own `transition-*` utility**: the wrapper's
-  `[transition:transform_…]` is the only transform transition on a magnet target, and a second one
-  would make the lean stutter. `phase-08-micro` fails on `transition-all|transform|colors|opacity`
-  in any of the four carrier files.
-- **The magnet's own shape is HELD** and now asserted in **two** probes: one `matchMedia(`, the paired
-  `pointermove`/`pointerleave` listeners with their removals, the raw `wrapper.style.transform`
-  write, `MAGNET_STRENGTH`, `EASES[MAGNET_RELEASE_EASE]` and zero field visuals.
-- **Both trigger budgets are still pinned at 1** (projects and skills) — 08-05 and 08-06 must not add
-  a trigger to either, and `phase-08-micro` asserts both.
-- The charged byte line is still at `61378 / 61440 / 62`: every file this plan touched is outside the
-  three charged paths, and `src/lib/motion/tokens.ts`, `docs/CONVENTIONS.md` and `src/components/ui/`
-  are all byte-untouched for the whole phase window.
-- `08-RENDERED-EVIDENCE.md` now carries M-5a … M-5g alongside M-1 … M-4. Its `## Falsified
-  expectations` section records **three** for this plan, verbatim: the `project-arrow` carrier
-  resolves to **three** rendered elements (one per servable card) while its source carrier is exactly
-  one; an early `transform` sample reads the 200 ms CSS transition's start value rather than a failure
-  to engage; and the read's first candidate point sat at a wrapper's centre, which engaged the magnet
-  with a zero translation (the candidate order was corrected to try 80 % of the width first).
+**The plan's `cursorSystem.noJs` cell was FALSE on the inherited tree, and the cause was a real
+defect.** `@media (hover: hover) and (pointer: fine) { html { cursor: none } }` was unconditional CSS,
+so a JS-disabled desktop visitor got **no pointer at all**. The capability block now carries
+`and (scripting: enabled)` — the purpose-built media feature — and the same read returns `auto`. That
+is the plan's Rule 2 deviation, and it is the one `src/` change the plan makes; `src/globals.css` is
+outside the three charged motion-layer paths, so it charges nothing.
 
-**2188.4** (`2073 + 115.4` = `2018 + 170.4`) — which is 07-01 Task 2's `anchors` amendment made visible:
-**the −56 offset now applies**, where 07-01 measured effective offset 0.
+**The phase's completeness statement is recorded in the same file.** The UI-SPEC's §UI Considerations
+ledger is lifted **whole**: **50** `(element × category)` pairs numbered 1–50, each with its carrier
+plan-and-read; the aggregate **row 51** lifted as the flat scalar `{ statement, verification:
+backstop }`; all twelve **`C1`–`C12`** considerations with their verification form and observed
+evidence; and **`E12`** recorded as genuinely stateless (the zero-applicable guard did not fire). The
+`## Pin amendments` section names `phase-04-hero.ts`'s **six** clause groups **A1–A6** (A4 retired, A5
+**split, not deleted**) with their post-amendment line ranges and commit `6918c93`, and
+`phase-07-header.ts`'s **B1**/**B2** with commit `ebe2c8b` and **B3 recorded untouched**. The
+`## Requirement closure` table names all nine requirement ids, with MOTION-06 now naming
+`phase-08-fallback.ts` and **M-7** outright.
 
-**The coverage ledger closes the phase the way 04/05/06 closed.** All **46** UI-SPEC §UI Considerations
-rows are named with a carrier plan-and-truth or a restated dismissal reason — 37 `explicit`, **1
-`backstop`** lifted verbatim with `verification: backstop` (row 42, the 320px aggregate), and **8
-`dismissed`** (rows 2/3/5/12 inside the pair table plus rows 43–46 at the element level). The
-**C1–C15 evidence table** carries each row's observed line **and its source** — the `git diff --stat` for
-C9 (exactly one `src/components/ui/` file, `logo.tsx`, of 57), the `registerPlugin` count of 0 for C5,
-the two-entry props-probe line for C6, and the `GET /` 307 for C15.
+**The canonical gate is green at 34 probes and the byte line is unmoved.** `rm -rf .next && npx tsc
+--noEmit && npm run lint && npm run build && npx tsc -p tsconfig.probe.json && npm run probe` exits
+**0** with **`✓ all 34 probes passed`** and `phase-03-budget total 61378 ceiling 61440 headroom 62
+(own files 8)`, **byte-identical** to `08-budget-baseline.txt`. `phase-03-fallback` compares all 32
+cells unamended, `phase-03-props` reports exactly its two declared entries, `phase-03-raf` reports the
+two-name plugin set and a belt head count of 1, and `phase-03-primitives` / `phase-04-about` stay
+green.
 
-**The canonical gate is green and the byte line is baseline-relative.** `rm -rf .next && npx tsc --noEmit
-&& npm run lint && npm run build && npx tsc -p tsconfig.probe.json && npm run probe` exits **0** with
-**`✓ all 28 probes passed`** and `phase-03-budget total 61378 ceiling 61440 headroom 62` against
-`.planning/phases/07-header-i18n-metadata/07-budget-baseline.txt`'s `61355 / 61440 / 85` — a **+23 byte**
-delta, all of it 07-01 Task 2's charged `anchors` amendment. **Phase 8 inherits 62 bytes of charged
-headroom**; this plan touched no charged path and **no source file at all**.
+**Two clause-level fixes are recorded as deviations** (see `08-06-SUMMARY.md`): the plan's probe label
+`fallback` was changed to `fallback-ledger` because `phase-05-pile.ts`'s clause 14 pins the bare label
+to one occurrence (so a failure prints an unambiguous name), and the plan's `system:` needle is absent
+from the byte-untouched declaration (its rows are keyed **by system**), so that needle is
+`FallbackSystem`. Three expectations were falsified by measurement and recorded verbatim: the noJs
+cursor (fixed), and the `clip-path: inset(0)` / `matrix(1, 0, 0, 1, 0, 0)` literals (unreachable —
+the computed values are `none`, which is the identity).
 
-**`WINDOWS.md` shows the one entry this phase resolves and the one it deliberately leaves open.**
-Entry **16** (the `anchors: true` deferral) is `fixed` with 07-01 Task 2, the commit `386e426` and the
-61355 → 61378 pair named plus this plan's rendered re-confirmation. Entry **4** (the boundary's
-`Try again` label) stays **`open`** with its disposition and the **`NextIntlClientProvider`** escalation
-named. The frontmatter counts (6 open / 1 waived / 12 fixed / 19 total) match the table's rows, and **no
-new entry was opened** — every divergence this phase found was resolved and recorded in its own plan.
-The ledger was edited with the scoped `Edit` tool rather than the `windows append` verb because neither
-`gsd_run` nor `gsd-tools` is on `PATH` here, and that reason is stated in the ledger itself.
+## Next Action (08-05, kept for continuity)
 
-**Two hand-offs for Phase 8.** (1) Entry 19 blocks any OG-image read on Windows. (2) The theme tween's
-cross-fade endpoints are equal on this tree (07-02's recorded stub) and the toggle's label cross-fade is
-declared with equal endpoints (07-03's), so a real cross-fade needs either a literal colour key (banned
-by the props probe) or a two-phase class application — a contract-level choice, not an executor one.
-
-## Next Action
-
-**07-04 closed the phase's top state.** The nav is the spec's own geometry: a 4-item `<ul>` of real
+**08-05 closed the hardening bar.** The nav is the spec's own geometry: a 4-item `<ul>` of real
 anchors at **92/88/108/138**, derived once from `NAV_ITEMS[].width` so the item's `md+` box width and
 the indicator's `translateX`/`width` targets cannot drift. One map site, no length conditional, no
 invented empty-state copy, and no `whitespace-nowrap` — at `md+` the item is `flex-none` at its spec
@@ -496,8 +490,8 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-19T09:35:00.000Z
-**Stopped at:** Completed 08-05-PLAN.md
+**Last session:** 2026-10-19T09:43:00.000Z
+**Stopped at:** Completed 08-06-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -544,6 +538,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | Phase 7 P05 | 34 min | 2 tasks | 2 files |
 | Phase 8 P02 | 75 min | 2 tasks | 6 files |
 | Phase 8 P05 | ~52 min | 3 tasks | 7 files |
+| Phase 8 P06 | ~35 min | 2 tasks | 4 files |
 
 ## Decisions
 
@@ -805,6 +800,11 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 8]: Plan 08-04 records that the `MAGNET_TARGET_ATTR` comparison is unreachable as a *literal-typed* mutant: changing the constant to another string literal fails the probe at **compile** time (`TS2367`, no type overlap) rather than at run time. Re-run with a widened declaration (`: string`), the runtime clause fires with its own message. Both paths are RED; only the message differs.
 - [Phase 8]: Plan 08-04's rendered read needed **four** iterations to be honest, and the reason is recorded rather than hidden: three of the four magnet carriers sit inside sticky or stacked shells (`#projetos` is pinned by handoff #4, and the shells overlap by −56px), so the browser's own `scrollIntoView` centring lands a carrier **under a sibling** and `elementFromPoint` returns a different element. The script places each carrier's top at a chosen viewport offset and derives its candidate points from the **wrapper's** rect, hit-testing each candidate against the carrier's own wrapper before moving the pointer.
 - [Phase 8]: Plan 08-04's M-5e/M-5f/M-5g read falsifies the plan's own wording in two places, recorded verbatim in `08-RENDERED-EVIDENCE.md`: the `project-arrow` carrier resolves to **three** rendered elements (one per servable card — card 04 is `url: null` and renders the `<span>` branch, which is deliberately not a magnet target) while its **source** carrier is exactly one; and an early `transform` sample reads `matrix(1, 0, 0, 1, 0, 0)` — the 200 ms CSS transition's **start** value — while the wrapper's inline `style.transform` already holds the written lean. Every engaged value in the table is sampled 500 ms after the move, past the transition's end.
+- [Phase 8]: Plan 08-06's probe label is `fallback-ledger`, not the plan's `fallback`: `phase-05-pile.ts`'s clause 14 pins `count(run.cjs, "label: 'fallback'") === 1` because two entries sharing a label make a failure print an ambiguous name (the `pile-fallback` precedent). The plan's own `fallback-ok` check is still satisfied by the Phase-3 entry's line, so the verify passes unchanged in effect.
+- [Phase 8]: Plan 08-06's `system:` needle is absent from the byte-untouched `fallback-matrix.ts` — its rows are keyed **by system** and `FallbackRow` is a bare `Record<FallbackAxis, string>`, not the `& { system: FallbackSystem }` shape the plan's `read_first` describes. The needle became `FallbackSystem`; the declaration may not be edited (D-15).
+- [Phase 8]: Plan 08-06's `cursorSystem.noJs` cell was FALSE on the inherited tree and the cause was a real defect, not a measurement nuance: `@media (hover: hover) and (pointer: fine) { html { cursor: none } }` was unconditional CSS, so a JS-disabled desktop visitor had **no pointer at all**. The capability block now carries `and (scripting: enabled)` — the purpose-built media feature, verified to read `true`/`false` correctly under Playwright's `javaScriptEnabled` — and the noJs read returns `auto`. A browser without `scripting` support keeps the native cursor visible (the safe direction), and `src/globals.css` is outside the three charged paths so it charges no byte.
+- [Phase 8]: Plan 08-06 asserts the **identity form** of a computed style rather than the literal: an element the script never touched computes `transform: none` / `clip-path: none` (which IS `scaleY(1)` / `inset(0)` / `scale(1)`), so the plan's `matrix(1, 0, 0, 1, 0, 0)` and `inset(0)` literals are unreachable on the correct tree. Both observed values are recorded verbatim in the evidence file's falsified expectations.
+- [Phase 8]: Plan 08-06 records the `lowEnd` observation as **forced**: the gate is a mount decision sampled from the shared ticker, and a naturally slow machine cannot be waited for on this host, so a 1300ms synchronous main-thread block starves the rAF-driven ticker past `CURSOR_FPS_SAMPLE_MS` (the layer unmounts, 5 → 0). The forcing is stated in the ledger row, in the evidence file and in the probe's own clause.
 
 ## Deferred Verification
 
