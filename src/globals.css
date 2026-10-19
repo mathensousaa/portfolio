@@ -376,15 +376,17 @@
    * `src/lib/motion/eases.ts`; `scripts/probe/phase-07-dock.ts` asserts the two strings are equal,
    * so the mirror cannot drift (the `--ease-ui` mechanism).
    * `--nav-item-height` is aliased to `--touch-target` because the spec's `itemHeight` and its
-   * indicator height are both 44px; `--dock-width`, `--dock-offset-y` and `--page-surface-duration`
-   * are resolved defaults — the last is declared and deliberately not consumed, because no spec row
-   * gives the `data-bg` attribute write a duration (it is an attribute flip, not a tween).
+   * indicator height are both 44px; `--dock-width` and `--dock-offset-y` are resolved defaults.
+   * Four declarations no consumer ever read are deleted rather than carried (IN-01): the trigger
+   * threshold's CSS twin (`DOCK_TRIGGER_PX` is the JS home), the label's tracking (the
+   * `text-eyebrow` role declares it), and the two swap durations (`DOCK_THEME_DURATION_S` is the
+   * JS home, and no spec row gives the `data-bg` attribute write a duration — it is an attribute
+   * flip, not a tween).
    * `--dock-progress-track` introduces no new palette colour: it is `currentColor` at a spec alpha
    * through `color-mix(in oklab, …)`, so the derived-colour set stays at four. */
   --nav-pill-padding: 6px;
   --nav-item-height: var(--touch-target);
   --nav-item-padding-x: 12px;
-  --dock-trigger-px: 80px;
   --dock-width: 320px;
   --dock-offset-y: 0px;
   --dock-morph-duration: 380ms;
@@ -394,15 +396,12 @@
   --dock-gap: 8px;
   --dock-badge-size: 44px;
   --dock-badge-radius: var(--radius-pill);
-  --dock-label-tracking: 0.06em;
   --dock-progress-width: 96px;
   --dock-progress-height: 3px;
   --dock-progress-radius: var(--radius-pill);
   --dock-progress-track: color-mix(in oklab, currentColor 22%, transparent);
   --dock-icon-size: 44px;
   --dock-icon-glyph-size: 18px;
-  --dock-theme-duration: 0.3s;
-  --page-surface-duration: 0.4s;
 
   /* ── the language toggle (Phase 7, §3a) — theme values only, no duplicate @utility ──
    * `--lang-pill-ease` is a resolved default aliased to the registry's `ui` member, because the

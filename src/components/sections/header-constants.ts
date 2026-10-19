@@ -47,7 +47,7 @@ export const DOCK_NAV_ATTR = 'data-dock-nav'
 export const DOCK_ITEMS_ATTR = 'data-dock-items'
 export const DOCK_CONTENTS_ATTR = 'data-dock-contents'
 
-/** The spec's `scrollY > 80` morph threshold, in CSS pixels (CSS twin: `--dock-trigger-px`). */
+/** The spec's `scrollY > 80` morph threshold, in CSS pixels — the one home; no CSS twin is declared. */
 export const DOCK_TRIGGER_PX = 80
 
 /**
