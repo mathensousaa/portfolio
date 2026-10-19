@@ -49,6 +49,13 @@ import { cn } from '@/lib/utils'
  * `download-cv-button.tsx`, which is the one site that opts into `cvTop` (Phase 8, conflict #25).
  * The stylesheet's docked rule hides the labelled form while the dock's own CV icon replaces it.
  * **One mount of each control**: no duplicated landmark and no duplicated affordance.
+ *
+ * ── Why the nav and the CV affordance share one cluster ─────────────────────────────────────
+ * The spec's `layout.header` reads "space-between row: ms logo · nav pill + CV button · language
+ * toggle" — three groups, not four peers. The nav and the CV affordance are therefore wrapped in
+ * one flex cluster so they read as a single unit and the language toggle owns the right edge. The
+ * cluster carries no `data-nav-item` of its own: it is a layout wrapper, not a stagger carrier, so
+ * the six carriers and the entrance's non-ancestor leaf filter are untouched.
  */
 
 export const Header = ({ className, ref, style, ...props }: ComponentProps<'header'>) => {
@@ -84,9 +91,11 @@ export const Header = ({ className, ref, style, ...props }: ComponentProps<'head
       {...props}
     >
       <Logo />
-      <NavBar activeIndex={activeIndex} dockProps={{ fillRef, activeIndex, progress, bg }} />
+      <div data-header-cluster className="flex items-center gap-[var(--dock-gap)]">
+        <NavBar activeIndex={activeIndex} dockProps={{ fillRef, activeIndex, progress, bg }} />
+        <DownloadCvButton />
+      </div>
       <LanguageSwitcher />
-      <DownloadCvButton />
     </header>
   )
 }
