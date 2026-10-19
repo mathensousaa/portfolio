@@ -1,7 +1,7 @@
 /**
  * The dock's committed evidence — HEADER-02/03's source clauses (D-01, D-06, D-07, D-08).
  *
- * Eight clause groups, each an assertion the phase's own architecture depends on:
+ * Twelve clause groups, each an assertion the phase's own architecture depends on:
  *
  *    1. **The morph is a transition on one node.** `src/globals.css` declares a `transition` on
  *       `[data-dock-nav]` over `width`, `border-radius` and `transform`, the docked-state selector
@@ -28,6 +28,23 @@
  *    8. **The tree-wide bans.** Zero `z-` utilities in the dock, zero `ScrollTrigger.create(` across
  *       the phase's files, zero `text-muted-foreground` in the dock's two files, and the three
  *       closed descriptor values (C7, A12).
+ *    9. **The detector's shape.** `src/hooks/use-active-section.ts` reads `DOCK_SECTIONS` and
+ *       `ACTIVE_SECTION_ROOT_MARGIN` (never inlined), builds exactly one `IntersectionObserver`
+ *       inside the loop, calls `.disconnect()` at least twice, writes all four targets, narrows the
+ *       background through `SECTION_BG_VALUES`, carries the ratio-map tie rule, and starts no frame
+ *       source and no `matchMedia`. Both hooks exist under `src/hooks/` and **neither** exists under
+ *       the charged `src/lib/motion/` (D-05, C10).
+ *   10. **The progress write.** `src/hooks/use-scroll-progress.ts` attaches exactly one passive
+ *       `scroll` listener writing the dock state, creates `gsap.quickSetter(` with `scaleX` and never
+ *       `width`, and references neither `ui/progress`, `ScrollTrigger`, a second engine subscription
+ *       nor a hand-rolled frame source. Zero `ScrollTrigger.create(` across the four phase files (C7).
+ *   11. **The theme swap's key safety and its change guard.** The tween's own extracted key set is a
+ *       subset of the two allowlists read **as text** out of `phase-03-props.ts`, and the change
+ *       guard precedes the call (T-7-12, Pitfall P2).
+ *   12. **The label, the progressbar and the colour prohibitions.** The index prefix and the
+ *       separator are gated on one conditional, the wrapper carries `aria-valuenow`, the fill ref is
+ *       attached, the badge and the indicator are `aria-hidden`, and the bar's fixed width is 96
+ *       (D-07, A3, A11, A12, C13).
  *
  * Every expectation about copy and geometry is read out of `docs/mockup-spec.json` at run time. The
  * spec's `sections` collection is an **array of rows keyed by `id`**, so `find(row => row.id === …)`
@@ -38,7 +55,7 @@
  * `header-constants.ts` — are directive-free and runtime-import-free, which is why
  * `tsconfig.probe.json`'s `include` gains them (C9).
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 /** The dock's section-local constants module — required in process (C9). */
@@ -66,6 +83,32 @@ const RUNNER_FILE = 'scripts/probe/run.cjs'
 
 /** The dock's own files — the scope of the separator, colour and z-index bans. */
 const DOCK_FILES: readonly string[] = [DOCK_FILE, DOCK_CONSTANTS_FILE]
+
+/** The active-section detector — the six-observer hook, uncharged (D-05, C10). */
+const ACTIVE_SECTION_HOOK_FILE = 'src/hooks/use-active-section.ts'
+/** The dock-state writer and the bar's one write path, uncharged (D-05, C10). */
+const SCROLL_PROGRESS_HOOK_FILE = 'src/hooks/use-scroll-progress.ts'
+/** The two charged paths D-05 forbids either hook from living in. */
+const FORBIDDEN_HOOK_FILES: readonly string[] = [
+  'src/lib/motion/use-active-section.ts',
+  'src/lib/motion/use-scroll-progress.ts',
+]
+/** The props probe whose own two allowlists this file mirrors as text (T-7-12). */
+const PROPS_PROBE_FILE = 'scripts/probe/phase-03-props.ts'
+/** The detector's three `data-*` targets plus the one custom property, verbatim (D-06). */
+const DETECTOR_WRITE_TARGETS: readonly string[] = [
+  'data-active',
+  'data-bg',
+  'data-dock-theme',
+  '--p',
+]
+/** The four files the zero-new-`ScrollTrigger` clause is scoped to (C7). */
+const TRIGGER_SCOPE_FILES: readonly string[] = [
+  DOCK_FILE,
+  HEADER_FILE,
+  ACTIVE_SECTION_HOOK_FILE,
+  SCROLL_PROGRESS_HOOK_FILE,
+]
 
 /** The whole phase's source surface — the scope of the `ScrollTrigger.create(` ban (C7). */
 const PHASE_FILES: readonly string[] = [
@@ -142,6 +185,160 @@ function cssValue(css: string, name: string): string {
   const match = new RegExp(`${name}\\s*:\\s*([^;]+);`).exec(css)
   if (!match) fail(`${GLOBALS_FILE} does not declare ${name}`)
   return match[1].trim()
+}
+
+/** The balanced span from an opening delimiter, or -1. String and comment bodies are skipped. */
+function matchingDelimiter(
+  text: string,
+  open: number,
+  opening: string,
+  closing: string,
+): number {
+  let depth = 0
+  let i = open
+  while (i < text.length) {
+    const ch = text[i]
+    if (ch === '"' || ch === "'" || ch === '`') {
+      const quote = ch
+      i += 1
+      while (i < text.length && text[i] !== quote) {
+        if (text[i] === '\\') i += 1
+        i += 1
+      }
+      i += 1
+      continue
+    }
+    if (ch === '/' && text[i + 1] === '*') {
+      const close = text.indexOf('*/', i + 2)
+      i = close < 0 ? text.length : close + 2
+      continue
+    }
+    if (ch === '/' && text[i + 1] === '/') {
+      const close = text.indexOf('\n', i)
+      i = close < 0 ? text.length : close + 1
+      continue
+    }
+    if (ch === opening) depth += 1
+    else if (ch === closing) {
+      depth -= 1
+      if (depth === 0) return i
+    }
+    i += 1
+  }
+  return -1
+}
+
+/** The brace-depth-zero object literals inside a call's argument text. */
+function objectBodies(args: string): string[] {
+  const bodies: string[] = []
+  let i = 0
+  let depth = 0
+  while (i < args.length) {
+    const ch = args[i]
+    if (ch === '"' || ch === "'" || ch === '`') {
+      const quote = ch
+      i += 1
+      while (i < args.length && args[i] !== quote) {
+        if (args[i] === '\\') i += 1
+        i += 1
+      }
+      i += 1
+      continue
+    }
+    if (ch === '{') {
+      const close = matchingDelimiter(args, i, '{', '}')
+      if (close < 0) break
+      if (depth === 0) bodies.push(args.slice(i + 1, close))
+      i = close + 1
+      continue
+    }
+    if (ch === '(' || ch === '[') depth += 1
+    else if (ch === ')' || ch === ']') depth -= 1
+    i += 1
+  }
+  return bodies
+}
+
+/**
+ * The top-level keys of an object body, mirroring `phase-03-props.ts`'s own key regex
+ * (`/^([A-Za-z_$][\w$]*)\s*:/`, tested at brace depth zero).
+ *
+ * The regex cannot match a `...` spread, which is exactly why the spread shape keeps a
+ * non-allowlisted property key out of the call.
+ */
+function objectKeys(body: string): string[] {
+  const keys: string[] = []
+  let i = 0
+  let depth = 0
+  while (i < body.length) {
+    const ch = body[i]
+    if (ch === '"' || ch === "'" || ch === '`') {
+      const quote = ch
+      i += 1
+      while (i < body.length && body[i] !== quote) {
+        if (body[i] === '\\') i += 1
+        i += 1
+      }
+      i += 1
+      continue
+    }
+    if (ch === '{' || ch === '[' || ch === '(') {
+      depth += 1
+      i += 1
+      continue
+    }
+    if (ch === '}' || ch === ']' || ch === ')') {
+      depth -= 1
+      i += 1
+      continue
+    }
+    if (depth === 0) {
+      const match = /^([A-Za-z_$][\w$]*)\s*:/.exec(body.slice(i))
+      if (match) {
+        keys.push(match[1])
+        i += match[0].length
+        continue
+      }
+    }
+    i += 1
+  }
+  return keys
+}
+
+/** Every key contributed by the tween calls whose head matches the needle, across one source text. */
+function tweenCallKeys(source: string, needle: string): string[] {
+  const keys: string[] = []
+  let from = source.indexOf(needle)
+  while (from !== -1) {
+    const open = source.indexOf('(', from)
+    if (open === -1) break
+    const close = matchingDelimiter(source, open, '(', ')')
+    if (close === -1) break
+    for (const body of objectBodies(source.slice(open + 1, close))) {
+      keys.push(...objectKeys(body))
+    }
+    from = source.indexOf(needle, close)
+  }
+  return keys
+}
+
+/**
+ * A `readonly string[]` allowlist declared in `phase-03-props.ts`, read **as text**.
+ *
+ * Read rather than re-declared, so this clause cannot drift from the probe it protects: if the
+ * props probe's allowlist changes, this one moves with it in the same commit (T-7-12).
+ */
+function allowlistFromPropsProbe(name: string): string[] {
+  const source = read(PROPS_PROBE_FILE)
+  const block = new RegExp(
+    `${name}\\s*:\\s*readonly\\s+string\\[\\]\\s*=\\s*\\[([\\s\\S]*?)\\]`,
+  ).exec(source)
+  if (!block) fail(`${PROPS_PROBE_FILE} does not declare ${name} as a readonly string list`)
+  const entries = [...block[1].matchAll(/'([^']+)'/g)].map((match) => match[1])
+  if (entries.length === 0) {
+    fail(`${PROPS_PROBE_FILE}'s ${name} could not be read — the mirrored clause would be vacuous`)
+  }
+  return entries
 }
 
 export async function run(): Promise<void> {
@@ -441,6 +638,215 @@ export async function run(): Promise<void> {
     }
   }
 
+  // ── 9. The detector's shape (D-06, C10) ───────────────────────────────────────────────────
+  for (const hookFile of [ACTIVE_SECTION_HOOK_FILE, SCROLL_PROGRESS_HOOK_FILE]) {
+    if (!existsSync(join(process.cwd(), hookFile))) {
+      fail(
+        `${hookFile} does not exist — D-05 routes both hooks to src/hooks/, outside the charged path`,
+      )
+    }
+  }
+  for (const forbidden of FORBIDDEN_HOOK_FILES) {
+    if (existsSync(join(process.cwd(), forbidden))) {
+      fail(
+        `${forbidden} exists — the spec's charged path is overridden by the 85-byte routing rule (D-05, C10)`,
+      )
+    }
+  }
+  const activeSection = stripComments(read(ACTIVE_SECTION_HOOK_FILE))
+  if (activeSection.indexOf('DOCK_SECTIONS') === -1) {
+    fail(`${ACTIVE_SECTION_HOOK_FILE} does not read DOCK_SECTIONS — the section list is the observer source`)
+  }
+  if (activeSection.indexOf('ACTIVE_SECTION_ROOT_MARGIN') === -1) {
+    fail(`${ACTIVE_SECTION_HOOK_FILE} does not read ACTIVE_SECTION_ROOT_MARGIN`)
+  }
+  if (activeSection.indexOf('-45% 0px -45%') !== -1) {
+    fail(
+      `${ACTIVE_SECTION_HOOK_FILE} inlines the root margin instead of reading the spec's constant`,
+    )
+  }
+  const observerCount = count(activeSection, 'new IntersectionObserver(')
+  if (observerCount !== 1) {
+    fail(
+      `${ACTIVE_SECTION_HOOK_FILE} constructs ${observerCount} IntersectionObserver instances — exactly one is built inside the loop over DOCK_SECTIONS`,
+    )
+  }
+  const disconnectCount = count(activeSection, '.disconnect()')
+  if (disconnectCount < 2) {
+    fail(
+      `${ACTIVE_SECTION_HOOK_FILE} calls disconnect() ${disconnectCount} time(s) — the rule is disconnect() in BOTH the callback and the cleanup, or Strict Mode leaves twelve observers`,
+    )
+  }
+  for (const target of DETECTOR_WRITE_TARGETS) {
+    if (activeSection.indexOf(target) === -1) {
+      fail(`${ACTIVE_SECTION_HOOK_FILE} does not write ${target}`)
+    }
+  }
+  if (activeSection.indexOf('SECTION_BG_VALUES') === -1) {
+    fail(
+      `${ACTIVE_SECTION_HOOK_FILE} does not narrow the background through the closed SECTION_BG_VALUES alphabet`,
+    )
+  }
+  if (activeSection.indexOf('ratios.current') === -1) {
+    fail(
+      `${ACTIVE_SECTION_HOOK_FILE} keeps no per-index ratio map — a single callback's isIntersecting cannot resolve the tie`,
+    )
+  }
+  if (
+    activeSection.indexOf('ratio > 0') === -1 ||
+    activeSection.indexOf('ratio >= best') === -1
+  ) {
+    fail(
+      `${ACTIVE_SECTION_HOOK_FILE} does not carry the deterministic tie rule — the greatest non-zero ratio, and on a tie the later section`,
+    )
+  }
+  if (activeSection.indexOf('requestAnimationFrame(') !== -1) {
+    fail(`${ACTIVE_SECTION_HOOK_FILE} starts a frame source of its own`)
+  }
+  if (activeSection.indexOf('matchMedia') !== -1) {
+    fail(
+      `${ACTIVE_SECTION_HOOK_FILE} opens a matchMedia — usePrefersReducedMotion() is the one reader, and this hook has no reason to consult it`,
+    )
+  }
+
+  // ── 10. The progress write (D-06, C7) ─────────────────────────────────────────────────────
+  const scrollProgress = stripComments(read(SCROLL_PROGRESS_HOOK_FILE))
+  const scrollListeners = count(scrollProgress, "addEventListener('scroll'")
+  if (scrollListeners !== 1) {
+    fail(
+      `${SCROLL_PROGRESS_HOOK_FILE} attaches ${scrollListeners} scroll listeners — the dock state has one writer`,
+    )
+  }
+  if (!/addEventListener\('scroll',[^)]*(SCROLL_LISTENER_OPTIONS|passive: true)/.test(scrollProgress)) {
+    fail(
+      `${SCROLL_PROGRESS_HOOK_FILE} attaches the scroll listener without a passive options object — the listener must be registered passive, not merely declared so`,
+    )
+  }
+  if (scrollProgress.indexOf('dockState') === -1) {
+    fail(`${SCROLL_PROGRESS_HOOK_FILE} does not write the dock state attribute`)
+  }
+  if (scrollProgress.indexOf('DOCK_TRIGGER_PX') === -1) {
+    fail(`${SCROLL_PROGRESS_HOOK_FILE} does not read DOCK_TRIGGER_PX — the crossing is the spec's 80px`)
+  }
+  if (scrollProgress.indexOf('gsap.quickSetter(') === -1) {
+    fail(`${SCROLL_PROGRESS_HOOK_FILE} does not call gsap.quickSetter(`)
+  }
+  if (scrollProgress.indexOf("'scaleX'") === -1 && scrollProgress.indexOf('"scaleX"') === -1) {
+    fail(`${SCROLL_PROGRESS_HOOK_FILE} does not pass scaleX to the quickSetter`)
+  }
+  if (/quickSetter\([^)]*'width'/.test(scrollProgress)) {
+    fail(
+      `${SCROLL_PROGRESS_HOOK_FILE} passes width to the quickSetter — the bar is fixed-width and only scaleX may be written`,
+    )
+  }
+  for (const banned of [
+    'ui/progress',
+    'ScrollTrigger',
+    "lenis.on('scroll'",
+    'requestAnimationFrame(',
+  ]) {
+    if (scrollProgress.indexOf(banned) !== -1) {
+      fail(
+        `${SCROLL_PROGRESS_HOOK_FILE} references ${banned} — the writer is a passive window listener, not a second engine subscription and not a trigger`,
+      )
+    }
+  }
+  for (const file of TRIGGER_SCOPE_FILES) {
+    if (stripComments(read(file)).indexOf('ScrollTrigger.create(') !== -1) {
+      fail(`${file} creates a ScrollTrigger — this phase's new-trigger budget is zero (C7)`)
+    }
+  }
+
+  // ── 11. The theme swap's key safety and its change guard (T-7-12, Pitfall P2) ─────────────
+  const animatedProperties = allowlistFromPropsProbe('ANIMATED_PROPERTY_ALLOWLIST')
+  const nonPropertyKeys = allowlistFromPropsProbe('NON_PROPERTY_CONFIG_KEYS')
+  const allowedTweenKeys = new Set([...animatedProperties, ...nonPropertyKeys])
+  const tweenKeys = tweenCallKeys(dock, 'gsap.to(')
+  if (tweenKeys.length === 0) {
+    fail(
+      `${DOCK_FILE}'s gsap.to( call contributes no readable key — the mirrored allowlist clause would be vacuous`,
+    )
+  }
+  const offendingKeys = tweenKeys.filter((key) => !allowedTweenKeys.has(key))
+  if (offendingKeys.length > 0) {
+    fail(
+      `${DOCK_FILE}'s tween keys ${JSON.stringify(offendingKeys)} are outside ${PROPS_PROBE_FILE}'s own two allowlists (${animatedProperties.length} animated + ${nonPropertyKeys.length} config) — the vars object did not spread`,
+    )
+  }
+  const guardAt = dock.indexOf('appliedTheme.current === bg')
+  const tweenAt = dock.indexOf('gsap.to(')
+  if (dock.indexOf('appliedTheme') === -1 || dock.indexOf('useRef<') === -1) {
+    fail(
+      `${DOCK_FILE} holds no useRef tracking the previously applied theme — the tween would fire on every render`,
+    )
+  }
+  if (guardAt === -1 || tweenAt === -1 || guardAt > tweenAt) {
+    fail(
+      `${DOCK_FILE}'s change guard does not precede the tween — the theme tween must fire at most once per section change`,
+    )
+  }
+
+  // ── 12. The label, the progressbar and the colour prohibitions (D-07, A3, A11, A12, C13) ──
+  const indexBranchStart = dock.indexOf('entry.index === null')
+  const labelAt = dock.indexOf('{label}')
+  if (indexBranchStart === -1 || labelAt === -1 || labelAt < indexBranchStart) {
+    fail(
+      `${DOCK_FILE} does not gate the index prefix on entry.index === null — the hero's label must render the name alone`,
+    )
+  }
+  const indexBranch = dock.slice(indexBranchStart, labelAt)
+  if (indexBranch.indexOf('padStart(') === -1) {
+    fail(`${DOCK_FILE} does not zero-pad the label index inside the index branch`)
+  }
+  if (indexBranch.indexOf('DOCK_LABEL_SEPARATOR') === -1) {
+    fail(
+      `${DOCK_FILE} renders the separator outside the index branch — the prefix and the separator must be omitted together`,
+    )
+  }
+  if (count(dock.slice(dock.indexOf('return (')), 'DOCK_LABEL_SEPARATOR') !== 1) {
+    fail(
+      `${DOCK_FILE} names DOCK_LABEL_SEPARATOR ${count(dock.slice(dock.indexOf('return (')), 'DOCK_LABEL_SEPARATOR')} times in its markup — the separator has one render site`,
+    )
+  }
+  if (dock.indexOf('NAV_ITEMS.find(') === -1) {
+    fail(`${DOCK_FILE} does not resolve the nav-backed labels from NAV_ITEMS.find(`)
+  }
+  if (dock.indexOf('fillRef') === -1) {
+    fail(`${DOCK_FILE} does not attach the fill ref — the quickSetter has no element without it`)
+  }
+  const progressbarAt = dock.indexOf('role="progressbar"')
+  if (progressbarAt === -1) {
+    fail(`${DOCK_FILE} carries no role="progressbar" wrapper`)
+  }
+  if (dock.slice(progressbarAt, progressbarAt + 400).indexOf('aria-valuenow') === -1) {
+    fail(
+      `${DOCK_FILE}'s progressbar wrapper carries no aria-valuenow — the accessible value lives on the wrapper, not the 3px track (A3)`,
+    )
+  }
+  for (const [label, marker, window] of [
+    ['badge', 'data-dock-badge', 400],
+    ['indicator', 'ref={fillRef}', 200],
+  ] as const) {
+    const at = dock.indexOf(marker)
+    if (at === -1) {
+      fail(`${DOCK_FILE} renders no ${marker}`)
+    }
+    if (dock.slice(at, at + window).indexOf('aria-hidden="true"') === -1) {
+      fail(`${DOCK_FILE}'s ${label} is not aria-hidden (A11)`)
+    }
+  }
+  const progressWidth = dockConstants.DOCK_PROGRESS_WIDTH_PX
+  if (progressWidth !== 96) {
+    fail(
+      `${DOCK_CONSTANTS_FILE}'s DOCK_PROGRESS_WIDTH_PX is ${progressWidth}, expected 96 — the bar is fixed-width (rows 34, 39)`,
+    )
+  }
+  for (const declaration of ['min-w-0', 'truncate']) {
+    if (dock.indexOf(declaration) === -1) {
+      fail(`${DOCK_FILE}'s label does not carry the ${declaration} declaration`)
+    }
+  }
+
   // ── The runner carries exactly one dock entry, appended ──────────────────────────────────
   const runner = read(RUNNER_FILE)
   if (count(runner, 'phase-07-dock.ts') !== 1) {
@@ -448,6 +854,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-07-dock sections ${dockSections.length} nullIndex 1 themes ${JSON.stringify(variantMatches.map((entry) => entry.key).sort())} morphEase ${declaredEase} morphDuration ${declaredDuration} themeProps ${JSON.stringify([...dockConstants.DOCK_THEME_PROPERTIES])} rootMargin ${JSON.stringify(dockConstants.ACTIVE_SECTION_ROOT_MARGIN)} progressWidth ${dockConstants.DOCK_PROGRESS_WIDTH_PX} separatorOwn true zUtils 0 triggers 0`,
+    `phase-07-dock sections ${dockSections.length} nullIndex 1 themes ${JSON.stringify(variantMatches.map((entry) => entry.key).sort())} morphEase ${declaredEase} morphDuration ${declaredDuration} themeProps ${JSON.stringify([...dockConstants.DOCK_THEME_PROPERTIES])} rootMargin ${JSON.stringify(dockConstants.ACTIVE_SECTION_ROOT_MARGIN)} progressWidth ${dockConstants.DOCK_PROGRESS_WIDTH_PX} separatorOwn true zUtils 0 triggers 0 observers ${observerCount} disconnects ${disconnectCount} scrollListeners ${scrollListeners} tweenKeys ${JSON.stringify(tweenKeys.sort())} hooks 2 chargedHookPaths 0`,
   )
 }
