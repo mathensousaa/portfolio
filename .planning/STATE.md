@@ -5,69 +5,46 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 8
 current_phase_name: Custom Cursor, Cross-section Motion & Hardening
 status: executing
-stopped_at: Completed 07-05-PLAN.md
-last_updated: "2026-10-19T06:05:47.305Z"
+stopped_at: Completed 08-01-PLAN.md
+last_updated: "2026-10-19T06:50:00.000Z"
 last_activity: 2026-10-19
-last_activity_desc: 07-05 executed — the six remaining rendered reads on one production server with R-1/R-4 re-taken, the phase's 46-row coverage ledger and C1–C15 evidence table, the canonical gate green at 28 probes with the byte line +23 bytes against its baseline, and WINDOWS.md's one entry closed and one held open
-state_head: 253f27d4a1def94ea5a55f56fb59cf5531fcb114
+last_activity_desc: 08-01 executed — the global custom cursor (one layer-80 root, the delegated pointer pair, one shared ticker, the closed 7-state machine, both inversion paths, the mount and low-end gates) with the hero overlay deleted and its 520px glow re-parented, the six phase-04-hero.ts clause groups amended in the same commit, plus the handoff constants surface; the canonical chain green at 30 probes with the byte line unmoved
+state_head: 7179b517f9b019b1a5e2e809c77a4be04957bf44
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 45
-  completed_plans: 39
+  completed_plans: 40
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 8 (Custom Cursor, Cross-section Motion & Hardening) — READY TO EXECUTE
-Plan: 5 of 5 complete (07-01, 07-02, 07-03, 07-04, 07-05)
-Status: Plan-complete — the phase's rendered reads, coverage ledger and gate are recorded; `/gsd-verify-work 7` is the next step
-Last activity: 2026-10-19 — 07-05 executed: six rendered reads (the indicator slide and its absence below `md`, the dock across three surfaces, the focus move under reduced motion, the 320px contract, the no-JS axis, both locales' share preview) plus R-1/R-4 re-taken with every moved value recorded verbatim; the 46-row UI-consideration ledger and the C1–C15 evidence table; the canonical chain green at 28 probes with the byte line `61378 / 61440 / 62` against the `61355 / 61440 / 85` baseline; `WINDOWS.md` entry 16 closed and entry 4 held open
+Phase: 8 (Custom Cursor, Cross-section Motion & Hardening) — EXECUTING
+Plan: 1 of 6 complete (08-01); 08-02 … 08-06 remain
+Status: Executing — the cursor and the handoff constants surface are landed; `/gsd-execute-phase 8` resumes at 08-02
+Last activity: 2026-10-19 — 08-01 executed: the `z-80` cursor mounted inside `<MotionProvider>` with the 8px dot, the 28px ring, the closed 7-state machine and the three `cursor.*` labels; `hero-pointer-overlay.tsx` deleted whole, its ring retired and its 520px glow re-parented as a child of the cursor root, with `phase-04-hero.ts`'s six clause groups amended in the same commit; `handoff-constants.ts` and its probe landed as wave 1's second foundation; the canonical chain green at **30** probes with the byte line unmoved at `61378 / 61440 / 62`
 
 ## Next Action
 
-**Phase 7 is plan-complete, and `07-RENDERED-EVIDENCE.md` — not a SUMMARY — is its verification
-surface.** Every criterion this phase owns has a rendered half that no in-process harness can reach, so
-all eight reads (R-1…R-8) are recorded there as **one command plus one observed value** with the port
-(3801, production build at `96d5491`), the build mode and the read's own limits. **`/gsd-verify-work 7`
-reads that file.**
+**08-02 is next: the handoff hook.** It reads `src/components/sections/handoff-constants.ts` — the
+surface 08-01 landed — and builds the inline sticky, the five scrubbed triggers from one config site,
+the created darken scrim, the one clip-path unmask and the six seams' rendered reads. `HANDOFF_HOOK_ROWS`
+is the array the hook iterates (rows 2–6; row 1 is `hero-seam.tsx`'s and is not rebuilt), and
+`HANDOFF_SHELL_IDS` / `HANDOFF_FOOTER_SHELL_INDEX` are the bridge its targets are keyed on.
 
-**Six of the eight reads held.** R-2: the indicator's inline `translateX`/`width` follow each hovered
-item (`0/92`, `92/88`, `180/108`, `288/138`), `mouseleave` returns it to item 0 byte-identically, and it
-is **absent from the DOM** at 320px (count 0) — and the `md+` pill now measures **438px**, the spec's
-own number, where 07-01 could only measure 563.016px. R-3: three surfaces, three themes (green / dark /
-cream), exactly **one** `data-active="true"` of six, and `aria-valuenow` changing (`0.5` → `0.759`) and
-equal to the fill's computed `scaleX` at every sample. R-5: `reducedMotion: 'reduce'` as a top-level
-context option, `transition-duration: 0s`, `location.hash === '#skills'`, **no `lenis` class**, and the
-dock's CV icon outside the magnet wrapper. R-6: `scrollWidth` **320**, `overflow-x: visible` on both
-`html` and `body`, and the label truncated (`04 · Experiência` 141 > 76) while `textContent` is the full
-string. R-7: four real `<a>` with `#` hrefs, zero indicators, and the CV `href` resolving to a
-**104663-byte `%PDF-`** under `public/cv/`. R-8's document half: both locales' `lang`/title/canonical and
-the full `hreflang` set **including `x-default`**, with `/` answering **307 → `/pt-BR`** and no pt-BR
-string in `/en`'s chrome.
+**What 08-01 leaves for the rest of the phase.**
 
-**Two reads did not behave as the plan expected, and both are recorded rather than smoothed.**
-(1) **R-8's 1200 × 630 image read is BLOCKED**: both OG routes answer **HTTP 500** on this Windows host
-(`WINDOWS.md` entry 19 — `next@15.2.4`'s compiled `@vercel/og` builds an invalid `file:` URL for its
-bundled font), and the read is recorded with its exact `curl` and its status instead of as a pass.
-(2) **Five expected values are falsified** in a first-class `## Falsified expectations` section: R-7's
-"zero dock elements / no `[data-dock-state]`" (the attribute is a **static server value** and the dock's
-four contents are **always mounted** — D-01's invariant — so the claim that holds is that the state
-stays `top` and the contents compute `visibility: hidden` / `opacity: 0`); R-5's
-`activeElement.id === 'skills-heading'` under reduce (the mandated synchronous move **runs** — the
-heading's own `focus` event is in the log — but the native fragment navigation that follows resets focus
-to `<body>`, reproducing 07-01's R-4/reduce exactly); R-2's and R-6's `min-height: 44px` forms (at `md+`
-the carrier is the box `height` and the dock icon's is a `size-[…]` box); and R-3's label strings
-(`02 · Skills` / `04 · Experience` in `/en`, `04 · Experiência` in `/pt-BR` — the nav labels are
-bilingual **content**, D-05).
-
-**R-1 and R-4 were re-taken and every moved value carries its cause.** The crossing now actually fires
-(`top` at 40/80, **`docked`** at 120 with the nav at 320px and the items hidden, back to `top` at 40) —
-07-01's natural samples all read `top` because `use-scroll-progress.ts` had not landed. The pill moved
-**563.016px → 438px** (07-04's CV-mount move). R-4's landing moved **scrollY 2073 → 2018** and the
-heading's rect top **115.4 → 170.4**, while the heading's **absolute** document position is unchanged at
+- The cursor's 7 state names (`default | link | nav | drag | view | media | text`), `CURSOR_STATE_ATTR`
+  (`data-cursor`) and `CURSOR_TARGET_SELECTOR` are the contract the micro-interaction sweep's targets
+  carry — 08-03 attaches the attributes, not a second state machine.
+- `CURSOR_LABEL_KEYS` resolves `cursor.drag` / `cursor.view` / `cursor.open`, which now exist in both
+  message files as a **15th** top-level sibling. No v2 polish key may enter either file.
+- The charged byte line is at `61378 / 61440 / 62` and `src/lib/motion/tokens.ts` gained nothing: every
+  remaining plan routes its constants the same way (D-01/D-02).
+- `08-RENDERED-EVIDENCE.md` is opened and carries the tracer read plus the constants-surface half of
+  M-4, with the two falsified expectations recorded verbatim.
 **2188.4** (`2073 + 115.4` = `2018 + 170.4`) — which is 07-01 Task 2's `anchors` amendment made visible:
 **the −56 offset now applies**, where 07-01 measured effective offset 0.
 
@@ -783,6 +760,13 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 07-header-i18n-metadata]: Plan 07-05 counted BOTH dismissal levels in the coverage ledger rather than collapsing them: rows 1–42 carry 37 `explicit` + 1 `backstop` + 4 `dismissed`, and rows 43–46 are four further element-level dismissals — **all 46 rows are named** with a carrier plan-and-truth or a restated reason, so neither group can hide a silent drop. The `backstop` (row 42, the 320px aggregate) is lifted verbatim with `verification: backstop`, and the morph's visual quality travels as `human_judgment: true` — the same shape 07-01's D8/D9 and 07-04's D10 use.
 - [Phase 07-header-i18n-metadata]: Plan 07-05 recorded R-8's image half as **BLOCKED**, not as a pass: both OG routes answer HTTP 500 on this Windows host (`WINDOWS.md` entry 19), the read carries its exact `curl` and its two statuses, and the 1200 × 630 dimensions are **not** measured or claimed. The document half holds — both locales' `<html lang>`, title, canonical and the full `hreflang` set including `x-default`, `GET /` answering 307 → `/pt-BR`, and no pt-BR string in `/en`'s chrome.
 - [Phase 07-header-i18n-metadata]: Plan 07-05 re-took R-1 and R-4 and recorded every moved value with its cause rather than beside it: the crossing now actually fires (`top` at 40/80, `docked` at 120, back to `top` at 40) where 07-01's samples all read `top` because the writer had not landed; the `md+` pill moved **563.016px → 438px** (07-04's CV-mount move); and R-4's landing moved **scrollY 2073 → 2018** with the heading's rect top **115.4 → 170.4** while the heading's absolute document position stayed at **2188.4** — 07-01 Task 2's `anchors` amendment made visible, since the −56 offset now applies where 07-01 measured effective offset 0.
+- [Phase 8]: Plan 08-01 mounted the delegated `pointerover`/`pointerout` pair (plus the one `pointermove` that writes the last position into a ref) on **`document`**, not on the cursor root: the root is `pointer-events: none` by design — that is what stops a `fixed inset-0` layer swallowing every click (T-08-01) — so a listener attached to it could never fire and the state machine would be dead code. `event.target` is still the real element under the pointer, one pair still covers all 27 tiles / 4 cards / 6 timeline nodes / 4 nav items, and the `pointermove` listener calls no setter, which is what the spec's "never setState on mousemove" actually forbids.
+- [Phase 8]: Plan 08-01 fixed the label reveal's vars rather than transcribing the plan's literal form: `gsap.to(label, { ...CURSOR_TWEEN_KEYS, duration, ease })` spreads the map's **key names as property values**, so GSAP would tween `x`/`y`/`scale`/`autoAlpha` to the strings `'x'`/`'y'`/`'scale'`/`'autoAlpha'` — NaN transforms and a label that never reveals. The vars object is hoisted out of the call (so `phase-03-props.ts` extracts no key from it), spreads `CURSOR_TWEEN_KEYS` as the plan requires, and then gives every member its own numeric target. The label's position is written by the tick callback onto a zero-size flex wrapper, so the reveal's own transform rests at `translate(0,0) scale(1)` and cannot fight the follow.
+- [Phase 8]: Plan 08-01 amended **two** committed Phase 7 probes in the same commit as the deletion, which the plan's file list did not name: `phase-07-i18n.ts` carried the three `cursor.*` keys on its `EXCLUDED` list (asserted absent) and `phase-07-metadata.ts` pinned `<HeroPointerOverlay` in the layout. Both are at-clause amendments that keep the same property on the same tree — the three keys move to `COVER` (the list is asserted exhaustive, so a present key on neither list fails) and the layout pin names `<CustomCursor`. Without them Task 1's own verify (`npm run probe` at 29) was RED, and the alternative — loosening or deleting a clause — is what C2 forbids.
+- [Phase 8]: Plan 08-01 recorded one rendered expectation as **falsified** rather than adjusting the code: the plan's read asserts `getComputedStyle(ring).borderTopWidth === '1.5px'` and the observed value is `1px`, because Chromium snaps computed border widths to integer CSS pixels (a control `div` with `style.border = '1.5px solid red'` computes to `1px` while its own `style.borderTopWidth` reads `1.5px`). The clause now asserts the ring's **declared** border width; `CURSOR_RING.borderPx` is still the spec's `1.5` and the source writes it verbatim.
+- [Phase 8]: Plan 08-01 landed the **DOM-id bridge** rather than keying the handoff descriptors on the spec's section names: `section.tsx` writes `id={shell.anchor?.slice(1)}`, so the hero shell's DOM id is **`top`** (its `anchor` is `'#top'`) and never `hero`, and the footer shell's `anchor` is `undefined`, so it emits **no id at all**. `HANDOFF_SHELL_IDS` states that mapping once, row 6 carries `toId: null` with `toIndex: HANDOFF_FOOTER_SHELL_INDEX` (7 — the `data-index={index}` attribute the shell already writes), and `phase-08-handoff.ts` proves every value against `section.tsx`'s own `anchor:` literals. `section.tsx` stays byte-untouched.
+- [Phase 8]: Plan 08-01 declared the two handoff clamps as **constants with their own assertions** instead of transcribing the plan's arithmetic: row 1's blur is `Math.min(specBlur, HANDOFF_BLUR_CAP_PX)` (the spec's `8` against the cap's `6`) and the probe also asserts the spec row still reads `8`, so the clamp cannot silently become a no-op; and row 4's `+15%` pin is skipped, with the probe asserting the spec's `transitions[3].extra` still names the string. The `HANDOFF_INCOMING_FROM_VH` map holds rows 2/3/5/6 only (row 1's `60` is `SEAM`'s, row 4's reveal is the clip path) and the probe asserts both directions of that split.
+- [Phase 8]: Plan 08-01 kept the charged byte line **unmoved** — `phase-03-budget total 61378 ceiling 61440 headroom 62`, identical to the `08-budget-baseline.txt` captured before the first edit — because the cursor lives in the uncharged `src/components/cursor/` (D-01) and `src/lib/motion/tokens.ts` gained nothing. `docs/CONVENTIONS.md`, `src/components/ui` and `src/lib/motion/tokens.ts` are all byte-untouched, and the suite grew 28 → **30** probes (`cursor`, `handoff`).
 
 ## Deferred Verification
 

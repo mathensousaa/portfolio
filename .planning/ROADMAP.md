@@ -378,7 +378,7 @@ Plans:
 
 **Wave 1**
 
-- [ ] 08-01-PLAN.md — Tracer: the cursor end-to-end (the `z-80` root mounted inside the provider, the delegated pointer pair, the closed 7-state machine, the blend inversion, the mount gate and the low-end gate) with the overlay deleted, the 520px glow re-parented and `phase-04-hero.ts`'s **six** clause groups amended in the same commit; plus the handoff constants surface (wave 1)
+- [x] 08-01-PLAN.md — Tracer: the cursor end-to-end (the `z-80` root mounted inside the provider, the delegated pointer pair, the closed 7-state machine, the blend inversion, the mount gate and the low-end gate) with the overlay deleted, the 520px glow re-parented and `phase-04-hero.ts`'s **six** clause groups amended in the same commit; plus the handoff constants surface (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -425,4 +425,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 5. Skills Physics Section | 5/5 | Complete    | 2026-10-18 |
 | 6. Projetos, Experiência & Contato | 5/5 | Complete |  |
 | 7. Header, i18n & Metadata | 5/5 | Complete | 2026-10-19 |
-| 8. Custom Cursor, Cross-section Motion & Hardening | 0/6 | Planned |  |
+| 8. Custom Cursor, Cross-section Motion & Hardening | 1/6 | In Progress |  |
