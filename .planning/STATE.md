@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 8
 current_phase_name: Custom Cursor, Cross-section Motion & Hardening
 status: executing
-stopped_at: Completed 08-03-PLAN.md
-last_updated: "2026-10-19T12:10:00.000Z"
+stopped_at: Completed 08-04-PLAN.md
+last_updated: "2026-10-19T12:40:00.000Z"
 last_activity: 2026-10-19
-last_activity_desc: 08-03 executed — the owed micro-interaction sweep (the scaleX underline on four enumerated carriers, the persistent image marker with its unmask riding the section's one trigger, the 600 ms image duration split, the pill highlight's outline ring/lift/scale, the tile label's opacity), the new phase-08-micro probe and the M-5a … M-5d rendered reads; the canonical chain green at 31 probes with the byte line unmoved and the 11/4/1 ledger closed
-state_head: 287a5377b3e06b052b849f008e089de0ef64bad4
+last_activity_desc: 08-04 executed — the magnet applied site-wide (MAGNET_TARGETS widened to the spec's closed four-name set, data-cv-top an opt-in prop, four data-magnet-target carriers), the two phase-07-header.ts clauses amended in ONE commit with B2 becoming an equality guard, the declared 16-row ledger closure and the M-5e/M-5f/M-5g rendered reads; the canonical chain green at 31 probes with the byte line unmoved
+state_head: ee48e322cf92e90e0fbcc0e8a4d44df14cec9205
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 45
-  completed_plans: 42
+  completed_plans: 43
 ---
 
 # Project State
@@ -22,39 +22,43 @@ progress:
 ## Current Position
 
 Phase: 8 (Custom Cursor, Cross-section Motion & Hardening) — EXECUTING
-Plan: 3 of 6 complete (08-01, 08-02, 08-03); 08-04 … 08-06 remain
-Status: Executing — the cursor, the handoff constants surface, the handoff hook and the owed micro-interactions are landed; `/gsd-execute-phase 8` resumes at 08-04
-Last activity: 2026-10-19 — 08-03 executed: the five owed micro-interactions closed at their recorded mechanisms — `link.underline.reveal` is a `scaleX(0 → 1)` rule on an **enumerated four-file carrier set** (never a `background-size`, which appears nowhere in the tree), `image.unmask` rides the projects section's **existing** trigger on a now-**persistent** inner marker, `image.hover` is a **duration split** to `600ms` while `--project-card-hover-image-scale` stays the shared `1.04`, `skillPill.highlight` writes a per-tile **state attribute** from the same effect that writes the `0.4` dim (a cream `2px` **outline**, no count branch, no body removed — `bodies 27` before and after), and `tile.hover`'s label opacity lands at `0.2` / `ui`; the ledger closes at **11 shipped / 4 owed / 1 out-of-scope** and the canonical chain is green at **31** probes with the byte line unmoved at `61378 / 61440 / 62`
+Plan: 4 of 6 complete (08-01, 08-02, 08-03, 08-04); 08-05 and 08-06 remain
+Status: Executing — the cursor, the handoff constants surface, the handoff hook, the owed micro-interactions and the magnet site-wide are landed; `/gsd-execute-phase 8` resumes at 08-05
+Last activity: 2026-10-19 — 08-04 executed: row 3 of the sweep is closed — `MAGNET_TARGETS` is the spec's **closed four-name set** with `MAGNET_TARGET_ATTR` beside it, `data-cv-top` is an **opt-in `cvTop` prop** present only on the CV instance (so the docked-hide rule cannot reach the contact actions, the project arrow or the back-to-top), and the **two** `phase-07-header.ts` clauses the widening breaks travelled in **one** commit — B1's expected value became the closed set and B2's `>= specTargets.length` became an **EQUALITY**, because the old form read `4 >= 4` and was true; B3 and the three held clauses are byte-untouched. The 16-row ledger is now declared **as data** (`MICRO_LEDGER`, 16 ordered `{id, status}` rows) and M-5e/M-5f/M-5g are recorded in `08-RENDERED-EVIDENCE.md`; the canonical chain is green at **31** probes with the byte line unmoved at `61378 / 61440 / 62`
 
 ## Next Action
 
-**08-04 is next: the a11y lattice and the fallback matrix.** It reads the same shells and the same
-carriers this plan enumerated, so the four `data-link-underline` files, the persistent
-`data-card-image-inner` / `data-card-image-content` pair and the per-tile `data-tile-highlight`
-attribute are now the DOM contract it must hold — not a second mechanism.
+**08-05 is next: the hardening bar — the a11y lattice, the 320px wrap, the Lighthouse run and the
+frame-delta samples.** It reads the same shells and the same carriers this plan enumerated, so the
+four `data-magnet-target` carriers, the `cvTop`-only `data-cv-top` contract and the persistent
+`data-card-image-inner` / `data-card-image-content` pair are now the DOM contract it must hold.
 
-**What 08-03 leaves for the rest of the phase.**
+**What 08-04 leaves for the rest of the phase.**
 
-- The **owed ledger is closed**: 11 shipped / 4 owed / 1 out-of-scope = 16. `email.copy` is
-  POLISH-04 (a v2 requirement) and `phase-08-micro` asserts it has **no** implementation site. The
-  audit half of MOTION-05 is now machine-checked rather than prose.
-- **Both trigger budgets are pinned by the new probe as well as by the committed ones**: the projects
-  section's `ScrollTrigger.create(` count is 1 (`src/components/projects/**` + `sections/projects.tsx`)
-  and the skills section's is 1 (`sections/skills.tsx` + `gravity-box.tsx`). 08-04 and 08-05 must not
-  add a trigger to either.
-- **The stylesheet's belt head is still asserted exactly once**, and this plan's hover rows use the
-  three-condition capability-first form for that reason. Any new reduce override belongs **inside** the
-  belt or in a three-condition block — never behind a second bare `@media (prefers-reduced-motion: reduce)`.
-- **Four §3a variables are declared but deliberately unconsumed** (`--image-hover-scale`,
-  `--image-unmask-duration`, `--image-unmask-inner-duration`, `--image-unmask-inner-scale`): their real
-  home is the `IMAGE_UNMASK` / `IMAGE_HOVER` constants, and Tailwind tree-shakes them out of the emitted
-  stylesheet, so **no built-output clause may require them**.
-- The charged byte line is still at `61378 / 61440 / 62` and `src/lib/motion/tokens.ts` gained nothing:
-  every file this plan touched is outside the three charged paths.
-- `08-RENDERED-EVIDENCE.md` now carries M-5a … M-5d alongside M-1 … M-4. Its `## Falsified expectations`
-  section records **none** for this plan, with two readings named as limits instead (the `bodies 0` read
-  at the document top, which is the engine's 200px load margin, and the dimmed tiles' `3px`/`none`
-  outline pair, which is the UA's `medium` for an unpainted outline).
+- **The magnet's four targets are the spec's, and the set cannot drift**: every name in
+  `MAGNET_TARGETS` is asserted to resolve to **exactly one** `data-magnet-target` carrier in `src/`,
+  failing **by name** on a zero or a duplicate. A fifth target or a second carrier turns the suite RED.
+- **`data-cv-top` appears in exactly two files** — the wrapper (inside its conditional spread) and
+  the CV instance. `CV_TOP_ATTR` was removed from `header-constants.ts` to make that true, and
+  `phase-08-micro` asserts the two-file set. Any new magnet site must **not** carry the attribute.
+- **No magnet carrier may add its own `transition-*` utility**: the wrapper's
+  `[transition:transform_…]` is the only transform transition on a magnet target, and a second one
+  would make the lean stutter. `phase-08-micro` fails on `transition-all|transform|colors|opacity`
+  in any of the four carrier files.
+- **The magnet's own shape is HELD** and now asserted in **two** probes: one `matchMedia(`, the paired
+  `pointermove`/`pointerleave` listeners with their removals, the raw `wrapper.style.transform`
+  write, `MAGNET_STRENGTH`, `EASES[MAGNET_RELEASE_EASE]` and zero field visuals.
+- **Both trigger budgets are still pinned at 1** (projects and skills) — 08-05 and 08-06 must not add
+  a trigger to either, and `phase-08-micro` asserts both.
+- The charged byte line is still at `61378 / 61440 / 62`: every file this plan touched is outside the
+  three charged paths, and `src/lib/motion/tokens.ts`, `docs/CONVENTIONS.md` and `src/components/ui/`
+  are all byte-untouched for the whole phase window.
+- `08-RENDERED-EVIDENCE.md` now carries M-5a … M-5g alongside M-1 … M-4. Its `## Falsified
+  expectations` section records **three** for this plan, verbatim: the `project-arrow` carrier
+  resolves to **three** rendered elements (one per servable card) while its source carrier is exactly
+  one; an early `transform` sample reads the 200 ms CSS transition's start value rather than a failure
+  to engage; and the read's first candidate point sat at a wrapper's centre, which engaged the magnet
+  with a zero translation (the candidate order was corrected to try 80 % of the width first).
 
 **2188.4** (`2073 + 115.4` = `2018 + 170.4`) — which is 07-01 Task 2's `anchors` amendment made visible:
 **the −56 offset now applies**, where 07-01 measured effective offset 0.
@@ -793,6 +797,13 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 8]: Plan 08-03 recorded that the highlight's transform is **not** inert: the engine writes each tile's `transform` on the `[data-tile-slot]` wrapper, never on the `data-slot="skill-tile"` root, so the matching tile's computed transform reads `matrix(1.06, 0, 0, 1.06, 0, -4)` with an empty inline `style.transform` (M-5c). No `!important` and no second `scale(` write site was added to the leaf — `phase-05-pile.ts`'s exactly-one-`scale(` clause requires the single world-layer write.
 - [Phase 8]: Plan 08-03 fixed **three** probe clauses that could not hold on a correct tree and **two** that could not fire at all: Task 1's `--shadow-` check was RED on the untouched tree because `PROJECT_CARD_SHADOW_CLASS` already names `var(--shadow-project-card)` (now scoped to the new constant blocks); Task 2's persistent-marker clause compared the *first* `IMAGE_UNMASK_TARGET_ATTR` occurrence, which the helper above the component always puts before `showPlaceholder ?` (now `lastIndexOf` plus a presence count); Task 2's label clause was a bare presence check the import line satisfies (now counts the two `{...LABEL_ATTR}` spreads); and the new probe strips a `.css` file's block comments with a regex, because a CSS comment's continuation lines carry no code and the whole-line filter would have counted the `background-size` mention in an explanatory comment as a use of the property. Each corrected clause was re-shown RED against the mutant that motivated it.
 - [Phase 8]: Plan 08-03 recorded its seven deviations in `WINDOWS.md` as entries **20–26** (`kind: deviation`, all `fixed` — each was auto-fixed in its own commit), because neither `gsd_run` nor `gsd-tools` is on `PATH` in this environment and the ledger had to be edited with the scoped `Edit` tool. The frontmatter counts were re-checked against both the table and the JSON mirror (6 open / 1 waived / 19 fixed / 26 total, 26 table rows, 26 JSON rows) and **no existing entry was touched** — entry 18 stays open, because its remaining unconsumed declarations (`FPS_FLOOR`, `DPR_CAP`, `SKILL_ICON_SLUGS`) are not this plan's to consume.
+- [Phase 8]: Plan 08-04 amended **two** `phase-07-header.ts` clauses in ONE commit with the `MAGNET_TARGETS` widening (C9, conflict #10), because amending only the first would have left the suite RED on a correct tree: with `specTargets.length === 4` and `MAGNET_TARGETS.length === 4` the old strict-narrowing guard `magnetTargetCount >= specTargets.length` read `4 >= 4` and was **TRUE**. B1's expected value became the spec's closed four-name set, B2 became an **EQUALITY** (`!== specTargets.length`), and B3 (`specTargets.length !== 4`) plus the `z-70`, `data-cv-top`-prerender and magnet-shape clauses are **byte-untouched**. `git show --stat` on `ebe2c8b` lists `header-constants.ts`, `phase-07-header.ts` and `phase-08-micro.ts`.
+- [Phase 8]: Plan 08-04 removed `CV_TOP_ATTR` from `header-constants.ts` so the plan's own acceptance criterion — `data-cv-top` appears in **exactly** the wrapper and the CV instance — can hold. The constant was consumed nowhere (grep across `src/` and `scripts/` finds only its declaration) and asserted by no probe; the attribute name now lives at the two places that carry it, and `phase-08-micro` asserts the two-file set (`cvTopSites`). A third file naming the literal would fail by name.
+- [Phase 8]: Plan 08-04 moved the CV affordance's magnet wrapper from `header.tsx` **into** `download-cv-button.tsx`, because the plan names that file as the one site that passes the `cvTop` prop — which is only possible where the wrapper is rendered. `header.tsx` now renders `<DownloadCvButton />` bare. No probe pins the wrapper's location (`phase-07-header.ts` reads `MAGNET_FILE` and the prerendered documents, both unchanged) and the flex child is still the `inline-flex` wrapper, so the prerender clause and the docked-hide contract both stay green.
+- [Phase 8]: Plan 08-04 corrected one verify clause that was RED on a correct tree: the plan asserts `<CustomCursor` is held in `scripts/probe/phase-07-header.ts`, but that pin lives in `scripts/probe/phase-07-metadata.ts:199` (moved there by 08-01). The clause now checks `z-70` in the header probe and `<CustomCursor` in the metadata probe — the file that actually carries it — with no assertion weakened or dropped.
+- [Phase 8]: Plan 08-04 records that the `MAGNET_TARGET_ATTR` comparison is unreachable as a *literal-typed* mutant: changing the constant to another string literal fails the probe at **compile** time (`TS2367`, no type overlap) rather than at run time. Re-run with a widened declaration (`: string`), the runtime clause fires with its own message. Both paths are RED; only the message differs.
+- [Phase 8]: Plan 08-04's rendered read needed **four** iterations to be honest, and the reason is recorded rather than hidden: three of the four magnet carriers sit inside sticky or stacked shells (`#projetos` is pinned by handoff #4, and the shells overlap by −56px), so the browser's own `scrollIntoView` centring lands a carrier **under a sibling** and `elementFromPoint` returns a different element. The script places each carrier's top at a chosen viewport offset and derives its candidate points from the **wrapper's** rect, hit-testing each candidate against the carrier's own wrapper before moving the pointer.
+- [Phase 8]: Plan 08-04's M-5e/M-5f/M-5g read falsifies the plan's own wording in two places, recorded verbatim in `08-RENDERED-EVIDENCE.md`: the `project-arrow` carrier resolves to **three** rendered elements (one per servable card — card 04 is `url: null` and renders the `<span>` branch, which is deliberately not a magnet target) while its **source** carrier is exactly one; and an early `transform` sample reads `matrix(1, 0, 0, 1, 0, 0)` — the 200 ms CSS transition's **start** value — while the wrapper's inline `style.transform` already holds the written lean. Every engaged value in the table is sampled 500 ms after the move, past the transition's end.
 
 ## Deferred Verification
 

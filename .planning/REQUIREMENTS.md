@@ -29,7 +29,7 @@
 - [x] **MOTION-02**: 6 section handoffs (sticky + scrubbed ScrollTrigger, scale/blur/darken) that reverse cleanly on scroll-up
 - [x] **MOTION-03**: Entrance sequence (curtain → flashlight ignite → title unmask → nav/lead stagger) plays once per session
 - [x] **MOTION-04**: SplitText reveal primitives (heading lines+chars, serif accent, paragraph lines, eyebrow chars); the hero title is never split
-- [ ] **MOTION-05**: All 16 micro-interactions from the spec (nav underline, magnetic buttons, image unmask, card hover, pill highlight, …)
+- [x] **MOTION-05**: All 16 micro-interactions from the spec (nav underline, magnetic buttons, image unmask, card hover, pill highlight, …)
 - [ ] **MOTION-06**: Every effect declares its reduced-motion / mobile / low-end / no-JS behaviour and the fallback matrix is honored
 - [x] **MOTION-07**: Performance budget enforced — 8ms frame target, ≤60KB motion JS, never animate width/height, blur effects desktop-only
 
@@ -159,7 +159,7 @@ Deferred to a future release. Tracked but not in the current roadmap.
 | MOTION-02 | Phase 8 | Complete (08-02) |
 | MOTION-03 | Phase 4 | Complete |
 | MOTION-04 | Phase 3 | Complete |
-| MOTION-05 | Phase 8 | Pending |
+| MOTION-05 | Phase 8 | Complete |
 | MOTION-06 | Phase 8 | Pending |
 | MOTION-07 | Phase 3 | Complete |
 | CURSOR-01 | Phase 8 | Pending |

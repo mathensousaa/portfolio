@@ -390,7 +390,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 08-04-PLAN.md — The magnet site-wide with `data-cv-top` as a prop, and `phase-07-header.ts`'s **two** clauses amended in one commit with the `MAGNET_TARGETS` widening; the 16-row ledger closure (wave 4)
+- [x] 08-04-PLAN.md — The magnet site-wide with `data-cv-top` as a prop, and `phase-07-header.ts`'s **two** clauses amended in one commit with the `MAGNET_TARGETS` widening; the 16-row ledger closure (wave 4) — `MAGNET_TARGETS` is the spec's **closed four-name set** with `MAGNET_TARGET_ATTR` beside it and every name asserted to resolve to **exactly one** `data-magnet-target` carrier in `src/`; `data-cv-top` became an **opt-in `cvTop` prop** present only on the CV instance, so the docked-hide rule cannot reach the contact actions, the project arrow or the back-to-top; the **two** `phase-07-header.ts` clauses the widening breaks travelled in **one** commit — B1's expected value became the closed set and B2 became an **EQUALITY**, because the old strict-narrowing form read `4 >= 4` and was true — with B3 and the three held clauses byte-untouched; the 16-row ledger is declared **as data** (`MICRO_LEDGER`, 16 ordered `{id, status}` rows) and `email.copy` has no implementation site; M-5e, M-5f and M-5g are recorded in `08-RENDERED-EVIDENCE.md`, and the canonical chain is green at **31** probes with the byte line unmoved at `61378 / 61440 / 62`
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
@@ -425,4 +425,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 5. Skills Physics Section | 5/5 | Complete    | 2026-10-18 |
 | 6. Projetos, Experiência & Contato | 5/5 | Complete |  |
 | 7. Header, i18n & Metadata | 5/5 | Complete | 2026-10-19 |
-| 8. Custom Cursor, Cross-section Motion & Hardening | 3/6 | In Progress |  |
+| 8. Custom Cursor, Cross-section Motion & Hardening | 4/6 | In Progress |  |
