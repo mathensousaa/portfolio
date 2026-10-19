@@ -404,13 +404,12 @@
   --dock-icon-glyph-size: 18px;
 
   /* ── the language toggle (Phase 7, §3a) — theme values only, no duplicate @utility ──
-   * `--lang-pill-ease` is a resolved default aliased to the registry's `ui` member, because the
-   * spec gives the pill transition no ease; `--lang-divider-color` introduces **no new palette
-   * colour** — it is `--foreground` at a spec alpha through `color-mix(in oklab, …)`, so the
-   * derived-colour set stays at four ("No fifth variable"). */
+   * The active pill's two transition variables are removed with the pill itself (the site owner's
+   * override), so `--lang-content-duration` is the toggle's only duration;
+   * `--lang-divider-color` introduces **no new palette colour** — it is `--foreground` at a spec
+   * alpha through `color-mix(in oklab, …)`, so the derived-colour set stays at four ("No fifth
+   * variable"). */
   --lang-toggle-gap: 8px;
-  --lang-pill-duration: 250ms;
-  --lang-pill-ease: cubic-bezier(0.33, 1, 0.68, 1);
   --lang-content-duration: 140ms;
   --lang-divider-width: 1px;
   --lang-divider-height: 14px;
@@ -645,10 +644,10 @@ html[data-entrance='play'] [data-curtain] {
   }
 
   /* The language toggle's reduced-motion override (Phase 7, §Reduced-Motion Behaviour Per Surface):
-   * the active pill snaps and the label does not cross-fade. Written inside this belt because its
-   * media-query head is asserted exactly once by `phase-03-raf.ts`, so no second head may be added
-   * (the same reason the dock's override above sits here). */
-  [data-lang-pill],
+   * the label's colour change does not cross-fade. The pill selector is gone with the pill itself.
+   * Written inside this belt because its media-query head is asserted exactly once by
+   * `phase-03-raf.ts`, so no second head may be added (the same reason the dock's override above
+   * sits here). */
   [data-lang-label] {
     transition: none !important;
   }
