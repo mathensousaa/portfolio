@@ -41,4 +41,29 @@
 - The nav pill rebuilt at the spec's own geometry — four real anchors at 92/88/108/138 with an ink indicator gated out of the prerendered documents, a capability-gated item hover, a real `<a href download>` CV affordance moved out of the morphing node, and a section-local 35% magnet — enforced by five new clause groups at 28 probes with the byte line unmoved
 - The phase closed the way 04/05/06 closed: six rendered reads taken on one production server (the indicator slide and its absence below `md`, the dock across three surfaces, the focus move under reduced motion, the 320px contract, the no-JS axis and both locales' share preview), R-1 and R-4 re-taken with every moved value recorded verbatim, all 46 UI-consideration rows and all 15 C-rows named with a carrier, the canonical chain green at 28 probes with the byte line +23 bytes against its baseline, and `WINDOWS.md` showing the one entry this phase resolves and the one it deliberately leaves open
 
+**Known verification overrides:** 15 newly acknowledged, 0 carried forward from a prior close (see
+`STATE.md` → `## Deferred Items`). Closeout type: `override_closeout` — no phase reported
+`phase_complete === true` with `verification_status === 'passed'`.
+
+**Known Gaps (accepted at close — recorded, not hidden):**
+
+- **QUALITY-06 / Phase 8 criterion 8 — FAILED.** Lighthouse LCP 3906.6 / 3875.7 ms simulated and
+  2471.3 ms devtools (target < 2.0 s); handoff mean frame delta 30.81 ms (~32 fps) against the ~60 fps
+  target; worst seam 16.6 fps. Resume: `/gsd-plan-phase 8 --gaps`.
+- **CURSOR-02 / Phase 8 criterion 2 — PARTIAL.** The green-background inversion is a `backstop`
+  (~1.26:1 difference-blend crossover); the `elementFromPoint` fallback is unexercisable in Chromium.
+- **SEO-01 — PARTIAL.** Per-locale documents verify; the OG image render 500s on this Windows host
+  (`WINDOWS.md` entry 19).
+- **Deferred / stale phase verifications** — phases 1, 2, 4, 6, 7, 8 (resume commands in `STATE.md` →
+  `## Deferred Verification`).
+- **Accepted debt** — card 04's zero sticky travel (→ next milestone); `WINDOWS.md` entries 2, 3, 4, 15,
+  19; `email.copy` → v2 (POLISH-04).
+
+**Disposition:** the milestone audit returned `gaps_found`; **the user was unavailable** at close time
+and the autonomous run's objective authorized this lifecycle step, so the **autonomous orchestrator
+accepted the gaps** to let the milestone close. See `ROADMAP.md` → `## Milestone Audit Disposition`.
+
+**Tag:** `v1.0` (annotated) — created, **not pushed** (the user was unavailable to authorize a remote
+push).
+
 ---
