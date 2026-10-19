@@ -36,7 +36,7 @@
  * (Pitfall 10). The one module it *requires* in process — `header-constants.ts` — is directive-free
  * and runtime-import-free, which is exactly why `tsconfig.probe.json`'s `include` gains it (C9).
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 /** The one shared node — the header root (D-01). */
@@ -110,6 +110,112 @@ const RAW_EASE = /(?:power\d|expo\.|circ\.|back\.|elastic|bounce)/
 /** The six layer values `docs/CONVENTIONS.md` closes the z-index list at (CONVENTIONS (e)). */
 const DECLARED_LAYERS: readonly string[] = ['1–7', '60', '70', '80', '85', '90']
 
+/** The section-local magnet D-04 ships, and the charged-dir path the spec names instead. */
+const MAGNET_FILE = 'src/components/magnetic-button.tsx'
+const CHARGED_MAGNET_FILE = 'src/components/motion/magnetic.tsx'
+
+/** The CV affordance leaf, and the dock's own second state of permit #4. */
+const CV_FILE = 'src/components/download-cv-button.tsx'
+const DOCK_FILE = 'src/components/sections/dock.tsx'
+const DOCK_CONSTANTS_FILE = 'src/components/sections/dock-constants.ts'
+
+/** The project-local logo primitive — the one `src/components/ui/` file this phase edits. */
+const LOGO_FILE = 'src/components/ui/logo.tsx'
+
+/** The toggle, whose two roles must survive the rework untouched. */
+const TOGGLE_FILE = 'src/components/language-switcher.tsx'
+
+/** The i18n surface the permit accounting is scoped over. */
+const METADATA_FILE = 'src/lib/seo/metadata.ts'
+const OG_FILE = 'src/app/[locale]/opengraph-image.tsx'
+const LAYOUT_FILE = 'src/app/[locale]/layout.tsx'
+
+/** The entrance probe whose `CARRIER_FILES` list this probe's own list must mirror. */
+const ENTRANCE_PROBE_FILE = 'scripts/probe/phase-04-entrance.ts'
+
+/** The two locale documents the built-output half of A2/R-2 reads. */
+const PRERENDER_DIR = 'server/app'
+
+/** The phase's component files — the set the typography ban and the raw-ease rule are scoped to. */
+const COMPONENT_FILES: readonly string[] = [
+  HEADER_FILE,
+  NAVBAR_FILE,
+  NAVBAR_LINK_FILE,
+  DOCK_FILE,
+  TOGGLE_FILE,
+  CV_FILE,
+  MAGNET_FILE,
+  HEADER_CONSTANTS_FILE,
+  DOCK_CONSTANTS_FILE,
+]
+
+/** The files the `--tertiary` permit accounting is counted over. */
+const PERMIT_FILES: readonly string[] = [
+  ...COMPONENT_FILES,
+  LOGO_FILE,
+  METADATA_FILE,
+  OG_FILE,
+  LAYOUT_FILE,
+]
+
+/** The typography ban: a size, weight, tracking or leading utility in a section file. */
+const BANNED_TYPOGRAPHY =
+  /text-(xs|sm|base|lg|xl|2xl|3xl|4xl|5xl|6xl|7xl|8xl|9xl)\b|font-(thin|light|normal|medium|semibold|bold|extrabold|black)\b|tracking-(tighter|tight|normal|wide)\b|leading-/
+
+/** The bare `--tertiary` token, matched with a trailing boundary so `text-tertiary-foreground` cannot satisfy it. */
+const BARE_TERTIARY = /(?:^|[^-\w])(?:text|bg)-tertiary(?![-\w])/g
+
+/** The locale documents' nav landmark names, resolved per locale (`t('ariaLabel')`). */
+const NAV_LANDMARK_LABEL: Readonly<Record<string, string>> = {
+  en: 'Main menu',
+  'pt-BR': 'Menu principal',
+}
+
+/** The one-row lookup the spec's `microInteractions` is read through. */
+type MicroRow = {
+  id?: string
+  timing?: { duration?: number; ease?: string; css?: string }
+  properties?: { scale?: string; underline?: string; label?: string }
+  targets?: readonly string[]
+}
+
+/** The slice of `docs/mockup-spec.json` this probe reads, as data. */
+type SpecShape = {
+  data?: { nav?: readonly { id?: string; width?: number }[] }
+  sections?: readonly { id?: string; anchor?: string }[]
+  components?: {
+    header?: {
+      top?: {
+        navPill?: { indicator?: { transition?: string } }
+        cvButton?: { height?: string; font?: string; magnet?: { strength?: number } }
+      }
+    }
+  }
+  interactionArchitecture?: { microInteractions?: readonly MicroRow[] }
+}
+
+function micro(spec: SpecShape, id: string): MicroRow {
+  const row = (spec.interactionArchitecture?.microInteractions ?? []).find(
+    (entry) => entry.id === id,
+  )
+  if (!row) fail(`${SPEC_JSON}'s microInteractions carries no ${id} row`)
+  return row
+}
+
+/** The declared value of a CSS custom property, read out of comment-stripped stylesheet text. */
+function cssValue(css: string, name: string): string {
+  const match = new RegExp(`${name}\\s*:\\s*([^;]+);`).exec(css)
+  if (!match) fail(`${GLOBALS_FILE} does not declare ${name}`)
+  return match[1].trim()
+}
+
+/** The first capture of a pattern, or a named failure — never a silent `undefined`. */
+function capture(label: string, pattern: RegExp, text: string): string {
+  const match = pattern.exec(text)
+  if (!match) fail(`${label}: the spec's own text ${JSON.stringify(text)} does not match ${pattern}`)
+  return match[1]
+}
+
 /** @throws always — a named assertion failure, so the RED output reads as evidence. */
 function fail(message: string): never {
   throw new Error(message)
@@ -157,9 +263,7 @@ function assertDeepEqual(label: string, actual: unknown, expected: unknown): voi
 }
 
 export async function run(): Promise<void> {
-  const spec = JSON.parse(read(SPEC_JSON)) as {
-    data?: { nav?: readonly { id?: string; width?: number }[] }
-  }
+  const spec = JSON.parse(read(SPEC_JSON)) as SpecShape
   const specNav = spec.data?.nav ?? []
   if (specNav.length !== 4) {
     fail(`${SPEC_JSON}'s data.nav does not carry four rows, measured ${specNav.length}`)
@@ -371,6 +475,397 @@ export async function run(): Promise<void> {
     fail(`${TOKENS_FILE} is not byte-exact on NAV_STAGGER_SELECTOR (phase-04-entrance.ts:381-383 pins it)`)
   }
 
+  // ── 8. The nav geometry's one derivation, at the spec's own widths (criterion 1) ──────────
+  const navbar = stripComments(read(NAVBAR_FILE))
+  const linkSource = stripComments(read(NAVBAR_LINK_FILE))
+  const constantsSource = stripComments(read(HEADER_CONSTANTS_FILE))
+  const css = stripComments(read(GLOBALS_FILE))
+
+  if (constantsSource.indexOf('NAV_ITEM_WIDTHS = NAV_ITEMS.map(') === -1) {
+    fail(
+      `${HEADER_CONSTANTS_FILE}'s NAV_ITEM_WIDTHS is not derived from NAV_ITEMS[].width — a second literal array is exactly the drift the one-derivation rule forbids`,
+    )
+  }
+  if (count(navbar, 'NAV_ITEMS.map(') !== 1) {
+    fail(
+      `${NAVBAR_FILE} maps NAV_ITEMS ${count(navbar, 'NAV_ITEMS.map(')} times — one map site, no branch (UI-Consideration row 1)`,
+    )
+  }
+  if (matches(navbar, /\.length\s*(?:===|!==|>|<)/g) !== 0) {
+    fail(
+      `${NAVBAR_FILE} carries a length conditional — a short nav is not an error state and gets no branch (UI-Consideration rows 22, 27)`,
+    )
+  }
+  if (count(navbar, 'No ') !== 0 || count(navbar, 'Nothing') !== 0) {
+    fail(`${NAVBAR_FILE} carries invented empty-state copy — the list renders fewer items and says nothing`)
+  }
+  if (linkSource.indexOf('NAV_ITEM_WIDTHS[index]') === -1) {
+    fail(
+      `${NAVBAR_LINK_FILE} does not read its md+ box width from NAV_ITEM_WIDTHS, so the item and the indicator it lands on could derive from two lists`,
+    )
+  }
+  for (const file of [NAVBAR_FILE, NAVBAR_LINK_FILE]) {
+    const source = stripComments(read(file))
+    if (source.indexOf('whitespace-nowrap') !== -1) {
+      fail(
+        `${file} sets whitespace-nowrap — at md+ the item is flex-none at its spec width, so no label can widen the pill (UI-Consideration row 31)`,
+      )
+    }
+    if (source.indexOf('438') !== -1) {
+      fail(`${file} hardcodes the pill's 438px width instead of deriving it from NAV_ITEM_WIDTHS`)
+    }
+  }
+  const specSections = spec.sections ?? []
+  const specAnchors = specSections.map((entry) => entry.anchor)
+  for (const item of headerConstants.NAV_ITEMS) {
+    const matchesForHref = specAnchors.filter((anchor) => anchor === item.href)
+    if (matchesForHref.length !== 1) {
+      fail(
+        `NAV_ITEMS[${item.id}].href is ${item.href}, which matches ${matchesForHref.length} of the spec's sections[] anchors — each nav href must be exactly one spec section's own anchor (row 19)`,
+      )
+    }
+  }
+  const dockConstants =
+    require('@/components/sections/dock-constants') as typeof import('@/components/sections/dock-constants')
+  const dockAnchors = dockConstants.DOCK_SECTIONS.map((entry) => entry.anchor)
+  if (dockAnchors.length !== 6) {
+    fail(
+      `${DOCK_CONSTANTS_FILE}'s DOCK_SECTIONS carries ${dockAnchors.length} entries, expected six — the dock tracks six sections while the nav carries four (row 19)`,
+    )
+  }
+  for (const item of headerConstants.NAV_ITEMS) {
+    if (!dockAnchors.includes(item.href)) {
+      fail(
+        `the dock's six sections do not carry the nav href ${item.href} — the dock's list must be a superset of the nav's four (row 19)`,
+      )
+    }
+  }
+
+  // ── 9. The indicator, its four-way ease mirror and its conditional existence (A2, R-2) ────
+  const slide = micro(spec, 'nav.indicator.slide')
+  if (Number(headerConstants.NAV_INDICATOR_REST_INDEX) !== 0) {
+    fail(
+      `${HEADER_CONSTANTS_FILE}'s NAV_INDICATOR_REST_INDEX is ${headerConstants.NAV_INDICATOR_REST_INDEX} — navPill.behaviour returns the indicator to item 0`,
+    )
+  }
+  if (headerConstants.NAV_INDICATOR_DURATION_S !== slide.timing?.duration) {
+    fail(
+      `${HEADER_CONSTANTS_FILE}'s NAV_INDICATOR_DURATION_S is ${headerConstants.NAV_INDICATOR_DURATION_S}, not the spec row's ${slide.timing?.duration}`,
+    )
+  }
+  if (headerConstants.NAV_INDICATOR_EASE_CSS !== slide.timing?.css) {
+    fail(
+      `${HEADER_CONSTANTS_FILE}'s NAV_INDICATOR_EASE_CSS is ${headerConstants.NAV_INDICATOR_EASE_CSS}, not microInteractions[nav.indicator.slide].timing.css (${slide.timing?.css})`,
+    )
+  }
+  const pillTransition = String(spec.components?.header?.top?.navPill?.indicator?.transition ?? '')
+  const pillBezier = capture(
+    'navPill.indicator.transition',
+    /cubic-bezier\(([^)]+)\)/,
+    pillTransition,
+  )
+  const normalised = (value: string) =>
+    `cubic-bezier(${value
+      .split(',')
+      .map((part) => part.trim())
+      .join(', ')})`
+  if (normalised(pillBezier) !== headerConstants.NAV_INDICATOR_EASE_CSS) {
+    fail(
+      `navPill.indicator.transition carries ${normalised(pillBezier)}, not the constant's ${headerConstants.NAV_INDICATOR_EASE_CSS} — the mirror is asserted against BOTH spec rows`,
+    )
+  }
+  const declaredIndicatorEase = cssValue(css, '--nav-indicator-ease')
+  if (declaredIndicatorEase !== headerConstants.NAV_INDICATOR_EASE_CSS) {
+    fail(
+      `${GLOBALS_FILE}'s --nav-indicator-ease is ${declaredIndicatorEase}, not ${HEADER_CONSTANTS_FILE}'s NAV_INDICATOR_EASE_CSS — the mirror can drift`,
+    )
+  }
+  const declaredUiEase = cssValue(css, '--ease-ui')
+  if (declaredIndicatorEase === declaredUiEase) {
+    fail(
+      `--nav-indicator-ease equals --ease-ui (${declaredIndicatorEase}) — the spec gives this bezier and the two strings must stay distinct, so a future simplification cannot silently collapse them`,
+    )
+  }
+  if (navbar.indexOf('data-nav-indicator') === -1) {
+    fail(`${NAVBAR_FILE} does not render the indicator element`)
+  }
+  if (navbar.indexOf('aria-hidden') === -1) {
+    fail(`the indicator is not aria-hidden — it is a decorative layer (A11)`)
+  }
+  if (navbar.indexOf('NAV_ITEM_WIDTHS') === -1) {
+    fail(`${NAVBAR_FILE} does not derive the indicator's translateX/width targets from NAV_ITEM_WIDTHS`)
+  }
+  if (navbar.indexOf('useIsMobile()') === -1) {
+    fail(`${NAVBAR_FILE} does not make the indicator conditional on the md+ capability read`)
+  }
+  if (navbar.indexOf('useEffect(') === -1 || navbar.indexOf('setMounted(true)') === -1) {
+    fail(
+      `${NAVBAR_FILE} carries no post-hydration mounted flag (a useEffect that calls setMounted(true)), so useIsMobile() alone — false during SSR — would render the indicator into the prerendered document (A2, R-2)`,
+    )
+  }
+  if (count(navbar, 'mounted') < 2) {
+    fail(
+      `the mounted flag is not both declared and read, so it is not gating the indicator render (this clause asserts the flag is present and read, not the operand order of the condition)`,
+    )
+  }
+  for (const locale of ['en', 'pt-BR']) {
+    const builtHtml = join(process.cwd(), '.next', PRERENDER_DIR, `${locale}.html`)
+    if (!existsSync(builtHtml)) {
+      fail(
+        `${builtHtml} does not exist — run \`npm run build\` first; the built-output half of A2/R-2 reads the prerendered documents`,
+      )
+    }
+    const html = readFileSync(builtHtml, 'utf8')
+    if (html.indexOf('data-nav-indicator') !== -1) {
+      fail(
+        `the ${locale} prerendered document carries data-nav-indicator — the indicator's existence is conditional on the post-hydration mounted flag AND the md+ capability read, and useIsMobile() is false during SSR (A2, R-2)`,
+      )
+    }
+    if (html.indexOf(`aria-label="${NAV_LANDMARK_LABEL[locale]}"`) === -1) {
+      fail(
+        `the ${locale} prerendered document does not carry the nav landmark's locale-resolved accessible name aria-label="${NAV_LANDMARK_LABEL[locale]}"`,
+      )
+    }
+    if (matches(html, /data-nav-link/g) !== 4) {
+      fail(
+        `the ${locale} prerendered document carries ${matches(html, /data-nav-link/g)} nav links, expected exactly four (A1)`,
+      )
+    }
+    if (html.indexOf('data-cv-top') === -1) {
+      fail(`the ${locale} prerendered document carries no data-cv-top wrapper`)
+    }
+  }
+
+  // ── 10. The item hover, the pointer gate and the registry-key rule (verbatim spec row) ────
+  const hover = micro(spec, 'nav.item.hover')
+  const hoverDurationMs = Math.round((hover.timing?.duration ?? 0) * 1000)
+  const underlineHeightPx = Number(
+    capture('nav.item.hover underline', /(\d+)px/, String(hover.properties?.underline ?? '')),
+  )
+  const labelLiftPx = Number(
+    capture('nav.item.hover label', /(-?\d+)px/, String(hover.properties?.label ?? '')),
+  )
+  assertDeepEqual(
+    `${HEADER_CONSTANTS_FILE}'s NAV_ITEM_HOVER vs microInteractions[nav.item.hover] read at run time`,
+    { ...headerConstants.NAV_ITEM_HOVER },
+    { durationMs: hoverDurationMs, underlineHeightPx, labelLiftPx },
+  )
+  if (headerConstants.NAV_HOVER_QUERY !== '(hover: hover) and (pointer: fine)') {
+    fail(
+      `${HEADER_CONSTANTS_FILE}'s NAV_HOVER_QUERY is ${JSON.stringify(headerConstants.NAV_HOVER_QUERY)}, not the literal (hover: hover) and (pointer: fine)`,
+    )
+  }
+  if (linkSource.indexOf('matchMedia(NAV_HOVER_QUERY)') === -1) {
+    fail(
+      `${NAVBAR_LINK_FILE} does not read NAV_HOVER_QUERY through a matchMedia gate — below md and on touch the underline and the lift must be absent`,
+    )
+  }
+  for (const needle of [
+    'origin-left',
+    'scale-x-0',
+    'bg-[currentColor]',
+    '--nav-underline-height',
+    'var(--nav-label-lift)',
+  ]) {
+    if (linkSource.indexOf(needle) === -1) {
+      fail(
+        `${NAVBAR_LINK_FILE} does not carry ${needle} — the hover is a 1px currentColor underline scaling from the left plus a −1px label lift, both through tokens`,
+      )
+    }
+  }
+  for (const file of COMPONENT_FILES) {
+    if (RAW_EASE.test(stripComments(read(file)))) {
+      fail(`${file} names a raw ease string — the ease is always a registry key (D-05)`)
+    }
+  }
+
+  // ── 11. The magnet: section-local, gated, registry-keyed, and no field visual ─────────────
+  const cvButton = spec.components?.header?.top?.cvButton
+  const magnetRow = micro(spec, 'magnetic.button')
+  if (headerConstants.MAGNET_STRENGTH !== 0.35) {
+    fail(`${HEADER_CONSTANTS_FILE}'s MAGNET_STRENGTH is ${headerConstants.MAGNET_STRENGTH}, expected 0.35`)
+  }
+  if (headerConstants.MAGNET_STRENGTH !== cvButton?.magnet?.strength) {
+    fail(
+      `${HEADER_CONSTANTS_FILE}'s MAGNET_STRENGTH is ${headerConstants.MAGNET_STRENGTH}, not cvButton.magnet.strength (${cvButton?.magnet?.strength})`,
+    )
+  }
+  const magnetScaleTarget = Number(
+    capture('magnetic.button scale', /->\s*(-?[\d.]+)\s*$/, String(magnetRow.properties?.scale ?? '')),
+  )
+  if (headerConstants.MAGNET_SCALE !== magnetScaleTarget) {
+    fail(
+      `${HEADER_CONSTANTS_FILE}'s MAGNET_SCALE is ${headerConstants.MAGNET_SCALE}, not microInteractions[magnetic.button].properties.scale's target (${magnetScaleTarget})`,
+    )
+  }
+  if (headerConstants.MAGNET_RELEASE_EASE !== 'magnetic') {
+    fail(
+      `${HEADER_CONSTANTS_FILE}'s MAGNET_RELEASE_EASE is ${JSON.stringify(headerConstants.MAGNET_RELEASE_EASE)}, not the registry key 'magnetic'`,
+    )
+  }
+  if (!easeKeys.includes(headerConstants.MAGNET_RELEASE_EASE)) {
+    fail(
+      `${HEADER_CONSTANTS_FILE}'s MAGNET_RELEASE_EASE is ${JSON.stringify(headerConstants.MAGNET_RELEASE_EASE)}, which is not one of the registry's keys ${JSON.stringify(easeKeys)}`,
+    )
+  }
+  if (magnetRow.timing?.ease !== headerConstants.MAGNET_RELEASE_EASE) {
+    fail(
+      `microInteractions[magnetic.button].timing.ease is ${JSON.stringify(magnetRow.timing?.ease)}, not the release key ${JSON.stringify(headerConstants.MAGNET_RELEASE_EASE)}`,
+    )
+  }
+  assertDeepEqual(
+    `${HEADER_CONSTANTS_FILE}'s MAGNET_TARGETS`,
+    [...headerConstants.MAGNET_TARGETS],
+    ['cv-button'],
+  )
+  const specTargets = magnetRow.targets ?? []
+  if (specTargets.length !== 4) {
+    fail(
+      `microInteractions[magnetic.button].targets no longer names four entries (measured ${specTargets.length}) — re-read the row`,
+    )
+  }
+  const magnetTargetCount = headerConstants.MAGNET_TARGETS.length as number
+  if (magnetTargetCount === 0 || magnetTargetCount >= specTargets.length) {
+    fail(
+      `MAGNET_TARGETS names ${magnetTargetCount} target(s) against the spec's ${specTargets.length} — the narrowing must be strict and non-empty so it is recorded rather than silent (conflict #7)`,
+    )
+  }
+  if (existsSync(join(process.cwd(), CHARGED_MAGNET_FILE))) {
+    fail(
+      `${CHARGED_MAGNET_FILE} exists — D-04 ships the magnet section-local because that directory is charged against the phase's measured headroom`,
+    )
+  }
+  if (!existsSync(join(process.cwd(), MAGNET_FILE))) {
+    fail(`${MAGNET_FILE} does not exist — the CV affordance's wrapper is missing`)
+  }
+  const magnet = stripComments(read(MAGNET_FILE))
+  if (count(magnet, 'matchMedia(') !== 1) {
+    fail(
+      `${MAGNET_FILE} opens ${count(magnet, 'matchMedia(')} matchMedia reads — exactly one (the pointer gate) is permitted, because the reduced-motion reader is the provider's`,
+    )
+  }
+  if (magnet.indexOf('matchMedia(NAV_HOVER_QUERY)') === -1) {
+    fail(`${MAGNET_FILE} does not gate on NAV_HOVER_QUERY through matchMedia`)
+  }
+  if (magnet.indexOf('usePrefersReducedMotion()') === -1) {
+    fail(`${MAGNET_FILE} does not read the provider's reduced-motion hook`)
+  }
+  for (const eventName of ['pointermove', 'pointerleave']) {
+    if (magnet.indexOf(`addEventListener('${eventName}'`) === -1) {
+      fail(`${MAGNET_FILE} does not attach the ${eventName} listener`)
+    }
+    if (magnet.indexOf(`removeEventListener('${eventName}'`) === -1) {
+      fail(
+        `${MAGNET_FILE} does not remove the ${eventName} listener in the effect's cleanup — a listener that outlives the gate or the component is the T-7-23 defect class`,
+      )
+    }
+  }
+  if (magnet.indexOf('.style.transform') === -1) {
+    fail(
+      `${MAGNET_FILE} does not write the transform as a raw style write — a custom-property or transform key in a tween config would be a non-allowlisted animated property`,
+    )
+  }
+  if (magnet.indexOf('MAGNET_STRENGTH') === -1) {
+    fail(`${MAGNET_FILE} does not read MAGNET_STRENGTH`)
+  }
+  if (magnet.indexOf('EASES[MAGNET_RELEASE_EASE]') === -1) {
+    fail(`${MAGNET_FILE} does not read the release ease through the registry key MAGNET_RELEASE_EASE`)
+  }
+  for (const visual of ['border-dashed', 'rounded-full', '<svg']) {
+    if (magnet.indexOf(visual) !== -1) {
+      fail(
+        `${MAGNET_FILE} renders part of the field visual (${visual}) — cvButton.magnet.fieldVisual is a spec-board annotation, not a shipped layer (T-7-25)`,
+      )
+    }
+  }
+
+  // ── 12. The permit accounting, the typography bans and the carriers' survival (A16, C8) ───
+  let tertiaryVariantSites = 0
+  for (const file of PERMIT_FILES) {
+    const source = stripComments(read(file))
+    tertiaryVariantSites += count(source, "variant: 'tertiary'")
+    tertiaryVariantSites += count(source, 'variant="tertiary"')
+  }
+  if (tertiaryVariantSites !== 1) {
+    fail(
+      `variant="tertiary" appears ${tertiaryVariantSites} times across the phase's files — permit #4's one name is the top-state CV affordance (T-7-22)`,
+    )
+  }
+  let dockTertiarySites = 0
+  for (const file of PERMIT_FILES) {
+    const hits = matches(stripComments(read(file)), BARE_TERTIARY)
+    if (file === DOCK_FILE) dockTertiarySites = hits
+    else if (hits !== 0) {
+      fail(
+        `${file} carries ${hits} bare text-tertiary/bg-tertiary use(s) — permit #4's second state is the dock's icon only, and no seventh use may be added`,
+      )
+    }
+  }
+  if (dockTertiarySites !== 1) {
+    fail(
+      `${DOCK_FILE} carries ${dockTertiarySites} bare bg-tertiary uses, expected exactly one (permit #4's docked state)`,
+    )
+  }
+  for (const file of PERMIT_FILES) {
+    if (stripComments(read(file)).indexOf('ring-tertiary') !== -1) {
+      fail(`${file} carries ring-tertiary — every focus ring this phase touches uses --ring (A10)`)
+    }
+  }
+  for (const file of COMPONENT_FILES) {
+    const source = stripComments(read(file))
+    if (BANNED_TYPOGRAPHY.test(source)) {
+      fail(
+        `${file} carries a size, weight, tracking or leading utility — the type roles carry those values and a section never declares one (CONVENTIONS (c))`,
+      )
+    }
+  }
+  const logo = stripComments(read(LOGO_FILE))
+  for (const needle of ['font-serif', 'italic']) {
+    if (logo.indexOf(needle) === -1) {
+      fail(
+        `${LOGO_FILE} does not carry ${needle} — the one permitted composition is asserted by token co-presence, never as an ordered literal`,
+      )
+    }
+  }
+  if (logo.indexOf('data-nav-item') === -1) {
+    fail(`${LOGO_FILE} lost its data-nav-item carrier`)
+  }
+  if (count(navbar, 'text-muted-foreground') !== 0) {
+    fail(
+      `${NAVBAR_FILE} carries text-muted-foreground — the md+ pill's idle item is --nav-idle-text, and the below-md muted token lives on the item (A12, A13)`,
+    )
+  }
+  if (count(linkSource, 'text-muted-foreground') !== 1) {
+    fail(
+      `${NAVBAR_LINK_FILE} carries ${count(linkSource, 'text-muted-foreground')} text-muted-foreground uses, expected exactly one — the below-md idle token`,
+    )
+  }
+  if (count(linkSource, 'md:text-nav-idle-text') !== 1) {
+    fail(
+      `${NAVBAR_LINK_FILE} does not pair the below-md --muted-foreground token with the pill's own --nav-idle-text at md+`,
+    )
+  }
+  const conventionsText = read(CONVENTIONS_FILE)
+  for (const token of ['--nav-', '--cv-', 'indicator', 'magnetic']) {
+    if (conventionsText.indexOf(token) !== -1) {
+      fail(
+        `${CONVENTIONS_FILE} names ${token} — this phase adds no convention and edits no layer, so the file must be unmodified (C9, §3d)`,
+      )
+    }
+  }
+  const carrierBlock = /const CARRIER_FILES[^=]*=\s*\[([\s\S]*?)\]/.exec(read(ENTRANCE_PROBE_FILE))
+  if (!carrierBlock) {
+    fail(
+      `${ENTRANCE_PROBE_FILE} no longer declares a CARRIER_FILES array — the mirror cannot be read, so the two lists could drift`,
+    )
+  }
+  const entranceCarriers = [...carrierBlock[1].matchAll(/'([^']+)'/g)].map((match) => match[1])
+  assertDeepEqual(
+    `phase-07-header's carrier list vs ${ENTRANCE_PROBE_FILE}'s CARRIER_FILES read as text`,
+    [...CARRIER_FILES],
+    entranceCarriers,
+  )
+
   // ── The runner carries exactly one header entry, appended ─────────────────────────────────
   const runner = read(RUNNER_FILE)
   if (count(runner, 'phase-07-header.ts') !== 1) {
@@ -378,6 +873,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-07-header carriers ${CARRIER_FILES.length} chrome z-70 widths ${JSON.stringify([...headerConstants.NAV_ITEM_WIDTHS])} count ${headerConstants.NAV_ITEM_COUNT} anchor offset ${headerConstants.ANCHOR_NAV.offset} duration ${headerConstants.ANCHOR_NAV.durationS} ease ${headerConstants.ANCHOR_NAV.ease} tabindex ${ANCHOR_HEADINGS.length} anchorsObjectForm true engines 1`,
+    `phase-07-header carriers ${CARRIER_FILES.length} chrome z-70 widths ${JSON.stringify([...headerConstants.NAV_ITEM_WIDTHS])} count ${headerConstants.NAV_ITEM_COUNT} anchor offset ${headerConstants.ANCHOR_NAV.offset} duration ${headerConstants.ANCHOR_NAV.durationS} ease ${headerConstants.ANCHOR_NAV.ease} tabindex ${ANCHOR_HEADINGS.length} anchorsObjectForm true engines 1 indicator rest ${headerConstants.NAV_INDICATOR_REST_INDEX} durationS ${headerConstants.NAV_INDICATOR_DURATION_S} ease ${headerConstants.NAV_INDICATOR_EASE_CSS} hover ${JSON.stringify({ ...headerConstants.NAV_ITEM_HOVER })} query ${JSON.stringify(headerConstants.NAV_HOVER_QUERY)} magnetStrength ${headerConstants.MAGNET_STRENGTH} magnetScale ${headerConstants.MAGNET_SCALE} magnetRelease ${headerConstants.MAGNET_RELEASE_EASE} magnetTargets ${JSON.stringify([...headerConstants.MAGNET_TARGETS])} specTargets ${specTargets.length} tertiaryVariantSites ${tertiaryVariantSites} dockTertiarySites ${dockTertiarySites} indicatorInPrerender false`,
   )
 }
