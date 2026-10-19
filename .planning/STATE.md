@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
-current_phase: 7
-current_phase_name: Header, i18n & Metadata
+current_phase: 8
+current_phase_name: Custom Cursor, Cross-section Motion & Hardening
 status: executing
 stopped_at: Completed 07-05-PLAN.md
-last_updated: "2026-10-19T03:03:30.000Z"
+last_updated: "2026-10-19T06:05:47.305Z"
 last_activity: 2026-10-19
 last_activity_desc: 07-05 executed — the six remaining rendered reads on one production server with R-1/R-4 re-taken, the phase's 46-row coverage ledger and C1–C15 evidence table, the canonical gate green at 28 probes with the byte line +23 bytes against its baseline, and WINDOWS.md's one entry closed and one held open
-state_head: 5ed56e49a585ca0ddea5e987a51ef2147d2d8860
+state_head: 253f27d4a1def94ea5a55f56fb59cf5531fcb114
 progress:
   total_phases: 8
   completed_phases: 5
-  total_plans: 39
+  total_plans: 45
   completed_plans: 39
 ---
 
@@ -21,7 +21,7 @@ progress:
 
 ## Current Position
 
-Phase: 7 (Header, i18n & Metadata) — PLAN-COMPLETE
+Phase: 8 (Custom Cursor, Cross-section Motion & Hardening) — READY TO EXECUTE
 Plan: 5 of 5 complete (07-01, 07-02, 07-03, 07-04, 07-05)
 Status: Plan-complete — the phase's rendered reads, coverage ledger and gate are recorded; `/gsd-verify-work 7` is the next step
 Last activity: 2026-10-19 — 07-05 executed: six rendered reads (the indicator slide and its absence below `md`, the dock across three surfaces, the focus move under reduced motion, the 320px contract, the no-JS axis, both locales' share preview) plus R-1/R-4 re-taken with every moved value recorded verbatim; the 46-row UI-consideration ledger and the C1–C15 evidence table; the canonical chain green at 28 probes with the byte line `61378 / 61440 / 62` against the `61355 / 61440 / 85` baseline; `WINDOWS.md` entry 16 closed and entry 4 held open

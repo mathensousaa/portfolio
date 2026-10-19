@@ -36,18 +36,18 @@
     {
       "number": "7",
       "name": "Header, i18n & Metadata",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "8",
       "name": "Custom Cursor, Cross-section Motion & Hardening",
-      "status": "pending"
+      "status": "in_progress"
     }
   ],
   "next": {
     "command": "/gsd:progress --next",
     "label": "Advance to the next step",
-    "reason": "Phase 7 of 8 · executing"
+    "reason": "Phase 8 of 8 · executing"
   },
-  "updated_at": "2026-10-19T01:05:07.040Z"
+  "updated_at": "2026-10-19T06:05:47.382Z"
 }
