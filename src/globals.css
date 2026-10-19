@@ -872,16 +872,16 @@ html[data-entrance='play'] [data-curtain] {
   transition-delay: calc(var(--dock-stagger-ms) * 2);
 }
 
-/* The labelled CV affordance hides when docked (D-01). It is a **sibling** of the morphing nav node,
- * not a child of it: the morph animates the nav's `width`, so a labelled button inside that node
- * would be scaled and clipped by the pill's own width transition, and the docked state's
- * `docked.behaviour` replaces the affordance with the dock's CV icon. The rule hides the top-state
- * affordance rather than unmounting it — `opacity` and `visibility` only, so the element and its
- * magnet wrapper stay in the tree and the attribute both built-output clauses read stays present in
- * the prerendered documents. */
+/* The labelled CV affordance leaves the flow when docked (D-01). It is a **sibling** of the morphing
+ * nav node, not a child of it: the morph animates the nav's `width`, so a labelled button inside
+ * that node would be scaled and clipped by the pill's own width transition, and the docked state's
+ * `docked.behaviour` replaces the affordance with the dock's CV icon. `display: none` — not
+ * `opacity`/`visibility` — because the user requires the language toggle to own the right edge: an
+ * invisible 116px button still occupies its flow slot and would push the toggle inboard. The element
+ * and its magnet wrapper stay in the DOM, so `data-cv-top` is still present in the prerendered
+ * documents that both built-output clauses read. */
 [data-dock-state='docked'] [data-cv-top] {
-  opacity: 0;
-  visibility: hidden;
+  display: none;
 }
 
 /* The labelled CV affordance's pseudo radius (WR-01). `buttonVariants`' base paints its gradient
