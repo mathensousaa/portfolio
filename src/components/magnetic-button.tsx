@@ -25,14 +25,26 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * motion layer stays byte-untouched.
  *
  * ── The wrapper ALWAYS mounts; only the magnet's BEHAVIOUR is gated ─────────────────────────
- * The wrapper is the `data-cv-top` carrier, and the stylesheet's docked rule plus both built-output
- * clauses read that attribute out of the **prerendered** documents. An SSR pass has no viewport and
- * no media state, so a wrapper that unmounted below `md` or under reduce would leave `data-cv-top`
- * absent from both documents and the docked-hide rule with nothing to hide. Below `md` or under
- * `prefers-reduced-motion: reduce` **no pointer listener is attached and no transform is ever
- * written** — the spec's `microInteractions[magnetic.button].fallback.reducedMotion` is "no magnet",
- * read verbatim as a statement about behaviour rather than about the DOM node — and the affordance
- * then renders bare, still a real anchor at `min-height: var(--touch-target)`.
+ * On the CV instance the wrapper is the `data-cv-top` carrier, and the stylesheet's docked rule plus
+ * both built-output clauses read that attribute out of the **prerendered** documents. An SSR pass has
+ * no viewport and no media state, so a wrapper that unmounted below `md` or under reduce would leave
+ * `data-cv-top` absent from both documents and the docked-hide rule with nothing to hide. Below `md`
+ * or under `prefers-reduced-motion: reduce` **no pointer listener is attached and no transform is
+ * ever written** — the spec's `microInteractions[magnetic.button].fallback.reducedMotion` is "no
+ * magnet", read verbatim as a statement about behaviour rather than about the DOM node — and the
+ * affordance then renders bare, still a real anchor at `min-height: var(--touch-target)`.
+ *
+ * ── `data-cv-top` is an OPT-IN PROP, never a hardcoded attribute (conflict #25) ──────────────
+ * This component is now reused at the spec's four `magnetic.button` targets, and three of them are
+ * unrelated controls. A hardcoded `data-cv-top` would put the attribute on the contact actions row,
+ * the project arrow and the back-to-top as well — so `globals.css`'s
+ * `[data-dock-state='docked'] [data-cv-top] { opacity: 0; visibility: hidden }` rule would **hide**
+ * all three whenever the dock is docked, and its `[data-cv-top] [data-nav-item]::before` rule would
+ * apply where it has no business. The attribute is therefore rendered only when a caller passes the
+ * `cvTop` prop, which exactly one site does, so each prerendered document still carries exactly one
+ * `data-cv-top`. Nothing else about the wrapper changed: the `data-slot`, the single
+ * `[transition:transform_var(--magnet-duration)_var(--magnet-ease)]` utility, the always-mounted
+ * `<span>` and the absence of any field visual are all held.
  *
  * ── Two mechanisms, one registry, no coined bezier (conflict #6) ─────────────────────────────
  * `pointermove` writes the transform as a **raw style write** — never a tween key, the
@@ -53,9 +65,12 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * only)" — a mockup annotation, not a shipped layer. No dashed circle, no dot and no SVG exists here.
  */
 
-export type MagneticButtonProps = ComponentProps<'span'>
+export type MagneticButtonProps = ComponentProps<'span'> & {
+  /** Opt in to the `data-cv-top` carrier attribute (conflict #25). */
+  cvTop?: boolean
+}
 
-export function MagneticButton({ className, children, ...props }: MagneticButtonProps) {
+export function MagneticButton({ className, children, cvTop, ...props }: MagneticButtonProps) {
   const reducedMotion = usePrefersReducedMotion()
   const [pointerCapable, setPointerCapable] = useState(false)
   const wrapperRef = useRef<HTMLSpanElement>(null)
@@ -109,7 +124,7 @@ export function MagneticButton({ className, children, ...props }: MagneticButton
     <span
       ref={wrapperRef}
       data-slot="magnetic-button"
-      data-cv-top
+      {...(cvTop ? { 'data-cv-top': '' } : {})}
       className={cn(
         'inline-flex [transition:transform_var(--magnet-duration)_var(--magnet-ease)]',
         className,

@@ -732,21 +732,28 @@ export async function run(): Promise<void> {
       `microInteractions[magnetic.button].timing.ease is ${JSON.stringify(magnetRow.timing?.ease)}, not the release key ${JSON.stringify(headerConstants.MAGNET_RELEASE_EASE)}`,
     )
   }
-  assertDeepEqual(
-    `${HEADER_CONSTANTS_FILE}'s MAGNET_TARGETS`,
-    [...headerConstants.MAGNET_TARGETS],
-    ['cv-button'],
-  )
+  // The B1 amendment (C9, conflict #10): Phase 7 pinned the CV-only narrowing so it could not be
+  // silently narrowed; Phase 8 pays that deferral, so the pin becomes the spec's own closed
+  // four-name set. The intent is unchanged — the set is still asserted against a declared list.
+  assertDeepEqual(`${HEADER_CONSTANTS_FILE}'s MAGNET_TARGETS`, [...headerConstants.MAGNET_TARGETS], [
+    'cv-button',
+    'contact-actions',
+    'project-arrow',
+    'back-to-top',
+  ])
   const specTargets = magnetRow.targets ?? []
   if (specTargets.length !== 4) {
     fail(
       `microInteractions[magnetic.button].targets no longer names four entries (measured ${specTargets.length}) — re-read the row`,
     )
   }
+  // The B2 amendment (C9, RESEARCH §B): the strict-narrowing guard could not survive the widening —
+  // with both sets at four the old `4 >= 4` was TRUE and the probe failed on a correct tree. The
+  // property the clause actually holds is "the target set tracks the spec", which is an EQUALITY.
   const magnetTargetCount = headerConstants.MAGNET_TARGETS.length as number
-  if (magnetTargetCount === 0 || magnetTargetCount >= specTargets.length) {
+  if (magnetTargetCount === 0 || magnetTargetCount !== specTargets.length) {
     fail(
-      `MAGNET_TARGETS names ${magnetTargetCount} target(s) against the spec's ${specTargets.length} — the narrowing must be strict and non-empty so it is recorded rather than silent (conflict #7)`,
+      `MAGNET_TARGETS names ${magnetTargetCount} target(s) against the spec's ${specTargets.length} — the target set must be non-empty and must track the spec exactly (C9, conflict #10)`,
     )
   }
   if (existsSync(join(process.cwd(), CHARGED_MAGNET_FILE))) {

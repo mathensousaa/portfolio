@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 
 import { SplitReveal } from '@/components/motion/split-reveal'
+import { MagneticButton } from '@/components/magnetic-button'
 import { ContactCvAction } from '@/components/sections/contact-cv-action'
 import { ANCHOR_FOCUS_TABINDEX } from '@/components/sections/header-constants'
 import { visibleSocialLinks } from '@/lib/presentation/social-links'
@@ -48,6 +49,12 @@ export const EYEBROW_SEPARATOR = ' — '
 export function Contact({ email, socialLinks }: { email: string; socialLinks: SocialLink[] }) {
   const t = useTranslations('contact')
 
+  // The magnet's contact-actions target (Phase 8, row 3 / MOTION-05). The spec's target name is the
+  // whole labelled actions **row**, so the wrapper sits around the row and never around an
+  // individual action or the CV button inside it. This site does not opt into `cvTop`, so the
+  // wrapper carries no `data-cv-top` and the docked-hide rule cannot reach it (conflict #25). The
+  // row adds no competing transition utility of its own: the wrapper's own transform transition is
+  // the only one on a magnet target, and a second one would fight it.
   return (
     <div className="flex flex-col gap-[var(--contact-block-gap)]">
       {/*
@@ -88,32 +95,35 @@ export function Contact({ email, socialLinks }: { email: string; socialLinks: So
        * name is a WCAG 4.1.2 defect. Each outline anchor keeps the spec's outline shape and the
        * tabnabbing pair for its new browsing context (A7, T-6-09).
        */}
-      <div
-        data-actions-row
-        role="group"
-        aria-label={t('actionsLabel')}
-        className="flex flex-wrap gap-[var(--actions-row-gap)]"
-      >
-        {visibleSocialLinks(socialLinks).map((link) => {
-          // One of the four enumerated `link.underline.reveal` carriers (Phase 8, row 4). The
-          // bespoke CV `<button>` below is **not** a text link and is deliberately excluded, and the
-          // email link above keeps its own `email.hover` border-bottom (Phase 6's, a different row),
-          // so no element carries two underlines.
-          return (
-            <a
-              key={link.id}
-              href={link.url}
-              target="_blank"
-              rel="noreferrer"
-              data-link-underline
-              className="inline-flex min-h-[var(--touch-target)] items-center justify-center rounded-[var(--radius-pill)] border-[length:var(--border-width-strong)] border-current px-[var(--pad-btn-x)] text-body-compact text-tertiary-foreground"
-            >
-              {link.label}
-            </a>
-          )
-        })}
-        <ContactCvAction />
-      </div>
+      <MagneticButton>
+        <div
+          data-actions-row
+          data-magnet-target="contact-actions"
+          role="group"
+          aria-label={t('actionsLabel')}
+          className="flex flex-wrap gap-[var(--actions-row-gap)]"
+        >
+          {visibleSocialLinks(socialLinks).map((link) => {
+            // One of the four enumerated `link.underline.reveal` carriers (Phase 8, row 4). The
+            // bespoke CV `<button>` below is **not** a text link and is deliberately excluded, and the
+            // email link above keeps its own `email.hover` border-bottom (Phase 6's, a different row),
+            // so no element carries two underlines.
+            return (
+              <a
+                key={link.id}
+                href={link.url}
+                target="_blank"
+                rel="noreferrer"
+                data-link-underline
+                className="inline-flex min-h-[var(--touch-target)] items-center justify-center rounded-[var(--radius-pill)] border-[length:var(--border-width-strong)] border-current px-[var(--pad-btn-x)] text-body-compact text-tertiary-foreground"
+              >
+                {link.label}
+              </a>
+            )
+          })}
+          <ContactCvAction />
+        </div>
+      </MagneticButton>
     </div>
   )
 }

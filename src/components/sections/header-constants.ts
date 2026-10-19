@@ -147,16 +147,21 @@ export const LOGO_WEIGHT = 800
 export const LOGO_TRACKING = '-0.06em'
 
 /**
- * The three DOM contract names the top state's markup and the stylesheet agree on.
+ * The two DOM contract names the top state's markup and the stylesheet agree on.
  *
- * `data-nav-indicator` is the decorative sliding layer, `data-nav-link` is one item's real anchor,
- * and `data-cv-top` is the magnet wrapper that carries the CV affordance. A JSX attribute name has
- * to be written literally, so these names are declared here for the contract's sake and the markup
- * spells them out — the same shape the dock's four attribute names already use.
+ * `data-nav-indicator` is the decorative sliding layer and `data-nav-link` is one item's real
+ * anchor. A JSX attribute name has to be written literally, so these names are declared here for the
+ * contract's sake and the markup spells them out — the same shape the dock's four attribute names
+ * already use.
+ *
+ * `data-cv-top` used to be declared here too, as `CV_TOP_ATTR`. Phase 8 makes that attribute an
+ * **opt-in prop** on the magnet wrapper (conflict #25), so the attribute name now lives at the two
+ * places that actually carry it — the wrapper's conditional spread and the CV instance's call site.
+ * Nothing consumed the constant, and no probe asserts it; keeping it would have left a third file in
+ * the tree naming an attribute that must appear in exactly two.
  */
 export const NAV_INDICATOR_ATTR = 'data-nav-indicator'
 export const NAV_LINK_ATTR = 'data-nav-link'
-export const CV_TOP_ATTR = 'data-cv-top'
 
 /**
  * The magnetic CV affordance (HEADER-01, conflict #6, #7).
@@ -166,9 +171,12 @@ export const CV_TOP_ATTR = 'data-cv-top'
  * (`power3.out`) while the wrapper's CSS `transition` carries the pointer-out reset through
  * `var(--magnet-ease)`. Two mechanisms, one registry, no coined bezier.
  *
- * `MAGNET_TARGETS` records this phase's scope: `microInteractions[magnetic.button].targets` names
- * four (the CV affordance, the contact buttons, the project arrow and back to top), and the other
- * three are Phase 8's MOTION-05. The narrowing is recorded rather than left silent.
+ * `MAGNET_TARGETS` names the spec's four `microInteractions[magnetic.button].targets` entries as the
+ * four carriers' `data-magnet-target` values. Phase 7 recorded the CV-only narrowing as *this*
+ * phase's work (conflict #7 there); Phase 8 performs the widening, so the set is now the spec's own
+ * closed four-name set rather than a strict subset of it — a recorded deferral being paid, not a
+ * reversal. `MAGNET_TARGET_ATTR` is the attribute name those carriers use, so the closed set and the
+ * DOM have one home each and the probe reads both rather than retyping either.
  */
 export const MAGNET = {
   strength: 0.35,
@@ -189,8 +197,16 @@ export const MAGNET_RELEASE_EASE = 'magnetic'
 /** The release's duration in seconds, the spec's `0.2`. CSS twin: `--magnet-duration`. */
 export const MAGNET_RELEASE_DURATION_S = 0.2
 
-/** The magnet's application scope this phase: the CV affordance only (conflict #7). */
-export const MAGNET_TARGETS = ['cv-button'] as const
+/** The magnet's scope: the spec's closed four-name target set (MOTION-05, conflict #10). */
+export const MAGNET_TARGETS = [
+  'cv-button',
+  'contact-actions',
+  'project-arrow',
+  'back-to-top',
+] as const
+
+/** The carriers' attribute name — the closed set and the DOM read this one home (MOTION-05). */
+export const MAGNET_TARGET_ATTR = 'data-magnet-target'
 
 /**
  * The language toggle's post-navigation reset delay, in milliseconds (IN-05).

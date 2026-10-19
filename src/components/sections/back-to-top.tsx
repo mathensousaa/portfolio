@@ -4,6 +4,7 @@ import gsap from 'gsap'
 import { useTranslations } from 'next-intl'
 import type { MouseEvent } from 'react'
 
+import { MagneticButton } from '@/components/magnetic-button'
 import { BACK_TO_TOP } from '@/components/sections/footer-constants'
 import { EASES } from '@/lib/motion/eases'
 import { useLenis } from '@/providers/motion-provider'
@@ -48,14 +49,23 @@ export function BackToTop() {
     // One of the four enumerated `link.underline.reveal` carriers (Phase 8, row 4): the row's
     // `::after` rule **is** the underline, so no `hover:underline` utility sits here and the element
     // never carries two underlines.
-    <a
-      href="#top"
-      onClick={onClick}
-      data-back-to-top
-      data-link-underline
-      className="inline-flex min-h-[var(--touch-target)] items-center text-mono-tiny text-muted-foreground"
-    >
-      {t('backToTop')}
-    </a>
+    //
+    // The anchor is also the magnet's back-to-top target (Phase 8, row 3 / MOTION-05). This site does
+    // not opt into `cvTop`, so the wrapper carries no `data-cv-top` and the docked-hide rule cannot
+    // reach it (conflict #25). The anchor adds no competing transition utility of its own: the
+    // wrapper's own transform transition is the only one on a magnet target, and a second one would
+    // fight it.
+    <MagneticButton>
+      <a
+        href="#top"
+        onClick={onClick}
+        data-back-to-top
+        data-link-underline
+        data-magnet-target="back-to-top"
+        className="inline-flex min-h-[var(--touch-target)] items-center text-mono-tiny text-muted-foreground"
+      >
+        {t('backToTop')}
+      </a>
+    </MagneticButton>
   )
 }

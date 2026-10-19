@@ -5,7 +5,6 @@ import type { ComponentProps } from 'react'
 
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { DownloadCvButton } from '@/components/download-cv-button'
-import { MagneticButton } from '@/components/magnetic-button'
 import { PROGRESS_MIN, SECTION_BG_VALUES } from '@/components/sections/dock-constants'
 import { DOCK_STATE_TOP } from '@/components/sections/header-constants'
 import { NavBar } from '@/components/sections/navbar'
@@ -46,9 +45,10 @@ import { cn } from '@/lib/utils'
  * ── Why the CV affordance is a sibling of the nav, not a child of it ────────────────────────
  * The nav node is the one that morphs, and its morph animates `width` — so a labelled CV button
  * inside it would be scaled and clipped by the pill's own width transition. The affordance is
- * therefore mounted here, one level up, wrapped by the section-local magnet, and the stylesheet's
- * docked rule hides the labelled form while the dock's own CV icon replaces it. **One mount of each
- * control**: no duplicated landmark and no duplicated affordance.
+ * therefore mounted here, one level up — and the section-local magnet wraps it **inside**
+ * `download-cv-button.tsx`, which is the one site that opts into `cvTop` (Phase 8, conflict #25).
+ * The stylesheet's docked rule hides the labelled form while the dock's own CV icon replaces it.
+ * **One mount of each control**: no duplicated landmark and no duplicated affordance.
  */
 
 export const Header = ({ className, ref, style, ...props }: ComponentProps<'header'>) => {
@@ -86,9 +86,7 @@ export const Header = ({ className, ref, style, ...props }: ComponentProps<'head
       <Logo />
       <NavBar activeIndex={activeIndex} dockProps={{ fillRef, activeIndex, progress, bg }} />
       <LanguageSwitcher />
-      <MagneticButton>
-        <DownloadCvButton />
-      </MagneticButton>
+      <DownloadCvButton />
     </header>
   )
 }

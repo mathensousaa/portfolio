@@ -1,5 +1,6 @@
 'use client'
 
+import { MagneticButton } from '@/components/magnetic-button'
 import { buttonVariants } from '@/components/ui/button'
 import { useCvDownload } from '@/hooks/use-cv-download'
 import { cn } from '@/lib/utils'
@@ -57,17 +58,26 @@ export const DownloadCvButton = () => {
   const cv = cvConfig[rawLocale as keyof typeof cvConfig] || cvConfig.en
 
   return (
-    <a
-      data-nav-item
-      href={cv.path}
-      download={cv.filename}
-      aria-label={t('downloadCV')}
-      className={cn(
-        buttonVariants({ variant: 'tertiary' }),
-        'h-auto min-h-[var(--touch-target)] rounded-[var(--radius-pill)] px-[var(--cv-button-padding-x)] py-0 md:h-[var(--cv-button-height)]',
-      )}
-    >
-      <span className="text-body-compact text-primary">{t('downloadCV')}</span>
-    </a>
+    // The magnet's CV target (Phase 8, row 3 / MOTION-05). The wrapper is the shipped section-local
+    // component and this is the **only** site that opts into `cvTop`, so `data-cv-top` stays on the
+    // CV affordance alone and the docked-hide rule cannot reach the other three targets
+    // (conflict #25). The anchor adds no `transition-*` utility of its own: the wrapper's
+    // `[transition:transform_…]` is the only transform transition on a magnet target, and a second
+    // one would fight it.
+    <MagneticButton cvTop data-cv-top>
+      <a
+        data-nav-item
+        data-magnet-target="cv-button"
+        href={cv.path}
+        download={cv.filename}
+        aria-label={t('downloadCV')}
+        className={cn(
+          buttonVariants({ variant: 'tertiary' }),
+          'h-auto min-h-[var(--touch-target)] rounded-[var(--radius-pill)] px-[var(--cv-button-padding-x)] py-0 md:h-[var(--cv-button-height)]',
+        )}
+      >
+        <span className="text-body-compact text-primary">{t('downloadCV')}</span>
+      </a>
+    </MagneticButton>
   )
 }

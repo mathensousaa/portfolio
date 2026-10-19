@@ -38,12 +38,20 @@
  *   10. **The two section trigger budgets** are each exactly 1: the projects section's and the
  *       skills section's (the section file resolved under `src/components/sections/`, never a
  *       same-named path under `src/components/skills/`).
+ *   11. **The magnet applied site-wide** (MOTION-05 row 3, D-07, C9/C11, conflict #10/#25):
+ *       `MAGNET_TARGETS` is the closed four-name set the spec's `targets` array names, every name
+ *       resolves to **exactly one** `data-magnet-target` carrier across `src/`, `data-cv-top` is an
+ *       **opt-in prop** present in exactly the wrapper and the CV instance, the magnet's own shape is
+ *       HELD (one `matchMedia(`, the paired listeners, the raw transform write, the registry-keyed
+ *       release, no field visual), none of the four carriers adds a competing transition utility, and
+ *       the button primitive is composed rather than forked (`cva(` exactly once, nothing added under
+ *       `src/components/ui/`).
  *
  * Every expectation about the spec is read out of `docs/mockup-spec.json` at run time. It reads
  * every file as **text** with `node:fs` and never imports a React leaf under `src/` (Pitfall 10).
- * The modules it *requires* in process — `projects-constants.ts` and `skills-constants.ts` — are
- * directive-free and runtime-import-free, which is exactly why `tsconfig.probe.json`'s `include`
- * carries both.
+ * The modules it *requires* in process — `projects-constants.ts`, `skills-constants.ts` and
+ * `header-constants.ts` — are directive-free and runtime-import-free, which is exactly why
+ * `tsconfig.probe.json`'s `include` carries all three.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, sep } from 'node:path'
@@ -74,6 +82,54 @@ const SPEC_JSON = 'docs/mockup-spec.json'
 const PROJECTS_DIR = 'src/components/projects'
 /** The whole tree the `backgroundSize` absence and the carrier set are asserted over. */
 const SRC_DIR = 'src'
+
+/** The magnet wrapper — the one component all four magnet targets are wrapped by (row 3). */
+const MAGNET_FILE = 'src/components/magnetic-button.tsx'
+/** The CV instance — the **one** site that opts into the `cvTop` prop (conflict #25). */
+const CV_FILE = 'src/components/download-cv-button.tsx'
+/** The header's section-local constants — required in process, like the two below (C9). */
+const HEADER_CONSTANTS_FILE = 'src/components/sections/header-constants.ts'
+/** The button primitive — the composed-not-forked positive control (C11). */
+const BUTTON_PRIMITIVE_FILE = 'src/components/ui/button.tsx'
+/** The primitives directory this phase must not have added a file to (C11). */
+const UI_DIR = 'src/components/ui'
+
+/**
+ * The magnet's closed four-name target set, in the spec's own order.
+ *
+ * The same four names `header-constants.ts` exports as `MAGNET_TARGETS`; the probe asserts the two
+ * agree rather than trusting either alone, and asserts each name resolves to one DOM carrier.
+ */
+const MAGNET_TARGET_NAMES: readonly string[] = [
+  'cv-button',
+  'contact-actions',
+  'project-arrow',
+  'back-to-top',
+]
+
+/** The four magnet carriers, by file — the CV instance first, then the three non-CV sites. */
+const MAGNET_CARRIER_FILES: readonly string[] = [
+  CV_FILE,
+  'src/components/projects/card-arrow.tsx',
+  'src/components/sections/contact.tsx',
+  'src/components/sections/back-to-top.tsx',
+]
+
+/** The magnet's held shape — the identifiers Phase 7's pin reads and this plan must not lose. */
+const MAGNET_HELD_SHAPE: readonly string[] = [
+  'matchMedia(',
+  'NAV_HOVER_QUERY',
+  'usePrefersReducedMotion()',
+  'style.transform',
+  'MAGNET_STRENGTH',
+  'EASES[MAGNET_RELEASE_EASE]',
+]
+
+/** The field visual's three tokens — `cvButton.magnet.fieldVisual` is a spec-board annotation. */
+const MAGNET_FIELD_VISUAL: readonly string[] = ['border-dashed', 'rounded-full', '<svg']
+
+/** A transition utility a magnet carrier must not carry: it would fight the wrapper's own. */
+const COMPETING_TRANSITION = /transition-(all|transform|colors|opacity)/
 
 /** The spec's 16 micro-interaction ids, in the spec's own order. */
 const MICRO_IDS: readonly string[] = [
@@ -124,6 +180,7 @@ const RAW_EASE = /(?:power\d|expo\.|circ\.|back\.|elastic|bounce)/
 type SpecMicroRow = {
   id?: string
   trigger?: string
+  targets?: readonly string[]
   properties?: Record<string, string>
   timing?: { duration?: number | string; ease?: string }
   answer?: string
@@ -222,6 +279,13 @@ function capture(label: string, pattern: RegExp, text: string, group = 1): strin
   return match[group]
 }
 
+/** A named deep-equality assertion for the small declared structures this probe compares. */
+function assertDeepEqual(label: string, actual: unknown, expected: unknown): void {
+  const measured = JSON.stringify(actual)
+  const declared = JSON.stringify(expected)
+  if (measured !== declared) fail(`${label}: expected ${declared}, measured ${measured}`)
+}
+
 export async function run(): Promise<void> {
   const spec = JSON.parse(read(SPEC_JSON)) as SpecShape
   const rows = spec.interactionArchitecture?.microInteractions
@@ -267,6 +331,12 @@ export async function run(): Promise<void> {
   if (clipboardSites.length > 0) {
     fail(
       `email.copy is out of scope (POLISH-04) but ${clipboardSites.join(', ')} reaches a clipboard API`,
+    )
+  }
+  const emailCopySites = sourceFiles().filter((file) => codeOf(file).indexOf('email.copy') !== -1)
+  if (emailCopySites.length > 0) {
+    fail(
+      `email.copy is out of scope (POLISH-04) but ${emailCopySites.join(', ')} names the row's id`,
     )
   }
 
@@ -627,6 +697,142 @@ export async function run(): Promise<void> {
     )
   }
 
+  // ── 11. The magnet applied site-wide: the closed set, its carriers, the opt-in and the hold ──
+  const headerConstants =
+    require('@/components/sections/header-constants') as typeof import('@/components/sections/header-constants')
+  assertDeepEqual(
+    `${HEADER_CONSTANTS_FILE}'s MAGNET_TARGETS vs the declared closed four-name set`,
+    [...headerConstants.MAGNET_TARGETS],
+    [...MAGNET_TARGET_NAMES],
+  )
+  const magnetTargetRow = rowOf('magnetic.button')
+  const specTargetCount = (magnetTargetRow.targets ?? []).length
+  if (headerConstants.MAGNET_TARGETS.length !== specTargetCount) {
+    fail(
+      `MAGNET_TARGETS names ${headerConstants.MAGNET_TARGETS.length} target(s) against the spec's ${specTargetCount} — the set must be non-empty and track the spec exactly (C9, conflict #10)`,
+    )
+  }
+  if (headerConstants.MAGNET_TARGET_ATTR !== 'data-magnet-target') {
+    fail(
+      `${HEADER_CONSTANTS_FILE}'s MAGNET_TARGET_ATTR is ${JSON.stringify(headerConstants.MAGNET_TARGET_ATTR)}, not the literal data-magnet-target the carriers use`,
+    )
+  }
+
+  // Every closed-set name resolves to exactly one carrier in the tree, counted per name so a zero
+  // and a duplicate fail by name rather than as a single tree-wide total (T-08-22).
+  const carrierCounts: Record<string, number> = {}
+  const carrierFiles: Record<string, string[]> = {}
+  for (const name of MAGNET_TARGET_NAMES) {
+    carrierCounts[name] = 0
+    carrierFiles[name] = []
+  }
+  for (const file of sourceFiles()) {
+    if (!/\.(ts|tsx)$/.test(file)) continue
+    const code = codeOf(file)
+    for (const name of MAGNET_TARGET_NAMES) {
+      const occurrences = count(code, `${headerConstants.MAGNET_TARGET_ATTR}="${name}"`)
+      if (occurrences > 0) {
+        carrierCounts[name] += occurrences
+        carrierFiles[name].push(file)
+      }
+    }
+  }
+  for (const name of MAGNET_TARGET_NAMES) {
+    if (carrierCounts[name] !== 1) {
+      fail(
+        `data-magnet-target="${name}" resolves to ${carrierCounts[name]} carrier(s) in ${JSON.stringify(carrierFiles[name])} — every MAGNET_TARGETS name must resolve to exactly one (T-08-22)`,
+      )
+    }
+  }
+
+  // `data-cv-top` is an opt-in prop, so the literal lives in exactly the wrapper (inside the
+  // conditional spread) and the CV instance — never on the three unrelated targets (T-08-20).
+  const cvTopSites = sourceFiles()
+    .filter((file) => /\.(ts|tsx)$/.test(file))
+    .filter((file) => codeOf(file).indexOf('data-cv-top') !== -1)
+  const strayCvTop = cvTopSites.filter((file) => file !== MAGNET_FILE && file !== CV_FILE)
+  if (strayCvTop.length > 0) {
+    fail(
+      `${strayCvTop.join(', ')} carries data-cv-top but is neither the wrapper nor the CV instance — the attribute is an opt-in prop, so the docked rule cannot reach the three non-CV targets (conflict #25)`,
+    )
+  }
+  if (!cvTopSites.includes(CV_FILE)) {
+    fail(`${CV_FILE} does not carry data-cv-top — the CV instance is the only opt-in site`)
+  }
+  const magnetCode = codeOf(MAGNET_FILE)
+  if (magnetCode.indexOf('cvTop') === -1) {
+    fail(`${MAGNET_FILE} has no cvTop prop — data-cv-top must be opt-in, never hardcoded`)
+  }
+  if (count(magnetCode, 'data-cv-top') !== 1 || count(magnetCode, "'data-cv-top'") !== 1) {
+    fail(
+      `${MAGNET_FILE} carries ${count(magnetCode, 'data-cv-top')} data-cv-top occurrence(s) and ${count(magnetCode, "'data-cv-top'")} quoted one(s) — exactly one, inside the conditional spread`,
+    )
+  }
+  const cvCode = codeOf(CV_FILE)
+  if (cvCode.indexOf('cvTop') === -1) {
+    fail(`${CV_FILE} does not pass the cvTop prop — the CV instance is the only opt-in site`)
+  }
+
+  // The magnet's own shape is HELD: Phase 7's pin reads the same identifiers and this plan may not
+  // loosen any of them (Phase 7's committed clause, `phase-07-header.ts`'s magnet group).
+  for (const needle of MAGNET_HELD_SHAPE) {
+    if (magnetCode.indexOf(needle) === -1) {
+      fail(`${MAGNET_FILE} lost ${needle} — the magnet's shape is HELD across the widening`)
+    }
+  }
+  if (count(magnetCode, 'matchMedia(') !== 1) {
+    fail(
+      `${MAGNET_FILE} opens ${count(magnetCode, 'matchMedia(')} media queries — exactly one (the pointer gate) is permitted`,
+    )
+  }
+  for (const eventName of ['pointermove', 'pointerleave']) {
+    if (magnetCode.indexOf(`addEventListener('${eventName}'`) === -1) {
+      fail(`${MAGNET_FILE} does not attach the ${eventName} listener`)
+    }
+    if (magnetCode.indexOf(`removeEventListener('${eventName}'`) === -1) {
+      fail(`${MAGNET_FILE} does not remove the ${eventName} listener in the effect's cleanup`)
+    }
+  }
+  for (const visual of MAGNET_FIELD_VISUAL) {
+    if (magnetCode.indexOf(visual) !== -1) {
+      fail(
+        `${MAGNET_FILE} renders part of the field visual (${visual}) — it is a spec-board annotation, not a shipped layer`,
+      )
+    }
+  }
+
+  // No carrier adds its own transition utility: the wrapper's `[transition:transform_…]` is the only
+  // transform transition on a magnet target, and a second one would make the lean stutter.
+  for (const file of MAGNET_CARRIER_FILES) {
+    const competing = COMPETING_TRANSITION.exec(codeOf(file))
+    if (competing) {
+      fail(
+        `${file} carries its own ${competing[0]} utility — it would fight the wrapper's transform transition`,
+      )
+    }
+  }
+
+  // The CV affordance composes the primitive rather than forking it: the button primitive keeps
+  // exactly one `cva(` call and no file under `src/components/ui/` names the magnet at all (C11).
+  const buttonPrimitive = codeOf(BUTTON_PRIMITIVE_FILE)
+  if (count(buttonPrimitive, 'cva(') !== 1) {
+    fail(
+      `${BUTTON_PRIMITIVE_FILE} carries ${count(buttonPrimitive, 'cva(')} cva( calls, expected exactly 1 — the primitive is composed, never forked (C11)`,
+    )
+  }
+  const uiIntruders = sourceFiles().filter(
+    (file) =>
+      file.startsWith(`${UI_DIR}/`) &&
+      ['data-magnet-target', 'data-cv-top', 'MagneticButton'].some(
+        (needle) => codeOf(file).indexOf(needle) !== -1,
+      ),
+  )
+  if (uiIntruders.length > 0) {
+    fail(
+      `${uiIntruders.join(', ')} under ${UI_DIR}/ names the magnet — this phase adds no primitive and forks none (C11)`,
+    )
+  }
+
   // The constants modules stay runtime-import-free and carry no raw ease string (the
   // `phase-08-handoff.ts` group-8 form, applied to this plan's two modules).
   for (const file of [PROJECTS_CONSTANTS_FILE, SKILLS_CONSTANTS_FILE]) {
@@ -645,6 +851,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-08-micro ids ${MICRO_IDS.length} ledger ${ledger.shipped}/${ledger.owed}/${ledger.outOfScope} owed ${JSON.stringify(OWED_IDS)} outOfScope ${JSON.stringify(OUT_OF_SCOPE_IDS)} carriers ${carriers.length} projectsTriggers ${projectsTriggers} skillsTriggers ${skillsTriggers} writeSites ${writeSites.length} backgroundUsers ${backgroundUsers.length} underlineEase ${JSON.stringify(underlineEase)} dockEase ${JSON.stringify(dockEase)} entranceCss ${JSON.stringify(entranceCss)} easeUi ${JSON.stringify(cssValue(css, '--ease-ui'))} underline {"thicknessPx":${projectsConstants.LINK_UNDERLINE.thicknessPx},"offsetPx":${projectsConstants.LINK_UNDERLINE.offsetPx},"durationMs":${projectsConstants.LINK_UNDERLINE.durationMs},"ease":${JSON.stringify(projectsConstants.LINK_UNDERLINE.ease)}} unmask ${JSON.stringify({ ...projectsConstants.IMAGE_UNMASK })} hover ${JSON.stringify({ ...projectsConstants.IMAGE_HOVER })} highlight ${JSON.stringify({ ...skillsConstants.TILE_HIGHLIGHT })} tileHover {"labelOpacity":${skillsConstants.TILE_HOVER_LABEL_OPACITY},"durationS":${skillsConstants.TILE_HOVER_DURATION_S}}`,
+    `phase-08-micro ids ${MICRO_IDS.length} ledger ${ledger.shipped}/${ledger.owed}/${ledger.outOfScope} owed ${JSON.stringify(OWED_IDS)} outOfScope ${JSON.stringify(OUT_OF_SCOPE_IDS)} carriers ${carriers.length} projectsTriggers ${projectsTriggers} skillsTriggers ${skillsTriggers} writeSites ${writeSites.length} backgroundUsers ${backgroundUsers.length} underlineEase ${JSON.stringify(underlineEase)} dockEase ${JSON.stringify(dockEase)} entranceCss ${JSON.stringify(entranceCss)} easeUi ${JSON.stringify(cssValue(css, '--ease-ui'))} underline {"thicknessPx":${projectsConstants.LINK_UNDERLINE.thicknessPx},"offsetPx":${projectsConstants.LINK_UNDERLINE.offsetPx},"durationMs":${projectsConstants.LINK_UNDERLINE.durationMs},"ease":${JSON.stringify(projectsConstants.LINK_UNDERLINE.ease)}} unmask ${JSON.stringify({ ...projectsConstants.IMAGE_UNMASK })} hover ${JSON.stringify({ ...projectsConstants.IMAGE_HOVER })} highlight ${JSON.stringify({ ...skillsConstants.TILE_HIGHLIGHT })} tileHover {"labelOpacity":${skillsConstants.TILE_HOVER_LABEL_OPACITY},"durationS":${skillsConstants.TILE_HOVER_DURATION_S}} magnetTargets ${JSON.stringify([...headerConstants.MAGNET_TARGETS])} magnetAttr ${JSON.stringify(headerConstants.MAGNET_TARGET_ATTR)} magnetCarriers ${JSON.stringify(carrierCounts)} cvTopSites ${JSON.stringify(cvTopSites)} magnetMediaQueries ${count(magnetCode, 'matchMedia(')}`,
   )
 }

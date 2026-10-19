@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 
+import { MagneticButton } from '@/components/magnetic-button'
 import { servableProjectUrl } from '@/lib/presentation/project-links'
 import { cn } from '@/lib/utils'
 
@@ -26,21 +27,30 @@ export function CardArrow({ url, label }: { url: string | null; label: string })
   // One of the four enumerated `link.underline.reveal` carriers (Phase 8, row 4) — the **anchor**
   // branch only: a card with `url: null` renders the same 48px ring as a `<span>`, which is not a
   // text link and is deliberately excluded, so the element never carries two underlines.
+  //
+  // The anchor branch is also the magnet's project-arrow target (Phase 8, row 3 / MOTION-05). Only
+  // the anchor is wrapped: the `<span>` branch is not an interactive target. This site does not opt
+  // into `cvTop`, so the wrapper carries no `data-cv-top` and the docked-hide rule cannot reach it
+  // (conflict #25). The anchor adds no competing transition utility of its own: the wrapper's own
+  // transform transition is the only one on a magnet target, and a second one would fight it.
   return href === null ? (
     <span data-card-arrow className={cn(RING_CLASS)}>
       <ArrowUpRight aria-hidden="true" data-card-arrow-icon className="h-5 w-5" />
     </span>
   ) : (
-    <a
-      data-card-arrow
-      data-link-underline
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={label}
-      className={cn(RING_CLASS)}
-    >
-      <ArrowUpRight aria-hidden="true" data-card-arrow-icon className="h-5 w-5" />
-    </a>
+    <MagneticButton>
+      <a
+        data-card-arrow
+        data-link-underline
+        data-magnet-target="project-arrow"
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={label}
+        className={cn(RING_CLASS)}
+      >
+        <ArrowUpRight aria-hidden="true" data-card-arrow-icon className="h-5 w-5" />
+      </a>
+    </MagneticButton>
   )
 }
