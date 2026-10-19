@@ -11,6 +11,7 @@ import { GA_ID } from '@/config/environment'
 import { GrainOverlay } from '@/components/grain-overlay'
 import { DebugOverlay } from '@/components/motion/debug-overlay'
 import { CustomCursor } from '@/components/cursor/custom-cursor'
+import { SectionHandoffs } from '@/components/sections/section-handoffs'
 import { ENTRANCE_GATE_SAFETY_MS } from '@/components/sections/hero-constants'
 import { routing } from '@/i18n/routing'
 import { LOCALE_LANG_CODES, type Locale } from '@/i18n/locales'
@@ -155,18 +156,23 @@ export default async function RootLayout({
           >
             <NextIntlClientProvider messages={messages}>
               {/*
-                The custom cursor sits inside the motion provider and outside every section shell.
-                Both halves matter: inside the provider so its reduced-motion read is the phase's
-                one value (mounted beside the grain and debug overlays it would read the context
-                default `false` and mount under `reduce`), and outside the hero section so the
-                seam's `scale` on the hero shell cannot turn its `fixed inset-0` root into a
-                shell-relative one. The provider renders no DOM, so the placement costs no node.
+                The custom cursor and the handoff orchestration both sit inside the motion provider
+                and outside every section shell. Both halves matter for each: inside the provider so
+                its reduced-motion read is the phase's one value (mounted beside the grain and debug
+                overlays either would read the context default `false` and run under `reduce`), and
+                outside the hero section so the seam's `scale` on the hero shell cannot turn the
+                cursor's `fixed inset-0` root into a shell-relative one. The provider renders no DOM,
+                so the placement costs no node.
                 The cursor is the phase's one layer-80 element; the hero-only overlay it replaces
-                is deleted, and the 520px glow is re-parented as a child of the cursor root.
+                is deleted, and the 520px glow is re-parented as a child of the cursor root. The
+                handoff leaf renders nothing at all: it writes the inline sticky and creates the five
+                scrubbed triggers from one call site, and every node it touches either already exists
+                (the shells) or is created and removed by its own hook (the darken children).
               */}
               <MotionProvider>
                 {children}
                 <CustomCursor />
+                <SectionHandoffs />
               </MotionProvider>
               <GrainOverlay />
               <DebugOverlay />

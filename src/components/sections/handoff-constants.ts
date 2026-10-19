@@ -81,6 +81,26 @@ export const HANDOFF_CLIP_PATH = {
 } as const
 
 /**
+ * The unmask's two spread sources — the descriptor and the tween vars are deliberately separate.
+ *
+ * `HANDOFF_CLIP_PATH`'s `{ from, to }` descriptor is read by the probe and by a human reader, while
+ * the tween must receive only the `clipPath` property: spreading the descriptor itself into a tween
+ * vars object would inject this surface's own `from`/`to` keys, which appear on neither of
+ * `phase-03-props.ts`'s two lists and would put the file into the probe's violating-file set. The two
+ * objects below are therefore the only shapes that ever reach the unmask call.
+ */
+export const HANDOFF_CLIP_PATH_FROM = { clipPath: HANDOFF_CLIP_PATH.from } as const
+export const HANDOFF_CLIP_PATH_TO = { clipPath: HANDOFF_CLIP_PATH.to } as const
+
+/**
+ * The created scrim child's start opacity.
+ *
+ * Read off `HANDOFF_MECHANICS.darkenFrom` rather than retyped, so the child's initial inline value
+ * and the tween's `from` value have one home and cannot drift apart.
+ */
+export const HANDOFF_DARKEN_OPACITY_FROM = HANDOFF_MECHANICS.darkenFrom
+
+/**
  * The scrim for the rows that name no colour — `mechanics.outgoing.darkenOverlay`'s alpha on the
  * ink token. It introduces no new palette colour: it is `--primary-foreground` at a spec alpha.
  */
