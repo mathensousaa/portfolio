@@ -11,29 +11,43 @@
  * bytes against a budget with roughly 5 KB of headroom.
  */
 
-/** The seven scroll-engine config values, the spec's `scrollEngine.config` verbatim (D-02). */
+/**
+ * The spec's `scrollEngine.notes.anchors` offset, in CSS pixels.
+ *
+ * Declared **above** {@link LENIS_CONFIG} because that object is a top-level literal evaluated at
+ * module load, so this constant has to exist before the object is constructed. Phase 7 (HEADER-04)
+ * reconciled the two in one recorded amendment: the config's `anchors` member is now the object
+ * form carrying this offset, so Lenis's own document-level handler applies the −56 landing instead
+ * of 0. The reconciliation and its measurement are cited in `.planning/WINDOWS.md` entry 16, which
+ * recorded the deferral.
+ */
+export const LENIS_ANCHOR_OFFSET = -56
+
+/**
+ * The spec's `scrollEngine.notes.anchors` duration, in seconds. Same anchor-call concern as the
+ * offset, and declared above {@link LENIS_CONFIG} for the same reason.
+ */
+export const LENIS_ANCHOR_DURATION = 1.2
+
+/**
+ * The seven scroll-engine config values, the spec's `scrollEngine.config` verbatim (D-02).
+ *
+ * `anchors` is the **object form**, never the bare `true`: the bare flag installs Lenis's own
+ * document-level anchor interception with offset 0, and that handler runs after React's and does
+ * not honour `event.defaultPrevented`, so it would replace every call site's landing with a zero
+ * one. The object carries **both** keys — `duration` is not optional, because without it the
+ * winning call falls through both of Lenis's `typeof` branches to `lerp` and the landing degrades
+ * from the spec's ~1.2s to an asymptotic approach.
+ */
 export const LENIS_CONFIG = {
   lerp: 0.09,
   wheelMultiplier: 1,
   touchMultiplier: 1.5,
   smoothWheel: true,
   syncTouch: false,
-  anchors: true,
+  anchors: { offset: LENIS_ANCHOR_OFFSET, duration: LENIS_ANCHOR_DURATION },
   autoRaf: false,
 } as const
-
-/**
- * The spec's `scrollEngine.notes.anchors` offset, in CSS pixels.
- *
- * An anchor-call concern, not a constructor default: `anchors: true` above makes Lenis
- * intercept section links with offset 0, so this value is only meaningful once a caller
- * switches the constant to the object form or owns the interception itself. Phase 7
- * (HEADER-04) must reconcile the two — do not silently pick one here.
- */
-export const LENIS_ANCHOR_OFFSET = -56
-
-/** The spec's `scrollEngine.notes.anchors` duration, in seconds. Same anchor-call concern as the offset. */
-export const LENIS_ANCHOR_DURATION = 1.2
 
 /**
  * The GSAP ticker's documented lag-smoothing defaults, restored by the provider's
