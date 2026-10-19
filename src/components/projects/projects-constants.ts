@@ -167,3 +167,78 @@ export const PROJECT_PILL_ATTR = 'data-card-pill'
 
 /** The image slot's DOM-contract attribute. */
 export const PROJECT_IMAGE_ATTR = 'data-card-image'
+
+/**
+ * The link underline's reveal (row 4) — `microInteractions[link.underline.reveal]`, verbatim.
+ *
+ * `ease` is a **registry key** into `eases.ts`, never a raw ease string (D-05), and it resolves to
+ * the same value `--link-underline-ease` mirrors in the stylesheet. The spec's `backgroundSize`
+ * field is deliberately **not** carried: the underline is a `scaleX` rule, because `backgroundSize`
+ * is on neither of `scripts/probe/phase-03-props.ts`'s lists and a `background-size` CSS transition
+ * is paint-only (conflict #1). The `offset` and the `0.3` / `entrance` are honoured verbatim.
+ */
+export const LINK_UNDERLINE = {
+  thicknessPx: 1.5,
+  offsetPx: 4,
+  durationMs: 300,
+  ease: 'entrance',
+} as const
+
+/**
+ * The image unmask's descriptor (row 5) — `microInteractions[image.unmask]`, verbatim, with the
+ * two-duration split (`0.9 / 1.2`) as the resolved default.
+ *
+ * The descriptor's own `clipFrom` / `clipTo` / `innerScaleFrom` / `innerScaleTo` keys are **never
+ * spread into a tween**: they are on neither of `scripts/probe/phase-03-props.ts`'s lists, so the
+ * four spread sources below carry the only keys that reach GSAP — `clipPath` (allowlisted at
+ * `:101`) and `scale` (allowlisted) — and no literal key is written inside a `gsap.*(` or
+ * timeline-method argument list (D-04, T-08-18).
+ */
+export const IMAGE_UNMASK = {
+  clipFrom: 'inset(0 0 100% 0)',
+  clipTo: 'inset(0)',
+  innerScaleFrom: 1.15,
+  innerScaleTo: 1,
+  wrapperS: 0.9,
+  innerS: 1.2,
+} as const
+
+/** The unmask's wrapper `from` state — the one object the wrapper `fromTo` call receives (D-04). */
+export const IMAGE_UNMASK_WRAPPER_FROM = { clipPath: IMAGE_UNMASK.clipFrom } as const
+
+/** The unmask's wrapper `to` state — spread into a hoisted vars object, so no literal key is written. */
+export const IMAGE_UNMASK_WRAPPER_TO = { clipPath: IMAGE_UNMASK.clipTo } as const
+
+/** The unmask's inner `from` state — the scale the slot's content settles out of. */
+export const IMAGE_UNMASK_INNER_FROM = { scale: IMAGE_UNMASK.innerScaleFrom } as const
+
+/** The unmask's inner `to` state — spread into a hoisted vars object. */
+export const IMAGE_UNMASK_INNER_TO = { scale: IMAGE_UNMASK.innerScaleTo } as const
+
+/**
+ * The project image's hover row (row 6) — `microInteractions[image.hover]`, verbatim.
+ *
+ * `scaleTo` is the spec's declared value and is **not** a second transform source:
+ * `--project-card-hover-image-scale` (1.04) remains the shared target and only the duration splits
+ * (conflict #8). `ease` is a registry key (D-05).
+ */
+export const IMAGE_HOVER = {
+  scaleTo: 1.04,
+  durationS: 0.6,
+  ease: 'ui',
+} as const
+
+/**
+ * The persistent inner node's DOM-contract attribute — the selector the unmask's `clipPath` and
+ * `image.hover`'s `scale` both address, so the two rows cannot drift.
+ */
+export const IMAGE_UNMASK_TARGET_ATTR = 'data-card-image-inner'
+
+/**
+ * The unmask's inner scale target — the persistent child the wrapper's `clip-path` reveals.
+ *
+ * It is a separate node from {@link IMAGE_UNMASK_TARGET_ATTR} because the spec gives the wrapper
+ * and the inner two distinct properties (`clip-path` and `scale`), and both must survive a loaded
+ * image (conflict #24).
+ */
+export const IMAGE_UNMASK_INNER_ATTR = 'data-card-image-content'

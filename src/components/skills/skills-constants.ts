@@ -282,3 +282,46 @@ export const SKILLS_ENGINE_CONFIG: EngineConfig = {
   enableSleeping: ENABLE_SLEEPING,
   seeds: SKILLS_ENGINE_SEEDS,
 }
+
+/**
+ * The category pill highlight's descriptor (row 9) — `microInteractions[skillPill.highlight]`,
+ * verbatim, with `dimOpacity` **re-exported** from the shipped {@link TILE_DIM_OPACITY} rather than
+ * retyped, so the `0.4` dim has one home.
+ *
+ * The `0.35` / `ui` transition **amends Phase 5's recorded `Transition: None`** (conflict #9): the
+ * spec's row gives the highlight a duration, while the `0.4` dim stays instant on every axis.
+ * `ringColor` is `--primary` (cream) — the ring is an **outline**, never a `--shadow-*` (the
+ * elevation set is closed at three) and never `--tertiary` (the permit list excludes hairlines and
+ * borders). `ease` is a registry key (D-05).
+ */
+export const TILE_HIGHLIGHT = {
+  ringPx: 2,
+  ringColor: 'var(--primary)',
+  liftPx: -4,
+  scaleTo: 1.06,
+  dimOpacity: TILE_DIM_OPACITY,
+  durationS: 0.35,
+  ease: 'ui',
+} as const
+
+/**
+ * The tile root's highlight-state attribute — written per tile by the leaf's dim effect (row 9).
+ *
+ * It is a **state attribute**, never a node: the write removes no physics body, creates no element
+ * and branches on no count (T-08-16).
+ */
+export const TILE_HIGHLIGHT_ATTR = 'data-tile-highlight'
+
+/**
+ * The tile label's hover opacity (row 10) — `microInteractions[tile.hover].properties`' `0.72 -> 1`.
+ *
+ * It is the **only new number** the row needs: the resting `0.72` stays the shipped
+ * `--tile-label-opacity`, so each value has one home and never two.
+ */
+export const TILE_HOVER_LABEL_OPACITY = 1
+
+/** The tile label's hover duration, in seconds (`…tile.hover.timing.duration`, `0.2`). */
+export const TILE_HOVER_DURATION_S = 0.2
+
+/** The tile label's DOM-contract attribute — the selector the stylesheet's hover rule addresses. */
+export const TILE_LABEL_ATTR = 'data-tile-label'

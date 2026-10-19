@@ -449,6 +449,38 @@
    * stylesheet and that is expected — no built-output clause may require it. */
   --cursor-view-fill: color-mix(in oklab, var(--primary) 92%, transparent);
   --cursor-label-duration: 160ms;
+
+  /* ── the owed micro-interactions (Phase 8, §3a) — theme values only, no duplicate @utility ──
+   * `--link-underline-ease` is the **second dock-free mirror** of `EASES.entrance.css` in
+   * `src/lib/motion/eases.ts`; `phase-08-micro.ts` asserts the three-way equality with
+   * `--dock-morph-ease`, so neither mirror can drift and no new bezier is coined (conflict #7).
+   * `--image-unmask-duration`, `--image-unmask-inner-duration` and `--image-unmask-inner-scale` are
+   * **declared twins of the `IMAGE_UNMASK` constants whose real home is the projects constants
+   * module**: they have no class and no stylesheet consumer, so Tailwind will tree-shake them out of
+   * the emitted stylesheet and no built-output clause may require them.
+   * `--image-hover-scale` is the spec's declared value and is **not** the transform's source:
+   * `--project-card-hover-image-scale` (1.04) remains the shared target, because a second `1.04`
+   * rule would double-apply the transform (conflict #8).
+   * `--tile-highlight-ring`, `--tile-highlight-lift` and `--tile-highlight-scale` are consumed by
+   * the highlight rules below; `--tile-label-hover-opacity` is row 10's own hover target and the
+   * resting `0.72` stays the shipped `--tile-label-opacity` ("one home, not two").
+   * No variable here introduces a palette colour or a shadow: the derived-colour set stays at four,
+   * the elevation set stays closed at three, and `--tertiary` gains no consumer. */
+  --link-underline-thickness: 1.5px;
+  --link-underline-offset: 4px;
+  --link-underline-duration: 300ms;
+  --link-underline-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --image-hover-scale: 1.04;
+  --image-hover-duration: 600ms;
+  --image-unmask-duration: 900ms;
+  --image-unmask-inner-duration: 1200ms;
+  --image-unmask-inner-scale: 1.15;
+  --tile-highlight-ring: 2px;
+  --tile-highlight-lift: -4px;
+  --tile-highlight-scale: 1.06;
+  --tile-highlight-duration: 350ms;
+  --tile-label-hover-duration: 200ms;
+  --tile-label-hover-opacity: 1;
 }
 
 @layer base {
@@ -479,6 +511,99 @@
 
 html[data-entrance='play'] [data-curtain] {
   display: block;
+}
+
+/* ── the owed micro-interactions' base rules (Phase 8, §The Remaining Micro-interactions) ──
+   Capability-first, the Phase 6 `@media (hover: hover) and (pointer: fine)` precedent, and placed
+   **before** the reduced-motion belt so the belt's own overrides win by source order rather than by
+   the flag. Every value is a §3a variable, never a literal. */
+@media (hover: hover) and (pointer: fine) {
+  /* The link underline's reveal (row 4). This is a **`scaleX` rule and never a `background-size`
+     transition**: `backgroundSize` is on neither of `scripts/probe/phase-03-props.ts`'s lists, so a
+     tween naming it would add a third violating file to that probe's set-equality clause, and a
+     `background-size` CSS transition is paint-only and breaches `performanceBudget.rules`' "only
+     transform / opacity / filter are animated" — so the spec's `backgroundSize` value is
+     substituted by the spec's own underline idiom (conflict #1). The `1.5px` / `4px` / `300ms` /
+     `entrance` values are the spec's own, honoured verbatim. `pointer-events: none` is what keeps
+     the pseudo-element from ever becoming a second hit target over its own link (T-08-15). */
+  [data-link-underline] {
+    position: relative;
+  }
+
+  [data-link-underline]::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(-1 * var(--link-underline-offset));
+    height: var(--link-underline-thickness);
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--link-underline-duration) var(--link-underline-ease);
+    pointer-events: none;
+  }
+
+  [data-link-underline]:hover::after {
+    transform: scaleX(1);
+  }
+
+  /* The tile label's hover opacity (row 10). `TILE_HOVER_LABEL_OPACITY` is the **only new number**
+     the row needs: the resting `0.72` stays the shipped `--tile-label-opacity`, so each value has
+     one home and never two. The tile stays `aria-hidden` and unfocusable, so no focus path exists
+     and the label's change is paint-only (T-08-19). */
+  [data-tile-label] {
+    transition: opacity var(--tile-label-hover-duration) var(--ease-ui);
+  }
+
+  [data-slot='skill-tile']:hover [data-tile-label] {
+    opacity: var(--tile-label-hover-opacity);
+  }
+}
+
+/* ── the category pill highlight's base rules (Phase 8, row 9) — deliberately no media query ──
+   `skillPill.highlight` is a **tap-driven state**, not a hover state: its `trigger` is *category
+   pill click* and `fallbackMatrix.microInteractions.mobile` is *tap = active*, so its rules sit
+   outside any hover media query and run on mobile too.
+   The matching tile's ring is an **outline, never a `--shadow-*`** — `01-UI-SPEC.md:482-492` closes
+   the elevation set at three — and its colour is `--primary` (cream), never `--tertiary`: the permit
+   list excludes hairlines and borders and Phase 8 adds **zero** new permits.
+   The `0.35` / `ui` transition **amends Phase 5's recorded `Transition: None`** (conflict #9). */
+[data-tile-highlight='true'] {
+  outline: var(--tile-highlight-ring) solid var(--primary);
+  outline-offset: 0;
+  transform: translateY(var(--tile-highlight-lift)) scale(var(--tile-highlight-scale));
+}
+
+[data-slot='skill-tile'] {
+  transition:
+    outline-color var(--tile-highlight-duration) var(--ease-ui),
+    transform var(--tile-highlight-duration) var(--ease-ui);
+}
+
+/* The hover rows' reduced-motion override (Phase 8, §Reduced-Motion Behaviour Per Surface): under
+   reduce the underline paints at full width and keeps its colour at the reduced duration, the image
+   keeps its resting scale, and the tile label's opacity change survives at 120 ms. The three
+   conditions are written capability-first so the belt's own media-query head
+   (`@media (prefers-reduced-motion: reduce)`, asserted exactly once by `phase-03-raf.ts`) is not
+   duplicated — the condition order is commutative and the meaning is identical. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  [data-link-underline]::after {
+    transform: scaleX(1);
+    transition-duration: var(--micro-hover-duration-reduced);
+  }
+
+  [data-project-card]:hover [data-card-image-inner] {
+    transform: none;
+  }
+
+  [data-card-image-inner] {
+    transition-duration: var(--micro-hover-duration-reduced);
+  }
+
+  [data-slot='skill-tile']:hover [data-tile-label] {
+    transition-duration: var(--micro-hover-duration-reduced);
+  }
 }
 
 /* ── reduced-motion belt (D-11) — top level, after the base layer (P-6 placement) ──
@@ -557,6 +682,23 @@ html[data-entrance='play'] [data-curtain] {
   html {
     cursor: auto !important;
   }
+
+  /* The category pill highlight's reduced-motion override (Phase 8, §Reduced-Motion Behaviour Per
+   * Surface): the ring survives at the reduced duration while the `-4px` lift and the `1.06` scale
+   * are dropped. Written inside this belt because its media-query head is asserted **exactly once**
+   * by `phase-03-raf.ts`, so no second bare head may be added (the same reason every override above
+   * sits here). The ring's colour is re-declared so the outline transition's target is explicit. */
+  [data-tile-highlight='true'] {
+    transform: none;
+  }
+
+  [data-tile-highlight='true'] {
+    outline-color: var(--primary);
+  }
+
+  [data-slot='skill-tile'] {
+    transition-duration: var(--micro-hover-duration-reduced);
+  }
 }
 
 /* ── the project card hover (Phase 6, §The card hover / D-16) — top level, after the reduced-motion belt ──
@@ -593,8 +735,14 @@ html[data-entrance='play'] [data-curtain] {
     transform: translateX(var(--project-card-hover-icon-shift));
   }
 
+  /* The image's duration split (Phase 8, row 6 / conflict #8): `--project-card-hover-image-scale`
+     (1.04) stays the **shared target** owned by `card.hover`, and only the **duration** moves from
+     `card.hover`'s `--card-hover-duration` (250ms) to `image.hover`'s `--image-hover-duration`
+     (600ms). The card's own lift, arrow colour and arrow-icon shift keep the 250ms. A second `1.04`
+     rule must not be added — it would double-apply the transform. The visible consequence is
+     recorded: the image now lags the card slightly, which is the spec's own intent. */
   [data-card-image-inner] {
-    transition: transform var(--card-hover-duration) var(--ease-ui);
+    transition: transform var(--image-hover-duration) var(--ease-ui);
   }
 
   [data-project-card]:hover [data-card-image-inner] {
