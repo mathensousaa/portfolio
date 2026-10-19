@@ -333,11 +333,19 @@ Plans:
 **Plans**: 5 plans
 
 Plans:
+**Wave 1**
 - [ ] 07-01-PLAN.md — The one shared node, both states and one click: the header root, its morphing nav child, the always-mounted dock, the anchor path and the one charged `anchors` amendment (wave 1, tracer)
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 07-02-PLAN.md — The detector, the progress write and the dock theme: six `IntersectionObserver`s, the fixed 96px bar and one change-guarded colour tween (wave 2)
 - [ ] 07-03-PLAN.md — Locale-complete copy and per-locale metadata: the message sweep, the toggle, `DEFAULT_LOCALE`, the six metadata facts and the build-time `next/og` image (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 07-04-PLAN.md — The top nav, the sliding indicator and the magnetic CV affordance: the spec's own geometry, a real `<a href download>` and the section-local magnet (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 07-05-PLAN.md — The six remaining rendered reads, the coverage ledger and the canonical phase gate (wave 4)
+
 **UI hint**: yes
 **Engineering standards**: QUALITY-04 (nav items are real keyboard-reachable links, dock progress exposes an accessible value, 44px targets, visible focus) is the primary standard here alongside QUALITY-02 (the dock is its own file; the section-tracking hooks own the IO). QUALITY-01 (nav pill and button compose shadcn primitives), QUALITY-03, QUALITY-05 and QUALITY-06 remain binding. Note: `interactionArchitecture.microInteractions` entries `nav.item.hover`, `nav.indicator.slide` and `magnetic.button` are delivered here as part of HEADER-01; the unified 16-item sweep and its audit are Phase 8's MOTION-05.
 

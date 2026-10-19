@@ -1,27 +1,27 @@
 ---
-gsd_state_version: 1.0
+gsd_state_version: "1.0"
 milestone: v1.0
 milestone_name: Portfolio build from MockupSpec
-current_phase: 6
-current_phase_name: Projetos, Experiencia & Contato
+current_phase: 7
+current_phase_name: Header, i18n & Metadata
 status: executing
 stopped_at: Completed 06-05-PLAN.md
-last_updated: "2026-10-18T22:52:00.000Z"
+last_updated: "2026-10-19T01:05:06.967Z"
 last_activity: 2026-10-18
 last_activity_desc: 06-05 executed — the a11y cross-section clauses and the eight rendered reads landed, 24 probes green, byte line unmoved
+state_head: 37548a22caa87a582c98c5edd247fbaf309573b3
 progress:
   total_phases: 8
   completed_phases: 5
-  total_plans: 34
+  total_plans: 39
   completed_plans: 34
-state_head: 15ce6b6fb7142ff2eac0b04ac2dc197efe96a236
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 6 (Projetos, Experiencia & Contato) — PLAN-COMPLETE
+Phase: 7 (Header, i18n & Metadata) — READY TO EXECUTE
 Plan: 5 of 5 complete (06-01, 06-02, 06-03, 06-04, 06-05)
 Status: Executing — Phase 6 is plan-complete; `/gsd-verify-work 6` is the next action
 Last activity: 2026-10-18 — 06-05 executed: the cross-section a11y clauses and the eight rendered reads, 24 probes green
@@ -67,7 +67,6 @@ own wording scopes the ban to "the Experiência and Contato trees". The prohibit
 surface-scoped (cream tree + green tree), the back-to-top leaf keeps the `text-muted-on-cream` ban, and
 `footer.tsx` keeps its positive control. Full detail:
 `.planning/phases/06-projetos-experi-ncia-contato/06-05-SUMMARY.md`.
-
 
 ## Next Action
 
