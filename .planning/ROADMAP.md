@@ -386,7 +386,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 08-03-PLAN.md — The owed micro-interactions: the `scaleX` underline on four enumerated carriers, the persistent image marker with its unmask, the 600 ms hover duration split, the pill highlight's ring/lift/scale and the tile label's opacity (wave 3)
+- [x] 08-03-PLAN.md — The owed micro-interactions: the `scaleX` underline on four enumerated carriers, the persistent image marker with its unmask, the 600 ms hover duration split, the pill highlight's ring/lift/scale and the tile label's opacity (wave 3) — the underline is a `scaleX(0 → 1)` rule on an enumerated four-file set with `background-size` appearing nowhere in the tree, the unmask rides the section's **existing** trigger on a now-**persistent** inner marker (`data-card-image-inner` on the wrapper, `data-card-image-content` on the always-mounted inner), the image element's duration splits to `600ms` while `--project-card-hover-image-scale` stays the shared `1.04`, the highlight writes a per-tile state attribute from the same effect that writes the `0.4` dim (a cream `2px` **outline**, no count branch, no body removed — `bodies 27` before and after), and the label lands at `0.2` / `ui`; the ledger closes at **11 shipped / 4 owed / 1 out-of-scope**, `phase-08-micro` is registered as the suite's **31st** probe, and M-5a … M-5d are recorded in `08-RENDERED-EVIDENCE.md`
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -425,4 +425,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 5. Skills Physics Section | 5/5 | Complete    | 2026-10-18 |
 | 6. Projetos, Experiência & Contato | 5/5 | Complete |  |
 | 7. Header, i18n & Metadata | 5/5 | Complete | 2026-10-19 |
-| 8. Custom Cursor, Cross-section Motion & Hardening | 2/6 | In Progress |  |
+| 8. Custom Cursor, Cross-section Motion & Hardening | 3/6 | In Progress |  |

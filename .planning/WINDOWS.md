@@ -2,9 +2,9 @@
 schema_version: 1
 open_count: 6
 waived_count: 1
-fixed_count: 12
-total_count: 19
-last_updated: 2026-10-19T03:20:00.000Z
+fixed_count: 19
+total_count: 26
+last_updated: 2026-10-19T12:10:00.000Z
 ---
 
 # Broken Windows Ledger
@@ -34,6 +34,13 @@ last_updated: 2026-10-19T03:20:00.000Z
 | 17 | 5 | stub | src/components/skills/skill-tile.tsx |  | The 22 tile logos are absent at the 05-01 boundary — every tile renders its label. The logo slot is conditionally rendered and plan 05-02 supplies the Simple Icons v15 path set. | fixed | Closed by plan 05-02: the 22 monochrome Simple Icons v15 paths live in src/components/skills/tile-icons.ts (keyed by the spec's own slug, resolved through Object.hasOwn), the slot is conditional on the resolved path so the five `icon: null` tiles render label-only, and phase-05-a11y clause 7 asserts the 22 slugs plus exactly one logo element. | 2026-10-18T01:42:56.400Z | 2026-10-18T02:58:00.000Z |
 | 18 | 5 | stub | src/components/skills/skills-constants.ts |  | HINT_BOUNCE_*, FIRST_DROP_STAGGER_MS, ENGINE_LOAD_MARGIN_PX, PHYSICS_MIN_VIEWPORT_PX, MOUSE_STIFFNESS, FPS_FLOOR, DPR_CAP, TILE_HOVER_LIFT_PX, IMPULSE_*, MATTER_BASE_DELTA_MS, MAX_FRAME_DELTA_MS, MAX_UPDATES_PER_FRAME, TIME_BUFFER_MARGIN, DEGREES_TO_RADIANS, SKILL_ICON_SLUGS and PILL_GROUP_LABEL_ID are declared but not yet consumed; plans 05-02/05-03/05-04 read them. AFTER 05-04 only FPS_FLOOR (05-05's M-9 read), DPR_CAP (deliberately unapplied — UI-SPEC conflict #10, no rendering subject) and SKILL_ICON_SLUGS (05-02's recorded note: tile-icons.ts is the runtime home of the same set) remain unconsumed; 05-04 consumed FIRST_DROP_STAGGER_MS, ENGINE_LOAD_MARGIN_PX, PHYSICS_MIN_VIEWPORT_PX, MOUSE_STIFFNESS, TILE_HOVER_LIFT_PX, IMPULSE_FORCE_Y, IMPULSE_SESSION_KEY, MATTER_BASE_DELTA_MS, MAX_FRAME_DELTA_MS, MAX_UPDATES_PER_FRAME and TIME_BUFFER_MARGIN, and 05-02/05-03 consumed the rest. | open |  | 2026-10-18T01:42:56.780Z |  |
 | 19 | 07 | unmet-truth | src/app/[locale]/opengraph-image.tsx |  | Plan 07-03: the per-locale OG image cannot be rendered on this Windows host. `next@15.2.4`'s compiled `@vercel/og` reads its bundled font with `fs.readFileSync(fileURLToPath(join(import.meta.url, "../noto-sans-v27-latin-regular.ttf")))`, and `path.join` on a `file:` URL produces `.\file:\C:\...` — an invalid URL — so `ImageResponse` throws `ERR_INVALID_URL` at module load. Both `/en/opengraph-image` and `/pt-BR/opengraph-image` return HTTP 500 here; no user-side `fonts` option can avoid it because the read is unconditional at import. The route source is correct, directive-free, flexbox-only with in-tree custom properties, marked `dynamic = 'force-static'` and emitted as a static metadata route handler; `phase-07-metadata.ts` asserts its shape and the documents carry `og:image` → `https://matheusousa.dev/{locale}/opengraph-image`. The 1200x630 render (R-8's read) is owed to a posix host or a Next patch. Not fixed: patching `node_modules` or downgrading Next would be an architectural change. | open |  | 2026-10-19T02:26:00.000Z |  |
+| 20 | 08 | deviation | src/globals.css |  | Plan 08-03 Task 1 placed the image's duration split in the phase's new pre-belt base block, but the shipped Phase 6 `[data-card-image-inner]` rule sits at `globals.css:596` — **after** the reduced-motion belt — and sets the same `transition` shorthand at the same specificity, so the earlier rule could never apply and the image would have kept `card.hover`'s 250ms. The duration was changed on the existing rule instead (one home, not two); `--project-card-hover-image-scale` stays the shared transform target. Commit b0813aa. | fixed |  | 2026-10-19T12:10:00.000Z | 2026-10-19T12:10:00.000Z |
+| 21 | 08 | deviation | src/components/sections/hero.tsx |  | Plan 08-03 Task 3: the plan says "Change no class" in the four carrier files, but its own acceptance criterion is "no element carries two underlines". The hero socials shipped `hover:underline hover:underline-offset-4`, which would have painted a native line at the text **and** the row's `::after` reveal 4px below it. The two utilities were removed so the `::after` rule is the element's single underline; no probe pins them and no size, text or handler changed. Commit 287a537. | fixed |  | 2026-10-19T12:10:00.000Z | 2026-10-19T12:10:00.000Z |
+| 22 | 08 | deviation | src/components/projects/project-stack.tsx |  | Plan 08-03 Task 2: `project-stack.tsx` is absent from the plan's `files_modified`, but the unmask's two tweens must ride the timeline the section's `onEnter` already builds and `ProjectCard` is a Server Component, so no timeline can be passed down as a prop. `project-image-slot.tsx` exports `addImageUnmask(timeline, root)` and the stack's callback calls it once, after the card loop; the section's `ScrollTrigger.create(` count stays exactly 1 and `phase-06-projects.ts` stays green unamended. Commit f3edff4. | fixed |  | 2026-10-19T12:10:00.000Z | 2026-10-19T12:10:00.000Z |
+| 23 | 08 | deviation |  |  | Plan 08-03 Task 2's persistent-marker clause could not fire: it compared the **first** `indexOf('IMAGE_UNMASK_TARGET_ATTR')` with `indexOf('showPlaceholder ?')`, but the same constant is named by `addImageUnmask`, which sits above the component — so moving the marker into the `showPlaceholder` branch left the clause green (verified against the mutant). Corrected to `lastIndexOf` plus a `count >= 2` presence check, and re-shown RED against the same mutant. Command form only; no source file changed for it. Commit f3edff4. | fixed |  | 2026-10-19T12:10:00.000Z | 2026-10-19T12:10:00.000Z |
+| 24 | 08 | deviation |  |  | Plan 08-03 Task 2's label-attribute clause was a bare presence check that the module's own import line satisfies, so dropping the spread from **both** label branches left it green (verified against the mutant). Corrected to count the two `{...LABEL_ATTR}` spreads, and re-shown RED for both the "both branches" and the "label-only branch" mutants. Command form only; no source file changed for it. Commit f3edff4. | fixed |  | 2026-10-19T12:10:00.000Z | 2026-10-19T12:10:00.000Z |
+| 25 | 08 | deviation | scripts/probe/phase-08-micro.ts |  | Plan 08-03 Task 3: the probe strips a `.css` file's block comments with a regex rather than the whole-line filter, because a CSS block comment's continuation lines carry no code — the whole-line filter would have counted the explanatory comment's `background-size` mention as a **use** of the property and turned the preserved-absence clause RED on a correct tree. The same mechanism `phase-06-contact.ts`'s own `--ease-ui` clause uses. Commit 287a537. | fixed |  | 2026-10-19T12:10:00.000Z | 2026-10-19T12:10:00.000Z |
+| 26 | 08 | deviation | src/components/projects/project-image-slot.tsx |  | Plan 08-03 Task 1/2 (Rule 2): the spec gives `image.unmask` a wrapper `clip-path` **and** an inner `scale 1.15 -> 1`, and conflict #24 requires both targets to survive a loaded image. A single marker cannot address two nodes, and the placeholder (the only inner node that existed) unmounts on `onLoad`, so the always-mounted inner node carries a new marker (`data-card-image-content`, `IMAGE_UNMASK_INNER_ATTR`) while `data-card-image-inner` stays on the wrapper. Commits b0813aa, f3edff4. | fixed |  | 2026-10-19T12:10:00.000Z | 2026-10-19T12:10:00.000Z |
 
 ````json
 [
@@ -264,6 +271,90 @@ last_updated: 2026-10-19T03:20:00.000Z
     "reason": "",
     "recorded_at": "2026-10-19T02:26:00.000Z",
     "resolved_at": null
+  },
+  {
+    "id": 20,
+    "kind": "deviation",
+    "phase": "08",
+    "file": "src/globals.css",
+    "line": null,
+    "description": "Plan 08-03 Task 1 placed the image's duration split in the phase's new pre-belt base block, but the shipped Phase 6 [data-card-image-inner] rule sits at globals.css:596 — after the reduced-motion belt — and sets the same transition shorthand at the same specificity, so the earlier rule could never apply and the image would have kept card.hover's 250ms. The duration was changed on the existing rule instead (one home, not two); --project-card-hover-image-scale stays the shared transform target. Commit b0813aa.",
+    "status": "fixed",
+    "reason": "",
+    "recorded_at": "2026-10-19T12:10:00.000Z",
+    "resolved_at": "2026-10-19T12:10:00.000Z"
+  },
+  {
+    "id": 21,
+    "kind": "deviation",
+    "phase": "08",
+    "file": "src/components/sections/hero.tsx",
+    "line": null,
+    "description": "Plan 08-03 Task 3: the plan says \"Change no class\" in the four carrier files, but its own acceptance criterion is \"no element carries two underlines\". The hero socials shipped hover:underline hover:underline-offset-4, which would have painted a native line at the text AND the row's ::after reveal 4px below it. The two utilities were removed so the ::after rule is the element's single underline; no probe pins them and no size, text or handler changed. Commit 287a537.",
+    "status": "fixed",
+    "reason": "",
+    "recorded_at": "2026-10-19T12:10:00.000Z",
+    "resolved_at": "2026-10-19T12:10:00.000Z"
+  },
+  {
+    "id": 22,
+    "kind": "deviation",
+    "phase": "08",
+    "file": "src/components/projects/project-stack.tsx",
+    "line": null,
+    "description": "Plan 08-03 Task 2: project-stack.tsx is absent from the plan's files_modified, but the unmask's two tweens must ride the timeline the section's onEnter already builds and ProjectCard is a Server Component, so no timeline can be passed down as a prop. project-image-slot.tsx exports addImageUnmask(timeline, root) and the stack's callback calls it once, after the card loop; the section's ScrollTrigger.create( count stays exactly 1 and phase-06-projects.ts stays green unamended. Commit f3edff4.",
+    "status": "fixed",
+    "reason": "",
+    "recorded_at": "2026-10-19T12:10:00.000Z",
+    "resolved_at": "2026-10-19T12:10:00.000Z"
+  },
+  {
+    "id": 23,
+    "kind": "deviation",
+    "phase": "08",
+    "file": null,
+    "line": null,
+    "description": "Plan 08-03 Task 2's persistent-marker clause could not fire: it compared the FIRST indexOf('IMAGE_UNMASK_TARGET_ATTR') with indexOf('showPlaceholder ?'), but the same constant is named by addImageUnmask, which sits above the component — so moving the marker into the showPlaceholder branch left the clause green (verified against the mutant). Corrected to lastIndexOf plus a count >= 2 presence check, and re-shown RED against the same mutant. Command form only; no source file changed for it. Commit f3edff4.",
+    "status": "fixed",
+    "reason": "",
+    "recorded_at": "2026-10-19T12:10:00.000Z",
+    "resolved_at": "2026-10-19T12:10:00.000Z"
+  },
+  {
+    "id": 24,
+    "kind": "deviation",
+    "phase": "08",
+    "file": null,
+    "line": null,
+    "description": "Plan 08-03 Task 2's label-attribute clause was a bare presence check that the module's own import line satisfies, so dropping the spread from BOTH label branches left it green (verified against the mutant). Corrected to count the two {...LABEL_ATTR} spreads, and re-shown RED for both the \"both branches\" and the \"label-only branch\" mutants. Command form only; no source file changed for it. Commit f3edff4.",
+    "status": "fixed",
+    "reason": "",
+    "recorded_at": "2026-10-19T12:10:00.000Z",
+    "resolved_at": "2026-10-19T12:10:00.000Z"
+  },
+  {
+    "id": 25,
+    "kind": "deviation",
+    "phase": "08",
+    "file": "scripts/probe/phase-08-micro.ts",
+    "line": null,
+    "description": "Plan 08-03 Task 3: the probe strips a .css file's block comments with a regex rather than the whole-line filter, because a CSS block comment's continuation lines carry no code — the whole-line filter would have counted the explanatory comment's background-size mention as a USE of the property and turned the preserved-absence clause RED on a correct tree. The same mechanism phase-06-contact.ts's own --ease-ui clause uses. Commit 287a537.",
+    "status": "fixed",
+    "reason": "",
+    "recorded_at": "2026-10-19T12:10:00.000Z",
+    "resolved_at": "2026-10-19T12:10:00.000Z"
+  },
+  {
+    "id": 26,
+    "kind": "deviation",
+    "phase": "08",
+    "file": "src/components/projects/project-image-slot.tsx",
+    "line": null,
+    "description": "Plan 08-03 Task 1/2 (Rule 2): the spec gives image.unmask a wrapper clip-path AND an inner scale 1.15 -> 1, and conflict #24 requires both targets to survive a loaded image. A single marker cannot address two nodes, and the placeholder (the only inner node that existed) unmounts on onLoad, so the always-mounted inner node carries a new marker (data-card-image-content, IMAGE_UNMASK_INNER_ATTR) while data-card-image-inner stays on the wrapper. Commits b0813aa, f3edff4.",
+    "status": "fixed",
+    "reason": "",
+    "recorded_at": "2026-10-19T12:10:00.000Z",
+    "resolved_at": "2026-10-19T12:10:00.000Z"
   }
 ]
 ````

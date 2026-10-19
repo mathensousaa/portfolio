@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 8
 current_phase_name: Custom Cursor, Cross-section Motion & Hardening
 status: executing
-stopped_at: Completed 08-02-PLAN.md
-last_updated: "2026-10-19T09:40:00.000Z"
+stopped_at: Completed 08-03-PLAN.md
+last_updated: "2026-10-19T12:10:00.000Z"
 last_activity: 2026-10-19
-last_activity_desc: 08-02 executed — the handoff hook (five scrubbed triggers from one config site, the runtime inline sticky, the created darken scrim, the one clip-path unmask, no pin, no refresh call), the one client leaf and the layout mount, with the probe's clause groups 11-17 and the M-4 rendered reads (five darken children and five sticky shells on rows 2-6, both directions byte-identical, the blur gate, the projects stack across handoff #4); the canonical chain green at 30 probes with the byte line unmoved
-state_head: 6e6b8c2ffd6840e582ac8139e0b7c566443385ac
+last_activity_desc: 08-03 executed — the owed micro-interaction sweep (the scaleX underline on four enumerated carriers, the persistent image marker with its unmask riding the section's one trigger, the 600 ms image duration split, the pill highlight's outline ring/lift/scale, the tile label's opacity), the new phase-08-micro probe and the M-5a … M-5d rendered reads; the canonical chain green at 31 probes with the byte line unmoved and the 11/4/1 ledger closed
+state_head: 287a5377b3e06b052b849f008e089de0ef64bad4
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 45
-  completed_plans: 41
+  completed_plans: 42
 ---
 
 # Project State
@@ -22,31 +22,39 @@ progress:
 ## Current Position
 
 Phase: 8 (Custom Cursor, Cross-section Motion & Hardening) — EXECUTING
-Plan: 2 of 6 complete (08-01, 08-02); 08-03 … 08-06 remain
-Status: Executing — the cursor, the handoff constants surface and the handoff hook are landed; `/gsd-execute-phase 8` resumes at 08-03
-Last activity: 2026-10-19 — 08-02 executed: `src/hooks/use-section-handoff.ts` writes `position: sticky; top: 0` inline on the five outgoing shells of rows 2–6, creates five scrubbed `ScrollTrigger`s from **one** config site in the shipped transition #1's own form (`start: 'top top'`, `end: '+=100%'`, `scrub: 0.6`, `invalidateOnRefresh: true`), drives each shell's `scale`/`y`/`filter` and each created `[data-handoff-darken]` child's `opacity` from the per-transition rows, implements the one projetos→experiência clip-path unmask with the `+15%` pin skipped, and tears every write down symmetrically; `src/components/sections/section-handoffs.tsx` is the one client leaf and the layout mounts it inside `<MotionProvider>`; the canonical chain green at **30** probes with the byte line unmoved at `61378 / 61440 / 62`
+Plan: 3 of 6 complete (08-01, 08-02, 08-03); 08-04 … 08-06 remain
+Status: Executing — the cursor, the handoff constants surface, the handoff hook and the owed micro-interactions are landed; `/gsd-execute-phase 8` resumes at 08-04
+Last activity: 2026-10-19 — 08-03 executed: the five owed micro-interactions closed at their recorded mechanisms — `link.underline.reveal` is a `scaleX(0 → 1)` rule on an **enumerated four-file carrier set** (never a `background-size`, which appears nowhere in the tree), `image.unmask` rides the projects section's **existing** trigger on a now-**persistent** inner marker, `image.hover` is a **duration split** to `600ms` while `--project-card-hover-image-scale` stays the shared `1.04`, `skillPill.highlight` writes a per-tile **state attribute** from the same effect that writes the `0.4` dim (a cream `2px` **outline**, no count branch, no body removed — `bodies 27` before and after), and `tile.hover`'s label opacity lands at `0.2` / `ui`; the ledger closes at **11 shipped / 4 owed / 1 out-of-scope** and the canonical chain is green at **31** probes with the byte line unmoved at `61378 / 61440 / 62`
 
 ## Next Action
 
-**08-03 is next: the owed micro-interactions.** It reads the closed 7 state names, `CURSOR_STATE_ATTR`
-(`data-cursor`) and `CURSOR_TARGET_SELECTOR` from `src/components/cursor/cursor-constants.ts` and
-**attaches the attributes** to the 27 tiles / 4 cards / 6 timeline nodes / 4 nav items — it does not
-build a second state machine. Its constants route to a section-local module the same way (D-01/D-02).
+**08-04 is next: the a11y lattice and the fallback matrix.** It reads the same shells and the same
+carriers this plan enumerated, so the four `data-link-underline` files, the persistent
+`data-card-image-inner` / `data-card-image-content` pair and the per-tile `data-tile-highlight`
+attribute are now the DOM contract it must hold — not a second mechanism.
 
-**What 08-02 leaves for the rest of the phase.**
+**What 08-03 leaves for the rest of the phase.**
 
-- The five handoff triggers are live and their darken children are the phase's own artifact count:
-  **five** on the motion-on pass, **zero** under `reduce`. `phase-08-fallback.ts` (08-04) and
-  `phase-08-perf.ts` (08-05) both read that count — never a `ScrollTrigger.getAll().length` delta.
-- `08-RENDERED-EVIDENCE.md` now carries M-4a … M-4d. Its `## Falsified expectations` section holds the
-  phase's one named layout risk **as observed**: handoff #4's inline sticky pins `#projetos` itself, so
-  the four `[data-project-card]` nodes keep `position: sticky` and their declared tops but never reach
-  them — their travel is 0 from scrollY 4477. **No source change was made for it**; 08-05's R5 read and
-  the phase gate see the finding as it is.
+- The **owed ledger is closed**: 11 shipped / 4 owed / 1 out-of-scope = 16. `email.copy` is
+  POLISH-04 (a v2 requirement) and `phase-08-micro` asserts it has **no** implementation site. The
+  audit half of MOTION-05 is now machine-checked rather than prose.
+- **Both trigger budgets are pinned by the new probe as well as by the committed ones**: the projects
+  section's `ScrollTrigger.create(` count is 1 (`src/components/projects/**` + `sections/projects.tsx`)
+  and the skills section's is 1 (`sections/skills.tsx` + `gravity-box.tsx`). 08-04 and 08-05 must not
+  add a trigger to either.
+- **The stylesheet's belt head is still asserted exactly once**, and this plan's hover rows use the
+  three-condition capability-first form for that reason. Any new reduce override belongs **inside** the
+  belt or in a three-condition block — never behind a second bare `@media (prefers-reduced-motion: reduce)`.
+- **Four §3a variables are declared but deliberately unconsumed** (`--image-hover-scale`,
+  `--image-unmask-duration`, `--image-unmask-inner-duration`, `--image-unmask-inner-scale`): their real
+  home is the `IMAGE_UNMASK` / `IMAGE_HOVER` constants, and Tailwind tree-shakes them out of the emitted
+  stylesheet, so **no built-output clause may require them**.
 - The charged byte line is still at `61378 / 61440 / 62` and `src/lib/motion/tokens.ts` gained nothing:
-  `src/hooks/` and `src/components/sections/` are both outside the charged set.
-- `phase-03-props.ts`'s violating-file set is still the closed two entries, because every tween vars
-  object in the hook is hoisted above its call and passed by name (D-04).
+  every file this plan touched is outside the three charged paths.
+- `08-RENDERED-EVIDENCE.md` now carries M-5a … M-5d alongside M-1 … M-4. Its `## Falsified expectations`
+  section records **none** for this plan, with two readings named as limits instead (the `bodies 0` read
+  at the document top, which is the engine's 200px load margin, and the dimmed tiles' `3px`/`none`
+  outline pair, which is the UA's `medium` for an unpainted outline).
 
 **2188.4** (`2073 + 115.4` = `2018 + 170.4`) — which is 07-01 Task 2's `anchors` amendment made visible:
 **the −56 offset now applies**, where 07-01 measured effective offset 0.
@@ -777,6 +785,14 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 8]: Plan 08-01 landed the **DOM-id bridge** rather than keying the handoff descriptors on the spec's section names: `section.tsx` writes `id={shell.anchor?.slice(1)}`, so the hero shell's DOM id is **`top`** (its `anchor` is `'#top'`) and never `hero`, and the footer shell's `anchor` is `undefined`, so it emits **no id at all**. `HANDOFF_SHELL_IDS` states that mapping once, row 6 carries `toId: null` with `toIndex: HANDOFF_FOOTER_SHELL_INDEX` (7 — the `data-index={index}` attribute the shell already writes), and `phase-08-handoff.ts` proves every value against `section.tsx`'s own `anchor:` literals. `section.tsx` stays byte-untouched.
 - [Phase 8]: Plan 08-01 declared the two handoff clamps as **constants with their own assertions** instead of transcribing the plan's arithmetic: row 1's blur is `Math.min(specBlur, HANDOFF_BLUR_CAP_PX)` (the spec's `8` against the cap's `6`) and the probe also asserts the spec row still reads `8`, so the clamp cannot silently become a no-op; and row 4's `+15%` pin is skipped, with the probe asserting the spec's `transitions[3].extra` still names the string. The `HANDOFF_INCOMING_FROM_VH` map holds rows 2/3/5/6 only (row 1's `60` is `SEAM`'s, row 4's reveal is the clip path) and the probe asserts both directions of that split.
 - [Phase 8]: Plan 08-01 kept the charged byte line **unmoved** — `phase-03-budget total 61378 ceiling 61440 headroom 62`, identical to the `08-budget-baseline.txt` captured before the first edit — because the cursor lives in the uncharged `src/components/cursor/` (D-01) and `src/lib/motion/tokens.ts` gained nothing. `docs/CONVENTIONS.md`, `src/components/ui` and `src/lib/motion/tokens.ts` are all byte-untouched, and the suite grew 28 → **30** probes (`cursor`, `handoff`).
+
+- [Phase 8]: Plan 08-03 wrote the image's duration split **on the shipped Phase 6 rule itself** rather than in the phase's new pre-belt base block: the Phase 6 `[data-card-image-inner]` rule sits at `globals.css:596` — *after* the reduced-motion belt — and sets the same `transition` shorthand at the same specificity, so a second rule placed before the belt would never apply and the image would keep `card.hover`'s 250ms. One home, not two; `--project-card-hover-image-scale` (1.04) stays the shared transform target.
+- [Phase 8]: Plan 08-03 removed `hover:underline hover:underline-offset-4` from the hero socials. The plan says "change no class" in the four carrier files, but its own acceptance criterion is "no element carries two underlines": keeping the Phase 4 utility would paint a native line at the text **and** the row's `::after` reveal 4px below it. The `::after` rule is the row's underline, so the utility is the part that goes — no probe pins it, and no size, text or handler changed.
+- [Phase 8]: Plan 08-03 edited `project-stack.tsx` even though the plan's `files_modified` omits it: the unmask's two tweens must be added to the timeline the section's `onEnter` already builds, and `ProjectCard` is a Server Component, so no timeline can be passed down as a prop. `project-image-slot.tsx` exports `addImageUnmask(timeline, root)` and the stack's callback calls it once — the section's `ScrollTrigger.create(` count stays exactly 1 and `phase-06-projects.ts` stays green unamended.
+- [Phase 8]: Plan 08-03 gave the unmask's inner scale its **own** persistent node and marker (`data-card-image-content`, `IMAGE_UNMASK_INNER_ATTR`): the spec gives `image.unmask` a wrapper `clip-path` *and* an inner `scale 1.15 -> 1`, and conflict #24 requires both targets to survive a loaded image — a single marker cannot address two nodes, and the placeholder (the only inner node that existed) unmounts on `onLoad`.
+- [Phase 8]: Plan 08-03 recorded that the highlight's transform is **not** inert: the engine writes each tile's `transform` on the `[data-tile-slot]` wrapper, never on the `data-slot="skill-tile"` root, so the matching tile's computed transform reads `matrix(1.06, 0, 0, 1.06, 0, -4)` with an empty inline `style.transform` (M-5c). No `!important` and no second `scale(` write site was added to the leaf — `phase-05-pile.ts`'s exactly-one-`scale(` clause requires the single world-layer write.
+- [Phase 8]: Plan 08-03 fixed **three** probe clauses that could not hold on a correct tree and **two** that could not fire at all: Task 1's `--shadow-` check was RED on the untouched tree because `PROJECT_CARD_SHADOW_CLASS` already names `var(--shadow-project-card)` (now scoped to the new constant blocks); Task 2's persistent-marker clause compared the *first* `IMAGE_UNMASK_TARGET_ATTR` occurrence, which the helper above the component always puts before `showPlaceholder ?` (now `lastIndexOf` plus a presence count); Task 2's label clause was a bare presence check the import line satisfies (now counts the two `{...LABEL_ATTR}` spreads); and the new probe strips a `.css` file's block comments with a regex, because a CSS comment's continuation lines carry no code and the whole-line filter would have counted the `background-size` mention in an explanatory comment as a use of the property. Each corrected clause was re-shown RED against the mutant that motivated it.
+- [Phase 8]: Plan 08-03 recorded its seven deviations in `WINDOWS.md` as entries **20–26** (`kind: deviation`, all `fixed` — each was auto-fixed in its own commit), because neither `gsd_run` nor `gsd-tools` is on `PATH` in this environment and the ledger had to be edited with the scoped `Edit` tool. The frontmatter counts were re-checked against both the table and the JSON mirror (6 open / 1 waived / 19 fixed / 26 total, 26 table rows, 26 JSON rows) and **no existing entry was touched** — entry 18 stays open, because its remaining unconsumed declarations (`FPS_FLOOR`, `DPR_CAP`, `SKILL_ICON_SLUGS`) are not this plan's to consume.
 
 ## Deferred Verification
 
