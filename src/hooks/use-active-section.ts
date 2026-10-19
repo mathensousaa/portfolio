@@ -109,6 +109,13 @@ export function useActiveSection(): ActiveSection {
       const root = roots[index]
       if (!root) return PROGRESS_MIN
       const rect = root.getBoundingClientRect()
+      // A zero-height section is a real state — an un-laid-out or `display: none` root — and dividing
+      // by it yields `Infinity`, or `NaN` when `rect.top` also equals the viewport centre. The clamp
+      // does not sanitise either (`Math.min(1, Math.max(0, NaN))` is `NaN`), so an unguarded divide
+      // would write `--p: NaN` and `aria-valuenow={NaN}` — an invalid ARIA value and an invalid
+      // `scaleX()` argument (WR-04). The section's own progress is therefore undefined at zero
+      // height and resolves to the clamp's lower bound.
+      if (!rect.height) return PROGRESS_MIN
       const viewportCentre = window.innerHeight / 2
       return roundProgress(clampProgress((viewportCentre - rect.top) / rect.height))
     }
