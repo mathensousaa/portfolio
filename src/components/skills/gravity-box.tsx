@@ -380,6 +380,15 @@ export function GravityBox({
     let running = false
     let loaded = false
     let onScreen = false
+    // The effect's own liveness flag. `destroy()` runs from the cleanup below, but the engine chunk
+    // resolves on its own schedule: a resolve that lands **after** the cleanup (an unmount, or a
+    // `reducedMotion` flip while the chunk is in flight — `reducedMotion` is this effect's own
+    // dependency) would otherwise run `startEngine` against a dead closure. That builds a live
+    // matter-js `Composite` nothing can destroy, attaches five pointer listeners with no owner left
+    // to detach them, and subscribes `step` to the shared `gsap.ticker` permanently with a
+    // `?debug=1` body count of 27 for a pile that is no longer mounted. The flag is read at both the
+    // resolve and the loop start, and set before `destroy()` so no late path can re-subscribe.
+    let alive = true
     let timeBuffer = 0
     let dropElapsed = 0
     let spawnCursor = 0
@@ -555,6 +564,11 @@ export function GravityBox({
      * tiles carry no `will-change` at all.
      */
     const startLoop = (): void => {
+      // A torn-down effect owns no loop. The observer's `onScreen` branch, `visibilitychange` and a
+      // late chunk resolve can all reach here after the cleanup has already removed the ticker
+      // entry, so the liveness flag is the first thing read: without it a resolve landing after the
+      // cleanup re-subscribes `step` for the rest of the session.
+      if (!alive) return
       // An engine that has not loaded yet is not a live engine: the guard keeps `running` and the
       // `?debug=1` body count honest while the chunk is still in flight.
       if (running || engineApi === null) return
@@ -780,7 +794,12 @@ export function GravityBox({
             if (shouldLoadEngine({ reducedMotion, viewportPx })) {
               loaded = true
               void import('@/lib/physics/pile-engine')
-                .then((mod) => startEngine(mod))
+                .then((mod) => {
+                  // The resolve is checked against the effect's liveness flag, never started
+                  // unconditionally: a chunk that resolves after the cleanup must leave no engine.
+                  if (!alive) return
+                  startEngine(mod)
+                })
                 .catch(() => {
                   // The static pile stays. A failed chunk fetch is invisible by design: no retry, no
                   // error UI and no `setPhysicsBodyCount` call.
@@ -807,6 +826,7 @@ export function GravityBox({
     attachViewport()
 
     return () => {
+      alive = false
       destroy()
     }
   }, [reducedMotion])
