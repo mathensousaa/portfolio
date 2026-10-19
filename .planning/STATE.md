@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 7
 current_phase_name: Header, i18n & Metadata
 status: executing
-stopped_at: Completed 07-03-PLAN.md
-last_updated: "2026-10-19T02:26:00.000Z"
+stopped_at: Completed 07-04-PLAN.md
+last_updated: "2026-10-19T02:47:09.000Z"
 last_activity: 2026-10-19
-last_activity_desc: 07-03 executed — the message sweep with equal key sets, the labelled language toggle with one shared active pill, DEFAULT_LOCALE pt-BR, and the per-locale metadata plus a static next/og route, 28 probes green
-state_head: 8370eec69c97327d36738f3d94c5ead418ddaeae
+last_activity_desc: 07-04 executed — the nav pill at the spec's own geometry with a two-part-gated sliding indicator, the capability-gated item hover, the CV affordance as a real <a href download> moved out of the morphing node, and the section-local magnet, with the byte line unmoved
+state_head: d68872f5ce8561c1a61eee66f7507f425c7435f3
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 39
-  completed_plans: 37
+  completed_plans: 38
 ---
 
 # Project State
@@ -22,11 +22,77 @@ progress:
 ## Current Position
 
 Phase: 7 (Header, i18n & Metadata) — EXECUTING
-Plan: 3 of 5 complete (07-01, 07-02, 07-03)
-Status: Executing — 07-03 landed; 07-04 is the next plan
-Last activity: 2026-10-19 — 07-03 executed: the message sweep, the labelled language toggle, `DEFAULT_LOCALE` → `pt-BR`, the per-locale metadata and the static `next/og` OG route, with the byte line unmoved
+Plan: 4 of 5 complete (07-01, 07-02, 07-03, 07-04)
+Status: Executing — 07-04 landed; 07-05 is the next plan
+Last activity: 2026-10-19 — 07-04 executed: the top nav rebuilt at the spec's own geometry, the sliding indicator gated out of both prerendered documents, the CV affordance moved out of the morphing node as a real `<a href download>`, and the section-local magnet, with the byte line unmoved
 
 ## Next Action
+
+**07-04 closed the phase's top state.** The nav is the spec's own geometry: a 4-item `<ul>` of real
+anchors at **92/88/108/138**, derived once from `NAV_ITEMS[].width` so the item's `md+` box width and
+the indicator's `translateX`/`width` targets cannot drift. One map site, no length conditional, no
+invented empty-state copy, and no `whitespace-nowrap` — at `md+` the item is `flex-none` at its spec
+width, and below `md` the row wraps with `width: auto` and `padding: 0 var(--nav-item-padding-x)`.
+
+**The indicator's existence is a two-part gate, and that is the plan's load-bearing finding.**
+`useIsMobile()` seeds `undefined` and returns `!!isMobile`, so it is **`false` during SSR** — a
+`!isMobile` condition alone would have mounted the indicator into **both** prerendered documents,
+contradicting A2/R-2 and the plan's own built-output clause. A `mounted` flag flipped in a
+`useEffect` is what keeps it out, and because the client's first render also has `mounted` false
+there is no hydration mismatch. Measured, not assumed: `.next/server/app/{en,pt-BR}.html` carry
+**zero** `data-nav-indicator` occurrences, asserted from the built output. Its bezier is equal in
+**four** places (`NAV_INDICATOR_EASE_CSS` ↔ `nav.indicator.slide.timing.css` ↔
+`navPill.indicator.transition` ↔ `--nav-indicator-ease`) and asserted **distinct** from `--ease-ui`,
+so a future simplification cannot silently collapse the spec's own bezier into the registry member.
+
+**The CV affordance is a real anchor that works with no JavaScript, and it starts exactly one
+download.** `download-cv-button.tsx` renders `<a href={cvConfig[locale].path}
+download={cvConfig[locale].filename}>` composing the exported `buttonVariants({ variant: 'tertiary'
+})` through `cn` — `src/components/ui/button.tsx` stays byte-untouched. `useCvDownload()` is read for
+`cvConfig` **only**: the hook's own `downloadCv` builds and clicks a temporary anchor, so layering it
+would start two downloads, and `src/hooks/use-cv-download.ts` is byte-unchanged (so
+`phase-06-contact`'s clauses stay green). It is mounted as a **sibling** of the morphing nav node —
+a labelled button inside that node would be scaled and clipped by the pill's own `width` transition —
+and `[data-dock-state='docked'] [data-cv-top]` sets `opacity: 0; visibility: hidden` so the dock's
+icon replaces it. **Consequence: the `md+` pill's 438px read is now unblocked** (426 + 12), and R-2
+is 07-05's.
+
+**The magnet is section-local and behaviour-gated.** `src/components/magnetic-button.tsx` exists in
+an **uncharged** directory and `src/components/motion/magnetic.tsx` does not (D-04), so the charged
+motion layer is byte-untouched. It opens exactly **one** `matchMedia` (the pointer gate; the
+reduced-motion reader is the provider's), writes its transform as a raw style write on `pointermove`,
+releases through `gsap.to` reading `EASES['magnetic'].gsap`, removes both pointer listeners, and
+renders no dashed circle, no dot and no SVG. **The wrapper always mounts and only the behaviour is
+gated** — it is the `data-cv-top` carrier both built-output clauses read out of the prerendered
+documents, and an SSR pass has no viewport or media state.
+
+**The suite is 28 probes with five new clause groups and the byte line unmoved.** `phase-07-header`
+grew the nav geometry (with the spec's `sections[].anchor` read at run time and `DOCK_SECTIONS`' six
+entries asserted a superset of the nav's four), the indicator, the item hover and pointer gate, the
+magnet, and the permit/typography/carrier group. The carrier clause mirrors
+`phase-04-entrance.ts`'s `CARRIER_FILES` **read as text**, so the two lists cannot drift. Each new
+group was shown **RED against a mutant** (the four observed messages are in the SUMMARY). `run.cjs`
+is untouched at 28 entries.
+
+**Three deviations, all recorded.** (1) `magnetic-button.tsx` and its constants were created in
+Task 1, because `header.tsx`'s mandated sibling mount cannot resolve for `tsc`/`build` without the
+module. (2) Task 2's built-output clause could never pass: a document-wide `target="_blank"` check
+trips on the seven legitimate `_blank` links in the hero socials and the project cards, so it is now
+scoped to the CV anchor itself. (3) Two Task 3 clause forms and two literal-narrowing type errors
+were RED on correct code (the nav ids are `home`/`skills`/… while the spec's section ids are
+`hero`/`sobre`/…, so the href is matched against the spec's `anchor`; and the pointer-gate's own
+`change` removal inflated the listener count).
+
+**Two recorded limits.** The composed `tertiary` variant carries `font-medium`, and the emitted
+stylesheet places `.font-medium` **after** the custom `@utility .text-body-compact`, so the CV label
+renders at 500 where conflict #18 resolves the spec's 600 to the role's locked **400**; `cn` cannot
+dedupe it and every weight utility that would win is on the UI-SPEC's own banned list, so it is
+recorded rather than hacked. And the windows-ledger tool is unavailable in this environment
+(neither `gsd_run` nor `gsd-tools` is on `PATH`), so no row was appended to `.planning/WINDOWS.md`;
+both disclosed items are carried in the SUMMARY's `## Known Stubs`. Full detail:
+`.planning/phases/07-header-i18n-metadata/07-04-SUMMARY.md`.
+
+## Next Action (07-03, kept for continuity)
 
 **07-03 closed the phase's copy and metadata obligations.** Every chrome string the phase introduces
 now lives in both message trees with **provably equal key sets** (`a11y.switchToLocale` — a
@@ -364,8 +430,8 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-19T02:26:00.000Z
-**Stopped at:** Completed 07-03-PLAN.md
+**Last session:** 2026-10-19T02:47:09.000Z
+**Stopped at:** Completed 07-04-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -408,6 +474,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | Phase 7 P01 | 30 min | 3 tasks | 20 files |
 | Phase 7 P02 | 21 min | 2 tasks | 6 files |
 | Phase 7 P03 | 18 min | 3 tasks | 13 files |
+| Phase 7 P04 | 15 min | 3 tasks | 10 files |
 
 ## Decisions
 
@@ -626,6 +693,11 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 07-header-i18n-metadata]: Plan 07-02 recorded that the theme tween's cross-fade is a no-op on this tree — the variant class flips in the same React commit that runs the effect, so GSAP reads its start values after the new colours land and the two endpoints are equal. The spread shape is what D-08 mandates and what keeps `phase-03-props.ts` green, so the tween is implemented exactly as specified and the visible swap is 07-05's rendered read to test.
 - [Phase 07-header-i18n-metadata]: Plan 07-02 fixed two of its own probe clauses after a mutant proved them satisfiable on wrong code: the `passive` needle matched the options constant's own declaration rather than the listener's call (now a regex over the call's argument list), and the separator count read the import list (now scoped to the markup region). Both were shown RED against the mutant before the fix and RED again after it.
 - [Phase 07-header-i18n-metadata]: Plan 07-02 recorded the byte line as BASELINE-RELATIVE and refused the plan's prose claim that the two totals are identical: `07-budget-baseline.txt` holds the PRE-charged-edit value (61355 / 85), 07-01's `anchors` amendment moved the line to 61378, and this plan touched no charged path — so the observed 61378 with 62 bytes of headroom carries 23 bytes of 07-01's debt and the plan's own `delta <= baseline headroom` assertion is the meaningful one.
+- [Phase 07-header-i18n-metadata]: Plan 07-04 made the sliding indicator's existence a TWO-part render gate: `useIsMobile()` seeds `undefined` and returns `!!isMobile`, so it is `false` during SSR, and a `!isMobile` condition alone would have mounted the indicator into both prerendered documents — contradicting A2/R-2 and the plan's own built-output clause. A `mounted` flag flipped in a `useEffect` is the load-bearing half, and the client's first render also has `mounted` false so there is no hydration mismatch. Verified from the built output: zero `data-nav-indicator` occurrences in `.next/server/app/{en,pt-BR}.html`.
+- [Phase 07-header-i18n-metadata]: Plan 07-04 always mounts the magnet wrapper and gates only its BEHAVIOUR. The wrapper is the `data-cv-top` carrier that the docked-hide rule and both built-output clauses read out of the PRERENDERED documents, and an SSR pass has no viewport and no media state — so a conditionally-mounted wrapper would leave the attribute absent from both documents and the docked rule with nothing to hide. `magnetic.button.fallback.reducedMotion` ("no magnet") is read as a statement about behaviour rather than about the DOM node.
+- [Phase 07-header-i18n-metadata]: Plan 07-04 created `src/components/magnetic-button.tsx` and its `MAGNET*` constants in Task 1 rather than Task 2, because Task 1's mandated `<MagneticButton><DownloadCvButton /></MagneticButton>` sibling mount in `header.tsx` cannot resolve for `tsc`/`build` without the module — and Task 1's own first verify runs both. The leaf was written in full, so no throwaway stub was committed; recorded as a Rule 3 blocking deviation.
+- [Phase 07-header-i18n-metadata]: Plan 07-04 scoped Task 2's built-output `target` clause to the CV anchor itself. The document-wide form scanned each prerendered document for `target="_blank"` anywhere, and the hero's two social links plus the project cards' arrow links legitimately carry seven of them — Phase 4/6 surfaces this plan does not touch — so the clause was RED on correct code and unsatisfiable without editing files outside the plan.
+- [Phase 07-header-i18n-metadata]: Plan 07-04 recorded rather than smoothed the one residual the mandated composition produces: `buttonVariants`' base string carries `font-medium`, and the emitted stylesheet places `.font-medium` (offset 44105) AFTER the custom `@utility .text-body-compact` (offset 40743), so the CV label renders at 500 where conflict #18 resolves the spec's 600 to the role's locked 400. `cn` cannot dedupe `font-medium` against an arbitrary-property override (measured with the project's own extended `twMerge`), and every weight utility that would win is on the UI-SPEC's own banned list — so the residual is disclosed in the SUMMARY's `## Known Stubs` rather than fixed by inventing a value or reaching for `!important`.
 
 ## Deferred Verification
 

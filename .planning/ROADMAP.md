@@ -330,7 +330,7 @@ Plans:
   5. Switching to EN or PT-BR flips every label on the page — nav, dock, cursor labels, buttons, headings and body copy — with the Flip pill animation, and no English or Portuguese string is left hardcoded inside a component.
   6. Each locale serves its own `<html lang>`, title, description and OG image for the AI Full-Stack positioning, verified through a share-preview render of both locales.
 
-**Plans**: 3/5 plans executed
+**Plans**: 4/5 plans executed
 
 Plans:
 **Wave 1**
@@ -344,7 +344,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 07-04-PLAN.md — The top nav, the sliding indicator and the magnetic CV affordance: the spec's own geometry, a real `<a href download>` and the section-local magnet (wave 3)
+- [x] 07-04-PLAN.md — The top nav, the sliding indicator and the magnetic CV affordance: the spec's own geometry, a real `<a href download>` and the section-local magnet (wave 3)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
