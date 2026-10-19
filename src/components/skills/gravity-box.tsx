@@ -928,11 +928,14 @@ export function GravityBox({
    * axis, so it has no reduced-motion branch.
    *
    * ── Row 9's missing half rides **this same** effect ─────────────────────────────────────────
-   * The matching-tile state is written by the effect that already writes the dim — one write site,
-   * not two — as a per-tile **state attribute** (`TILE_HIGHLIGHT_ATTR`) on the node that carries the
-   * dim. The ring, the `-4px` lift and the `1.06` scale all come from the stylesheet's
-   * `[data-tile-highlight='true']` rule, so no transform and no colour is written here: the ring is
-   * an outline owned by the stylesheet, never a shadow and never `--tertiary`.
+   * The highlight is written by the effect that already writes the dim — one write site, not two —
+   * as a per-tile **state attribute** (`TILE_HIGHLIGHT_ATTR`) on the node that carries the dim. The
+   * attribute is `'true'` **only while a category is pressed and the tile matches it**: with no pill
+   * pressed (`activeCategoryId === null`) every tile reads `'false'`, so **no tile carries the ring
+   * at rest** and the `[data-tile-highlight='true']` rule has no subject. A press rings exactly the
+   * matching tiles and clears the rest. The ring, the `-4px` lift and the `1.06` scale all come from
+   * the stylesheet's `[data-tile-highlight='true']` rule, so no transform and no colour is written
+   * here: the ring is an outline owned by the stylesheet, never a shadow and never `--tertiary`.
    *
    * **No count branch and no body removal** (row 9's own `answer` field, T-08-16): the loop visits
    * all 27 tiles unconditionally — no early return, no removal — so the physics world is untouched
@@ -945,11 +948,11 @@ export function GravityBox({
     if (!root) return
 
     for (const node of root.querySelectorAll<HTMLElement>('[data-slot="skill-tile"]')) {
-      const matching =
-        activeCategoryId === null || node.dataset.category === String(activeCategoryId)
+      const selected = activeCategoryId !== null
+      const matching = !selected || node.dataset.category === String(activeCategoryId)
 
       node.style.opacity = matching ? '1' : String(TILE_DIM_OPACITY)
-      node.setAttribute(TILE_HIGHLIGHT_ATTR, String(matching))
+      node.setAttribute(TILE_HIGHLIGHT_ATTR, String(selected && matching))
     }
   }, [activeCategoryId])
 
