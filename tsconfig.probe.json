@@ -30,6 +30,7 @@
     "src/lib/presentation/sections.ts",
     "src/lib/physics/pile-engine.ts",
     "src/lib/seo/metadata.ts",
-    "src/components/cursor/cursor-constants.ts"
+    "src/components/cursor/cursor-constants.ts",
+    "src/components/sections/handoff-constants.ts"
   ]
 }

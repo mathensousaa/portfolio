@@ -151,6 +151,16 @@ const PROBES = [
   // process, which is directive-free and runtime-import-free, and is therefore in
   // `tsconfig.probe.json`'s `include`. Appended, never replacing an entry.
   { file: 'phase-08-cursor.ts', label: 'cursor', conditions: ['react-server'] },
+  // Phase 8's handoff constants surface: the six per-transition rows deep-equal to the spec's
+  // `sectionHandoff.transitions[]` with the two recorded clamps declared as constants, the
+  // `HANDOFF_SHELL_IDS` / `HANDOFF_FOOTER_SHELL_INDEX` bridge proven against `section.tsx`'s own
+  // `anchor:` literals and its `data-index={index}` emitter, the five-row `HANDOFF_HOOK_ROWS` the
+  // hook builds (row 1 excluded), the shared mechanics, the one clip-path unmask, the `top top` /
+  // `+=100%` trigger and the runtime-import-free module. It additionally requires
+  // `src/components/sections/handoff-constants.ts` in process, which is directive-free and
+  // runtime-import-free, and is therefore in `tsconfig.probe.json`'s `include`. Appended, never
+  // replacing an entry.
+  { file: 'phase-08-handoff.ts', label: 'handoff', conditions: ['react-server'] },
 ]
 
 /**

@@ -72,3 +72,69 @@ scales, the label reveal, the `elementFromPoint` fallback (the blend path is the
 and this browser supports it, so the fallback branch is not exercised), or the low-end fps gate's
 failure branch. Those are asserted at source level by `phase-08-cursor.ts` and are named in
 `08-VALIDATION.md` as the rows they belong to.
+
+---
+
+## Task 2 — the constants-surface half of M-4
+
+**Command** — one process, the probe's in-process `require` of the constants module plus a
+field-by-field walk of the spec's `transitions[]`:
+
+```bash
+npm run probe 2>&1 | grep 'phase-08-handoff'
+```
+
+**Observed** (verbatim):
+
+```
+phase-08-handoff rows 6 hookRows 5 newCount 5 blurCap 6 spanVh 100 fpsFloor 60
+trigger {"start":"top top","end":"+=100%","once":false}
+ids ["top","sobre","skills","projetos","experiencia","contato"]
+footerIndex 7 blurQuery "(min-width: 1024px)" clipRows 1 inkRows 1
+mechanics {"scaleFrom":1,"scaleTo":0.94,"yFrom":0,"yTo":-48,"blurFrom":0,"blurTo":6,
+"darkenFrom":0,"darkenTo":0.35,"origin":"center top","scrubS":0.6}
+```
+
+### The six declared rows against the spec rows they mirror
+
+| `n` | spec `from → to` | declared `fromId → toId` | `scaleTo` | `blurPx` (spec) | `darkenTo` | scrim | `incomingFromVh` |
+|---|---|---|---|---|---|---|---|
+| 1 | hero → sobre | `top → sobre` | 0.96 | **6** (spec `8`) | 0.35 (mechanics fallback) | default | 60 |
+| 2 | sobre → skills | `sobre → skills` | 0.94 | 5 (5) | 0.4 | default | 55 |
+| 3 | skills → projetos | `skills → projetos` | 0.94 | 6 (6) | 0.35 | default | 45 |
+| 4 | projetos → experiencia | `projetos → experiencia` | 0.94 | 6 (6) | 0.6 | default | `null` (clip path) |
+| 5 | experiencia → contato | `experiencia → contato` | 0.94 | 5 (5) | 0.3 | **ink** | 50 |
+| 6 | contato → footer | `contato → null` | 0.96 | 4 (4) | 0.25 | default | 40 |
+
+**The two declared divergences, named rather than smoothed.**
+
+1. **Row 1's blur clamp: spec `8` → declared `6`.** The spec's `transitions[0].outgoing.blur` is
+   `"0 -> 8px"` and the spec's own `mechanics.outgoing.blur` is `"0 -> 6px (desktop only)"`. The
+   descriptor takes the clamped `HANDOFF_BLUR_CAP_PX` (6) and the probe asserts
+   `row.blurPx === Math.min(specBlur, HANDOFF_BLUR_CAP_PX)` **and** that row 1's spec value is still
+   `8`, so the clamp cannot silently become a no-op.
+2. **Row 4's `+15%` pin is skipped.** `transitions[3].extra[0]` reads "the last project card holds
+   pinned one extra beat (pin length +15%)". The descriptor carries **no** pin field, the module
+   names no pin at all, and the probe asserts the spec still names the `+15%` string — so the skip is
+   recorded as a decision rather than as an omission.
+
+### The six resolved DOM ids the descriptors are keyed on
+
+Read from `src/components/sections/section.tsx`, which writes `id={shell.anchor?.slice(1)}` — so
+the id comes from `SHELLS[].anchor`, never from `SHELLS[].id`.
+
+| outgoing end (spec name → emitted id) | incoming end |
+|---|---|
+| `hero` → `top` | `sobre` |
+| `sobre` → `sobre` | `skills` |
+| `skills` → `skills` | `projetos` |
+| `projetos` → `projetos` | `experiencia` |
+| `experiencia` → `experiencia` | `contato` |
+| `contato` → `contato` | `[data-index="7"]` — the footer emits **no id**, so its handle is the `data-index={index}` attribute the shell already writes |
+
+`section.tsx` is **byte-untouched**: the bridge mirrors its emitter rather than changing it.
+
+**What this read does not cover.** It is a source-level read of the constants module and the spec
+rows, not a rendered one — no handoff tween has been created yet, because the hook itself is 08-02's
+deliverable. The trigger budget, the refresh hazard and the reversal behaviour are named in
+`08-VALIDATION.md` as the rows 08-02 and 08-05 carry.

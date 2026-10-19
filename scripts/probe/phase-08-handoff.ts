@@ -1,0 +1,538 @@
+/**
+ * The handoff constants surface's committed evidence — HANDOFF-01/02/03's source clauses (D-09 …
+ * D-12, C1, C4).
+ *
+ * Ten clause groups, each an assertion the phase's own architecture depends on:
+ *
+ *    1. **The six rows deep-equal the spec's `transitions[]`, field by field.** Each row is
+ *       compared against its own spec row's strings, the two recorded clamps are asserted as
+ *       **declared constants** rather than as literal arithmetic (row 1's blur is the spec's `8`
+ *       clamped to `HANDOFF_BLUR_CAP_PX`, and row 4's `+15%` pin is **absent** from the descriptor),
+ *       and the two id fields are compared **through the declared `HANDOFF_SHELL_IDS` bridge** —
+ *       so the descriptor is keyed on the ids the shipped DOM emits rather than on the spec's
+ *       section names. The positive form is used throughout: every `fromId` is a member of the
+ *       bridge's value set, and every `toId` is either `null` or a member of it.
+ *    2. **The counts, and the row set the hook actually builds.** `HANDOFF_COUNT` is six and equal
+ *       to the array's length, `HANDOFF_NEW_COUNT` is five, and `HANDOFF_HOOK_ROWS` is exactly rows
+ *       2–6 — the row-1 skip is declared once, as data.
+ *    3. **The shared mechanics.** `HANDOFF_MECHANICS`' five numbers, its origin and its scrub are
+ *       captured out of the spec's own `mechanics` text at run time, and `mechanics.outgoing`'s
+ *       `darkenTo` is **not** applied to rows 2–5 — each row's own value wins.
+ *    4. **The thresholds and the trigger.** The blur cap, the scroll span and the coined frame floor,
+ *       plus `start: 'top top'` / `end: '+=100%'` / `once: false` — the shipped transition #1's
+ *       shape, never the reveal threshold.
+ *    5. **The one unmask.** `HANDOFF_CLIP_PATH` equals `transitions[3].incoming.reveal`'s two
+ *       insets parsed out of the spec string at run time, and it appears on exactly one row.
+ *    6. **The two scrims.** Both are `--primary-foreground` at a spec alpha with no hex and no
+ *       `oklch` literal, and row 5 is the only row carrying the ink one.
+ *    7. **The blur query is built, never retyped.** `HANDOFF_BLUR_QUERY` equals the template built
+ *       from `BLUR_MIN_VIEWPORT_PX`, and the module's text carries no bare viewport literal.
+ *    8. **The module is runtime-import-free.** No `gsap` / `react` / `next/*` import, no `gsap.`
+ *       call (so `phase-03-props.ts`'s `tweenConfigKeys()` finds no head in it) and no raw ease
+ *       string.
+ *    9. **The runner carries exactly one entry**, appended.
+ *   10. **The id bridge is proven against the emitter it mirrors.** Every value in
+ *       `HANDOFF_SHELL_IDS` is asserted against `section.tsx`'s own `anchor: '#<value>'` literal,
+ *       the footer's `anchor: undefined` and the `data-index={index}` attribute the footer
+ *       resolution keys on are both asserted exactly once, and `section.tsx` stays byte-untouched.
+ *
+ * Every expectation about the spec is read out of `docs/mockup-spec.json` at run time. It reads
+ * every file as **text** with `node:fs` and never imports a React leaf under `src/` (Pitfall 10).
+ * The one module it *requires* in process — `handoff-constants.ts` — is directive-free and
+ * runtime-import-free, which is exactly why `tsconfig.probe.json`'s `include` gains it (C9).
+ */
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+/** The constants module — required in process (C9). */
+const CONSTANTS_FILE = 'src/components/sections/handoff-constants.ts'
+/** The shell primitive the id bridge mirrors. */
+const SECTION_FILE = 'src/components/sections/section.tsx'
+/** The shipped transition #1, whose shape this phase's trigger copies and whose values are not retyped. */
+const SEAM_FILE = 'src/components/sections/hero-seam.tsx'
+/** The committed probe runner, whose `PROBES` list is the suite's own manifest. */
+const RUNNER_FILE = 'scripts/probe/run.cjs'
+/** The approved spec, read as data at run time (never transcribed). */
+const SPEC_JSON = 'docs/mockup-spec.json'
+
+/** The six section names the spec's `transitions[]` rows use, in row order. */
+const SPEC_SECTION_NAMES: readonly string[] = [
+  'hero',
+  'sobre',
+  'skills',
+  'projetos',
+  'experiencia',
+  'contato',
+]
+
+/** The raw ease strings the module may never name — the ease is always a registry key. */
+const RAW_EASE = /(?:power\d|expo\.|circ\.|back\.|elastic|bounce)/
+
+/** A hex or `oklch` colour literal the two scrims may never carry. */
+const COLOUR_LITERAL = /#[0-9a-fA-F]{3,8}\b|oklch\(/
+
+/** One row of the spec's `sectionHandoff.transitions`. */
+type SpecTransition = {
+  n?: number
+  from?: string
+  to?: string
+  outgoing?: {
+    containerScale?: string
+    blur?: string
+    darken?: number
+    darkenColor?: string
+  }
+  incoming?: { from?: string; reveal?: string }
+  extra?: readonly string[]
+}
+
+/** The slice of `docs/mockup-spec.json` this probe reads, as data. */
+type SpecShape = {
+  interactionArchitecture?: {
+    sectionHandoff?: {
+      mechanics?: {
+        outgoing?: {
+          scale?: string
+          y?: string
+          blur?: string
+          darkenOverlay?: string
+          origin?: string
+        }
+        scrub?: number
+      }
+      transitions?: readonly SpecTransition[]
+    }
+  }
+}
+
+/** @throws always — a named assertion failure, so the RED output reads as evidence. */
+function fail(message: string): never {
+  throw new Error(message)
+}
+
+function read(relativePath: string): string {
+  return readFileSync(join(process.cwd(), relativePath), 'utf8')
+}
+
+function count(text: string, needle: string): number {
+  return text.split(needle).length - 1
+}
+
+/**
+ * Drops **whole** comment lines — a trimmed prefix of the two slash characters, of the block-comment
+ * opener, of a leading asterisk, or of the block-comment closer.
+ *
+ * Whole-line only, so a JSDoc line naming a banned form cannot turn a negative clause red — which
+ * is why every comment this phase adds is written on its own line, never as a trailing comment.
+ */
+function stripComments(text: string): string {
+  return text
+    .split('\n')
+    .filter((line) => {
+      const trimmed = line.trim()
+      return (
+        trimmed.slice(0, 2) !== '//' &&
+        trimmed.slice(0, 2) !== '/*' &&
+        trimmed.charAt(0) !== '*' &&
+        trimmed.slice(0, 2) !== '*/'
+      )
+    })
+    .join('\n')
+}
+
+/** Every occurrence count of a regex in a text. */
+function matches(text: string, pattern: RegExp): number {
+  return (text.match(pattern) || []).length
+}
+
+function assertDeepEqual(label: string, actual: unknown, expected: unknown): void {
+  const a = JSON.stringify(actual)
+  const e = JSON.stringify(expected)
+  if (a !== e) fail(`${label}: expected ${e}, measured ${a}`)
+}
+
+/** The single capture of a pattern against a spec string, or a named failure. */
+function capture(source: string | undefined, pattern: RegExp, label: string): string {
+  if (typeof source !== 'string') fail(`the spec's ${label} is not a string`)
+  const match = pattern.exec(source)
+  if (!match) fail(`could not read ${label} out of the spec's own string "${source}"`)
+  return match[1]
+}
+
+export async function run(): Promise<void> {
+  const spec = JSON.parse(read(SPEC_JSON)) as SpecShape
+  const handoff = spec.interactionArchitecture?.sectionHandoff
+  if (!handoff) fail(`${SPEC_JSON} carries no interactionArchitecture.sectionHandoff block`)
+  const specRows = handoff.transitions ?? []
+  if (specRows.length !== 6) {
+    fail(`${SPEC_JSON}'s sectionHandoff.transitions does not carry six rows, measured ${specRows.length}`)
+  }
+  const mechanics = handoff.mechanics ?? {}
+  const outgoing = mechanics.outgoing ?? {}
+
+  const constants =
+    require('@/components/sections/handoff-constants') as typeof import('@/components/sections/handoff-constants')
+
+  // ── 1. The six rows, field by field, through the declared bridge (D-09, D-10) ──────────────
+  const bridge = constants.HANDOFF_SHELL_IDS as Record<string, string>
+  const bridgeValues = Object.values(bridge)
+  const rows = constants.HANDOFF_TRANSITIONS
+  const incomingMap = constants.HANDOFF_INCOMING_FROM_VH as unknown as Record<number, number>
+  const mapKeys = Object.keys(incomingMap).map(Number)
+  if (rows.length !== specRows.length) {
+    fail(
+      `${CONSTANTS_FILE}'s HANDOFF_TRANSITIONS carries ${rows.length} rows, not the spec's ${specRows.length}`,
+    )
+  }
+  for (let index = 0; index < specRows.length; index += 1) {
+    const specRow = specRows[index]
+    const row = rows[index]
+    const where = `HANDOFF_TRANSITIONS[${index}] (transition #${specRow.n})`
+
+    if (row.n !== specRow.n) fail(`${where}: n is ${row.n}, not the spec's ${specRow.n}`)
+
+    const specFrom = specRow.from ?? ''
+    const specTo = specRow.to ?? ''
+    if (row.fromId !== bridge[specFrom]) {
+      fail(
+        `${where}: fromId is ${JSON.stringify(row.fromId)}, not HANDOFF_SHELL_IDS.${specFrom} (${JSON.stringify(bridge[specFrom])}) — the descriptor is keyed on the id the outgoing shell emits`,
+      )
+    }
+    const expectedToId = specTo === 'footer' ? null : bridge[specTo]
+    if (row.toId !== expectedToId) {
+      fail(
+        `${where}: toId is ${JSON.stringify(row.toId)}, not ${JSON.stringify(expectedToId)} — the footer shell emits no id`,
+      )
+    }
+    const expectedToIndex = row.toId === null ? constants.HANDOFF_FOOTER_SHELL_INDEX : null
+    if (row.toIndex !== expectedToIndex) {
+      fail(
+        `${where}: toIndex is ${JSON.stringify(row.toIndex)}, not ${JSON.stringify(expectedToIndex)}`,
+      )
+    }
+
+    const specScale = Number(capture(specRow.outgoing?.containerScale, /->\s*([\d.]+)/, `${where} containerScale`))
+    if (row.scaleTo !== specScale) {
+      fail(`${where}: scaleTo is ${row.scaleTo}, not the spec row's ${specScale}`)
+    }
+
+    const specBlur = Number(capture(specRow.outgoing?.blur, /->\s*(\d+)px/, `${where} blur`))
+    const clampedBlur = Math.min(specBlur, constants.HANDOFF_BLUR_CAP_PX)
+    if (row.blurPx !== clampedBlur) {
+      fail(
+        `${where}: blurPx is ${row.blurPx}, not Math.min(${specBlur}, HANDOFF_BLUR_CAP_PX) = ${clampedBlur}`,
+      )
+    }
+    if (specRow.n === 1 && specBlur !== 8) {
+      fail(
+        `${where}: the spec row's blur is ${specBlur}, not the 8 the declared clamp is recorded against — re-read the spec row`,
+      )
+    }
+
+    const specDarken = specRow.outgoing?.darken ?? constants.HANDOFF_MECHANICS.darkenTo
+    if (row.darkenTo !== specDarken) {
+      fail(
+        `${where}: darkenTo is ${row.darkenTo}, not the row's own ${specDarken} (mechanics.outgoing is only the fallback)`,
+      )
+    }
+
+    const specIncoming = specRow.incoming?.from
+    const expectedIncoming =
+      typeof specIncoming === 'string' ? Number(capture(specIncoming, /(\d+)vh/, `${where} incoming.from`)) : null
+    if (row.incomingFromVh !== expectedIncoming) {
+      fail(
+        `${where}: incomingFromVh is ${JSON.stringify(row.incomingFromVh)}, not the spec row's ${JSON.stringify(expectedIncoming)}`,
+      )
+    }
+    const mappedRows: readonly number[] = [2, 3, 5, 6]
+    if (mappedRows.includes(row.n)) {
+      if (!mapKeys.includes(row.n)) {
+        fail(
+          `${where}: HANDOFF_INCOMING_FROM_VH does not carry row ${row.n} — rows 2, 3, 5 and 6 are the ones with their own offset`,
+        )
+      }
+      if (incomingMap[row.n] !== row.incomingFromVh) {
+        fail(
+          `${where}: the row's incomingFromVh is ${JSON.stringify(row.incomingFromVh)} but HANDOFF_INCOMING_FROM_VH[${row.n}] is ${JSON.stringify(incomingMap[row.n])} — the declared map and the rows must agree`,
+        )
+      }
+    } else if (mapKeys.includes(row.n)) {
+      fail(
+        `${where}: HANDOFF_INCOMING_FROM_VH carries row ${row.n} — row 1's offset is SEAM's and row 4's reveal is the clip path`,
+      )
+    }
+
+    const specReveal = specRow.incoming?.reveal
+    const declaredClipPath = (row as { clipPath?: { from: string; to: string } }).clipPath
+    if (typeof specReveal === 'string') {
+      if (!declaredClipPath) {
+        fail(`${where}: the descriptor carries no clipPath for a spec row that names a reveal`)
+      } else {
+        const insets = [...specReveal.matchAll(/inset\([^)]+\)/g)].map((match) => match[0])
+        if (insets.length !== 2) {
+          fail(`${where}: could not read two insets out of the spec's reveal string "${specReveal}"`)
+        }
+        assertDeepEqual(`${where}: clipPath vs the spec row's reveal`, { ...declaredClipPath }, {
+          from: insets[0],
+          to: insets[1],
+        })
+      }
+    } else if (declaredClipPath) {
+      fail(`${where}: the descriptor carries a clipPath the spec row does not name`)
+    }
+
+    const specDarkenColor = specRow.outgoing?.darkenColor
+    const expectedDarkenColor =
+      typeof specDarkenColor === 'string' ? constants.HANDOFF_DARKEN_INK : constants.HANDOFF_DARKEN_DEFAULT
+    if (row.darkenColor !== expectedDarkenColor) {
+      fail(
+        `${where}: darkenColor is ${JSON.stringify(row.darkenColor)}, not ${JSON.stringify(expectedDarkenColor)}`,
+      )
+    }
+    if ('pin' in row || 'pinSpacing' in row) {
+      fail(`${where}: the descriptor carries a pin — row 4's +15% pin is skipped (D-11)`)
+    }
+  }
+
+  assertDeepEqual(
+    'the spec rows\' own section names',
+    specRows.map((row) => row.from),
+    [...SPEC_SECTION_NAMES],
+  )
+  for (const row of rows) {
+    if (!bridgeValues.includes(row.fromId)) {
+      fail(
+        `HANDOFF_TRANSITIONS row #${row.n}'s fromId ${JSON.stringify(row.fromId)} is not a member of HANDOFF_SHELL_IDS' values — the descriptor is keyed on an id the DOM never emits`,
+      )
+    }
+    if (row.toId !== null && !bridgeValues.includes(row.toId)) {
+      fail(
+        `HANDOFF_TRANSITIONS row #${row.n}'s toId ${JSON.stringify(row.toId)} is neither null nor a member of HANDOFF_SHELL_IDS' values`,
+      )
+    }
+  }
+  const pinExtra = (specRows[3].extra ?? []).join(' ')
+  if (!/\+15%/.test(pinExtra)) {
+    fail(
+      `the spec's transitions[3].extra no longer names the +15% pin (${JSON.stringify(pinExtra)}) — re-read the row the skip is recorded against`,
+    )
+  }
+
+  // ── 2. The counts and the row set the hook builds (D-12) ──────────────────────────────────
+  if (constants.HANDOFF_COUNT !== 6) {
+    fail(`${CONSTANTS_FILE}'s HANDOFF_COUNT is ${constants.HANDOFF_COUNT}, expected 6`)
+  }
+  if (constants.HANDOFF_COUNT !== constants.HANDOFF_TRANSITIONS.length) {
+    fail(
+      `${CONSTANTS_FILE}'s HANDOFF_COUNT is ${constants.HANDOFF_COUNT} but HANDOFF_TRANSITIONS carries ${constants.HANDOFF_TRANSITIONS.length} rows`,
+    )
+  }
+  if (constants.HANDOFF_NEW_COUNT !== 5) {
+    fail(`${CONSTANTS_FILE}'s HANDOFF_NEW_COUNT is ${constants.HANDOFF_NEW_COUNT}, expected 5`)
+  }
+  const hookRows = constants.HANDOFF_HOOK_ROWS
+  if (hookRows.length !== constants.HANDOFF_NEW_COUNT || hookRows.length !== 5) {
+    fail(
+      `${CONSTANTS_FILE}'s HANDOFF_HOOK_ROWS carries ${hookRows.length} rows, expected HANDOFF_NEW_COUNT (5)`,
+    )
+  }
+  const hookRowNumbers: number[] = hookRows.map((row) => row.n)
+  if (hookRowNumbers.includes(1)) {
+    fail(
+      `${CONSTANTS_FILE}'s HANDOFF_HOOK_ROWS still carries row 1 — transition #1 is hero-seam.tsx's and is not rebuilt (D-12)`,
+    )
+  }
+  if (hookRows[0].n !== 2 || hookRows[hookRows.length - 1].n !== 6) {
+    fail(
+      `${CONSTANTS_FILE}'s HANDOFF_HOOK_ROWS spans rows ${hookRows[0].n}..${hookRows[hookRows.length - 1].n}, expected 2..6`,
+    )
+  }
+  for (const hookRow of hookRows) {
+    if (!constants.HANDOFF_TRANSITIONS.includes(hookRow)) {
+      fail(
+        `${CONSTANTS_FILE}'s HANDOFF_HOOK_ROWS carries a row (#${hookRow.n}) that is not an element of HANDOFF_TRANSITIONS`,
+      )
+    }
+  }
+
+  // ── 3. The shared mechanics, captured out of the spec's own text (D-09) ───────────────────
+  const specScaleFrom = Number(capture(outgoing.scale, /([\d.]+)\s*->/, 'mechanics.outgoing.scale from'))
+  const specScaleTo = Number(capture(outgoing.scale, /->\s*([\d.]+)/, 'mechanics.outgoing.scale to'))
+  const specYFrom = Number(capture(outgoing.y, /(-?[\d.]+)\s*->/, 'mechanics.outgoing.y from'))
+  const specYTo = Number(capture(outgoing.y, /->\s*(-?[\d.]+)px/, 'mechanics.outgoing.y to'))
+  const specBlurFrom = Number(capture(outgoing.blur, /([\d.]+)\s*->/, 'mechanics.outgoing.blur from'))
+  const specBlurTo = Number(capture(outgoing.blur, /->\s*(\d+)px/, 'mechanics.outgoing.blur to'))
+  const specDarkenFrom = Number(capture(outgoing.darkenOverlay, /([\d.]+)\s*->/, 'mechanics.outgoing.darkenOverlay from'))
+  const specDarkenTo = Number(capture(outgoing.darkenOverlay, /->\s*([\d.]+)/, 'mechanics.outgoing.darkenOverlay to'))
+  assertDeepEqual(
+    `${CONSTANTS_FILE}'s HANDOFF_MECHANICS vs mechanics.outgoing and mechanics.scrub`,
+    { ...constants.HANDOFF_MECHANICS },
+    {
+      scaleFrom: specScaleFrom,
+      scaleTo: specScaleTo,
+      yFrom: specYFrom,
+      yTo: specYTo,
+      blurFrom: specBlurFrom,
+      blurTo: specBlurTo,
+      darkenFrom: specDarkenFrom,
+      darkenTo: specDarkenTo,
+      origin: outgoing.origin,
+      scrubS: mechanics.scrub,
+    },
+  )
+  const divergentRows = rows.filter(
+    (candidate) => candidate.n !== 1 && candidate.darkenTo !== constants.HANDOFF_MECHANICS.darkenTo,
+  )
+  if (divergentRows.length === 0) {
+    fail(
+      `every row's darkenTo equals mechanics.outgoing's ${constants.HANDOFF_MECHANICS.darkenTo} — the per-row darken values are not applied (D-09)`,
+    )
+  }
+
+  // ── 4. The thresholds and the trigger (conflict #17, conflict #22) ────────────────────────
+  if (constants.HANDOFF_BLUR_CAP_PX !== 6) {
+    fail(`${CONSTANTS_FILE}'s HANDOFF_BLUR_CAP_PX is ${constants.HANDOFF_BLUR_CAP_PX}, expected 6`)
+  }
+  if (constants.HANDOFF_SCROLL_SPAN_VH !== 100) {
+    fail(
+      `${CONSTANTS_FILE}'s HANDOFF_SCROLL_SPAN_VH is ${constants.HANDOFF_SCROLL_SPAN_VH}, expected 100`,
+    )
+  }
+  if (constants.HANDOFF_FPS_FLOOR !== 60) {
+    fail(`${CONSTANTS_FILE}'s HANDOFF_FPS_FLOOR is ${constants.HANDOFF_FPS_FLOOR}, expected the coined 60`)
+  }
+  assertDeepEqual(`${CONSTANTS_FILE}'s HANDOFF_TRIGGER`, { ...constants.HANDOFF_TRIGGER }, {
+    start: 'top top',
+    end: `+=${constants.HANDOFF_SCROLL_SPAN_VH}%`,
+    once: false,
+  })
+
+  // ── 5. The one unmask (D-11) ─────────────────────────────────────────────────────────────
+  const clipRows = rows.filter((row) => 'clipPath' in row)
+  if (clipRows.length !== 1) {
+    fail(
+      `${CONSTANTS_FILE}'s HANDOFF_TRANSITIONS carries ${clipRows.length} clipPath rows, expected exactly one (projetos → experiência)`,
+    )
+  }
+  if (clipRows[0].n !== 4) {
+    fail(`the clipPath row is #${clipRows[0].n}, expected #4`)
+  }
+  assertDeepEqual(`${CONSTANTS_FILE}'s HANDOFF_CLIP_PATH`, { ...constants.HANDOFF_CLIP_PATH }, {
+    from: 'inset(100% 0 0 0)',
+    to: 'inset(0% 0 0 0)',
+  })
+
+  // ── 6. The two scrims (conflict #11) ─────────────────────────────────────────────────────
+  for (const [label, scrim] of [
+    ['HANDOFF_DARKEN_DEFAULT', constants.HANDOFF_DARKEN_DEFAULT],
+    ['HANDOFF_DARKEN_INK', constants.HANDOFF_DARKEN_INK],
+  ] as const) {
+    if (!scrim.includes('--primary-foreground')) {
+      fail(`${CONSTANTS_FILE}'s ${label} is not a --primary-foreground scrim`)
+    }
+    if (COLOUR_LITERAL.test(scrim)) {
+      fail(
+        `${CONSTANTS_FILE}'s ${label} carries a hex or oklch literal — no new palette colour enters this phase`,
+      )
+    }
+  }
+  const inkRows = rows.filter((row) => row.darkenColor === constants.HANDOFF_DARKEN_INK)
+  if (inkRows.length !== 1 || inkRows[0].n !== 5) {
+    fail(
+      `${CONSTANTS_FILE}'s HANDOFF_TRANSITIONS carries ${inkRows.length} ink-darken rows, expected exactly one (#5)`,
+    )
+  }
+
+  // ── 7. The blur query is built, never retyped (C3) ───────────────────────────────────────
+  const constantsText = stripComments(read(CONSTANTS_FILE))
+  const tokensSource = stripComments(read('src/lib/motion/tokens.ts'))
+  const viewportMatch = /BLUR_MIN_VIEWPORT_PX\s*=\s*(\d+)/.exec(tokensSource)
+  if (!viewportMatch) {
+    fail(`src/lib/motion/tokens.ts no longer declares BLUR_MIN_VIEWPORT_PX`)
+  }
+  if (constants.HANDOFF_BLUR_QUERY !== `(min-width: ${viewportMatch[1]}px)`) {
+    fail(
+      `${CONSTANTS_FILE}'s HANDOFF_BLUR_QUERY is ${JSON.stringify(constants.HANDOFF_BLUR_QUERY)}, not the template built from BLUR_MIN_VIEWPORT_PX (${viewportMatch[1]})`,
+    )
+  }
+  if (constantsText.includes(viewportMatch[1])) {
+    fail(
+      `${CONSTANTS_FILE} retypes the viewport literal ${viewportMatch[1]} instead of reading BLUR_MIN_VIEWPORT_PX (C3)`,
+    )
+  }
+
+  // ── 8. The module is runtime-import-free and names no raw ease (C4) ──────────────────────
+  for (const specifier of ['from gsap', 'from react', 'from next/']) {
+    if (constantsText.includes(specifier)) {
+      fail(`${CONSTANTS_FILE} carries a runtime import: ${specifier}`)
+    }
+  }
+  if (constantsText.includes('gsap.')) {
+    fail(
+      `${CONSTANTS_FILE} carries a gsap call, so tweenConfigKeys() finds a head in the tween-key home`,
+    )
+  }
+  if (RAW_EASE.test(constantsText)) {
+    fail(`${CONSTANTS_FILE} names a raw ease string — every ease is a registry key`)
+  }
+  if (constantsText.includes('use client')) {
+    fail(`${CONSTANTS_FILE} carries a client directive — it is a plain constants module`)
+  }
+
+  // ── 9. The runner carries exactly one entry, appended ────────────────────────────────────
+  if (count(read(RUNNER_FILE), 'phase-08-handoff.ts') !== 1) {
+    fail(`${RUNNER_FILE} does not carry exactly one phase-08-handoff.ts entry (append, never replace)`)
+  }
+  if (count(read(RUNNER_FILE), 'phase-08-cursor.ts') !== 1) {
+    fail(`${RUNNER_FILE} lost its phase-08-cursor.ts entry — entries are appended, never replaced`)
+  }
+  if (count(read('tsconfig.probe.json'), CONSTANTS_FILE) !== 1) {
+    fail(`tsconfig.probe.json does not include ${CONSTANTS_FILE} exactly once`)
+  }
+
+  // ── 10. The id bridge proven against the emitter it mirrors (D-10) ───────────────────────
+  const section = stripComments(read(SECTION_FILE))
+  for (const value of bridgeValues) {
+    const literal = `anchor: '#${value}'`
+    if (count(section, literal) !== 1) {
+      fail(
+        `${SECTION_FILE} does not carry exactly one ${literal} — HANDOFF_SHELL_IDS must name an id the shell really emits`,
+      )
+    }
+  }
+  if (count(section, 'anchor: undefined') !== 1) {
+    fail(
+      `${SECTION_FILE} does not carry exactly one anchor: undefined — the footer shell emits no id, which is why row 6 needs a toIndex`,
+    )
+  }
+  if (count(section, 'data-index={index}') !== 1) {
+    fail(
+      `${SECTION_FILE} does not carry exactly one data-index={index} — the footer resolution keys on that attribute`,
+    )
+  }
+  if (count(section, 'id={shell.anchor?.slice(1)}') !== 1) {
+    fail(
+      `${SECTION_FILE} no longer emits id={shell.anchor?.slice(1)} — the DOM-id bridge mirrors that emitter`,
+    )
+  }
+  if (constants.HANDOFF_FOOTER_SHELL_INDEX !== 7) {
+    fail(
+      `${CONSTANTS_FILE}'s HANDOFF_FOOTER_SHELL_INDEX is ${constants.HANDOFF_FOOTER_SHELL_INDEX}, expected 7`,
+    )
+  }
+  if (count(section, 'index: 7') !== 1) {
+    fail(`${SECTION_FILE}'s SHELLS no longer carries exactly one index: 7 — the seventh shell is the footer`)
+  }
+
+  // The shipped transition #1's trigger, which this phase's trigger mirrors and never retypes.
+  const seam = stripComments(read(SEAM_FILE))
+  if (seam.indexOf("start: 'top top'") === -1 || seam.indexOf('SEAM.scrollSpanVh') === -1) {
+    fail(
+      `${SEAM_FILE} no longer carries the shipped transition #1's scrubbed trigger shape — this phase's HANDOFF_TRIGGER mirrors it`,
+    )
+  }
+
+  console.log(
+    `phase-08-handoff rows ${rows.length} hookRows ${hookRows.length} newCount ${constants.HANDOFF_NEW_COUNT} blurCap ${constants.HANDOFF_BLUR_CAP_PX} spanVh ${constants.HANDOFF_SCROLL_SPAN_VH} fpsFloor ${constants.HANDOFF_FPS_FLOOR} trigger ${JSON.stringify({ ...constants.HANDOFF_TRIGGER })} ids ${JSON.stringify(Object.values(bridge))} footerIndex ${constants.HANDOFF_FOOTER_SHELL_INDEX} blurQuery ${JSON.stringify(constants.HANDOFF_BLUR_QUERY)} clipRows ${clipRows.length} inkRows ${inkRows.length} mechanics ${JSON.stringify({ ...constants.HANDOFF_MECHANICS })}`,
+  )
+}
