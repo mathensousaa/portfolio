@@ -815,6 +815,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | 4 | verification_deferred_human | /gsd-verify-work 4 |
 | 6 | verification_deferred_human | /gsd-verify-work 6 |
 | 7 | verification_deferred_human | /gsd-verify-work 7 |
+| 8 | verification_deferred_gaps | /gsd-plan-phase 8 --gaps (criterion 8: Lighthouse LCP 3906/2471 ms > 2.0 s; handoff mean 30.81 ms. Criterion 2's green inversion is a backstop. Card-04 sticky travel is a deferred design decision.) |
 | 3 | verification_unblocked | /gsd-verify-work 3 |
 | 4 | plan_complete_awaiting_verification | /gsd-verify-work 4 |
 | 6 | plan_complete_awaiting_verification | /gsd-verify-work 6 |
