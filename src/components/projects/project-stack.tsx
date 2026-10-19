@@ -36,16 +36,34 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * **assembled footprint**, never this container's height: a 960px container would leave card 04 ten
  * pixels of travel and the stack would silently collapse while every probe stayed green.
  *
- * ── The recorded limit: card 04 has no sticky travel (WR-06) ─────────────────────────────────
- * Card 04's travel is `containerHeight − cardHeight − itsOwnOffset` = `2240 − 560 − 1680` = **0**,
- * so it reaches its declared `top: 390px` at exactly one scroll offset and leaves in the same
- * frame: cards 01–03 pin with 1680 / 1120 / 560px of travel and card 04 arrives and departs
- * together. The `0 / 130 / 260 / 390` composition the spec names **is** reached, so this is a
- * recorded limit of the 2240px flow height, not a broken criterion (R-1; 06-VERIFICATION HV #4).
- * The last card's extra pin travel is `transitions[3]`'s `+15%` extension, which is **Phase 8's**
- * (MOTION-02) — so the height is deliberately left at the four cards' own sum rather than widened
- * by `var(--project-card-offset-3)`, because widening it here would pre-empt that handoff and
- * invent a container height the spec's `containerHeight` (960px) does not name.
+ * ── The recorded regression: card 04's travel is 0, and so is every card's (WR-08) ────────────
+ * `06-RENDERED-EVIDENCE.md` R-1 read the four cards **pinned at `0 / 130 / 260 / 390`** at scrollY
+ * 4740. On this tree they no longer travel at all: `08-RENDERED-EVIDENCE.md` M-4d measures card 1's
+ * `rectTop` at `356 → 287 → 235` between scrollY 3177 and 4477 and then **frozen** at
+ * `235 / 761 / 1287 / 1814` through scrollY 5600. Every card keeps its declared computed
+ * `position: sticky` and its own `top`, and `scrollWidth` stays 1440, but none of them reaches its
+ * `top`, so the `0 / 130 / 260 / 390` composition the spec names is **declared and never reached**.
+ *
+ * The mechanism is handoff #4, not this container: `#projetos` is itself written
+ * `position: sticky; top: 0` by `use-section-handoff.ts`, so the whole shell pins to the viewport
+ * top before any card could reach its own `top` and the cards are carried by their pinned ancestor.
+ * The container's flow height is therefore **not** the limiting factor, and widening it to
+ * `calc(var(--project-card-height) * var(--project-card-count) + var(--project-card-offset-3))` —
+ * the one change the review proposed — would not restore a single pixel of travel. That widening is
+ * also unavailable: `phase-06-projects.ts` (a HOLD probe) asserts the container reads exactly
+ * `calc(var(--project-card-height)*var(--project-card-count))`, so the four cards' own sum is pinned
+ * as well as chosen.
+ *
+ * **The call, stated rather than smoothed.** This is a **measured regression** of a shipped Phase 6
+ * behaviour, carried openly rather than recorded as a limit that "is reached". It does not break
+ * success criterion 3 — that criterion requires the six handoffs to play and reverse, which M-4b
+ * proves for all six seams in both directions with no snap and no stuck pin — and the phase's own
+ * `08-VERIFICATION.md` adjudicates it as a partial gap needing a **design decision** rather than a
+ * correctness failure. The decision is deferred to the next milestone deliberately: restoring the
+ * cards' own travel means changing handoff #4's mechanism (its sticky write, or its trigger), which
+ * is a cross-section choreography change and not a container-height edit, and it would move a pinned
+ * Phase 6 read. It is recorded as an open item in `08-RENDERED-EVIDENCE.md`'s Task 1b section.
+ * The last card's extra pin travel is `transitions[3]`'s `+15%` extension, skipped by D-11.
  *
  * ── Why the container never clips ───────────────────────────────────────────────────────────
  * No `overflow-hidden` sits on the container or the shell root — clipping any ancestor between a

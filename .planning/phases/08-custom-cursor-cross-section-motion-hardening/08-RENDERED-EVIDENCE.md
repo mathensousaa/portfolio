@@ -173,6 +173,43 @@ a pointer move, and every one of them reports `rootOpacity 1`.
    state's text at `labelOpacity 0`. Nothing paints it; recorded so the stale string is not mistaken
    for a live label.
 
+### The open item this pass carries: the projects cards' travel (WR-08)
+
+`06-RENDERED-EVIDENCE.md` R-1 read the four cards pinned at `0 / 130 / 260 / 390` at scrollY 4740.
+M-4d measures them **not travelling at all** on this tree, and this pass re-read that measurement and
+keeps it open rather than closing it:
+
+```text
+scrollY 3177   card 1 rectTop 356    card 2 916     card 3 1476   card 4 2036
+scrollY 3877   card 1 rectTop 287    card 2 822     card 3 1357   card 4 1891
+scrollY 4477   card 1 rectTop 235    card 2 761     card 3 1287   card 4 1814
+scrollY 4740   card 1 rectTop 235    card 2 761     card 3 1287   card 4 1814
+scrollY 5200   card 1 rectTop 235    card 2 761     card 3 1287   card 4 1814
+scrollY 5600   card 1 rectTop 235    card 2 761     card 3 1287   card 4 1814
+```
+
+Every card keeps its declared computed `position: sticky` and its own `top` (`0 / 130 / 260 / 390`)
+at every offset, and `scrollWidth` stays 1440 — no horizontal overflow — but from scrollY **4477**
+onward every `rectTop` is frozen: the cards' own travel is **0**, and the declared
+`0 / 130 / 260 / 390` composition is never reached.
+
+**The mechanism is handoff #4's own sticky write.** `use-section-handoff.ts` writes
+`position: sticky; top: 0` on `#projetos`, so the whole shell pins to the viewport top before any
+card could reach its own `top`, and the cards are carried by their pinned ancestor. The container's
+flow height is therefore not the limiting factor.
+
+**The call.** This is recorded as a **measured regression** of a shipped Phase 6 behaviour, not as a
+limit that "is reached" — the wording this pass replaced in `project-stack.tsx`. It is **not** a
+success-criterion failure (criterion 3 requires the six handoffs to play and reverse, which M-4b
+proves for all six seams in both directions), and `08-VERIFICATION.md` adjudicates it as a partial
+gap needing a design decision. The decision is deferred deliberately to the next milestone:
+restoring the cards' own travel means changing handoff #4's mechanism, which is a cross-section
+choreography change rather than a container-height edit, and it would move a pinned Phase 6 read.
+The review's proposed container widening
+(`… + var(--project-card-offset-3)`) is **not** the fix — it would add height the pinned shell
+cannot use — and it is additionally blocked by `phase-06-projects.ts`, a HOLD probe that asserts the
+container reads exactly `calc(var(--project-card-height)*var(--project-card-count))`.
+
 
 ---
 
