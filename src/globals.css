@@ -276,11 +276,8 @@
   --gutter-hero: clamp(20px, 2.5vw, 36px);
   --pad-section-top: 112px;
   --pad-section-bottom: 200px;
-  --pad-hero-top: 28px;
-  --pad-hero-bottom: 220px;
   --pad-skills-top: 96px;
   --pad-skills-bottom: 104px;
-  --hero-min-height: 900px;
   --touch-target: 44px;
 
   /* ── hero + Sobre geometry (Phase 4, §3b) — theme values only, no duplicate @utility ── */

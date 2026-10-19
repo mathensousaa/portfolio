@@ -39,7 +39,7 @@ export default function Hero({
   const links = visibleSocialLinks(socialLinks)
 
   return (
-    <section className="container flex min-h-svh w-full flex-col items-center justify-center text-center">
+    <section className="container flex w-full flex-1 flex-col items-center justify-center text-center">
       <HeroFlashlight>
         <h1 data-hero-layer="base" className="text-hero-display text-tertiary/50 lowercase">
           {profile.name}

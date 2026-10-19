@@ -25,8 +25,13 @@ const SHELLS = [
 // D-15 layout rhythm - the shell primitive is the single consumer of the published
 // rhythm tokens (UI-SPEC "layout rhythm" table). Values are spec literals; no
 // interpolation into class names.
+//
+// The hero shell carries no vertical padding: the hero is exactly one viewport tall (its own
+// `min-h-svh` plus the inner flex child that fills it), so any top/bottom pad would push the
+// shell past `100svh` and add a second screenful before Sobre. The two former hero pads and the
+// `--hero-min-height` floor had no other consumer and were removed from `globals.css`.
 const PADDING = {
-  hero: 'px-[var(--gutter-hero)] pt-[var(--pad-hero-top)] pb-[var(--pad-hero-bottom)]',
+  hero: 'px-[var(--gutter-hero)]',
   skills: 'px-[var(--gutter)] pt-[var(--pad-skills-top)] pb-[var(--pad-skills-bottom)]',
   section: 'px-[var(--gutter)] pt-[var(--pad-section-top)] pb-[var(--pad-section-bottom)]',
 } as const
@@ -57,7 +62,7 @@ export function Section({
       tabIndex={isFirst ? ANCHOR_FOCUS_TABINDEX : undefined}
       className={cn(
         'relative w-full',
-        isFirst ? 'min-h-[max(var(--hero-min-height),100svh)]' : 'min-h-svh',
+        isFirst ? 'flex min-h-svh flex-col' : 'min-h-svh',
         !isFirst && 'mt-[var(--section-overlap)]',
         !isFirst && 'rounded-t-[var(--radius-section-top)]',
         PADDING[shell.pad],
