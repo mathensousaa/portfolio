@@ -187,6 +187,18 @@ const PROBES = [
   // runtime-import-free and therefore in `tsconfig.probe.json`'s `include`. Appended, never
   // replacing an entry.
   { file: 'phase-08-perf.ts', label: 'perf', conditions: ['react-server'] },
+  // Phase 8's 32-cell fallback ledger: it parses the 32 named observations out of
+  // 08-RENDERED-EVIDENCE.md — one per (system, axis) pair, each with the spec's cell text verbatim
+  // and a non-empty observed behaviour — and asserts the four axes' recorded reads, so a missing or
+  // misquoted cell fails BY NAME. It edits no cell: `src/lib/motion/fallback-matrix.ts` stays
+  // byte-untouched and the Phase-3 probe's full-text comparison stays green and unamended (D-15).
+  // The label is `fallback-ledger`, not `fallback`: the Phase-3 fallback entry already owns the bare
+  // `fallback` label and `phase-05-pile.ts`'s clause 14 pins that label to exactly one occurrence, so
+  // a second bare `fallback` would make a failure print an ambiguous name — the very thing that pin
+  // exists to prevent (the `pile-fallback` precedent). It requires `handoff-constants.ts` in process
+  // for HANDOFF_NEW_COUNT and HANDOFF_HOOK_ROWS, which is directive-free and runtime-import-free and
+  // therefore in `tsconfig.probe.json`'s `include`. Appended, never replacing an entry.
+  { file: 'phase-08-fallback.ts', label: 'fallback-ledger', conditions: ['react-server'] },
 ]
 
 /**

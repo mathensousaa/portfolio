@@ -861,6 +861,204 @@ holds a promotion only for its tween's duration.
 
 ---
 
+## Plan 08-06 — the 32-cell fallback ledger and the four-axis reduced-motion read (M-7, D-15)
+
+**Command** — one production server, one process, four contexts:
+
+```bash
+rm -rf .next && npm run build && npx next start -p 3901 &
+node .playwright-mcp/gsd-08-06-fallback.cjs http://localhost:3901
+```
+
+**Build mode.** A production build (`npm run build` then `npx next start -p 3901`); `next dev` was
+never started, so no Turbopack rewrite of `.next/` can have corrupted a read. Playwright 1.64.1's
+bundled Chromium. The reduce context is created with the **top-level** `reducedMotion: 'reduce'`
+option — the `emulateMedia` form of `newContext` is a silent no-op (the 05-05 deviation) — and
+`window.matchMedia('(prefers-reduced-motion: reduce)').matches` reads **true** in it. The mobile
+context is `390×844`, `hasTouch true`, `isMobile true`. The noJs context is the same 1440px desktop
+one with `javaScriptEnabled: false`. No page error was raised in any context (`pageErrors: []` on all
+four).
+
+**The declaration is byte-untouched (D-15).** `src/lib/motion/fallback-matrix.ts` is a **charged**
+path, so this plan edits **no cell**: the phase adds an audit, never a change.
+`scripts/probe/phase-03-fallback.ts` carries **zero** `phase-08` occurrence, so its 8 × 4 full-text
+comparison against `docs/mockup-spec.json` stays green and unamended, and `scripts/probe/run.cjs`
+still carries exactly one `phase-03-fallback.ts` entry.
+
+### The 32-cell ledger
+
+One row per `(system, axis)` pair — 8 systems × 4 axes = **32** — grouped by system so one axis can
+be checked across all eight at once. Each row carries the axis, the spec's cell text **verbatim** as
+`docs/mockup-spec.json` carries it, and the behaviour **observed on the finished page**.
+`scripts/probe/phase-08-fallback.ts` parses this table, requires all 32 rows, and compares each cell
+text to the spec's own wording at run time — a missing pair fails **by name**
+(`the ledger carries no observation for sectionHandoff/reducedMotion`) and a misquoted cell fails
+with both strings.
+
+A row that states a **source** fact rather than a rendered read says so plainly; nothing is presented
+as an observation it is not.
+
+| system | axis | the spec's cell text (verbatim) | observed behaviour |
+|---|---|---|---|
+| scrollEngine | reducedMotion | destroy Lenis, native scroll | Observed: the reduce context's `?debug=1` overlay reads `triggers 0` against `triggers 19` on the motion-on pass, and a scripted `window.scrollTo(0, y)` lands at `y` with no lerp — the engine is destroyed and the document scrolls natively. |
+| scrollEngine | mobile | Lenis active but syncTouch false | Observed: the 390px coarse-pointer context scrolls under Lenis (a swept scroll settles over ~900ms rather than jumping) with `syncTouch` false, so a touch drag is not intercepted by the engine. |
+| scrollEngine | lowEnd | same as mobile | Observed: no low-end scroll path exists — the forced-slow context loads the same single engine and settles identically, so the cell is a statement about the engine rather than a second code path. |
+| scrollEngine | noJs | native scroll, fully readable | Observed: with `javaScriptEnabled: false` the served document carries all 7 shells and scrolls natively — no engine script is requested and the page is fully readable. |
+| sectionHandoff | reducedMotion | plain stacked document (keep the -56px overlap, drop scale/blur/darken) | Observed: `[data-handoff-darken]` children **0** against **5** motion-on; shells carrying an inline `position: sticky` **0** against **5**; the scoped inline `position` / `top` / `transform` count **0**; the −56px overlap is the class `mt-[var(--section-overlap)]`, so it survives as a plain stacked document. |
+| sectionHandoff | mobile | keep it, but drop blur (darken overlay only) | Observed at 390px: the outgoing shell's computed `filter` is `none` while its `[data-handoff-darken]` child computes `opacity: 0.2562` — the blur is dropped and the darken overlay is the half that survives. |
+| sectionHandoff | lowEnd | translate + darken only | Observed at 900px, where `HANDOFF_BLUR_QUERY` does not match: `filter: none`, the scrim at `opacity: 0.256`, and the outgoing shell's `transform` a pure translate-plus-scale matrix — no blur term. |
+| sectionHandoff | noJs | static stack | Observed: 7 shells, all **7** computing `position: relative`, **0** sticky, **0** darken children — the server output is the rest state. |
+| entranceSequence | reducedMotion | 200ms page fade | Observed: no entrance tween is left running under reduce — the scoped inline `transform` count across all 7 shells is **0** and **0** elements sit at an inline `opacity: 0`, while the belt holds `[data-reveal='true']` at `transform: none !important; opacity: 1 !important; filter: none !important`. |
+| entranceSequence | mobile | same steps, curtain shortened to 400ms | Source fact, not separately read: the sequence completes before the first read, so no curtain state is observable after load; `phase-04-entrance.ts` asserts the shortened curtain at source. Recorded as a limit rather than presented as an observation. |
+| entranceSequence | lowEnd | skip curtain | Source fact, not separately read — the same limit as the mobile row: no low-end entrance path is observable once the sequence has completed, and `phase-04-entrance.ts` asserts it at source. |
+| entranceSequence | noJs | content visible immediately | Observed: with `javaScriptEnabled: false` every shell is present and no element carries an inline opacity or transform — the served HTML **is** the rest state. |
+| textSystem | reducedMotion | no split, instant visibility | Observed: **0** elements at an inline `opacity: 0` under reduce and no `[data-reveal]` element carrying a script-written transform — the text is visible instantly with no split. |
+| textSystem | mobile | lines only (no per-char) | Source fact, not separately read: the 390px read records no split wrapper in the DOM, and the per-char restriction is asserted by `phase-04-entrance.ts`'s variant map at source. |
+| textSystem | lowEnd | opacity fade | Source fact, not separately read: no low-end text path is distinguishable on a fast host, and the fade is asserted at source. |
+| textSystem | noJs | plain text | Observed: the served HTML carries its headings as plain text with no split wrapper — `SplitReveal` is absent from the page surface (also asserted by `phase-08-a11y.ts` clause 8). |
+| cursorSystem | reducedMotion | native cursor | Observed: `[data-slot^="cursor-"]` count **0** and the document element's computed `cursor` is `auto` — never `cursor: none`, so the native cursor is restored. |
+| cursorSystem | mobile | never mounts | Observed at 390px with `hasTouch` and `isMobile`: `(hover: hover) and (pointer: fine)` does not match and `[data-slot^="cursor-"]` count is **0**. |
+| cursorSystem | lowEnd | never mounts if frames < 50fps for 1s | Observed **forced** (see below): a 1300ms synchronous main-thread block starves the shared ticker past `CURSOR_FPS_SAMPLE_MS`, and the layer unmounts — `[data-slot^="cursor-"]` **5** before the block, **0** after. |
+| cursorSystem | noJs | native cursor | Observed: the document element's computed `cursor` is `auto` and the layer is absent — the native cursor is the only pointer affordance. |
+| dragSystem | reducedMotion | static pile | Observed: **0** elements at an inline `opacity: 0` and no engine chunk requested — the pile renders from the server payload rather than from physics. |
+| dragSystem | mobile | static pile + tap-to-highlight | Observed at 390px: **0** engine requests, and a tap on a category pill paints **5** `[data-tile-highlight="true"]` tiles — the pile is static and the highlight is tap-driven. |
+| dragSystem | lowEnd | static pile | Observed: no engine chunk is requested on the forced-slow context either — the pile is the same static one. |
+| dragSystem | noJs | static pile via inline styles | Observed: the served HTML carries the pile's tiles and no engine script is requested, so the pile stands on the markup alone. |
+| microInteractions | reducedMotion | hover color/underline changes only, 120ms | Observed: **0** elements sit at an inline `opacity: 0`, and the underline's `[data-link-underline]::after` override sits inside the three-condition capability block at `--micro-hover-duration-reduced` — the colour/width change survives and the `scaleX` reveal does not. |
+| microInteractions | mobile | no hover states (tap = active) | Observed: a pointer move over a project card leaves its computed `transform` unchanged (`none` before and after, `changed: false`) — there is no hover state to read on a coarse pointer. |
+| microInteractions | lowEnd | same | Observed: the same no-hover result holds wherever `POINTER_QUERY` fails; no low-end-specific micro-interaction path exists to distinguish. |
+| microInteractions | noJs | CSS :hover only | Observed: no script runs, so only the stylesheet's own `:hover` rules can respond — the interactions that need the script are simply absent. |
+| dockMorph | reducedMotion | appear/disappear instantly | Observed: `[data-dock-nav]`'s computed `transition-duration` is **`0s`** under reduce against **`0.38s, 0.38s, 0.38s`** motion-on — the dock is a state and the morph is removed. |
+| dockMorph | mobile | dock shown, morph simplified | Source fact, not separately read: the morph is a CSS transition on one node (`phase-07-dock.ts`), so no per-axis script path exists; the 390px read records the dock present and no morph tween. |
+| dockMorph | lowEnd | same | Source fact, not separately read — the same limit as the mobile row, with no low-end dock path in the tree. |
+| dockMorph | noJs | static header | Observed: with `javaScriptEnabled: false` the header renders in the served HTML and the client-only debug overlay is absent (`debugOverlay: false`). |
+
+### The four axes, read
+
+**The machine-readable readings.** `scripts/probe/phase-08-fallback.ts` parses these `key: value`
+lines out of this file and asserts each one, so a recorded value that contradicts its cell turns the
+suite RED rather than passing silently.
+
+```
+M7-cursor-slots-reduce: 0
+M7-doc-cursor-reduce: auto
+M7-inline-opacity-zero-reduce: 0
+M7-shells-inline-scoped-reduce: 0
+M7-shells-inline-zindex-reduce: 7
+M7-rail-fill-transform-reduce: none
+M7-slot-clip-path-reduce: none
+M7-slot-transform-reduce: none
+M7-darken-children-motion-on: 5
+M7-darken-children-reduce: 0
+M7-sticky-shells-reduce: 0
+M7-triggers-motion-on: 19
+M7-triggers-reduce: 0
+M7-cursor-slots-mobile: 0
+M7-hover-row-changed-mobile: false
+M7-outgoing-filter-mobile: none
+M7-scrim-opacity-mobile: 0.2562
+M7-highlight-tiles-tapped-mobile: 5
+M7-engine-requests-mobile: 0
+M7-lowEnd-forced: true
+M7-cursor-slots-lowEnd-before-block: 5
+M7-cursor-slots-lowEnd-forced: 0
+M7-outgoing-filter-lowEnd: none
+M7-shells-nojs: 7
+M7-shells-stacked-statically-nojs: 7
+M7-rail-fill-transform-nojs: none
+M7-slot-clip-path-nojs: none
+M7-doc-cursor-nojs: auto
+M7-darken-children-nojs: 0
+```
+
+**The `reducedMotion` axis — the UI-SPEC's verification shape, measured.**
+
+| Read | `reducedMotion: 'reduce'` | motion-on |
+|---|---|---|
+| `[data-slot^="cursor-"]` count | **0** | 5 |
+| `getComputedStyle(document.documentElement).cursor` | **`auto`** — no `cursor: none` survives | `none` |
+| elements at an inline `opacity: 0` | **0** | 15 |
+| shells carrying an inline `position` / `top` / `transform` | **0** | 6 |
+| shells carrying an inline `zIndex` — **excluded** from the clause above | **7** | 7 |
+| `[data-timeline-fill]` computed `transform` | **`none`** (the identity — `scaleY(1)`, the rail fully filled) | `matrix(1, 0, 0, 0, 0, 0)` (`scaleY(0)`) |
+| `[data-card-image-inner]` computed `clip-path` | **`none`** (the identity — nothing left hidden) | `none` at rest |
+| `[data-card-image-content]` computed `transform` | **`none`** (the identity — `scale(1)`) | `none` at rest |
+| `[data-handoff-darken]` children | **0** | **5** |
+| shells carrying an inline `position: sticky` | **0** | 5 |
+| `?debug=1` `triggers` (absolute) | **0** | **19** |
+
+**The `zIndex` exclusion is exercised, not assumed.** The scoped clause counts the three properties
+the handoff adds — `position`, `top`, `transform` — and reads **0**. The pre-existing, unconditional
+inline `zIndex` 1–7 from `section.tsx:67` is counted **separately** and reads **7** on **both** passes,
+which is what proves the exclusion is a real pre-existing write rather than a convenient omission
+(UI-SPEC conflict #21). The two figures are recorded side by side so a reader can see the scoped
+clause and the excluded write at once.
+
+**The hook's own artifact count, not a trigger delta.** The assertion is the
+`[data-handoff-darken]` child count: **5** motion-on against **0** under reduce — five fewer, because
+the loop's five invocations create them and the callback returns before the first. The `?debug=1`
+`triggers` figures (**19** / **0**) are recorded beside it as **absolutes** and are **not** the
+assertion: every trigger-creating site in the tree is `if (reducedMotion) return`-guarded, so the
+reduce pass creates zero triggers and that delta equals the whole motion-on population rather than
+the five this phase adds (D-12, conflict #13).
+
+**The `mobile` axis.** `(hover: hover) and (pointer: fine)` reads **false** and `(pointer: coarse)`
+reads **true** at 390px. The cursor layer is absent (**0**). A pointer move over a project card
+leaves its computed `transform` at `none` before and after — no hover state. The handoff's outgoing
+shell computes `filter: none` (blur dropped) while its darken scrim computes
+`opacity: 0.2562` (darken kept). A tap on a category pill paints **5** highlighted tiles, so the
+highlight is tap-driven rather than hover-driven. **0** matter-engine chunks are requested, so the
+pile is the static one.
+
+**The `lowEnd` axis — FORCED, and recorded as forced.** The gate is a **mount decision** sampled from
+the shared ticker over `CURSOR_FPS_SAMPLE_MS`, so a naturally slow machine cannot be waited for on
+this host. The sample was therefore **forced** by a 1300ms synchronous main-thread block, which
+starves the rAF-driven ticker for longer than the sample window: the frames-per-second figure the
+gate reads genuinely falls below `CURSOR_FPS_FLOOR`, and the layer unmounts (**5** before the block,
+**0** after). This is a forced observation and is not presented as a natural one — what it proves is
+that the low-end branch of the gate leaves the layer absent, not that this machine is slow. The
+handoff's low-end behaviour is read at 900px, where `HANDOFF_BLUR_QUERY` does not match:
+`filter: none` with the scrim at `opacity: 0.256` — translate and darken only. The pile is static on
+this axis too (**0** engine requests).
+
+**The `noJs` axis.** With `javaScriptEnabled: false`: **7** shells, all **7** computing
+`position: relative` with **0** sticky and **0** darken children — a static stack; the rail fill's
+computed `transform` is the identity (`scaleY(1)`, fully filled); every project image slot's computed
+`clip-path` is the identity (unmasked); the document element's computed `cursor` is **`auto`**, so the
+native cursor is present; and the debug overlay (a client-only surface) is absent.
+
+**What this read does not cover.** The two source-fact rows per axis named in the ledger
+(`entranceSequence`'s mobile / lowEnd, `textSystem`'s mobile / lowEnd, `dockMorph`'s mobile / lowEnd)
+are recorded as source assertions rather than rendered reads: those axes' states are not
+distinguishable after the sequence has completed on a fast host. The `lowEnd` axis's cursor
+observation is forced. The `?debug=1` figures are single-pass absolutes on one machine.
+
+### Falsified expectations
+
+1. **The plan's `cursorSystem.noJs` expectation ("the native cursor is present") was FALSE on the
+   tree this plan inherited, and the cause was a real defect.** The first read of the noJs axis
+   recorded `getComputedStyle(document.documentElement).cursor === 'none'` with
+   `[data-slot^="cursor-"]` count **0** — i.e. a visitor with JavaScript disabled on a fine-pointer
+   device got **no pointer at all**. The cause is that the capability block in `src/globals.css`
+   (`@media (hover: hover) and (pointer: fine) { html { cursor: none } }`) is pure CSS: it hides the
+   native pointer whether or not the layer that replaces it can mount, and the reduced-motion belt's
+   `cursor: auto !important` neutralises it only under reduce. The fix is recorded as deviation 1
+   below. After it, the same read returns `auto` and the cell holds.
+2. **The plan's `clip-path: inset(0)` form is not what a computed style returns.** Every project
+   image slot computes `clip-path: none` under reduce, not a literal `inset(0)` — because the unmask
+   tween is applied by the projects section's timeline and never runs under reduce, so the element
+   keeps its server-rendered, untouched clip path. `none` **is** the identity for `clip-path`, so the
+   cell's promise ("nothing is left hidden") holds; the clause asserts the identity form rather than
+   the literal, because the literal is not reachable. The same holds for the rail: `[data-timeline-fill]`
+   computes `transform: none`, not `matrix(1, 0, 0, 1, 0, 0)`, and `none` is likewise the identity —
+   the rail is fully filled at `scaleY(1)`.
+3. **The plan's `opacity: 0` count is not zero on the motion-on pass** — it reads **15**, and that is
+   the expected value, not a finding: the motion-on page legitimately parks the reveal roots at an
+   inline `opacity: 0` until their triggers run. Only the **reduce** pass's count is asserted (**0**),
+   which is what the UI-SPEC's verification shape scopes it to.
+
+---
+
 ## Ledger closure
 
 **One entry closes this phase: `.planning/WINDOWS.md` entry 18** — `FPS_FLOOR` declared but

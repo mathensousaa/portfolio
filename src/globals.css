@@ -905,10 +905,20 @@ html[data-entrance='play'] [data-curtain] {
    a Tailwind class without inventing a `@custom-variant`, so it is a plain `@media` block — the
    same mechanism the Phase 6 card-hover block uses. This is a security-adjacent rule as much as a
    style rule: hiding the native pointer is only legitimate while the custom layer is actually
-   mounted, and both gates (`POINTER_QUERY` here, the leaf's own effect-resolved read) name the
-   same capability. The reduced-motion belt above neutralises it with the important flag, because
-   the leaf never mounts under reduce. */
-@media (hover: hover) and (pointer: fine) {
+   mounted, and all three gates (`POINTER_QUERY` here, the leaf's own effect-resolved read, and the
+   `scripting` condition below) name the same capability. The reduced-motion belt above neutralises
+   it with the important flag, because the leaf never mounts under reduce.
+
+   ── The `scripting` condition (Phase 8 plan 06, the `cursorSystem.noJs` cell) ────────────────
+   Without it the rule is unconditional CSS, so a visitor with JavaScript disabled on a fine-pointer
+   device got `cursor: none` and **no custom layer to replace it** — no pointer at all, which is the
+   opposite of the declared `fallbackMatrix.cursorSystem.noJs` cell ("native cursor") and of the
+   belt's own reasoning above. The media feature is the purpose-built instrument: `scripting: none`
+   is true exactly when scripting is disabled for the document, so the capability block now matches
+   only where the layer can actually mount. A browser without `scripting` support treats the whole
+   query as invalid and keeps the native cursor visible — the safe direction, since the layer then
+   paints beside it rather than instead of it. */
+@media (hover: hover) and (pointer: fine) and (scripting: enabled) {
   html {
     cursor: none;
   }
