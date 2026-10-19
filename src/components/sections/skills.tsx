@@ -85,17 +85,6 @@ export function Skills({ skillCategories }: { skillCategories: SkillCategory[] }
       <GravityBox tiles={tiles} categories={categoryGroups} />
 
       {/*
-        The hint line — `text-serif-lead` / `text-tertiary-foreground` (role 10). Its `data-hint`
-        attribute is the **one** hook the client island needs to reach this node: the hint is a
-        sibling of the leaf's root, so `gravity-box.tsx` resolves it with `document.querySelector`
-        (the `hero-pointer-overlay.tsx` / `entrance-screen.tsx` precedent). The attribute is unique
-        in the tree.
-      */}
-      <p className="text-serif-lead text-tertiary-foreground" data-hint>
-        {t('hint')}
-      </p>
-
-      {/*
         The accessible content path (D-15, SKILLS-07): the tiles are decorative and `aria-hidden`,
         so a visually-hidden plain list carries all 27 skill names, grouped under the six
         categories' own bilingual labels. It is server-rendered markup hidden by CSS, present on

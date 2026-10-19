@@ -19,9 +19,6 @@ import {
   BODY_SIZE_PX,
   ENGINE_LOAD_MARGIN_PX,
   FIRST_DROP_STAGGER_MS,
-  HINT_BOUNCE_DURATION_S,
-  HINT_BOUNCE_EASE,
-  HINT_BOUNCE_PX,
   IMPULSE_FORCE_Y,
   IMPULSE_SESSION_KEY,
   MATTER_BASE_DELTA_MS,
@@ -48,7 +45,7 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * The skills pile — the phase's one client leaf (`'use client'` is the first directive, never
  * inherited from a parent).
  *
- * It owns the pill row's state, the pill-driven dim, the hint's looping bounce, the dashed box's
+ * It owns the pill row's state, the pill-driven dim, the dashed box's
  * plugin-free draw-in (D-05/D-07), the world layer's single `transform: scale(k)` write, the static
  * pile the Server Component renders, and the pile engine's whole lifecycle (D-09/D-10/D-11/D-12).
  *
@@ -66,12 +63,6 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * their seeded `TILE_PRESENTATION` positions as inline styles, so the server's markup *is* the
  * reduced-motion and no-JS state. The script only ever applies a `from` state, exactly as the
  * reveal primitives do.
- *
- * **The hint bounce is not physics.** It is a looping transform-only tween on the `[data-hint]`
- * node — a sibling of this leaf's root — and it runs at every axis including below 768px and on
- * low-end. It is created in its **own** effect whose only dependency is `reducedMotion`, so it is
- * never created under reduce, and it is reverted (not merely killed) on cleanup, so no residual
- * transform and no ticker entry survives an unmount or a preference flip (T-5-33).
  *
  * **The engine is one effect-local instance and one lazy boundary** (D-09/D-11). `shouldLoadEngine`
  * is the single predicate and the guarded `import('@/lib/physics/pile-engine')` below is the single
@@ -955,45 +946,6 @@ export function GravityBox({
       node.setAttribute(TILE_HIGHLIGHT_ATTR, String(selected && matching))
     }
   }, [activeCategoryId])
-
-  /**
-   * The hint bounce — `animations[skills.hint.bounce]`, the phase's one looping tween.
-   *
-   * The hint is a sibling of this leaf's root, so it is resolved with the repo's established
-   * cross-subtree lookup (`document.querySelector`, the `hero-pointer-overlay.tsx` /
-   * `entrance-screen.tsx` precedent) — once per effect, never per frame, and guarded for `null`.
-   *
-   * `reducedMotion` is the provider's single preference read, never a local `matchMedia`. The
-   * guard returns **before** the tween is created, so a reduced-motion visitor never gets a ticker
-   * entry and keeps the server's rest state (`skills.hint.bounce.fallback.reducedMotion` —
-   * "static"). The cleanup calls `.revert()`, not a bare `.kill()`: `kill()` leaves the target
-   * where the playhead stood, while `revert()` restores the pre-tween values, so the hint returns
-   * to `translateY(0)` on cleanup and on a preference flip (`hero-flashlight.tsx`'s reasoning).
-   *
-   * The tween is **transform-only**: `y` is on the props probe's allowlist and `duration` / `ease` /
-   * `repeat` / `yoyo` are its non-property config keys, so the tree-wide clause keeps its two
-   * declared exceptions. The ease is the **registry lookup** — the constant is a registry key, never
-   * a raw ease string. It runs at every axis including below 768px and on low-end: the bounce is not
-   * physics, so the fallback matrix's static-pile rows do not scope it.
-   */
-  useEffect(() => {
-    if (reducedMotion) return
-
-    const hint = document.querySelector<HTMLElement>('[data-hint]')
-    if (!hint) return
-
-    const bounce = gsap.to(hint, {
-      y: HINT_BOUNCE_PX,
-      duration: HINT_BOUNCE_DURATION_S,
-      ease: EASES[HINT_BOUNCE_EASE].gsap,
-      repeat: -1,
-      yoyo: true,
-    })
-
-    return () => {
-      bounce.revert()
-    }
-  }, [reducedMotion])
 
   return (
     <div ref={rootRef} className="relative w-full">

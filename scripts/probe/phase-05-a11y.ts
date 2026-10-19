@@ -11,7 +11,7 @@
  *   2. `src/components/skills/gravity-box.tsx` carries `aria-hidden="true"` on the world layer
  *      node and no focusable descendant at all.
  *   3. `src/components/sections/skills.tsx` carries exactly **one** `<h2` and it keeps the
- *      `id="skills-heading"` element Phase 1 shipped — the eyebrow and the hint are `<p>`s, so the
+ *      `id="skills-heading"` element Phase 1 shipped — the eyebrow is a `<p>`, so the
  *      section can never carry a second heading.
  *   4. The visually-hidden list exists (`sr-only`, `id={HIDDEN_LIST_ID}`) and maps over the six
  *      categories, one nested `<ul` per group. The assertion is on the map site and the id
@@ -34,22 +34,21 @@
  *      touch-target floor, and passes `null` on a second press so the highlight is reversible
  *      (SKILLS-01, SKILLS-07; A4/A5/A6).
  *   9. The hidden list is wired from the server-built group ids (`HIDDEN_LIST_ID`, `controlsId`,
- *      `sr-only`, `category.skills`, `t('hint')`) — the Server Component is the only place the id
+ *      `sr-only`, `category.skills`) — the Server Component is the only place the id
  *      format is written, so the pills and the list cannot drift (SKILLS-07, D-15).
  *  10. The dim is a raw per-tile `style.opacity` write keyed off the tile's own `data-category`
  *      compared against `String(activeCategoryId)`, reading `TILE_DIM_OPACITY`; the leaf names no
  *      composite (so no body can be removed), and no `gsap.*(` call carries an `opacity` key
  *      (D-14, SKILLS-05; T-5-11).
- *  11. The hint bounce is one looping transform-only tween on `[data-hint]` assembled from
- *      `HINT_BOUNCE_PX` / `HINT_BOUNCE_DURATION_S` / `HINT_BOUNCE_EASE` through the registry
- *      lookup, `repeat: -1` / `yoyo: true`, created only inside the `reducedMotion`-guarded branch
- *      and reverted on cleanup (SKILLS-01; T-5-33).
+ *  11. The hint line was **removed** (a post-milestone polish decision): no `[data-hint]` node, no
+ *      `HINT_BOUNCE_*` constants and no looping tween survive in the section or the leaf. The
+ *      clause asserts the absence so a re-introduced hint would fail rather than pass silently.
  *  12. The section's **eyebrow** — SKILLS-01 names "eyebrow (02)" and no clause above asserted it:
  *      the eyebrow `<p>`'s text template starts with the spec's own `sections[skills].index`
  *      literal followed by the section's `EYEBROW_SEPARATOR` constant (declared once, the locked
  *      `' — '`), the node is a `<p>` carrying the eyebrow role classes (never a heading), and the
  *      copy arrives from the `skills` chrome namespace through `t('eyebrow')` / `t('heading')` /
- *      `t('headingAccent')` / `t('hint')` rather than inline. Without this group a section that
+ *      `t('headingAccent')` rather than inline. Without this group a section that
  *      rendered `03`, dropped the separator or inlined the copy left every probe green.
  *
  * It reads every file as **text** with `node:fs` and never imports a React leaf under `src/`
@@ -129,11 +128,10 @@ const ABSENT_IN_TILE: readonly string[] = ['<button', '<a ', 'tabIndex']
 const ABSENT_IN_LEAF: readonly string[] = ['<button', '<a ', 'tabIndex']
 
 /**
- * The three `if (reducedMotion) return` guards the leaf carries — the engine effect, the box-draw
- * effect and the hint-bounce effect. Pinned by count so deleting the bounce effect's own guard (and
- * leaving the tween reachable under `reduce`) cannot pass.
+ * The two `if (reducedMotion) return` guards the leaf carries — the engine effect and the box-draw
+ * effect. Pinned by count so a lost guard (leaving an effect reachable under `reduce`) cannot pass.
  */
-const REDUCED_MOTION_GUARDS = 3
+const REDUCED_MOTION_GUARDS = 2
 
 /** @throws always — a named assertion failure, so the RED output reads as evidence. */
 function fail(message: string): never {
@@ -401,7 +399,7 @@ export async function run(): Promise<void> {
   }
 
   // ── 9. The hidden list, wired from the server-built group ids (SKILLS-07, D-15) ──────────
-  for (const needle of ['HIDDEN_LIST_ID', 'controlsId', 'sr-only', 'category.skills', "t('hint')"]) {
+  for (const needle of ['HIDDEN_LIST_ID', 'controlsId', 'sr-only', 'category.skills']) {
     if (!section.includes(needle)) {
       fail(`${SECTION_FILE} does not wire ${needle} into the hidden list`)
     }
@@ -422,43 +420,35 @@ export async function run(): Promise<void> {
   for (const args of gsapCallArguments(leaf)) {
     if (/\bopacity\b/.test(args)) {
       fail(
-        `${LEAF_FILE} passes an opacity key into a gsap.*( call — the dim is a raw style write and the bounce is transform-only`,
+        `${LEAF_FILE} passes an opacity key into a gsap.*( call — the dim is a raw style write, never a tween`,
       )
     }
   }
 
-  // ── 11. The hint bounce: one looping transform-only tween, guarded and reverted ──────────
-  if (!section.includes('data-hint')) {
-    fail(`${SECTION_FILE}'s hint carries no data-hint hook`)
+  // ── 11. The hint line is removed (post-milestone polish): no node, no bounce ──────────────
+  // The "arraste, jogue e empilhe ↓" hint was removed on the site owner's request. The cascade —
+  // the section's `<p data-hint>`, the leaf's looping bounce on `[data-hint]`, the `HINT_BOUNCE_*`
+  // constants and the `skills.hint` message key — must be gone together; a re-introduced hint fails
+  // here rather than passing silently. The message key's absence is covered by phase-07-i18n's
+  // exhaustive COVER/EXCLUDED check.
+  if (section.includes('data-hint')) {
+    fail(`${SECTION_FILE} still carries the removed [data-hint] hint node`)
   }
   for (const needle of [
     'HINT_BOUNCE_PX',
     'HINT_BOUNCE_DURATION_S',
     'HINT_BOUNCE_EASE',
     "'[data-hint]'",
-    'repeat: -1',
-    'yoyo: true',
-    '.revert()',
+    'gsap.to(hint',
   ]) {
-    if (!leaf.includes(needle)) fail(`${LEAF_FILE}'s hint bounce is missing ${needle}`)
-  }
-  if (!leaf.includes('EASES[HINT_BOUNCE_EASE]')) {
-    fail(`${LEAF_FILE}'s bounce ease is not the registry lookup (D-05)`)
-  }
-  const bounceAt = leaf.indexOf('gsap.to(hint')
-  if (bounceAt === -1) fail(`${LEAF_FILE} creates no hint tween`)
-  // The bounce effect's **own** guard — the last `if (reducedMotion) return` at or before the tween
-  // — not the first in the file. A file-wide `indexOf` finds the engine effect's guard, so deleting
-  // the bounce effect's own guard left the clause green and the tween would start under reduce.
-  const guardAt = leaf.lastIndexOf('if (reducedMotion) return', bounceAt)
-  if (guardAt === -1) fail(`${LEAF_FILE}'s hint bounce is not guarded on reducedMotion`)
-  if (guardAt > bounceAt) {
-    fail(`${LEAF_FILE}'s reducedMotion guard does not precede the hint tween — it would start under reduce`)
+    if (leaf.includes(needle)) {
+      fail(`${LEAF_FILE} still carries the removed hint-bounce form ${needle}`)
+    }
   }
   const guards = count(leaf, 'if (reducedMotion) return')
   if (guards !== REDUCED_MOTION_GUARDS) {
     fail(
-      `${LEAF_FILE} carries ${guards} reducedMotion guards, expected ${REDUCED_MOTION_GUARDS} — the hint bounce's own guard must exist`,
+      `${LEAF_FILE} carries ${guards} reducedMotion guards, expected ${REDUCED_MOTION_GUARDS} — the engine and box-draw effects each keep one`,
     )
   }
 
@@ -505,11 +495,11 @@ export async function run(): Promise<void> {
   if (!section.includes("useTranslations('skills')")) {
     fail(`${SECTION_FILE} does not read the "skills" chrome namespace`)
   }
-  for (const key of ["t('eyebrow')", "t('heading')", "t('headingAccent')", "t('hint')"]) {
+  for (const key of ["t('eyebrow')", "t('heading')", "t('headingAccent')"]) {
     if (!section.includes(key)) fail(`${SECTION_FILE} does not render the ${key} chrome key`)
   }
 
   console.log(
-    `phase-05-a11y tile {ariaHidden:${tileRoot.includes('aria-hidden="true"')},focusable:0,conditionalLogo:${tile.includes('logoPath === null')}} world {ariaHidden:${worldLayer.includes('aria-hidden="true"')},focusable:0} section {h2:${headings},headingId:${section.includes('id="skills-heading"')},srOnly:${section.includes('sr-only')},groups:${count(section, '<ul') - 1}} icons {slugs:${ICON_SLUGS.filter((slug) => icons.includes(slug)).length},hasOwn:${icons.includes('Object.hasOwn')}} pills {badge:${pills.includes("'@/components/ui/badge'")},group:${pills.includes('role="group"')},buttons:${count(pills, '<button')},pressed:${count(pills, 'aria-pressed')},controls:${count(pills, 'aria-controls')}} dim {dimOpacity:${count(leaf, 'TILE_DIM_OPACITY')},dataCategory:${leaf.includes('dataset.category')},composite:${leaf.includes('Composite')}} hint {hook:${section.includes('data-hint')},loop:${leaf.includes('repeat: -1') && leaf.includes('yoyo: true')},reverted:${leaf.includes('.revert()')},guards:${guards}} eyebrow {index:${specIndex},separator:${/EYEBROW_SEPARATOR = ' — '/.test(section)},p:${eyebrowTag.startsWith('<p')}} utilities ${JSON.stringify([...new Set(tokens)].sort())}`,
+    `phase-05-a11y tile {ariaHidden:${tileRoot.includes('aria-hidden="true"')},focusable:0,conditionalLogo:${tile.includes('logoPath === null')}} world {ariaHidden:${worldLayer.includes('aria-hidden="true"')},focusable:0} section {h2:${headings},headingId:${section.includes('id="skills-heading"')},srOnly:${section.includes('sr-only')},groups:${count(section, '<ul') - 1}} icons {slugs:${ICON_SLUGS.filter((slug) => icons.includes(slug)).length},hasOwn:${icons.includes('Object.hasOwn')}} pills {badge:${pills.includes("'@/components/ui/badge'")},group:${pills.includes('role="group"')},buttons:${count(pills, '<button')},pressed:${count(pills, 'aria-pressed')},controls:${count(pills, 'aria-controls')}} dim {dimOpacity:${count(leaf, 'TILE_DIM_OPACITY')},dataCategory:${leaf.includes('dataset.category')},composite:${leaf.includes('Composite')}} hint {present:${section.includes('data-hint')},bounce:${leaf.includes('gsap.to(hint')},guards:${guards}} eyebrow {index:${specIndex},separator:${/EYEBROW_SEPARATOR = ' — '/.test(section)},p:${eyebrowTag.startsWith('<p')}} utilities ${JSON.stringify([...new Set(tokens)].sort())}`,
   )
 }

@@ -146,15 +146,6 @@ export const TILE_Z = {
   dragged: 2,
 } as const
 
-/** The hint bounce's amplitude (`animations[skills.hint.bounce].params.property`, translateY 0 → 6px). */
-export const HINT_BOUNCE_PX = 6
-
-/** The hint bounce's duration (`animations[skills.hint.bounce].params.duration`, 1.8s). */
-export const HINT_BOUNCE_DURATION_S = 1.8
-
-/** The hint bounce's ease — the registry's only symmetric in-out curve for the spec's `ease-in-out` (conflict #9). */
-export const HINT_BOUNCE_EASE = 'handoff'
-
 /** The exit impulse's magnitude (`sectionHandoff.transitions[2].extra[0]` gives no magnitude). */
 export const IMPULSE_FORCE_Y = -0.06
 
