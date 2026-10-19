@@ -108,7 +108,7 @@ export function LanguageSwitcher() {
             disabled={isPending || isChanging}
             aria-pressed={locale === loc}
             aria-label={t('switchToLocale', { language: LOCALE_DISPLAY_NAMES[loc] })}
-            className={`relative inline-flex min-h-[var(--touch-target)] items-center justify-center rounded-[var(--radius-pill)] px-2 text-eyebrow [transition:color_var(--lang-content-duration)] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none ${
+            className={`relative inline-flex min-h-[var(--touch-target)] min-w-[var(--touch-target)] items-center justify-center rounded-[var(--radius-pill)] px-2 text-eyebrow [transition:color_var(--lang-content-duration)] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none ${
               locale === loc ? 'text-background' : 'text-muted-foreground hover:text-foreground'
             } ${busy ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
           >

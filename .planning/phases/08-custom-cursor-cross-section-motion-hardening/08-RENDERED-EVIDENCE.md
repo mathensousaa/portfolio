@@ -554,4 +554,116 @@ decision, not a behaviour under test. No read here exercises reduced motion — 
 `fallbackMatrix.microInteractions.reducedMotion` cell ("no magnet") is asserted at source level by
 `phase-08-micro`'s held-shape group and by `phase-07-header.ts`'s own magnet clause.
 
+---
+
+## Plan 08-05 — the accessibility floor and the 320px contract (M-6, M-8)
+
+**Command** — one production server, one process:
+
+```bash
+rm -rf .next && npm run build && npx next start -p 3905 &
+node .playwright-mcp/gsd-08-05-m6-m8.cjs        # READ_BASE=http://localhost:3905
+```
+
+**Build mode.** A production build (`npm run build` then `npx next start -p 3905`). `next dev` was
+never started. Chromium (bundled, Playwright 1.64.1), `deviceScaleFactor: 1`. The default desktop
+context has `(hover: hover) and (pointer: fine)` **true**, so the cursor mounts; the reduce context is
+created with the **top-level** `reducedMotion: 'reduce'` option. No page error was raised in any
+context (`errors: []`).
+
+### M-6 — the accessibility floor at 1440px
+
+| Read | Observed |
+|---|---|
+| `(hover: hover) and (pointer: fine)` | **true** |
+| `[data-slot="custom-cursor"]` mounted | **true** |
+| `*[tabindex]:not([tabindex="-1"])` with the cursor mounted | **0** |
+| the same count with the cursor unmounted (`reducedMotion: 'reduce'`) | **0** — **unchanged**, so the cursor adds zero tab stops |
+| `[data-slot="custom-cursor"]` under reduce | **false** |
+| `h1` / `h2` / headings in shell 7 | **1** / **5** / **0** |
+| interactive elements (`a[href]`, `[role="button"]`, `button`) | **25** visible |
+| those computing **< 44px** in either axis at 1440px | **0** |
+| those computing **< 44px** in either axis at 320px | **0** |
+| distinct focusable elements visited by 40 Tab presses | **24** |
+| Tab steps whose focus indication is visible (outline or ring) | **40 / 40** |
+| a click at the cursor's own coordinates `(720, 450)` | received by a `div` **beneath** the cursor (`receiverIsCursor: false`) |
+
+**The tab sequence, in order** (40 presses, one step read at a time): `nav:a[#top]`, `nav:a[#skills]`,
+`nav:a[#projetos]`, `nav:a[#experiencia]`, `nav:button` ×2 (the two language pills), the CV anchor,
+then `section:a[github]`, `section:a[linkedin]`, `section:a[#experiencia]`, six pill buttons, then
+`card:a[…]` ×3, then `contact:a[mailto:…]`, `contact:a[github]`, `contact:a[linkedin]`,
+`contact:button`, the back-to-top, and the cycle repeats from the chrome. **Zone order:** nav at step
+0, sections at step 7, project cards at step 16, contact at step 19 — **nav → sections → cards →
+contact**, with no trap (24 distinct elements and the cycle advances rather than sticking).
+
+**Observed.** Every one of the 25 interactive elements computes **≥ 44px** in both axes at both
+widths, the cursor contributes **no tab stop**, the keyboard order is the criterion's own, the focus
+indication is visible at every step, and a click at the cursor's coordinates reaches the element
+beneath rather than the decorative layer (A4, A5, A13).
+
+**Recorded limit.** The tab sequence is read on one engine (bundled Chromium) at one viewport, and
+the 44px measurement is a computed **layout-box** read (`offsetWidth`/`offsetHeight`) rather than a
+layout audit — an ancestor handoff `transform: scale(0.94)` shrinks `getBoundingClientRect()` to
+41px, so the layout box, not the transformed rect, is the honest instrument for the floor.
+
+### M-8 — the 320px contract
+
+The computed `overflow-x` of `html` and `body`, read at three widths on a fine-pointer context:
+
+| Width | `html` `overflow-x` | `body` `overflow-x` |
+|---|---|---|
+| 320px | **`visible`** | **`visible`** |
+| 768px | **`visible`** | **`visible`** |
+| 1440px | **`visible`** | **`visible`** |
+
+**At 320px**, with the cursor mounted, the pill highlight active and the magnet engaged:
+
+| Read | Observed |
+|---|---|
+| `[data-slot="custom-cursor"]` mounted (fine pointer) | **true** |
+| `data-tile-highlight="true"` after a pill press | **5** |
+| the magnet wrapper's computed `transform` after a pointer move | `matrix(1.03, 0, 0, 1.03, 14.8039, 0)` |
+| `document.documentElement.scrollWidth` at the document top | **320** |
+| `scrollWidth` at each of the six seams (`sobre`, `skills`, `projetos`, `experiencia`, `contato`, footer) | **320** at every one |
+| the largest `scrollWidth` across all seven sampled offsets | **320** (`<= 320`) |
+| visible elements whose box paints past the viewport (`right > 321` or `left < -1`, clipped subtrees excluded) | **0** |
+| text nodes whose `scrollWidth > clientWidth` (clipped subtrees excluded) | **1** — see the falsified expectation below |
+
+**Observed.** `overflow-x` computes the literal **`visible`** at all three widths — the positive form
+of the prohibition, so the check cannot pass by the property being merely unset — and the whole page
+fits at 320px with the cursor mounted, the highlight active, the magnet engaged and each of the six
+seams sampled: `scrollWidth` stays **320** throughout, and `overflow-x: hidden` is **never** the fix.
+
+**Recorded limit.** A `fixed` layer never contributes to `document.documentElement.scrollWidth`, so
+the cursor's own contribution is resolved **structurally** (the `pointer-events: none` `fixed
+inset-0` root) rather than measured. The named viewport-edge label clip is a **deliberate** cost the
+UI-SPEC records — a wrapped three-word label inside an 89.6px disc is worse — so it is a known,
+accepted reading rather than a finding.
+
+### Falsified expectations
+
+1. **M-8's strict text-node form is falsified by one node.** At 320px, one text node — the project
+   card's mock title placeholder `<p class="min-w-0 flex-1 text-card-title-lg">[NOME DO PROJETO]</p>` —
+   measures `scrollWidth` **131** against `clientWidth` **118**: its third wrapped line carries the
+   unbreakable token `PROJETO]` at 131px, 13px wider than its own content box. The **page-level**
+   assertion holds (`document.documentElement.scrollWidth` stays **320**, and the card's right edge is
+   at 300px, so the 13px is absorbed inside the card rather than causing horizontal overflow). The
+   token is **pre-existing Phase 6 mock placeholder copy**, not a phase-8 surface; no source change is
+   made for it. Recorded verbatim so a strict `scrollWidth <= clientWidth` reading is not mistaken for
+   a page-overflow finding.
+2. **M-6's 44px measurement must read the layout box, not the transformed rect.** A first pass using
+   `getBoundingClientRect()` reported **8** elements at 41px — the six category pills and the
+   about-CTA — because after 40 Tab presses the page sat at a scroll offset where the handoff has
+   scaled the `#skills` shell by **0.94**, shrinking every descendant's rect (`44 × 0.94 ≈ 41.4`). The
+   element's own `offsetWidth`/`offsetHeight` is unaffected by an ancestor transform and reads 44px
+   (verified directly on a pill: `min-height: 44px`, `rect: 44`). The read was corrected to the layout
+   box; the transformed-rect reading is recorded here so it is not mistaken for a shortfall.
+3. **The `EN` language pill was 34px wide — closed as a Rule 2 deviation.** With the layout-box
+   measure, **one** target was still below 44px: the language switcher's `EN` button, `34 × 44`
+   (its height carries `min-h-[var(--touch-target)]` but its width is content-driven). A4 requires
+   ≥ 44px **in either axis**, so the same `--touch-target` token was applied to the width axis
+   (`min-w-[var(--touch-target)]`); the button now measures **44 × 44** and the M-6 read reports **0**
+   elements below 44px at both 1440px and 320px. `phase-07-header.ts` pins no toggle class or width,
+   so the amendment is invisible to the suite.
+
 

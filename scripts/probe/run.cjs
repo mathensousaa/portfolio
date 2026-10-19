@@ -171,6 +171,15 @@ const PROBES = [
   // directive-free and runtime-import-free and therefore in `tsconfig.probe.json`'s `include`.
   // Appended, never replacing an entry.
   { file: 'phase-08-micro.ts', label: 'micro', conditions: ['react-server'] },
+  // Phase 8's accessibility floor and the 320px source twin: the five named cursor layer kinds
+  // `aria-hidden` with zero tab stops in `src/components/cursor/**`, the nine decorative layer kinds
+  // asserted by file, every full-viewport scrim's `pointer-events: none`, the belt's exactly-one head
+  // with the phase's overrides inside it, `overflow-x: visible` with no `overflow-x: hidden`, the
+  // page-surface tuple held at 0/0/0/0, and the `?debug=1` overlay's three readouts held at three.
+  // It reads files as text and requires `handoff-constants.ts` in process for `HANDOFF_DARKEN_CLASS`,
+  // which is directive-free and runtime-import-free and therefore in `tsconfig.probe.json`'s
+  // `include`. Appended, never replacing an entry.
+  { file: 'phase-08-a11y.ts', label: 'a11y', conditions: ['react-server'] },
 ]
 
 /**
