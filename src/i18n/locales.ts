@@ -9,7 +9,10 @@ export const LOCALES = ['pt-BR', 'en'] as const
 // Type-safe locale type
 export type Locale = 'pt-BR' | 'en'
 
-export const DEFAULT_LOCALE: Locale = 'en'
+// The routing default. It now matches the spec's `meta.defaultLocale` (`pt-BR`) and the order
+// `LOCALES` already leads with, so `routing.defaultLocale`, the middleware's `/` redirect,
+// `<html lang>`'s default, the canonical builder and `x-default` all agree (D-16).
+export const DEFAULT_LOCALE: Locale = 'pt-BR'
 
 // Locale display names for UI
 export const LOCALE_DISPLAY_NAMES: { [K in Locale]: string } = {

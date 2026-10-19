@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "Matheus de Sousa",
-    "description": "Frontend Developer specialized in React, Next.js and TypeScript. I create digital experiences with user focus, attention to detail and high quality standards.",
-    "keywords": "frontend developer, react, nextjs, typescript, portfolio, web development, ui/ux"
+    "title": "Matheus de Sousa — AI Full-Stack Engineer",
+    "description": "AI Full-Stack Engineer building intelligent products end to end — LLM-powered features, robust backends and React/Next.js interfaces, always with the user in focus.",
+    "keywords": "ai, full-stack, llm, frontend developer, react, nextjs, typescript, portfolio, web development, ui/ux"
   },
   "hero": {
     "title": "Matheus de Sousa",
@@ -79,6 +79,10 @@
   },
   "dock": {
     "progress": "Section progress"
+  },
+  "a11y": {
+    "switchToLocale": "Switch to {language}",
+    "languageGroup": "Language"
   }
 }
 

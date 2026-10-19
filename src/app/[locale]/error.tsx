@@ -22,9 +22,18 @@
  *
  * This boundary replaces the page it fails on, so it also replaces that page's own `<h1>`: the
  * failure state carries its own heading (`text-card-title-md`, the locked card-title role) so the
- * error document keeps a typographic anchor instead of rendering heading-less. The heading's
- * user-facing string is an English source string pending Phase 7's `I18N-01` sweep — the same class
- * of deferred work as the reset control's label below.
+ * error document keeps a typographic anchor instead of rendering heading-less.
+ *
+ * ── The three English literals, and why they stay (the phase's `error.tsx` disposition) ─────
+ * I18N-01's scope is the strings the phase **introduces**; this file's three English literals — the
+ * heading, the reset control's label and the home affordance — are a **counted residual** of exactly
+ * three, and they stay. `scripts/probe/run.cjs` runs `phase-02-boundary.ts` with `conditions: []`,
+ * and that probe renders this module through `renderToStaticMarkup` with **no
+ * `NextIntlClientProvider`** — so a `next-intl` read here would make the suite RED with
+ * `No intl context found`. `.planning/WINDOWS.md` entry 4 therefore stays **open**, and the
+ * escalation that would close it is wrapping the probe's two `createElement(ErrorBoundary, …)` calls
+ * in `NextIntlClientProvider` plus a two-key message object — a two-to-four-line amendment to a
+ * committed pin that belongs to the plan owning that probe, not to this one.
  *
  * The raw text of the thrown error is deliberately NOT rendered: it names the internal request URL,
  * which a visitor must not read. The production-safe `digest` — set only on server-thrown errors —
@@ -51,8 +60,9 @@ export default function ErrorBoundary({ error, reset }: ErrorBoundaryProps) {
         {error.digest ? (
           <p className="text-mono-tiny text-muted-foreground">{error.digest}</p>
         ) : null}
-        {/* The chrome copy for this control lands with Phase 7's message files (D-06); pulling in
-            next-intl here would need a provider the boundary probe deliberately does not mount. */}
+        {/* The reset control's label is one of the three English literals this file keeps — a counted
+            residual with `WINDOWS.md` entry 4 left open. Pulling in next-intl here would need a
+            provider the boundary probe deliberately does not mount. */}
         <button
           type="button"
           onClick={reset}
