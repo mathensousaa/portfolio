@@ -517,18 +517,20 @@ html[data-entrance='play'] [data-curtain] {
   }
 
   /* The nav item hover's reduced-motion override (Phase 7, §Reduced-Motion Behaviour Per Surface):
-   * the underline's colour change survives at the reduced duration while the `scaleX` reveal and the
-   * −1px label lift are dropped. Written inside this belt because its media-query head is asserted
-   * exactly once by `phase-03-raf.ts`, so no second head may be added (the same reason the dock's
-   * and the toggle's overrides above sit here). */
+   * the `scaleX` reveal and the −1px label lift are dropped, so the underline is painted at its
+   * natural full width with no reveal to run and the label never moves. The two properties are named
+   * rather than `transform` because the utilities the installed Tailwind v4 emits for
+   * `translate-y-*`/`scale-x-*` write `translate` and `scale` — a `transform: none` belt nulls
+   * nothing and leaves both motions live (CR-01). The reduced duration still caps whatever change
+   * remains on these elements, and the underline follows the item's own colour through
+   * `currentColor`. Written inside this belt because its media-query head is asserted exactly once
+   * by `phase-03-raf.ts`, so no second head may be added (the same reason the dock's and the
+   * toggle's overrides above sit here). */
   [data-nav-underline],
   [data-nav-label] {
     transition-duration: var(--micro-hover-duration-reduced) !important;
-  }
-
-  [data-nav-underline],
-  [data-nav-label] {
-    transform: none !important;
+    translate: none !important;
+    scale: none !important;
   }
 }
 

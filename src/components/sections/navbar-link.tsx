@@ -147,7 +147,7 @@ export const NavBarLink = ({
           data-nav-label
           className={
             hoverCapable
-              ? 'relative [transition:transform_var(--nav-item-hover-duration)_var(--ease-ui)] md:group-hover:translate-y-[var(--nav-label-lift)]'
+              ? 'relative [transition:translate_var(--nav-item-hover-duration)_var(--ease-ui)] md:group-hover:translate-y-[var(--nav-label-lift)]'
               : 'relative'
           }
         >
@@ -157,7 +157,7 @@ export const NavBarLink = ({
           <span
             data-nav-underline
             aria-hidden="true"
-            className="absolute bottom-0 left-0 h-[var(--nav-underline-height)] w-full origin-left scale-x-0 bg-[currentColor] [transition:transform_var(--nav-item-hover-duration)_var(--ease-ui)] md:group-hover:scale-x-100"
+            className="absolute bottom-0 left-0 h-[var(--nav-underline-height)] w-full origin-left scale-x-0 bg-[currentColor] [transition:scale_var(--nav-item-hover-duration)_var(--ease-ui)] md:group-hover:scale-x-100"
           />
         ) : null}
       </a>
