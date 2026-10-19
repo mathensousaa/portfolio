@@ -42,7 +42,10 @@ export function AboutPortrait({ avatarUrl }: { avatarUrl: string | null }) {
   const showPlaceholder = !isServable || failed || !loaded
 
   return (
-    <div className="relative aspect-[var(--sobre-photo-ratio)] w-full rounded-[var(--radius-photo)] bg-card">
+    <div
+      data-cursor="media"
+      className="relative aspect-[var(--sobre-photo-ratio)] w-full rounded-[var(--radius-photo)] bg-card"
+    >
       {showPlaceholder ? (
         <div
           data-slot="about-portrait-placeholder"

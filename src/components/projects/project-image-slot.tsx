@@ -119,6 +119,7 @@ export function ProjectImageSlot({
   return (
     <div
       {...{ [IMAGE_UNMASK_TARGET_ATTR]: '' }}
+      data-cursor="media"
       className="relative min-h-[var(--project-image-min-height)] w-full lg:h-full lg:min-h-0"
     >
       <div

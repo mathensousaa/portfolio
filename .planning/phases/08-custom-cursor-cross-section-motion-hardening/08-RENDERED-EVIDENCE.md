@@ -67,11 +67,112 @@ The individual values behind that line:
    emitted stylesheet, because `CURSOR_VIEW_CLASS`'s `bg-[var(--cursor-view-fill)]` consumes it —
    the built-output clause asserts both directions of that split.
 
-**What this read does not cover.** It does not observe the 7-state machine's per-state ring
-scales, the label reveal, the `elementFromPoint` fallback (the blend path is the shipped default
-and this browser supports it, so the fallback branch is not exercised), or the low-end fps gate's
-failure branch. Those are asserted at source level by `phase-08-cursor.ts` and are named in
-`08-VALIDATION.md` as the rows they belong to.
+**What this read does not cover.** It does not observe the `elementFromPoint` fallback (the blend
+path is the shipped default and this browser supports it, so the fallback branch is not exercised),
+or the low-end fps gate's failure branch. Those are asserted at source level by `phase-08-cursor.ts`
+and are named in `08-VALIDATION.md` as the rows they belong to. The 7-state machine's per-state ring
+scales, the label reveal and the origin paint **are** observed — see the section below, taken after
+the CR-01/WR-01/WR-02/WR-03 fix.
+
+---
+
+## Task 1b — the 7-state machine's resolution (CR-01, WR-01, WR-02, WR-03)
+
+**Command** — one production server, one headless Chromium context, one page:
+
+```bash
+rm -rf .next && npm run build && npx next start -p 3912 &
+node .playwright-mcp/gsd-08-cr01.cjs        # READ_BASE=http://localhost:3912
+```
+
+**Build mode.** A production build (`npm run build` then `npx next start -p 3912`); `next dev` was
+never started. Chromium (bundled, Playwright 1.64.1), `viewport: 1440×900`, `deviceScaleFactor: 1`,
+the default desktop context (`(hover: hover) and (pointer: fine)` true). No page error was raised
+(`errors: []`).
+
+### The carrier census
+
+`document.querySelectorAll('[data-cursor]')` on the live page, grouped by the declared state:
+
+```text
+carriers total 15
+nav 4      media 5     drag 1     view 4     text 1
+```
+
+The four `nav` carriers are the four `[data-nav-item]` rows; the four `view` carriers are the four
+project cards; the five `media` carriers are the four project image slots plus the Sobre portrait;
+`drag` is the skills pile and `text` is the email anchor. `link` has no declared carrier by design —
+the spec's own trigger is `a, button, [data-cursor='link']`, so the interactive fallback supplies it.
+The source-side twin of this census is `phase-08-cursor.ts`'s clause 14, which prints
+`carriers ["drag","media","nav","text","view"] carrierFiles 6` and fails by name if a carrier is
+removed.
+
+### The per-state resolution read
+
+Each row is one pointer move onto a point inside the target, read 800 ms later. `ringScale` is the
+scale component of the ring's computed `matrix(...)`; the ring's layout width stays 28px because the
+scale is a transform.
+
+```text
+target                        under              ringScale  dot  disc  label          labelOpacity  labelColor
+default (hero h1)             H1                 1          1    0     —              0             oklch(0.985 0.001 106.423)
+link (hero social)            A                  1.7        0    0     —              0             oklch(0.985 0.001 106.423)
+nav (nav item)                A                  1.3        0    0     —              0             oklch(0.985 0.001 106.423)
+drag (skills pile)            DIV                2.4        0    0     drag           1             oklch(0.985 0.001 106.423)
+view (project card)           P                  3.2        0    1     view project   1             oklch(0.11492 0.00001 271.152)
+media (project image slot)    DIV                2          0    0     open           1             oklch(0.985 0.001 106.423)
+text (email link)             A[data-cursor=text] 0.6       1    0     —              0             oklch(0.985 0.001 106.423)
+```
+
+**Observed.** All seven states resolve, and each one's `ringScale`, `dotOpacity`, disc and label are
+the spec's own row: `1 / 1.7 / 1.3 / 2.4 / 3.2 / 2 / 0.6` against the declared
+`default / link / nav / drag / view / media / text`, the dot is visible only on `default` and `text`
+(the two rows whose `dotOpacity` is 1), the `view` disc is opaque only on `view`, and the three
+labels reveal with their non-empty message text (`drag`, `view project`, `open` — the `/en` locale's
+values; the `/pt-BR` values are `arraste`, `ver projeto`, `abrir`).
+
+**The label colour is the `view` row's own ink.** The `view` label's computed colour is
+`oklch(0.11492 0.00001 271.152)` — `--primary-foreground` — while every other state's label stays at
+the inherited `oklch(0.985 0.001 106.423)`. That is WR-03's fix: the disc's `text-*` utility is
+inert (the disc has no text child), so the colour rides the `view` row and is written by
+`applyState`.
+
+**The state tween is a plain 300 ms tween, not a `quickTo`.** With the shipped `quickTo` form the
+ring's inline transform stayed a bare `translate(...)` with no scale component across a 4.5 s poll —
+`resetTo` re-anchors its start from the time elapsed since the previous call, and a one-shot state
+write's first call folds the whole change into the start value and renders progress 0. The state
+transition is now one killed-and-rebuilt timeline, so the ring reaches `scale(3.2, 3.2)` in the
+recorded window.
+
+### The origin paint (WR-02)
+
+Read before any pointer event, on a freshly loaded page:
+
+```text
+rootOpacity 0        ringInline ""        ringScale null        dotOpacity 1        discOpacity 0
+```
+
+**Observed.** The layer is held at `opacity: 0` until the first pointer position exists, so nothing
+paints at the viewport origin. `dotOpacity` still reads `1` — that is the dot's own state opacity,
+and the layer's `opacity: 0` is what makes it invisible. Every row in the table above was read after
+a pointer move, and every one of them reports `rootOpacity 1`.
+
+### Falsified expectations and limits
+
+1. **The Sobre portrait cannot be hovered at the offset its `scrollIntoView` chooses.** Its box is
+   fully in view (rect `110.9, 353.6` at `694.9 × 434.3`) yet no point inside it is the topmost
+   element: the pinned `#projetos` shell (`z-index 4`) covers the `#sobre` shell (`z-index 2`) at
+   that scroll position — the same handoff-#4 sticky write `M-4d` and WR-08 record. The `media` state
+   is therefore read on the project image slot, the second carrier of the same declared state, and
+   the portrait's own carrier is asserted at source level by `phase-08-cursor.ts`'s clause 14.
+2. **The nav row is covered by the dock pill at every scrolled offset.** It is sampled first, at
+   rest, before any scrolling; a later sample in the same pass reads the dock pill's `default` state
+   instead, which is the dock's own surface rather than a nav item.
+3. **The label element keeps its last text after it is hidden.** Hiding a label tweens its
+   `autoAlpha` to `0` and never clears `textContent`, so the `text` row's read shows the previous
+   state's text at `labelOpacity 0`. Nothing paints it; recorded so the stale string is not mistaken
+   for a live label.
+
 
 ---
 

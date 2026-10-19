@@ -84,6 +84,7 @@ export function ProjectCard({
   return (
     <Card
       data-project-card={''}
+      data-cursor="view"
       className={cn(
         cardVariants({ variant }),
         PROJECT_CARD_STICKY_CLASS,

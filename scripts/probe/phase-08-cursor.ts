@@ -1,7 +1,7 @@
 /**
  * The custom cursor's committed evidence — CURSOR-01, CURSOR-02, CURSOR-03 (D-01 … D-08b).
  *
- * Thirteen clause groups, each an assertion the phase's own architecture depends on:
+ * Fourteen clause groups, each an assertion the phase's own architecture depends on:
  *
  *    1. **The closed 7-state machine.** `CURSOR_STATES`' key set is exactly the spec's
  *       `cursorSystem.states[].name` read at run time, and every row's `ringScale`/`dotOpacity` is
@@ -38,6 +38,10 @@
  *       needles are gone and its retired gate array is gone.
  *   13. **The mount.** `layout.tsx` mounts `<CustomCursor` once, inside `<MotionProvider>`, with no
  *       client directive.
+ *   14. **The declared carriers.** The enumerated `data-cursor` set exists, each declaration names a
+ *       key of `CURSOR_STATES`, the declaring file set is closed, and every non-default state except
+ *       `link` has a declaring element — the half of the machine that can be missing while every
+ *       other clause stays green (CR-01).
  *
  * Every expectation about the spec is read out of `docs/mockup-spec.json` at run time. The spec's
  * `cursorSystem.states` is an **array of rows**, so it is walked and never dotted into.
@@ -105,6 +109,25 @@ const TRACKING_UTILITY = /tracking-(tighter|tight|normal|wide|wider|widest)|trac
 
 /** The three closed fallback keys the shell primitive's `data-bg` values resolve to. */
 const FALLBACK_KEYS: readonly string[] = ['dark', 'green', 'cream']
+
+/**
+ * The enumerated `data-cursor` carriers — the declaring half of the 7-state machine (CR-01).
+ *
+ * `stateForTarget` reads the attribute off the nearest declaring **ancestor**, so a state whose
+ * trigger element declares nothing is dead at runtime while every map, geometry and selector clause
+ * above stays green. This list is the closed set: each entry is a file, the state it declares, and
+ * how many declarations it must carry. `link` is deliberately absent — the spec's own trigger is
+ * `a, button, [data-cursor='link']`, so the interactive fallback supplies it and no file needs to
+ * declare it.
+ */
+const CURSOR_CARRIERS: readonly { file: string; state: string; min: number }[] = [
+  { file: 'src/components/sections/navbar-link.tsx', state: 'nav', min: 1 },
+  { file: 'src/components/skills/gravity-box.tsx', state: 'drag', min: 1 },
+  { file: 'src/components/projects/project-card.tsx', state: 'view', min: 1 },
+  { file: 'src/components/projects/project-image-slot.tsx', state: 'media', min: 1 },
+  { file: 'src/components/sections/about-portrait.tsx', state: 'media', min: 1 },
+  { file: 'src/components/sections/contact.tsx', state: 'text', min: 1 },
+]
 
 /** @throws always — a named assertion failure, so the RED output reads as evidence. */
 function fail(message: string): never {
@@ -610,6 +633,52 @@ export async function run(): Promise<void> {
     fail(`${LAYOUT_FILE} carries a client directive — the app root stays a Server Component`)
   }
 
+  // ── 14. The declared carriers — the half of the machine that can silently be missing (CR-01) ─
+  // `stateForTarget` resolves through the nearest declaring ancestor, so a state whose trigger
+  // element declares nothing is dead at runtime while every clause above stays green: the map, the
+  // geometry, the selector string and the message keys are all correct, and the cursor has exactly
+  // one visual state. This group asserts the carriers exist, that the declaring set is closed, and
+  // that every non-default state except `link` (the interactive fallback's own row) has one.
+  const declaredStates = new Set<string>()
+  for (const carrier of CURSOR_CARRIERS) {
+    const source = stripComments(read(carrier.file))
+    const literal = `${constants.CURSOR_STATE_ATTR}="${carrier.state}"`
+    const hits = count(source, literal)
+    if (hits < carrier.min) {
+      fail(
+        `${carrier.file} carries ${hits} ${literal} declaration(s), expected at least ${carrier.min} — a state with no declaring element resolves to the map's default row at runtime and is unreachable, whatever the map says`,
+      )
+    }
+    if (!Object.hasOwn(constants.CURSOR_STATES, carrier.state)) {
+      fail(`${carrier.file} declares "${carrier.state}", which is not a key of ${CONSTANTS_FILE}'s CURSOR_STATES`)
+    }
+    declaredStates.add(carrier.state)
+  }
+  const carrierFiles = sourceFiles().filter(
+    (file) => count(stripComments(read(file)), `${constants.CURSOR_STATE_ATTR}="`) > 0,
+  )
+  const declaredFiles = CURSOR_CARRIERS.map((carrier) => carrier.file)
+  for (const file of carrierFiles) {
+    if (!declaredFiles.includes(file)) {
+      fail(
+        `${file} declares a ${constants.CURSOR_STATE_ATTR}="…" carrier but is not one of the enumerated carriers — the declaring set is closed, so a new carrier is a reviewed decision rather than an accident`,
+      )
+    }
+  }
+  if (carrierFiles.length !== declaredFiles.length) {
+    fail(
+      `the enumerated ${constants.CURSOR_STATE_ATTR}="…" carrier set is ${carrierFiles.length} file(s), expected ${declaredFiles.length}: ${carrierFiles.join(', ')}`,
+    )
+  }
+  for (const name of Object.keys(constants.CURSOR_STATES)) {
+    if (name === 'default' || name === 'link') continue
+    if (!declaredStates.has(name)) {
+      fail(
+        `no carrier declares "${name}" — every non-default state except "link" (which the interactive fallback supplies from ${constants.CURSOR_TARGET_SELECTOR}) needs a declaring element on its own trigger surface`,
+      )
+    }
+  }
+
   // ── The runner and the probe program carry this probe exactly once ────────────────────────
   if (count(read(RUNNER_FILE), 'phase-08-cursor.ts') !== 1) {
     fail(`${RUNNER_FILE} does not carry exactly one phase-08-cursor.ts entry (append, never replace)`)
@@ -621,6 +690,6 @@ export async function run(): Promise<void> {
   console.log(
     `phase-08-cursor states ${JSON.stringify(Object.keys(constants.CURSOR_STATES))} ringScales ${JSON.stringify(
       specStates.map((row) => row.ringScale),
-    )} dot ${constants.CURSOR_DOT.sizePx}/${constants.CURSOR_DOT.lerp} ring ${constants.CURSOR_RING.sizePx}/${constants.CURSOR_RING.lerp}/${constants.CURSOR_RING.borderPx} fpsFloor ${constants.CURSOR_FPS_FLOOR} sampleMs ${constants.CURSOR_FPS_SAMPLE_MS} glow ${JSON.stringify({ ...constants.HERO_GLOW })} labels ${JSON.stringify(Object.values(constants.CURSOR_LABEL_KEYS))} blend ${constants.CURSOR_BLEND} fallback ${JSON.stringify(Object.keys(constants.CURSOR_FALLBACK_BG))} z80Owners ${z80Total} tracking ${constants.CURSOR_LABEL_TRACKING}`,
+    )} dot ${constants.CURSOR_DOT.sizePx}/${constants.CURSOR_DOT.lerp} ring ${constants.CURSOR_RING.sizePx}/${constants.CURSOR_RING.lerp}/${constants.CURSOR_RING.borderPx} fpsFloor ${constants.CURSOR_FPS_FLOOR} sampleMs ${constants.CURSOR_FPS_SAMPLE_MS} glow ${JSON.stringify({ ...constants.HERO_GLOW })} labels ${JSON.stringify(Object.values(constants.CURSOR_LABEL_KEYS))} blend ${constants.CURSOR_BLEND} fallback ${JSON.stringify(Object.keys(constants.CURSOR_FALLBACK_BG))} z80Owners ${z80Total} tracking ${constants.CURSOR_LABEL_TRACKING} carriers ${JSON.stringify([...declaredStates].sort())} carrierFiles ${carrierFiles.length}`,
   )
 }

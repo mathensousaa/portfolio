@@ -120,6 +120,36 @@ const LABEL_HIDE_VARS = {
   [CURSOR_TWEEN_KEYS.autoAlpha]: 0,
 }
 
+/**
+ * The state transition's shared timing — the spec's own `300ms` / `magnetic` for every row
+ * (`cursorSystem.states[link].duration` / `.ease`).
+ */
+const STATE_TIMING = {
+  duration: CURSOR_STATE_DURATION_S,
+  ease: EASES[CURSOR_STATE_EASE].gsap,
+}
+
+/**
+ * The ring's scale tween vars — the hoisted `scale` key, at the row's own target.
+ *
+ * The key is drawn from `CURSOR_TWEEN_KEYS` rather than written as a literal, so the property set
+ * stays declared in one place (D-04). Only that one property appears: a vars object that also
+ * carried `x` / `y` would fight the per-frame position writes the tick owns.
+ */
+function ringScaleVars(scale: number) {
+  return { ...STATE_TIMING, [CURSOR_TWEEN_KEYS.scale]: scale }
+}
+
+/** The dot's own opacity tween vars — the hoisted `autoAlpha` key, at the row's own target. */
+function dotAlphaVars(opacity: number) {
+  return { ...STATE_TIMING, [CURSOR_TWEEN_KEYS.autoAlpha]: opacity }
+}
+
+/** The `view` disc's own opacity tween vars — the same hoisted `autoAlpha` key, on the disc. */
+function discAlphaVars(opacity: number) {
+  return { ...STATE_TIMING, [CURSOR_TWEEN_KEYS.autoAlpha]: opacity }
+}
+
 /** The dot's box — the spec's 8px square on the shared pill radius. */
 const DOT_STYLE = {
   width: CURSOR_DOT.sizePx,
@@ -164,24 +194,42 @@ function writeTransform(
 /**
  * The resolved state row for one pointer target.
  *
+ * ── Why the attribute is read FIRST, and from the nearest declaring ancestor ───────────────────
+ * The spec's own `states[].trigger` values name four **containers** (`nav items`, `skills pile`,
+ * `project card`, `portrait / project image`) beside two controls. The shipped form walked
+ * `closest(CURSOR_TARGET_SELECTOR)` *first* and only then looked for the attribute, which narrowed
+ * the walk to `a` / `button` / `[data-cursor='link']` before the attribute was read — so a declared
+ * container could never resolve and four of the six non-default triggers were dead on arrival. The
+ * attribute is now read directly, and the nearest declaring ancestor wins, so a control inside a
+ * declared container takes the container's state exactly as the spec names it.
+ *
+ * `CURSOR_TARGET_SELECTOR` is what decides **whether** a state applies at all: with no declared
+ * state on the target or on any ancestor, an interactive element is the `link` row and anything
+ * else (plain text, an image, a background) is `default`.
+ *
  * The attribute value is only ever a **key** into the closed map: `isCursorStateName` gates it
  * through `Object.hasOwn`, so a value that is not a state name resolves to the map's own
  * `default` row and can never reach a prototype member, a selector fragment or a class name
  * (T-08-02, the `section.tsx` `SURFACES` precedent).
  */
 function stateForTarget(target: Element | null): ResolvedCursorState {
+  if (target === null) return CURSOR_STATES.default
   const declared =
-    target
-      ?.closest(CURSOR_TARGET_SELECTOR)
-      ?.closest('[' + CURSOR_STATE_ATTR + ']')
-      ?.getAttribute(CURSOR_STATE_ATTR) ?? ''
-  return CURSOR_STATES[isCursorStateName(declared) ? declared : 'default']
+    target.closest('[' + CURSOR_STATE_ATTR + ']')?.getAttribute(CURSOR_STATE_ATTR) ?? ''
+  if (isCursorStateName(declared)) return CURSOR_STATES[declared]
+  return target.closest(CURSOR_TARGET_SELECTOR) !== null
+    ? CURSOR_STATES.link
+    : CURSOR_STATES.default
 }
 
 export type CustomCursorProps = ComponentProps<'div'>
 
 export function CustomCursor({ className, ...props }: CustomCursorProps) {
-  const t = useTranslations('cursor')
+  // The label keys are full paths (`cursor.drag` / `cursor.view` / `cursor.open`), so the translator
+  // is taken at the message root and the key is passed whole. `useTranslations('cursor')` plus a
+  // `cursor.`-prefixed key resolves `cursor.cursor.view` — a missing-translation path rendered
+  // literally in the label — because next-intl namespaces the key rather than deduplicating it.
+  const t = useTranslations()
   const reducedMotion = usePrefersReducedMotion()
   const [pointerCapable, setPointerCapable] = useState(false)
   const [lowEndOk, setLowEndOk] = useState(true)
@@ -240,18 +288,19 @@ export function CustomCursor({ className, ...props }: CustomCursorProps) {
     const dotY = gsap.quickTo(dot, CURSOR_TWEEN_KEYS.y, { lerp: CURSOR_DOT.lerp })
     const ringX = gsap.quickTo(ring, CURSOR_TWEEN_KEYS.x, { lerp: CURSOR_RING.lerp })
     const ringY = gsap.quickTo(ring, CURSOR_TWEEN_KEYS.y, { lerp: CURSOR_RING.lerp })
-    const ringScale = gsap.quickTo(ring, CURSOR_TWEEN_KEYS.scale, {
-      duration: CURSOR_STATE_DURATION_S,
-      ease: EASES[CURSOR_STATE_EASE].gsap,
-    })
-    const dotAlpha = gsap.quickTo(dot, CURSOR_TWEEN_KEYS.autoAlpha, {
-      duration: CURSOR_STATE_DURATION_S,
-      ease: EASES[CURSOR_STATE_EASE].gsap,
-    })
-    const discAlpha = gsap.quickTo(disc, CURSOR_TWEEN_KEYS.autoAlpha, {
-      duration: CURSOR_STATE_DURATION_S,
-      ease: EASES[CURSOR_STATE_EASE].gsap,
-    })
+
+    // The state transition is ONE timeline per state change, killed before the next is built.
+    //
+    // ── Why not `gsap.quickTo` for `scale` / `autoAlpha` ──────────────────────────────────────
+    // `quickTo` returns a function that calls `tween.resetTo(...)`, and `resetTo` re-anchors the
+    // tween's start from the time elapsed since the *previous* call. The position writes below are
+    // called every frame, so their first-call `ratio` is 1 and the second call lands ~16 ms later —
+    // they behave as the lerp the spec asks for. A state write is called **once**, on a state
+    // change, from a tween whose `_start` is the effect's own mount: `resetTo` therefore computes
+    // `ratio = 1`, folds the whole change into the start value and renders progress 0, so `scale`
+    // and `autoAlpha` never move. A plain tween is the honest instrument for a one-shot 300 ms
+    // transition, and it is the spec's own duration and ease (STATE_TIMING).
+    let stateTween: gsap.core.Timeline | null = null
 
     // The state machine's one writer. The label and the disc are two independent conditionals —
     // the label is revealed iff the row declares a `labelKey`, the disc iff it declares a `fill` —
@@ -259,8 +308,11 @@ export function CustomCursor({ className, ...props }: CustomCursorProps) {
     const applyState = (row: ResolvedCursorState) => {
       if (stateRef.current === row.name) return
       stateRef.current = row.name
-      ringScale(row.ringScale)
-      dotAlpha(row.dotOpacity)
+      stateTween?.kill()
+      stateTween = gsap.timeline()
+      stateTween.to(ring, ringScaleVars(row.ringScale))
+      stateTween.to(dot, dotAlphaVars(row.dotOpacity), '<')
+      stateTween.to(disc, discAlphaVars(row.fill !== undefined ? 1 : 0), '<')
       if (row.labelKey !== undefined) {
         label.textContent = t(row.labelKey)
         gsap.to(label, LABEL_REST_VARS)
@@ -275,11 +327,6 @@ export function CustomCursor({ className, ...props }: CustomCursorProps) {
         label.style.color = row.labelColor
       } else {
         label.style.removeProperty('color')
-      }
-      if (row.fill !== undefined) {
-        discAlpha(1)
-      } else {
-        discAlpha(0)
       }
     }
 
@@ -375,6 +422,9 @@ export function CustomCursor({ className, ...props }: CustomCursorProps) {
       document.removeEventListener('pointerout', onPointerOut)
       document.removeEventListener('pointermove', onPointerMove)
       gsap.ticker.remove(tick)
+      // The in-flight state transition goes with the ticker entry: a Strict Mode double-invoke must
+      // leave no tween running against a torn-down closure.
+      stateTween?.kill()
     }
   }, [enabled, t])
 

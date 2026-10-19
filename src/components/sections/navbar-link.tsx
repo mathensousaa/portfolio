@@ -131,7 +131,12 @@ export const NavBarLink = ({
   const width = NAV_ITEM_WIDTHS[index]
 
   return (
-    <li data-nav-item className="flex-none" style={{ ['--nav-item-w' as string]: `${width}px` }}>
+    <li
+      data-nav-item
+      data-cursor="nav"
+      className="flex-none"
+      style={{ ['--nav-item-w' as string]: `${width}px` }}
+    >
       <a
         data-nav-link
         href={item.href}

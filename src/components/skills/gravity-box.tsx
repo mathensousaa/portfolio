@@ -994,6 +994,7 @@ export function GravityBox({
       <div
         ref={boxRef}
         data-physics-box
+        data-cursor="drag"
         className="relative mx-0 mt-[var(--box-margin-top)] aspect-[var(--box-aspect)] w-full max-w-[var(--box-width)] overflow-hidden [border-radius:var(--box-radius)]"
       >
         {/*

@@ -85,6 +85,7 @@ export function Contact({ email, socialLinks }: { email: string; socialLinks: So
       <a
         href={`mailto:${email}`}
         data-email-link
+        data-cursor="text"
         className="text-email-link [overflow-wrap:anywhere] text-tertiary-foreground"
       >
         {email}
