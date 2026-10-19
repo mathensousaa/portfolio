@@ -5,16 +5,16 @@ milestone_name: Portfolio build from MockupSpec
 current_phase: 7
 current_phase_name: Header, i18n & Metadata
 status: executing
-stopped_at: Completed 07-02-PLAN.md
-last_updated: "2026-10-19T02:06:00.000Z"
+stopped_at: Completed 07-03-PLAN.md
+last_updated: "2026-10-19T02:26:00.000Z"
 last_activity: 2026-10-19
-last_activity_desc: 07-02 executed — six observers write data-active/data-bg/data-dock-theme/--p, the passive scroll writer flips the dock state at 80px, the fixed 96px bar is scaleX-only and the theme tween spreads its vars object, 26 probes green
-state_head: 6d2351fbc7c1a1736680a5a2fb3ddf93b9a359b4
+last_activity_desc: 07-03 executed — the message sweep with equal key sets, the labelled language toggle with one shared active pill, DEFAULT_LOCALE pt-BR, and the per-locale metadata plus a static next/og route, 28 probes green
+state_head: 8370eec69c97327d36738f3d94c5ead418ddaeae
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 39
-  completed_plans: 36
+  completed_plans: 37
 ---
 
 # Project State
@@ -22,9 +22,43 @@ progress:
 ## Current Position
 
 Phase: 7 (Header, i18n & Metadata) — EXECUTING
-Plan: 2 of 5 complete (07-01, 07-02)
-Status: Executing — 07-02 landed; 07-03 is the next plan
-Last activity: 2026-10-19 — 07-02 executed: the six-observer detector, the passive dock-state writer, the scaleX-only bar and the change-guarded theme tween, with the byte line unmoved
+Plan: 3 of 5 complete (07-01, 07-02, 07-03)
+Status: Executing — 07-03 landed; 07-04 is the next plan
+Last activity: 2026-10-19 — 07-03 executed: the message sweep, the labelled language toggle, `DEFAULT_LOCALE` → `pt-BR`, the per-locale metadata and the static `next/og` OG route, with the byte line unmoved
+
+## Next Action
+
+**07-03 closed the phase's copy and metadata obligations.** Every chrome string the phase introduces
+now lives in both message trees with **provably equal key sets** (`a11y.switchToLocale` — a
+`{language}` template — and `a11y.languageGroup` added; `metadata.*` rewritten to the AI Full-Stack
+positioning). The two new probes assert a **54-key positive coverage list** that is **exhaustive**
+(every present key must be named on it), the excluded Phase 8 / v2 / data-layer keys' absence, the
+toggle's labelled-group shape, and the error boundary's three-literal residual. The suite is **28**.
+
+**The language toggle is a labelled group of two real buttons with one shared active pill.** It
+iterates `routing.locales`, carries `aria-pressed={locale === loc}`, `disabled={isPending ||
+isChanging}` and `aria-busy`, renders the divider conditionally on the index, and keeps the no-reload
+`router.push(pathname, { locale })`. The pill slides through one shared element's `transform`
+transition at `var(--lang-pill-duration)` (250ms) — the **recorded D-14 substitution** for `Flip`.
+
+**`DEFAULT_LOCALE` is now `pt-BR`** (D-16's primary reading). One edit aligns `routing.defaultLocale`,
+the middleware's `/` redirect, `<html lang>`'s default, the canonical builder and `x-default` with
+`meta.defaultLocale`. **Named consequence: a bare `/` now redirects to `/pt-BR` instead of `/en`.**
+
+**The per-locale metadata surface serves all six facts**, built from `SITE_ORIGIN` alone (never the
+request's `Host`): `metadataBase`, per-locale `openGraph`, `alternates` with the full `hreflang` set
+plus `x-default` → `DEFAULT_LOCALE`, `twitter`, and `<html lang={LOCALE_LANG_CODES[locale]}>`. The OG
+palette's two literals are asserted **equal** to `src/globals.css`'s `.dark` values.
+
+**Two recorded limits for 07-05.** (1) The OG image cannot be fetched on this Windows host:
+`next@15.2.4`'s compiled `@vercel/og` builds its bundled-font path with `path.join(import.meta.url,
+…)`, an invalid `file:` URL, so `ImageResponse` throws `ERR_INVALID_URL` at module load and both OG
+routes return 500. The route source is correct and statically generated; the 1200×630 render is owed
+to a posix host or a Next patch (`WINDOWS.md` entry 19). (2) The toggle's label cross-fade is declared
+at `var(--lang-content-duration)` but its endpoints are equal — dimming `--muted-foreground` would
+drop it below AA — so a rendered read should confirm the pill slides while the label colour changes
+without a fade. Full detail:
+`.planning/phases/07-header-i18n-metadata/07-03-SUMMARY.md`.
 
 ## Next Action
 
@@ -330,8 +364,8 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-19T02:06:00.000Z
-**Stopped at:** Completed 07-02-PLAN.md
+**Last session:** 2026-10-19T02:26:00.000Z
+**Stopped at:** Completed 07-03-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -373,6 +407,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 | Phase 6 P04 | 7min | 2 tasks | 10 files |
 | Phase 7 P01 | 30 min | 3 tasks | 20 files |
 | Phase 7 P02 | 21 min | 2 tasks | 6 files |
+| Phase 7 P03 | 18 min | 3 tasks | 13 files |
 
 ## Decisions
 
