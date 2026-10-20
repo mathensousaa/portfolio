@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ComponentProps } from 'react'
 
 import { DOCK_SECTIONS } from '@/components/sections/dock-constants'
@@ -87,27 +87,64 @@ export const NavBar = ({
   const isMobile = useIsMobile()
   const [mounted, setMounted] = useState(false)
   const itemsRef = useRef<HTMLUListElement | null>(null)
+  const indicatorRef = useRef<HTMLSpanElement | null>(null)
 
   useEffect(() => {
     setMounted(true)
   }, [])
 
-  // The expanded state's half of the shared model (D-05). The `<ul>` is the row the pointer listens
-  // on and the four `<li>`s are the boxes that grow; the label inside each one is the mark that
-  // scales with it. Nothing here reads or writes a geometry value — the hook owns the model, the
-  // ticker entry and the teardown, and the numbers come from `MAGNIFY`.
-  useProximityMagnify({
-    containerRef: itemsRef,
-    selector: MAGNIFY_NAV_ITEM_SELECTOR,
-    glyphSelector: MAGNIFY_NAV_GLYPH_SELECTOR,
-  })
-
-  const showIndicator = mounted && !isMobile
-
   // One number — the active section — through one table, to one moving part. The section id is read
   // from the same ordered list the detector observes, so the index and the id cannot disagree.
   const activeSectionId = DOCK_SECTIONS[activeIndex ?? 0]?.id ?? DOCK_SECTIONS[0].id
   const capsuleIndex = NAV_CAPSULE_SECTION_INDEX[activeSectionId] ?? 0
+
+  /**
+   * Put the indicator on the box it marks, inside the frame that moved it (D-06).
+   *
+   * The position is read from the active item's **live** `offsetLeft`, so a widened left neighbour
+   * really does move the marker with the item it belongs to. The size stays at the item's resting
+   * width — `NAV_ITEM_WIDTHS`, the spec's own measurement — unless that item is itself under the
+   * pointer, in which case the live box is adopted; a neighbour's growth can therefore never resize
+   * the marker (v12's rule, stated as an expression). At rest nothing inline survives, so the
+   * declared `h-[var(--nav-item-height)]` and the padding-anchored top own the resting geometry.
+   */
+  const placeIndicator = useCallback(() => {
+    const indicator = indicatorRef.current
+    const items = itemsRef.current
+    if (!indicator || !items) return
+    const active = items.children[capsuleIndex]
+    if (!(active instanceof HTMLElement)) return
+    const underPointer = active.matches(':hover')
+    indicator.style.transform = `translateX(${active.offsetLeft}px)`
+    indicator.style.width = `${underPointer ? active.offsetWidth : NAV_ITEM_WIDTHS[capsuleIndex]}px`
+    if (underPointer) {
+      indicator.style.top = `calc(var(--nav-pill-padding) + ${active.offsetTop}px)`
+      indicator.style.height = `${active.offsetHeight}px`
+    } else {
+      indicator.style.top = ''
+      indicator.style.height = ''
+    }
+  }, [capsuleIndex])
+
+  // The expanded state's half of the shared model (D-05). The `<ul>` is the row the pointer listens
+  // on and the four `<li>`s are the boxes that grow; the label inside each one is the mark that
+  // scales with it. Nothing here reads or writes a geometry value — the hook owns the model, the
+  // ticker entry and the teardown, and the numbers come from `MAGNIFY`. The tick's callback is the
+  // seam the indicator is re-read on, in the same frame that moved its item.
+  useProximityMagnify({
+    containerRef: itemsRef,
+    selector: MAGNIFY_NAV_ITEM_SELECTOR,
+    glyphSelector: MAGNIFY_NAV_GLYPH_SELECTOR,
+    onFrame: placeIndicator,
+  })
+
+  // The resting placement, re-applied when the section changes: the render's own `style` is the
+  // first paint's value, and this pass covers a change of item after the first frame.
+  useEffect(() => {
+    placeIndicator()
+  }, [placeIndicator])
+
+  const showIndicator = mounted && !isMobile
 
   return (
     <nav
@@ -124,6 +161,7 @@ export const NavBar = ({
       {showIndicator ? (
         <span
           data-nav-indicator
+          ref={indicatorRef}
           aria-hidden="true"
           style={{
             width: `${NAV_ITEM_WIDTHS[capsuleIndex]}px`,

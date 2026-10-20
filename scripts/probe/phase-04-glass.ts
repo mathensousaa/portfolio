@@ -41,6 +41,13 @@
  *  10. **Both current-marking sites write the same string.** The dock and the expanded nav each
  *      carry exactly one `aria-current={isActive ? 'true' : undefined}` — the section anchor is not
  *      a page, and the two states must announce the same thing the same way (V2-NAV-01).
+ *  11. **One proximity model, one ticker entry, one override.** `MAGNIFY`'s four numbers are
+ *      deep-equal to the spec's `components.header.hover.magnify` row; the hook carries exactly one
+ *      `gsap.ticker.add(` and one `gsap.ticker.remove(`, the model's `Math.exp(` and no hand-rolled
+ *      frame source or promotion hint; it lives under `src/hooks/` — outside the three charged
+ *      motion-layer paths; both callers read `MAGNIFY` and re-read a live rectangle; and the
+ *      stylesheet's `[data-magnify]` override sits after the morph rule it must win against, with no
+ *      important flag and without transitioning the width it drops (D-05, D-06, D-08, D-09).
  *
  * It reads files as **text** with `node:fs` and requires only `dock-constants.ts` in process —
  * directive-free and runtime-import-free — never a React leaf (Pitfall 10). Every expectation about
@@ -69,6 +76,16 @@ const SCROLL_PROGRESS_HOOK_FILE = 'src/hooks/use-scroll-progress.ts'
 const SPEC_JSON = 'docs/mockup-spec.json'
 /** The committed probe runner, whose `PROBES` list is the suite's own manifest. */
 const RUNNER_FILE = 'scripts/probe/run.cjs'
+/** The one model, one frame loop, one teardown — the phase's only new module. */
+const MAGNIFY_HOOK_FILE = 'src/hooks/use-proximity-magnify.ts'
+/** The expanded state's container — its item boxes are the model's second caller. */
+const NAVBAR_FILE = 'src/components/sections/navbar.tsx'
+/** The three charged motion-layer paths the budget probe sums (D-08). */
+const CHARGED_PATHS: readonly string[] = [
+  'src/lib/motion',
+  'src/components/motion',
+  'src/providers/motion-provider.tsx',
+]
 
 /** The three closed surface keys. */
 const THEME_KEYS: readonly string[] = ['dark', 'green', 'cream']
@@ -207,6 +224,7 @@ export async function run(): Promise<void> {
   const spec = JSON.parse(read(SPEC_JSON)) as {
     components?: {
       header?: {
+        hover?: { magnify?: Record<string, unknown> }
         docked?: {
           pillContents?: readonly Record<string, unknown>[]
           variants?: readonly Record<string, string>[]
@@ -497,6 +515,82 @@ export async function run(): Promise<void> {
     }
   }
 
+  // ── 11. One proximity model, one ticker entry, one override (D-05, D-06, D-08, D-09) ───────
+  const magnifyRow = spec.components?.header?.hover?.magnify
+  if (!magnifyRow) {
+    fail(`${SPEC_JSON}'s components.header.hover carries no magnify row — the constants are asserted against nothing`)
+  }
+  assertDeepEqual(
+    `${HEADER_CONSTANTS_FILE}'s MAGNIFY vs ${SPEC_JSON}'s components.header.hover.magnify`,
+    { ...navModule.MAGNIFY },
+    {
+      amplitude: magnifyRow.amplitude,
+      radiusPx: magnifyRow.radiusPx,
+      liftPx: magnifyRow.liftPx,
+      smoothing: magnifyRow.smoothing,
+    },
+  )
+  const hookSource = stripComments(read(MAGNIFY_HOOK_FILE))
+  for (const needle of ['gsap.ticker.add(', 'gsap.ticker.remove(', 'Math.exp(', 'offsetWidth']) {
+    if (hookSource.indexOf(needle) === -1) {
+      fail(
+        `${MAGNIFY_HOOK_FILE} does not carry ${needle} — the model, the one frame entry or its removal is missing`,
+      )
+    }
+  }
+  if (count(hookSource, 'gsap.ticker.add(') !== 1 || count(hookSource, 'gsap.ticker.remove(') !== 1) {
+    fail(
+      `${MAGNIFY_HOOK_FILE} carries ${count(hookSource, 'gsap.ticker.add(')} additions and ${count(hookSource, 'gsap.ticker.remove(')} removals — the loop must be one entry with one teardown (D-09)`,
+    )
+  }
+  for (const banned of ['requestAnimationFrame(', 'will-change']) {
+    if (hookSource.indexOf(banned) !== -1) {
+      fail(`${MAGNIFY_HOOK_FILE} carries ${banned} — the frame source is the shared ticker, and no promotion hint is declared`)
+    }
+  }
+  if (!MAGNIFY_HOOK_FILE.startsWith('src/hooks/')) {
+    fail(`${MAGNIFY_HOOK_FILE} is not under src/hooks/ — the magnify must stay outside the charged motion layer`)
+  }
+  for (const charged of CHARGED_PATHS) {
+    if (MAGNIFY_HOOK_FILE.startsWith(charged)) {
+      fail(`${MAGNIFY_HOOK_FILE} sits on the charged path ${charged} — the motion budget line must stay unmoved (D-08)`)
+    }
+  }
+  const magnifyCallers: Record<string, string> = {
+    navbar: stripComments(read(NAVBAR_FILE)),
+    dock,
+  }
+  for (const [caller, source] of Object.entries(magnifyCallers)) {
+    if (source.indexOf('MAGNIFY') === -1) {
+      fail(`${caller} keeps its own copy of the model instead of reading MAGNIFY — one model, both states (D-05)`)
+    }
+    for (const measured of ['offsetLeft', 'offsetWidth']) {
+      if (source.indexOf(measured) === -1) {
+        fail(
+          `${caller} does not re-read ${measured} — its marker must be placed from the item's live rectangle, never from a fixed stride (D-06)`,
+        )
+      }
+    }
+  }
+  const overrideAt = css.indexOf('[data-magnify]')
+  const morphAt = css.indexOf('width var(--dock-morph-duration)')
+  if (overrideAt === -1) {
+    fail(`${GLOBALS_FILE} declares no [data-magnify] override — the frame writes would be smoothed a second time`)
+  }
+  if (morphAt === -1) {
+    fail(`${GLOBALS_FILE} declares no morph width transition for the override to win against`)
+  }
+  if (overrideAt < morphAt) {
+    fail(`${GLOBALS_FILE}'s magnify override precedes the morph rule it must win against`)
+  }
+  const overrideBody = css.slice(css.indexOf('{', overrideAt) + 1, css.indexOf('}', overrideAt))
+  if (overrideBody.indexOf('!important') !== -1) {
+    fail(`${GLOBALS_FILE}'s magnify override leans on an important flag instead of specificity`)
+  }
+  if (overrideBody.indexOf('width var(') !== -1) {
+    fail(`${GLOBALS_FILE}'s magnify override still transitions the width it must drop`)
+  }
+
   // ── The runner carries exactly one glass entry, appended ──────────────────────────────────
   const runner = read(RUNNER_FILE)
   if (count(runner, 'phase-04-glass.ts') !== 1) {
@@ -504,6 +598,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-04-glass glass icons ${dockSections.length} capsule ${contents.capsule} progress ${progressSites} tooltip ${contents.tooltip} divider ${contents.divider} cv ${contents.cv} surfaces ${surfaceRules} recipe "${GLASS_FILTER}" pillSurfaceRules ${surfaceBlocks.length} navBlocks ${navBlocks.length} dockedRules ${dockedBodies.length} capsuleSections ${Object.keys(capsuleTable).length} currentSites ${currentSites.dock + currentSites.nav}`,
+    `phase-04-glass glass icons ${dockSections.length} capsule ${contents.capsule} progress ${progressSites} tooltip ${contents.tooltip} divider ${contents.divider} cv ${contents.cv} surfaces ${surfaceRules} recipe "${GLASS_FILTER}" pillSurfaceRules ${surfaceBlocks.length} navBlocks ${navBlocks.length} dockedRules ${dockedBodies.length} capsuleSections ${Object.keys(capsuleTable).length} currentSites ${currentSites.dock + currentSites.nav} magnify ${JSON.stringify({ ...navModule.MAGNIFY })} magnifyTicker 1 magnifyCallers ${Object.keys(magnifyCallers).length} magnifyOverride ${overrideAt > morphAt ? 'after-morph' : 'before-morph'}`,
   )
 }

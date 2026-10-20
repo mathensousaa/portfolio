@@ -11,7 +11,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import {
   DOCK_SECTIONS,
@@ -19,6 +19,10 @@ import {
   type DockSection,
 } from '@/components/sections/dock-constants'
 import {
+  DOCK_ABSOLUTE_SELECTORS,
+  DOCK_STATE_ATTR,
+  DOCK_STATE_DOCKED,
+  MAGNIFY_ATTR,
   MAGNIFY_DOCK_GLYPH_SELECTOR,
   MAGNIFY_DOCK_ITEM_SELECTOR,
   NAV_ITEMS,
@@ -95,6 +99,51 @@ function sectionLabel(entry: DockSection, locale: Locale): string {
     : resolveLocalized(SECTION_LABELS[entry.id], locale)
 }
 
+/** The two absolutely-positioned parts of the dock, which take no room in the row's own width. */
+/**
+ * The row's natural width, measured from its own contents.
+ *
+ * Seven of the ten children are in flow — the six anchors, the hairline and the CV — so the pill's
+ * width is their sum plus the declared gaps and padding. The capsule and the tooltip are
+ * absolutely positioned and contribute nothing, which is why they are named and skipped rather than
+ * measured: a `position: absolute` child still reports an `offsetWidth`, and counting it would make
+ * the pill wider every time the capsule was placed.
+ */
+function naturalWidth(contents: HTMLElement): number {
+  const styles = window.getComputedStyle(contents)
+  const gap = Number.parseFloat(styles.columnGap) || 0
+  const padding =
+    (Number.parseFloat(styles.paddingLeft) || 0) + (Number.parseFloat(styles.paddingRight) || 0)
+  let total = padding
+  let count = 0
+  for (const child of Array.from(contents.children)) {
+    const node = child as HTMLElement
+    if (DOCK_ABSOLUTE_SELECTORS.some((part) => node.matches(part))) continue
+    total += node.offsetWidth
+    count += 1
+  }
+  return total + gap * Math.max(count - 1, 0)
+}
+
+/**
+ * Write the docked pill's width from its contents (D-02).
+ *
+ * In the docked state the width is a declared value; once the boxes move that value has to move with
+ * them or the row is clipped. The top state needs nothing written, because its width already comes
+ * from its items — so the inline width is **cleared** there, which is also what lets the 380ms morph
+ * own the state change instead of a stale number pinning it.
+ */
+function fitPill(contents: HTMLElement): void {
+  const nav = contents.closest('[data-dock-nav]')
+  const root = contents.closest(`[${DOCK_STATE_ATTR}]`)
+  if (!(nav instanceof HTMLElement) || !(root instanceof HTMLElement)) return
+  if (root.getAttribute(DOCK_STATE_ATTR) !== DOCK_STATE_DOCKED) {
+    nav.style.width = ''
+    return
+  }
+  nav.style.width = `${naturalWidth(contents)}px`
+}
+
 /**
  * The dock's inputs. `activeIndex` defaults to the hero, so a caller that supplies no detector
  * still renders the six anchors and marks exactly one of them current — which is what keeps the
@@ -117,43 +166,68 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
   const capsuleRef = useRef<HTMLSpanElement | null>(null)
   const contentsRef = useRef<HTMLDivElement | null>(null)
   const linkRefs = useRef<Array<HTMLAnchorElement | null>>([])
+  const restRef = useRef({ width: 0, height: 0 })
   const [hovered, setHovered] = useState<number | null>(null)
 
   const labels = DOCK_SECTIONS.map((entry) => sectionLabel(entry, locale))
   const tooltipLabel = hovered === null ? '' : labels[hovered]
 
+  /**
+   * One pass over the marker and the pill, run from the mount effect, the resize observer and the
+   * magnify's own tick.
+   *
+   * The capsule's **position** always comes from the active anchor's live rectangle, because a
+   * widened left neighbour really does move the item it marks. Its **size** comes from that
+   * rectangle only while the item is itself under the pointer, and otherwise from the resting box
+   * captured at rest — so hovering a neighbour can never resize the marker (D-06, v12).
+   */
+  const sync = useCallback(() => {
+    const capsule = capsuleRef.current
+    const contents = contentsRef.current
+    if (!capsule || !contents) return
+    const active = linkRefs.current[activeIndex]
+    if (active) {
+      const underPointer = active.matches(':hover')
+      if (!underPointer && !contents.hasAttribute(MAGNIFY_ATTR)) {
+        restRef.current = { width: active.offsetWidth, height: active.offsetHeight }
+      }
+      const width = underPointer ? active.offsetWidth : restRef.current.width || active.offsetWidth
+      const height = underPointer
+        ? active.offsetHeight
+        : restRef.current.height || active.offsetHeight
+      capsule.style.left = `${active.offsetLeft}px`
+      capsule.style.top = `${active.offsetTop}px`
+      capsule.style.width = `${width}px`
+      capsule.style.height = `${height}px`
+    }
+    fitPill(contents)
+  }, [activeIndex])
+
   // The compact state's half of the shared model (D-05). The six anchors are the boxes that grow and
   // each anchor's own glyph is the mark that scales with its box; the numbers come from `MAGNIFY`,
-  // never from a copy here, so the dock and the expanded nav cannot drift into two models.
+  // never from a copy here, so the dock and the expanded nav cannot drift into two models. The tick's
+  // callback is the seam the capsule and the pill are re-read on, in the same frame that moved them.
   useProximityMagnify({
     containerRef: contentsRef,
     selector: MAGNIFY_DOCK_ITEM_SELECTOR,
     glyphSelector: MAGNIFY_DOCK_GLYPH_SELECTOR,
+    onFrame: sync,
   })
 
   // The capsule's four edges come from the active anchor's live box. `ResizeObserver` re-measures
   // whenever the contents root changes size — the docked morph is a 380ms `width` transition on the
   // nav, and the top state centres the row in a wider pill, so a single measurement at mount would
-  // leave the capsule on the wrong icon's box after the first scroll. It never reads the pointer,
-  // so hovering cannot move it (D-03).
+  // leave the capsule on the wrong icon's box after the first scroll. It never reads the pointer's
+  // position, so hovering cannot move the marker (D-03).
   useEffect(() => {
-    const capsule = capsuleRef.current
-    const contents = capsule?.parentElement
-    const active = linkRefs.current[activeIndex]
-    if (!capsule || !contents || !active) return
+    const contents = contentsRef.current
+    if (!contents) return
 
-    const place = (): void => {
-      capsule.style.left = `${active.offsetLeft}px`
-      capsule.style.top = `${active.offsetTop}px`
-      capsule.style.width = `${active.offsetWidth}px`
-      capsule.style.height = `${active.offsetHeight}px`
-    }
-
-    place()
-    const observer = new ResizeObserver(place)
+    sync()
+    const observer = new ResizeObserver(sync)
     observer.observe(contents)
     return () => observer.disconnect()
-  }, [activeIndex])
+  }, [sync])
 
   return (
     <div

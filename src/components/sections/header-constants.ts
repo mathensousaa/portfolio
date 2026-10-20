@@ -51,6 +51,20 @@ export const DOCK_CONTENTS_ATTR = 'data-dock-contents'
 export const DOCK_TRIGGER_PX = 80
 
 /**
+ * The two children of the dock's contents that take no room in the row's own width.
+ *
+ * The capsule and the tooltip are absolutely positioned, so they contribute nothing to the pill's
+ * width — but they still report an `offsetWidth`, so a width summed over "the children" would grow
+ * every time the capsule was placed. The two selectors are declared here rather than re-typed in
+ * `dock.tsx` because `phase-07-dock` pins each `data-dock-*` attribute name to exactly one site in
+ * that component, and a second literal would read as a second rendered node.
+ */
+export const DOCK_ABSOLUTE_SELECTORS: readonly string[] = [
+  '[data-dock-capsule]',
+  '[data-dock-tooltip]',
+]
+
+/**
  * The anchor-call descriptor — the one shape every nav anchor click reads (`anchorNavigation`).
  *
  * `offset` and `durationS` are **re-exported** from `tokens.ts`, never retyped: this file contains

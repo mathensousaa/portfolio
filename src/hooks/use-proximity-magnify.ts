@@ -164,9 +164,7 @@ export function useProximityMagnify({
 
     const tick = (): void => {
       if (samples.length === 0) {
-        gsap.ticker.remove(tick)
-        running = false
-        container.removeAttribute(MAGNIFY_ATTR)
+        stop()
         return
       }
 
@@ -203,12 +201,23 @@ export function useProximityMagnify({
 
       if (settled) {
         for (const sample of samples) release(sample)
-        container.removeAttribute(MAGNIFY_ATTR)
-        gsap.ticker.remove(tick)
-        running = false
+        stop()
       }
 
       onFrameRef.current?.()
+    }
+
+    /**
+     * The one teardown: the entry leaves the ticker, the flag drops and the attribute goes with it.
+     *
+     * Every path — an empty target set, a settled row, an unmount — goes through this one call, so
+     * there is exactly one removal site for the one addition. Nothing can be left subscribed after
+     * the pointer leaves or the component unmounts (T-04-10).
+     */
+    const stop = (): void => {
+      gsap.ticker.remove(tick)
+      running = false
+      container.removeAttribute(MAGNIFY_ATTR)
     }
 
     const onPointerMove = (event: PointerEvent): void => {
@@ -235,10 +244,8 @@ export function useProximityMagnify({
     return () => {
       container.removeEventListener('pointermove', onPointerMove)
       container.removeEventListener('pointerleave', onPointerLeave)
-      gsap.ticker.remove(tick)
       for (const sample of samples) release(sample)
-      container.removeAttribute(MAGNIFY_ATTR)
-      running = false
+      stop()
     }
   }, [containerRef, enabled, glyphSelector, selector])
 }

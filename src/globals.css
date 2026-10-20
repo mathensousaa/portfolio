@@ -1203,6 +1203,29 @@ html[data-entrance='play'] [data-curtain] {
     height var(--dock-capsule-duration) var(--dock-capsule-ease);
 }
 
+/* ── the magnify-state override (Phase 4, D-05 / D-06) ──
+ * While the pointer is inside a row, the item boxes, the pill's width and the markers' geometry are
+ * written every frame. The morph's own `width` transition and the capsule's four-edge transition
+ * would then smooth those writes a second time — the pill would trail its own boxes and the marker
+ * would chase the item it marks — so this rule **drops** exactly those properties while the attribute
+ * is present, and declares no `!important`: it wins by specificity (an attribute-qualified selector
+ * against the plain one) and by source order (declared after both rules it overrides). The morph
+ * rule itself is untouched, so the state change still animates at its pinned 380ms and its
+ * three-property transition stays exactly as the dock probe pins it (T-04-13). At rest the attribute
+ * is removed, so CSS owns every one of these properties again. */
+[data-dock-nav]:has([data-magnify]) {
+  transition:
+    border-radius var(--dock-morph-duration) var(--dock-morph-ease),
+    transform var(--dock-morph-duration) var(--dock-morph-ease),
+    background-color var(--dock-theme-duration) var(--dock-theme-ease),
+    color var(--dock-theme-duration) var(--dock-theme-ease);
+}
+
+[data-magnify] [data-dock-capsule],
+[data-dock-nav]:has([data-magnify]) [data-nav-indicator] {
+  transition: none;
+}
+
 [data-dock-contents] [data-dock-tooltip] {
   transition: opacity var(--dock-tooltip-duration) var(--ease-ui);
 }
