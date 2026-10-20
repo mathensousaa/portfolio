@@ -5,16 +5,16 @@ milestone_name: Editorial Refresh
 current_phase: 3
 current_phase_name: Horizontal Experiencia
 status: executing
-stopped_at: Phase 3 plan 03-03 complete (the fallback and the handoff window), 36 probes green
-last_updated: "2026-10-20T12:21:00.000Z"
+stopped_at: Phase 3 all four plans complete (the gate and the rendered evidence), 36 probes green
+last_updated: "2026-10-20T15:10:00.000Z"
 last_activity: 2026-10-20
-last_activity_desc: Phase 3 fallback landed — the list is the accessible content, the decoration is hidden, and the handoff window is held
+last_activity_desc: Phase 3 gate green — the budget is pinned, the plugin set is asserted, and all eight criteria have rendered values
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 7
-  completed_plans: 6
-state_head: e8f0189
+  completed_plans: 7
+state_head: f32a065
 ---
 
 # Project State
@@ -22,11 +22,46 @@ state_head: e8f0189
 ## Current Position
 
 Phase: 3 (Horizontal Experiencia) — EXECUTING
-Plan: 03-03 complete (`b502970`, `e8f0189`); 03-04 next
-Status: 3/4 plans
-Last activity: 2026-10-20 — the accessible list, the hidden decoration and the handoff window landed
+Plan: 03-04 complete (`a2a9c13`, `f32a065`); all four plans done
+Status: 4/4 plans
+Last activity: 2026-10-20 — the gate record and the rendered evidence landed
 
-## Next Action — 03-03 (done)
+## Next Action — 03-04 (done)
+
+**The gate is reproducible from its own record, and the section was read in a browser rather than
+trusted.** `03-GATE-EVIDENCE.md` carries the six commands, `Exit status: 0`, `✓ all 36 probes
+passed`, the budget line `61378 / 61440 / 62` and the plugin line
+`["ScrollTrigger","SplitText"] sites 1`.
+
+**The budget probe now guards the phase's claim.** Clause 3 compares the provider's
+`gsap.registerPlugin(...)` call to `{ScrollTrigger, SplitText}` by set equality and scans the rest
+of `src/` for a second registration site; clause 4 compares the computed total to a pinned `61378`
+instead of only bounding it by the ceiling, so one byte of drift on a charged path is red with the
+delta named.
+
+**The rendered read found two real defects and both are fixed.** The committed stage never entered
+pinned mode — the pinned layer is `display: none` until the mode attribute exists, so the
+measurement that writes it read zeros; the attribute is now written before the measurement and
+removed again when there is nothing to travel. And the track's tween took the timeline's `0.5`
+default against the fill's `1`, so the cards finished at the halfway scroll; `duration: 1` is now
+stated on both tweens.
+
+**The eight criteria have measured values.** `x` `0 → −2188.22 → −2916` and back with the heading
+at `200.72` throughout and `delta 0`; 7 cards, 2 fully visible at 1440, card 3 peeking 144px;
+seven uppercase labels ending `JUN 2026 – ATUAL`; seven marks at `naturalWidth 100`; time lines
+`fev 2023 – mar 2023` … `jun 2026 – atual` from oldest to newest with the two ABDOU cards adjacent;
+list visible with 7 items and `stageTriggers 0` under reduce and at 390; `scrollWidth === innerWidth`
+at both widths; the stage moving up at `6795` against a handoff start of `6994.125`.
+
+**Five falsified expectations are recorded, not smoothed.** The card is `540px` not `612px` (the
+formula divides the padded container), the travel is `2.33` viewport heights (below the proposal's
+`2.4–2.8` band), the two defects above, and a `0.87px` heading shift that was a sampling artifact
+of the exact un-stick boundary at `6794.13`.
+
+**Next:** `/gsd-verify-work 3` — the phase is complete on evidence; the recorded limits are that the
+read is single-pass, at 1440 and 390 only, and that the entrance's painted rise was not sampled.
+
+## Superseded — 03-03 Next Action (kept for continuity)
 
 **The ordered list is the section's only accessible content and the fallback is a real reading path.**
 The pinned layer and the track carry `aria-hidden`, so the cards are read once — through the clipped
@@ -716,14 +751,15 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-20T12:21:00.000Z
-**Stopped at:** Phase 3 plan 03-03 complete (the fallback and the handoff window), 36 probes green
+**Last session:** 2026-10-20T15:10:00.000Z
+**Stopped at:** Phase 3 all four plans complete (the gate and the rendered evidence), 36 probes green
 **Resume file:** None
 
 ## Performance Metrics
 
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
+| Phase 3 v1.1 P04 | ~2 h | 2 tasks | 5 files |
 | Phase 3 v1.1 P03 | ~12 min | 2 tasks | 9 files |
 | Phase 3 v1.1 P01 | ~55 min | 3 tasks | 20 files |
 | Phase 1 v1.1 P02 | ~17 min | 2 tasks | 3 files |
@@ -772,6 +808,13 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Decisions
 
+- [Phase 3 v1.1]: 03-04 pinned the byte total at `61378` inside the budget probe instead of only bounding it by the `61440` ceiling, so a charged path that grows by one byte is red with the delta named rather than green with less headroom.
+- [Phase 3 v1.1]: 03-04 asserted the registered plugin set by reading the provider's own `gsap.registerPlugin(...)` argument list and scanning every other file under `src/` for a second registration site, because a single-file comparison cannot see the set grow.
+- [Phase 3 v1.1]: 03-04 recorded the rail label's painted text *and* its computed `text-transform`, so a lost uppercasing shows up as lowercase text with `textTransform: none` instead of being normalized into a pass.
+- [Phase 3 v1.1]: 03-04 wrote the pinned mode attribute before the first overflow measurement and removed it again when nothing travels — the pinned layer is `display: none` in the resting state, so the measurement that decides whether to write the attribute read zeros and the committed build never entered pinned mode at all.
+- [Phase 3 v1.1]: 03-04 stated `duration: 1` on the track's tween as well as the fill's, because a tween with no duration takes the timeline's `0.5` default and the cards finished their travel at the halfway scroll.
+- [Phase 3 v1.1]: 03-04 measured the seam on `.experience-stage`, the sticky box, never on `[data-experience-stage]`, the travel wrapper — the wrapper moves from the first pixel and reads as a false "first movement".
+- [Phase 3 v1.1]: 03-04 sampled the end of the travel at the floor of the exact un-stick boundary (`6794` of `6794.13`), because one pixel past it moves the sticky stage by `0.87px` and turns a correct `0` into a failure.
 - [Phase 3 v1.1]: 03-03 hid the decoration once at its root — `aria-hidden` on the pinned layer and the track — rather than on `experience-card.tsx`, which stays a content leaf: the cards repeat the list's text, so one hidden subtree is what makes the clipped `<ol>` the only reading (T-03-08).
 - [Phase 3 v1.1]: 03-03 declared `[data-experience-mode='list'] [data-experience-pinned]` beside the attribute-less resting rule, because the server emits no mode attribute and the no-JS path must stay the same fact the attribute path states; the probe fails on any list-mode hiding rule whose subject is not the pinned layer.
 - [Phase 3 v1.1]: 03-03 authored the travel wrapper as `max(var(--experience-travel-height), calc(100svh - var(--pad-section-top) - var(--pad-section-bottom)))`, so `wrapper = sectionHeight − top pad − bottom pad` holds by construction and the sticky stage un-sticks one bottom padding before the handoff's `bottom bottom` start (D-11).
