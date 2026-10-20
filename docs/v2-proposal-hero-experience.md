@@ -141,6 +141,107 @@ as they are; only the docked state (`scrollY > 80`) changes.
 Measured at 1440×900: pill **357 × 52**, `backdrop-filter: blur(24px) saturate(1.8) brightness(1.06)`,
 six icon anchors, `documentElement.scrollWidth === innerWidth`.
 
+## v10 revision — the expanded pill adopts the dock's glass
+
+The top state was the last solid surface in the header: a cream pane (`--nav-pill-surface`) carrying
+`--nav-idle-text` labels. Past `scrollY 80` the same node became ink glass, so the morph changed
+material as well as size. v10 makes the expanded pill wear the dock's recipe, and both states now
+share one material.
+
+1. **One material.** `.nav-pill` carries `color-mix(in oklab, --primary-foreground 52%, transparent)`,
+   `backdrop-filter: blur(24px) saturate(180%) brightness(1.06)` (plus the `-webkit-` alias),
+   `inset 0 1px 0 rgb(255 255 255 / .28)` and `0 10px 40px rgb(0 0 0 / .18)` over the existing
+   `999px` radius. **No `border` property** — the edge is the inset highlight. Geometry is untouched:
+   `6px` inner padding, `44px` item height, the same four labels and the same sliding indicator.
+   `--hdr-pill` resolves to ink on every surface, so the pane no longer flips with the page.
+2. **The content inverts**, because a dark pane needs light labels and a cream capsule needs an ink
+   glyph:
+
+   | Element | v9 (solid cream pane) | v10 (ink glass pane) |
+   |---|---|---|
+   | Idle label | `--nav-idle-text`, oklch(0.3 0.01 56) | `--muted-foreground`, oklch(0.709 0.01 56.259) |
+   | Active label | `--primary` cream on an ink capsule | `--primary-foreground` ink on a cream capsule |
+   | Sliding indicator | `--primary-foreground` (ink) | `--primary` (cream) |
+
+   This is the dock's dark-surface capsule pair exactly (cream capsule + ink glyph), so the indicator
+   is the same in both states. `Baixar CV` stays solid green with cream text, the `ms` mark stays bare,
+   `PT-BR \| EN` stays bare text with its 1px divider, and the below-`md` header is unchanged.
+3. **Contrast is measured, not assumed.** The labels are 15px/700 uppercase, so they are not WCAG
+   "large text" and must clear **4.5:1**. The idle label renders `rgb(166 160 155)` over a composited
+   glass of `rgb(16 14 14)` (median across the pane) — **7.44:1**, so no tone raise was needed. The
+   active pair measures **19.66:1** (ink `rgb(5 5 5)` on cream `rgb(255 252 224)`).
+4. **The 80px threshold is colour-continuous.** The docked pane on a dark section now uses the same
+   ink recipe (`--dock-surface: --primary-foreground`, `--dock-fg: --primary`, cream hairline) instead
+   of the old cream pane, so `background-color` at `scrollY 79` and `scrollY 81` is byte-identical
+   (`oklab(0.11492 0 0 / 0.52)`). The morph resizes the glass; it does not recolour it. The cream and
+   green dock variants keep their existing tokens.
+5. **Measured at 1440×900:** expanded pill `417 × 56`, computed background
+   `oklab(0.11492 0.0000002 -0.00001 / 0.52)`, `backdrop-filter: blur(24px) saturate(1.8)
+   brightness(1.06)`, `border-width: 0px`, `scrollWidth === innerWidth` (1440). The four item boxes
+   measure 83 / 83 / 109 / 130 px with this offline font stack; the spec's 92 / 88 / 108 / 138 assume
+   Inter metrics, and no width rule was added or changed.
+
+## v11 revision — hover grows the icon box, not just its glyph
+
+The owner's report was that hovering an icon magnified the glyph but **the spacing between the icons
+never grew**. A `transform: scale()` paints outside the layout, so the row cannot widen and a
+neighbour cannot move. v11 animates the **box** instead, identically in both header states.
+
+1. **One shared model.** For each item, `d = |pointerX − itemCentreX|`,
+   `s = 1 + 0.35 · exp(−(d / 100)²)`, `targetW = baseW · s` and `targetH = baseH · s`. The constants
+   are shared by both states: amplitude `0.35`, influence radius `100px`, lift `3px` at the peak.
+2. **Layout, not paint.** The real `width` and `height` are written every frame, so the flex row
+   widens and pushes its neighbours apart. The glyph or label inside scales with the box
+   (`scale(s)`) so the icon reads as magnified rather than padded. A transform on its own can never
+   move a sibling.
+3. **Lerp.** The current scale and lift approach the target at `0.18` per frame; `mouseleave` sends
+   the targets back to `1`, so the return is the same glide with no jump.
+4. **Compact pill.** The 44px boxes reach `44 × 1.35 ≈ 59.4px`; the pill's own width (357px base) is
+   recomputed from the live boxes, gaps and divider every frame, so it breathes wider and taller
+   symmetrically around its centre. The active capsule is re-read from the active icon's
+   `offsetLeft` / `offsetTop` / `offsetWidth` / `offsetHeight` every frame instead of a fixed
+   `48 × index` translate, because those numbers now change while hovering.
+5. **Expanded nav.** The four labelled items run the same model on their rendered base widths: the
+   labels spread, the pill widens symmetrically, and the cream indicator follows the hovered item's
+   live rect (`translateX` from `offsetLeft`, `width` from `offsetWidth`, height and top from the same
+   box). The `ms` wordmark and the `PT-BR \| EN` toggle stay fixed. **Superseded in v12:** the
+   expanded capsule now marks the active section — see the v12 revision below.
+6. **Reduced motion.** No magnification and no gap growth: the boxes stay at base size, the indicator
+   still marks the active section (hover is only a tint), and every control remains usable. A
+   mid-session switch releases the row instantly.
+
+Measured at 1440×900: compact pill `357 → 411px`, icon glyph gaps `28 → 35.5px` beside the pointer;
+expanded pill `416.8 → 478.6px`, label gaps `36 → 45.1px`, indicator within `0.4px` of the hovered
+item, wordmark and toggle moved `0px`.
+
+## v12 revision — the expanded capsule marks the active section, hover is a tint
+
+The owner's report was that the expanded capsule followed the pointer, so the section actually being
+read had no marker while anything was hovered — while the compact dock's identical capsule marked the
+active section. The same shape meant two different things in the two header states.
+
+1. **One meaning.** The expanded capsule is positioned from the active section: the same
+   scroll-derived state the compact dock computes (the last section whose top crossed the viewport
+   middle). `hero` → Início, `skills` → Skills, `projetos` → Projetos, `experiencia` and `contato` →
+   Experiência; Sobre has no expanded label, so it keeps Início. The dock dispatches the section id
+   and the expanded nav listens, so there is one source of truth rather than two observers. The
+   `350ms cubic-bezier(.2, .8, .2, 1)` on `transform`/`width` still slides the capsule when the
+   section changes during scroll.
+2. **Superseded:** `components.navPill.behaviour`. The original said *"hover sets the indicator to the
+   hovered item; mouseleave returns the indicator to item 0"*. That is now **superseded**: hover no
+   longer moves the capsule at all. The reason is the compact dock — the same cream capsule already
+   meant "you are here" there, so the two states had to agree.
+3. **Hover is a tint.** Idle labels keep `--muted-foreground` (measured 7.44:1 on the ink glass); the
+   hovered label goes to full `--primary` at `150ms`. The active label does **not** brighten — it stays
+   ink on its cream capsule, because the capsule already carries the cue. `mouseleave` clears the tint
+   and nothing else.
+4. **Magnify is unchanged.** The `0.35 / 100px` proximity model still grows the item boxes and the
+   pill on hover, and the active item's live `offsetLeft`/`offsetTop` are re-read every frame. Its live
+   width/height are adopted while that item itself is under the pointer; a neighbour's magnify cannot
+   resize the active capsule, so the capsule measures the same at rest and while hovering any other
+   item. At `scrollY 0` the capsule stays at `translateX(6px)` / `83px` whether PROJETOS is hovered or
+   not, and it moves to a new item when the active section changes.
+
 ## Deltas
 
 | # | Spec key | Current value | Proposed value |
@@ -186,8 +287,10 @@ six icon anchors, `documentElement.scrollWidth === innerWidth`.
 | 39 | `components.header.docked.variants[].surface` | solid `navPillSurface` / `ink` pill | `color-mix(in oklab, surface 52%, transparent)` with `blur(24px) saturate(180%) brightness(1.06)`, `inset 0 1px 0 rgb(255 255 255 / .28)` and `0 10px 40px rgb(0 0 0 / .18)`; **no `border`**. The surface/icon pair per theme is unchanged. |
 | 40 | `components.header.docked.indicator` | absent (the progress bar carried position) | one 44 × 44 capsule behind the active icon, `translateX(48 × index)` over `420ms cubic-bezier(.34, 1.56, .64, 1)`. The fill mirrors the expanded nav's indicator: on **cream and green** panels `--primary-foreground` (ink) carrying a `--primary` (cream) glyph, on **dark** panels `--primary` (cream) carrying `--primary-foreground` (ink). The name chip below the pill uses the same pair, so it never lands cream-on-cream under a light pane. |
 | 41 | `interactionArchitecture.stateTransitions.dockMorph` | `Flip.shared` between nav and dock, 0.38 s, 60 ms stagger | **same-node CSS** width/height transition at **380ms** `cubic-bezier(.34, 1.56, .64, 1)`, nav items and language toggle fade at 120ms, icons cascade at a **40ms** stagger from 160ms. Nothing is swapped or remounted; the return reverses. |
-| 42 | `components.header.docked.hover` | absent | capability-gated proximity magnify `1 + 0.35 · exp(-(d/72)²)`, `translateY(-3px)`, lerped at `0.18`; mono 11px name chip **below** the pill, `z-index` above the pill, absolute so it never shifts layout; also shown on `:focus-visible`. |
+| 42 | `components.header.docked.hover` | absent | **superseded in v11 — see row 44.** Capability-gated proximity magnify `1 + 0.35 · exp(-(d/72)²)`, `translateY(-3px)`, lerped at `0.18`; mono 11px name chip **below** the pill, `z-index` above the pill, absolute so it never shifts layout; also shown on `:focus-visible`. |
 | 43 | `components.header.docked.fallback.reducedMotion` | absent | morph is instant, icons static (no magnify, no cascade, no overshoot), tooltip without the rise; the icons still navigate and keep their focus ring. |
+| 44 | `components.header.hover.magnify` | row 42 scaled only the 20px glyph inside a fixed 44px anchor, so the row never widened | **shared box model for both states**: `s = 1 + 0.35 · exp(-(d/100)²)`, `targetW = baseW · s`, `targetH = baseH · s`, lift `3px`, lerped at `0.18`/frame. The item's real **`width`/`height`** animate, so the row widens and the gaps open; the glyph/label scales with the box. Compact 44px boxes reach ~59.4px (pill `357 → 411px`); the expanded items grow on their rendered widths (pill `416.8 → 478.6px`). Capsule and indicator are recomputed from the live `offsetLeft`/`offsetTop`/`offsetWidth`/`offsetHeight` every frame. Reduced motion keeps the base box. **v12:** the expanded capsule's position tracks the active item's live offsets; its size stays at the active item's base box unless that item is itself hovered. |
+| 45 | `components.navPill.behaviour` | `"hover sets the indicator to the hovered item; mouseleave returns the indicator to item 0"` | **superseded in v12** — the expanded capsule is driven by the active section in both header states (the dock's scroll-derived state); hover only tints the hovered label to full `--primary` over `150ms`, and the active label stays ink on the capsule. Reason: the compact dock already gave the same cream capsule a "you are here" meaning, so the two states had to agree. |
 
 ## Notes for the implementation
 
