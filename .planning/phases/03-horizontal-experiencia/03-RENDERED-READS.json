@@ -3,13 +3,13 @@
     "viewport": "1440x900",
     "deviceScaleFactor": 1,
     "stageTopDoc": 5594.61,
-    "wrapperHeight": 2099.52,
+    "wrapperHeight": 3060,
     "viewportWidth": 1296,
     "trackWidth": 4212,
     "startScroll": 5595,
-    "midScroll": 6195,
-    "endScroll": 6794,
-    "endScrollExact": 6794.13
+    "midScroll": 6675,
+    "endScroll": 7754,
+    "endScrollExact": 7754.61
   },
   "cards": 7,
   "fullyVisibleAtRest": 2,
@@ -18,73 +18,73 @@
     {
       "left": 72,
       "right": 612,
-      "top": 343,
-      "bottom": 697
+      "top": 311,
+      "bottom": 665
     },
     {
       "left": 684,
       "right": 1224,
-      "top": 343,
-      "bottom": 697
+      "top": 311,
+      "bottom": 665
     },
     {
       "left": 1296,
       "right": 1836,
-      "top": 343,
-      "bottom": 697
+      "top": 311,
+      "bottom": 665
     },
     {
       "left": 1908,
       "right": 2448,
-      "top": 343,
-      "bottom": 697
+      "top": 311,
+      "bottom": 665
     },
     {
       "left": 2520,
       "right": 3060,
-      "top": 343,
-      "bottom": 697
+      "top": 311,
+      "bottom": 665
     },
     {
       "left": 3132,
       "right": 3672,
-      "top": 343,
-      "bottom": 697
+      "top": 311,
+      "bottom": 665
     },
     {
       "left": 3744,
       "right": 4284,
-      "top": 343,
-      "bottom": 697
+      "top": 311,
+      "bottom": 665
     }
   ],
   "labels": [
     {
-      "text": "FEV 2023 – MAR 2023",
+      "text": "fev 2023 – mar 2023",
       "textTransform": "uppercase"
     },
     {
-      "text": "ABR 2023 – DEZ 2023",
+      "text": "abr 2023 – dez 2023",
       "textTransform": "uppercase"
     },
     {
-      "text": "JUL 2023 – SET 2024",
+      "text": "jul 2023 – set 2024",
       "textTransform": "uppercase"
     },
     {
-      "text": "SET 2024 – SET 2025",
+      "text": "set 2024 – set 2025",
       "textTransform": "uppercase"
     },
     {
-      "text": "SET 2025 – OUT 2025",
+      "text": "set 2025 – out 2025",
       "textTransform": "uppercase"
     },
     {
-      "text": "OUT 2025 – JUN 2026",
+      "text": "out 2025 – jun 2026",
       "textTransform": "uppercase"
     },
     {
-      "text": "JUN 2026 – ATUAL",
+      "text": "jun 2026 – atual",
       "textTransform": "uppercase"
     }
   ],
@@ -149,32 +149,23 @@
   "liveTriggers": 8,
   "trackX": {
     "start": 0,
-    "mid": -2188.22,
-    "end": -2916
+    "mid": -1458,
+    "end": -2914.65
   },
   "trackXBack": {
-    "start": -2916,
-    "mid": -2188.22,
+    "start": -2914.65,
+    "mid": -1458,
     "end": 0
-  },
-  "headingTop": {
-    "delta": 0,
-    "tops": {
-      "start": 200.72,
-      "mid": 200.72,
-      "end": 200.72,
-      "backStart": 200.72
-    }
   },
   "scrollSamples": {
     "down": {
       "start": 5595,
-      "mid": 6195,
-      "end": 6794
+      "mid": 6675,
+      "end": 7754
     },
     "up": {
-      "start": 6794,
-      "mid": 6195,
+      "start": 7754,
+      "mid": 6675,
       "end": 5595
     }
   },
@@ -185,12 +176,21 @@
   "presentLabel": "Atual",
   "seam": {
     "wrapperBottomGap": 200,
-    "predictedHandoffStart": 6994.125,
+    "predictedHandoffStart": 7954.609,
     "stageRectTopAtTravelEnd": 0,
-    "stageFirstMoveScroll": 6795,
-    "stageRectTopAtHandoffStart": -199.87,
+    "stageFirstMoveScroll": 7756,
+    "stageRectTopAtHandoffStart": -200.31,
     "sectionTop": 5482.61,
-    "sectionHeight": 2411.515625
+    "sectionHeight": 3372
+  },
+  "headingTop": {
+    "delta": 0,
+    "tops": {
+      "start": 168.47,
+      "mid": 168.47,
+      "end": 168.47,
+      "backStart": 168.47
+    }
   },
   "reduce": {
     "listVisible": true,
@@ -204,19 +204,15 @@
       "out 2025 – jun 2026",
       "jun 2026 – atual"
     ],
-    "stageTriggers": 0,
     "headingVisible": true,
     "anchorFocusable": true,
     "headingTabIndex": "-1",
-    "mode": null,
+    "mode": "list",
     "pinnedDisplay": "none",
     "scrollWidth": 1440,
     "innerWidth": 1440,
-    "debugPresent": true
-  },
-  "narrow": {
-    "listVisible": true,
-    "headingVisible": true
+    "debugPresent": true,
+    "stageTriggers": 0
   },
   "narrowDetail": {
     "listVisible": true,
@@ -230,7 +226,6 @@
       "out 2025 – jun 2026",
       "jun 2026 – atual"
     ],
-    "stageTriggers": null,
     "headingVisible": true,
     "anchorFocusable": true,
     "headingTabIndex": "-1",
@@ -238,7 +233,12 @@
     "pinnedDisplay": "none",
     "scrollWidth": 390,
     "innerWidth": 390,
-    "debugPresent": false
+    "debugPresent": false,
+    "stageTriggers": null
+  },
+  "narrow": {
+    "listVisible": true,
+    "headingVisible": true
   },
   "pageErrors": []
 }

@@ -132,3 +132,26 @@ experience-03-ok
   red here rather than green with less room.
 - It does not prove any rendered behaviour. The painted page is `03-RENDERED-EVIDENCE.md`'s, and
   its values were read from the build this chain produced.
+
+## Re-run after the code-review fixes (2026-10-20)
+
+The gate above is the record of the phase as plan 03-04 shipped it. The code review (`REVIEW.md`,
+8 warnings + 5 infos) then changed the stage, the stylesheet, the constants, the section and three
+probes, so the chain was re-run from a removed `.next` on the tree the fixes ship
+(`ec49150…` plus the twelve `fix(03):` commits). Same six commands, same order, same shell group.
+
+```
+GATE_EXIT=0
+✓ all 36 probes passed
+phase-03-budget total 61378 ceiling 61440 headroom 62 (own files 8)
+phase-08-handoff-window start bottom bottom end "+=100%" padTop 112 padBottom 200 wrapper "max(calc(100svh+var(--experience-travel-height)),calc(100svh-var(--pad-section-top)-var(--pad-section-bottom)))" stage width 100svh
+phase-03-experience roles 7 first 1 last 7 triggers 1
+phase-03-experience-fallback list {"orderedLists":1,"itemTemplate":1,"itemAttribute":1,"label":1,"nested":0,"hidden":0,"state":0,"dim":0,"rowGap":1} facts 7 guards {reduce:1681,list:1877,modeWrite:2846}
+```
+
+Three lines moved, all of them expected: the wrapper declaration now carries the `100svh` term
+(WR-02), and the guard offsets in the fallback line moved with the stage's new `useListOnlyViewport`
+subscription and the explicit `list` write (WR-01, IN-02). The byte total, the ceiling and the
+headroom are unmoved — every fix landed under `src/components/experience/`, `src/globals.css` or
+`scripts/probe/`, none of which is a charged motion-layer path. The suite is still 36 probes: the
+clauses were amended in place, no entry was added or removed.
