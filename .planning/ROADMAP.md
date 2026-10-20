@@ -164,7 +164,7 @@ Plans:
 | 1. Experience Data Model & Logo Assets | 2/2 | Complete    | 2026-10-20 |
 | 2. Hero Identity & Section Heights | 1/1 | Complete    | 2026-10-20 |
 | 3. Horizontal Experiência | 4/4 | Complete    | 2026-10-20 |
-| 4. Glass Chrome | 2/4 | In progress | - |
+| 4. Glass Chrome | 3/4 | In progress | - |
 
 ## Milestone Audit Disposition — v1.0
 
