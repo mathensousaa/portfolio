@@ -2,7 +2,7 @@
  * The glass dock's own committed evidence — V2-NAV-01/03's source clauses (D-01, D-02, D-04, D-06,
  * D-10, D-12).
  *
- * Six clause groups, each an assertion this phase's architecture depends on:
+ * Ten clause groups, each an assertion this phase's architecture depends on:
  *
  *   1. **One glass recipe, declared once and read by the pill.** `src/globals.css` declares the
  *      filter, the inset edge and the lift as named values with the spec's literal numbers, and the
@@ -28,6 +28,19 @@
  *      stylesheet — the bar is deleted, not hidden (D-04).
  *   6. **`--p` has neither a writer nor a reader.** The custom property appears in none of those
  *      files, so the retired bar's write path cannot come back with no consumer to notice.
+ *   7. **The expanded pill's one surface rule.** A single `[data-dock-nav]` rule declares the
+ *      surface, the content token, the recipe through `--glass-filter` (with its `-webkit-` alias)
+ *      and the composed `--glass-edge`/`--glass-lift` shadow. Both header states read it, which is
+ *      what makes the 80px crossing a size change rather than a recolour (D-01, D-02).
+ *   8. **No border, and no colour on a docked rule.** No `[data-dock-nav]` span declares a `border`,
+ *      and no `[data-dock-state='docked']` rule declares a colour or re-declares a pill token — the
+ *      morph must not re-composite a second surface over the first (D-01, D-02, T-04-08).
+ *   9. **The capsule's table covers all six sections.** `NAV_CAPSULE_SECTION_INDEX`'s key set is
+ *      exactly `DOCK_SECTIONS`' ids, every value is a valid `NAV_ITEMS` index, and the six mappings
+ *      are the spec's v12 ones (D-03).
+ *  10. **Both current-marking sites write the same string.** The dock and the expanded nav each
+ *      carry exactly one `aria-current={isActive ? 'true' : undefined}` — the section anchor is not
+ *      a page, and the two states must announce the same thing the same way (V2-NAV-01).
  *
  * It reads files as **text** with `node:fs` and requires only `dock-constants.ts` in process —
  * directive-free and runtime-import-free — never a React leaf (Pitfall 10). Every expectation about
@@ -40,6 +53,10 @@ import { join } from 'node:path'
 const GLOBALS_FILE = 'src/globals.css'
 /** The dock itself. */
 const DOCK_FILE = 'src/components/sections/dock.tsx'
+/** The one nav item — the expanded state's current-marking site. */
+const NAV_LINK_FILE = 'src/components/sections/navbar-link.tsx'
+/** The header's section-local constants — the capsule table's home. */
+const HEADER_CONSTANTS_FILE = 'src/components/sections/header-constants.ts'
 /** The dock's section-local constants module — required in process. */
 const DOCK_CONSTANTS_FILE = 'src/components/sections/dock-constants.ts'
 /** The one shared node — the retired `--p` declaration lived here. */
@@ -152,6 +169,38 @@ function ruleBody(css: string, selector: string): string {
     fail(`${GLOBALS_FILE} declares ${bodies.length} ${selector} rules, expected exactly one`)
   }
   return bodies[0]
+}
+
+/**
+ * Every declaration block whose selector occurrence is followed by a brace, brace-matched.
+ *
+ * `ruleBodies` above takes the first `}` it finds, which is enough for the flat rules it serves; this
+ * helper walks the braces instead, so a selector nested inside `@media` still yields its own body and
+ * a negative check can be scoped to the rule it is about rather than to the whole file.
+ */
+function declarationBlocks(css: string, selector: string): string[] {
+  const bodies: string[] = []
+  let from = css.indexOf(selector)
+  while (from !== -1) {
+    const open = css.indexOf('{', from + selector.length)
+    if (open === -1) break
+    let depth = 0
+    let end = -1
+    for (let index = open; index < css.length; index += 1) {
+      if (css[index] === '{') depth += 1
+      else if (css[index] === '}') {
+        depth -= 1
+        if (depth === 0) {
+          end = index
+          break
+        }
+      }
+    }
+    if (end === -1) break
+    bodies.push(css.slice(open + 1, end))
+    from = css.indexOf(selector, end)
+  }
+  return bodies
 }
 
 export async function run(): Promise<void> {
@@ -367,6 +416,87 @@ export async function run(): Promise<void> {
     }
   }
 
+  // ── 7. The expanded pill's one surface rule and its three recipe values (D-01, D-02) ─────
+  const navBlocks = declarationBlocks(css, '[data-dock-nav]')
+  const surfaceBlocks = navBlocks.filter((body) => body.includes('background-color:'))
+  if (surfaceBlocks.length !== 1) {
+    fail(
+      `${GLOBALS_FILE} declares ${surfaceBlocks.length} [data-dock-nav] surface rules, expected exactly one — the expanded pill and the dock read one surface, so a second rule would be a second material`,
+    )
+  }
+  const surfaceBlock = surfaceBlocks[0]
+  for (const declaration of [
+    'background-color: var(--pill-surface);',
+    'color: var(--pill-content);',
+    '-webkit-backdrop-filter: var(--glass-filter);',
+    'backdrop-filter: var(--glass-filter);',
+    'box-shadow: var(--glass-edge), var(--glass-lift);',
+  ]) {
+    if (surfaceBlock.indexOf(declaration) === -1) {
+      fail(`${GLOBALS_FILE}'s one surface rule does not declare ${declaration}`)
+    }
+  }
+
+  // ── 8. No border on any pill rule span, and no colour on a docked rule (D-01, D-02) ───────
+  for (const body of navBlocks) {
+    if (/(^|[^-])border(-width)?\s*:/.test(body)) {
+      fail(
+        `${GLOBALS_FILE} declares a border on a [data-dock-nav] rule — the edge is the inset highlight and there is no border property (D-01)`,
+      )
+    }
+  }
+  const dockedBodies = ruleBodies(css, "[data-dock-state='docked']")
+  if (dockedBodies.length === 0) {
+    fail(`${GLOBALS_FILE} carries no [data-dock-state='docked'] rule — the morph has no docked state`)
+  }
+  for (const body of dockedBodies) {
+    if (/(^|[^-])(background|background-color|color)\s*:/.test(body)) {
+      fail(
+        `${GLOBALS_FILE}'s docked-state rules declare a colour — the morph resizes the glass and must not recolour it (D-02)`,
+      )
+    }
+    if (/--pill-(surface|content)/.test(body)) {
+      fail(
+        `${GLOBALS_FILE}'s docked-state rules re-declare a pill surface or content token — the morph is a size change over one material (D-02)`,
+      )
+    }
+  }
+
+  // ── 9. The capsule's table covers all six tracked sections (D-03) ─────────────────────────
+  const capsuleTable = navModule.NAV_CAPSULE_SECTION_INDEX
+  assertDeepEqual(
+    `${HEADER_CONSTANTS_FILE}'s NAV_CAPSULE_SECTION_INDEX keys vs ${DOCK_CONSTANTS_FILE}'s DOCK_SECTIONS ids`,
+    Object.keys(capsuleTable).sort(),
+    dockSections.map((entry) => entry.id).sort(),
+  )
+  for (const [sectionId, navIndex] of Object.entries(capsuleTable)) {
+    if (!Number.isInteger(navIndex) || navIndex < 0 || navIndex >= navModule.NAV_ITEMS.length) {
+      fail(
+        `${HEADER_CONSTANTS_FILE}'s NAV_CAPSULE_SECTION_INDEX maps ${sectionId} to ${navIndex}, which is not a valid NAV_ITEMS index`,
+      )
+    }
+  }
+  assertDeepEqual(
+    `${HEADER_CONSTANTS_FILE}'s capsule table vs the spec's v12 mappings`,
+    { ...capsuleTable },
+    { hero: 0, sobre: 0, skills: 1, projetos: 2, experiencia: 3, contato: 3 },
+  )
+
+  // ── 10. Both current-marking sites write the same string (D-03, V2-NAV-01) ────────────────
+  const currentNeedle = "aria-current={isActive ? 'true' : undefined}"
+  const linkSource = stripComments(read(NAV_LINK_FILE))
+  const currentSites: Record<string, number> = {
+    dock: count(dock, currentNeedle),
+    nav: count(linkSource, currentNeedle),
+  }
+  for (const [site, sites] of Object.entries(currentSites)) {
+    if (sites !== 1) {
+      fail(
+        `${site} carries ${sites} aria-current sites written as ${currentNeedle}, expected exactly one — the dock and the expanded nav must mark the current section with the same string`,
+      )
+    }
+  }
+
   // ── The runner carries exactly one glass entry, appended ──────────────────────────────────
   const runner = read(RUNNER_FILE)
   if (count(runner, 'phase-04-glass.ts') !== 1) {
@@ -374,6 +504,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-04-glass glass icons ${dockSections.length} capsule ${contents.capsule} progress ${progressSites} tooltip ${contents.tooltip} divider ${contents.divider} cv ${contents.cv} surfaces ${surfaceRules} recipe "${GLASS_FILTER}"`,
+    `phase-04-glass glass icons ${dockSections.length} capsule ${contents.capsule} progress ${progressSites} tooltip ${contents.tooltip} divider ${contents.divider} cv ${contents.cv} surfaces ${surfaceRules} recipe "${GLASS_FILTER}" pillSurfaceRules ${surfaceBlocks.length} navBlocks ${navBlocks.length} dockedRules ${dockedBodies.length} capsuleSections ${Object.keys(capsuleTable).length} currentSites ${currentSites.dock + currentSites.nav}`,
   )
 }

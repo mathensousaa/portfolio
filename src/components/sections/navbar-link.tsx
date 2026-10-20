@@ -130,7 +130,7 @@ export const NavBarLink = ({ item, index, isActive }: NavBarLinkProps) => {
     <li
       data-nav-item
       data-cursor="nav"
-      className="flex-none"
+      className="group flex-none"
       style={{ ['--nav-item-w' as string]: `${width}px` }}
     >
       <a
@@ -139,7 +139,7 @@ export const NavBarLink = ({ item, index, isActive }: NavBarLinkProps) => {
         onClick={onClick}
         aria-current={isActive ? 'true' : undefined}
         className={cn(
-          'group flex min-h-[var(--touch-target)] w-auto items-center justify-center px-[var(--nav-item-padding-x)] text-eyebrow text-muted-foreground md:h-[var(--nav-item-height)] md:min-h-0 md:w-[var(--nav-item-w)] md:px-0',
+          'flex min-h-[var(--touch-target)] w-auto items-center justify-center px-[var(--nav-item-padding-x)] text-eyebrow text-muted-foreground md:h-[var(--nav-item-height)] md:min-h-0 md:w-[var(--nav-item-w)] md:px-0',
           isActive
             ? 'md:text-[color:var(--dock-capsule-glyph)]'
             : 'md:text-[color:var(--pill-content-muted)]',
