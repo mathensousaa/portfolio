@@ -63,6 +63,11 @@ export function Experience({ experiences }: { experiences: ExperienceEntity[] })
   const locale: Locale = isValidLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE
   const roles = flattenExperienceRoles(experiences)
 
+  // An empty payload renders nothing rather than throwing: this is a Server Component, so an
+  // unguarded `roles[0]` would fail the whole route, not degrade one section. The stage already
+  // returns on the same condition, and inventing placeholder copy would be a second fact.
+  if (roles.length === 0) return null
+
   // The whole span, derived from the first role's start and the last role's end through the same
   // period helper that paints every label — no date is typed here (D-04).
   const first = roles[0]
@@ -87,7 +92,7 @@ export function Experience({ experiences }: { experiences: ExperienceEntity[] })
                 {t('heading')}
                 {/* The accent is an inline span with no forced break, so the word reads unbroken at
                     `md` and up and wraps on its own only where the line genuinely cannot fit it. */}
-                <span className="text-tertiary font-serif italic">{t('headingAccent')}</span>
+                <span className="font-serif text-tertiary italic">{t('headingAccent')}</span>
               </h2>
             </SplitReveal>
 
