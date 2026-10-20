@@ -68,13 +68,16 @@ import { cn } from '@/lib/utils'
  * follows them without a second source of truth. It never reads the pointer: the capsule marks the
  * active **section**, so hovering a different icon moves nothing (D-03).
  *
- * ── One label, two consumers ────────────────────────────────────────────────────────────────
+ * ── One label, two consumers, two owners ───────────────────────────────────────────────────
  * The tooltip below the pill and each anchor's `aria-label` read the **same** resolved name: the
  * four nav-backed shells resolve `NAV_ITEMS[i].label` and the two `navId: null` shells resolve
  * `SECTION_LABELS[id]`, always through `resolveLocalized(label, locale)`, which has no fallback.
  * No string is built from a `data-` attribute and no `dangerouslySetInnerHTML` is introduced, so a
  * section id can never become markup (T-04-01). The tooltip is `aria-hidden` — it repeats the
- * anchor's own accessible name — and the anchors are the only announced elements (D-10).
+ * anchor's own accessible name — and the anchors are the only announced elements (D-10). The
+ * pointer and the keyboard keep **separate** indices (`hovered`, `focused`) and the label reads
+ * `hovered ?? focused`: one shared index meant leaving the pill erased the tooltip an anchor still
+ * held by focus, and hovering while a different anchor was focused named the wrong one (D-10).
  *
  * ── The ring is drawn inside the target ────────────────────────────────────────────────────
  * Each anchor carries its own `:focus-visible` ring: two pixels of `currentColor` at a negative
@@ -188,10 +191,15 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
   const contentsRef = useRef<HTMLDivElement | null>(null)
   const linkRefs = useRef<Array<HTMLAnchorElement | null>>([])
   const restRef = useRef({ width: 0, height: 0 })
+  // Two sources, one label (D-10). The pointer and the keyboard each own their index: a single
+  // shared state let `onMouseLeave` erase the tooltip an anchor still held by focus, and let a hover
+  // point it at an icon that was not the focused one.
   const [hovered, setHovered] = useState<number | null>(null)
+  const [focused, setFocused] = useState<number | null>(null)
+  const shown = hovered ?? focused
 
   const labels = DOCK_SECTIONS.map((entry) => sectionLabel(entry, locale))
-  const tooltipLabel = hovered === null ? '' : labels[hovered]
+  const tooltipLabel = shown === null ? '' : labels[shown]
 
   /**
    * One pass over the marker and the pill, run from the mount effect, the resize observer and the
@@ -281,8 +289,8 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
             aria-current={isActive ? 'true' : undefined}
             onMouseEnter={() => setHovered(index)}
             onMouseLeave={() => setHovered(null)}
-            onFocus={() => setHovered(index)}
-            onBlur={() => setHovered(null)}
+            onFocus={() => setFocused(index)}
+            onBlur={() => setFocused(null)}
             className={cn(
               'group relative flex size-[var(--dock-icon-size)] flex-none items-center justify-center rounded-[var(--radius-pill)] text-[var(--pill-content)]',
               'focus-visible:[outline:var(--dock-focus-ring-width)_solid_currentColor] focus-visible:[outline-offset:calc(-1*var(--dock-focus-ring-width))]',
@@ -315,7 +323,7 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
       </a>
       <span
         data-dock-tooltip
-        data-active={hovered === null ? 'false' : 'true'}
+        data-active={shown === null ? 'false' : 'true'}
         aria-hidden="true"
         className="pointer-events-none absolute top-[calc(100%+var(--dock-tooltip-offset))] left-1/2 -translate-x-1/2 rounded-[var(--radius-pill)] bg-[var(--dock-capsule-fill)] px-2 py-1 text-mono-tiny whitespace-nowrap text-[var(--dock-capsule-glyph)]"
       >

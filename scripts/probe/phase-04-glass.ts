@@ -703,8 +703,20 @@ export async function run(): Promise<void> {
       )
     }
   }
-  if (dock.indexOf("data-active={hovered === null ? 'false' : 'true'}") === -1) {
-    fail(`${DOCK_FILE}'s tooltip is not driven by the one hover/focus state — pointing and tabbing must paint the same name`)
+  if (dock.indexOf("data-active={shown === null ? 'false' : 'true'}") === -1) {
+    fail(
+      `${DOCK_FILE}'s tooltip is not driven by the one derived label — pointing and tabbing must paint the same name`,
+    )
+  }
+  // Two sources, one label (D-10): the pointer and the keyboard each own their index, and the label
+  // reads the pointer's first. A single shared state is the defect — leaving the pill erased the
+  // tooltip an anchor still held by focus.
+  for (const needle of ['hovered ?? focused', 'setFocused(index)', 'setFocused(null)']) {
+    if (dock.indexOf(needle) === -1) {
+      fail(
+        `${DOCK_FILE} does not carry ${needle} — hover and focus must own separate indices, or one trigger erases the other's tooltip`,
+      )
+    }
   }
   const decorations: Record<string, boolean> = {
     'the capsule': openingTagAround(dock, 'data-dock-capsule').includes('aria-hidden'),
