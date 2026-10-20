@@ -57,7 +57,10 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans:** 2 plans
 
 Plans:
+**Wave 1**
 - [ ] 01-01-PLAN.md — New role-based contract, the seven roles, the spec sync, derived dates and the phase probe
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 01-02-PLAN.md — The seven-role flattening order, its evidence and the canonical gate
 
 ---

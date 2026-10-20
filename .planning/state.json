@@ -6,28 +6,28 @@
     {
       "number": "1",
       "name": "Experience Data Model & Logo Assets",
-      "status": "not_started"
+      "status": "pending"
     },
     {
       "number": "2",
       "name": "Hero Identity & Section Heights",
-      "status": "not_started"
+      "status": "pending"
     },
     {
       "number": "3",
       "name": "Horizontal Experiência",
-      "status": "not_started"
+      "status": "pending"
     },
     {
       "number": "4",
       "name": "Glass Chrome",
-      "status": "not_started"
+      "status": "pending"
     }
   ],
   "next": {
-    "command": "/gsd-autonomous",
-    "label": "Run the milestone autonomously",
-    "reason": "Milestone v1.1 is planned and ready to execute"
+    "command": "/gsd:progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 1 of 4 · executing"
   },
-  "updated_at": "2026-10-20T02:34:06.140Z"
+  "updated_at": "2026-10-20T03:23:17.021Z"
 }
