@@ -34,7 +34,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Experience Data Model & Logo Assets** - `roles[]` per company, derived company dates and durations, and the six local logo assets wired through `companyLogoUrl`
 - [x] **Phase 2: Hero Identity & Section Heights** - The hero name at the larger editorial scale with its colour layers, and Contato + footer sized to their content (completed 2026-10-20)
 - [x] **Phase 3: Horizontal Experiência** - The pinned horizontal timeline: seven cards, two per viewport, chronological, dates on the rail, company logos (completed 2026-10-20)
-- [ ] **Phase 4: Glass Chrome** - The expanded nav and the Dynamic-Island dock sharing one glass language, with icon, magnify and gap-growth behaviour
+- [x] **Phase 4: Glass Chrome** - The expanded nav and the Dynamic-Island dock sharing one glass language, with icon, magnify and gap-growth behaviour
 
 ## Phase Details
 
@@ -150,10 +150,10 @@ Plans:
 - [x] 04-02-PLAN.md — the expanded pill's glass, the capsule that marks the section, and the label tint
 
 **Wave 3** *(blocked on Wave 2)*
-- [ ] 04-03-PLAN.md — one proximity model in both states, the box writes, and the row that opens its gaps
+- [x] 04-03-PLAN.md — one proximity model in both states, the box writes, and the row that opens its gaps
 
 **Wave 4** *(blocked on Wave 3)*
-- [ ] 04-04-PLAN.md — the accessible contract, the reduced-motion fallback, the two owed pins, the rendered evidence and the gate
+- [x] 04-04-PLAN.md — the accessible contract, the reduced-motion fallback, the two owed pins, the rendered evidence and the gate
 
 ---
 
@@ -164,7 +164,7 @@ Plans:
 | 1. Experience Data Model & Logo Assets | 2/2 | Complete    | 2026-10-20 |
 | 2. Hero Identity & Section Heights | 1/1 | Complete    | 2026-10-20 |
 | 3. Horizontal Experiência | 4/4 | Complete    | 2026-10-20 |
-| 4. Glass Chrome | 3/4 | In progress | - |
+| 4. Glass Chrome | 4/4 | Complete    | 2026-10-20 |
 
 ## Milestone Audit Disposition — v1.0
 

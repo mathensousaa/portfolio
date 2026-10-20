@@ -5,16 +5,16 @@ milestone_name: Editorial Refresh
 current_phase: 4
 current_phase_name: Glass Chrome
 status: executing
-stopped_at: 04-02 complete (the expanded pill); 04-03 next
-last_updated: "2026-10-20T14:32:23.000Z"
+stopped_at: 04-04 complete — phase 4 is plan-complete at 4/4; `/gsd-verify-work 4` next
+last_updated: "2026-10-20T20:05:00.000Z"
 last_activity: 2026-10-20
-last_activity_desc: 04-02 gave the expanded pill the dock's glass, a section-fed capsule and a 150ms label tint
-state_head: d225992
+last_activity_desc: 04-04 closed the phase on its accessible contract and on eight measured criteria, and fixed the two defects the rendered read found
+state_head: e80e106
 progress:
   total_phases: 4
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 11
-  completed_plans: 9
+  completed_plans: 11
 ---
 
 # Project State
@@ -22,11 +22,81 @@ progress:
 ## Current Position
 
 Phase: 4 (Glass Chrome) — EXECUTING
-Plan: 04-02 complete (2 of 4); 04-03 next
-Status: Executing
-Last activity: 2026-10-20 — 04-02 gave the expanded pill the dock's glass, a section-fed capsule and a 150ms label tint
+Plan: 4 of 4 plan-complete (04-04 landed); no plan remains
+Status: Executing — the phase is plan-complete and awaits `/gsd-verify-work 4`
+Last activity: 2026-10-20 — 04-04 closed the phase on its accessible contract and on eight measured criteria
 
-## Next Action — 04-02 (done)
+## Next Action — 04-04 (done): the phase is plan-complete
+
+**The accessible contract is closed in both states, and it is measured rather than described.** Each
+of `dock.tsx` and `navbar-link.tsx` declares its own `:focus-visible` ring as a Tailwind arbitrary
+property — `2px` of `currentColor` at `outline-offset: -2px`, both read from
+`--dock-focus-ring-width` — and the stylesheet's duplicate `[data-dock-link]:focus-visible` rule
+retired with its one consumer. Read in the browser: `outline-style: solid`, `outline-width: 2px`,
+`outline-offset: -2px`, `outline-color` byte-equal to the element's own `color`, in **both** states.
+The tooltip answers **hover and keyboard focus** alike (`opacity 1` from both, text `Skills` from
+both), and both decorative nodes are asserted `aria-hidden` **by opening tag** in `phase-08-a11y`'s
+decorative walk — a missing attribute fails by name, not by count.
+
+**The fallback is a fallback, not an absence.** Under `reducedMotion: 'reduce'`: largest box delta
+`0`, gap delta `0`, `capsuleTracks true` (`647.5 = 647.5`), and `6 of 6` icons resolve to a shipped
+section. The single belt (`beltHeads 1`) still names the capsule, the tooltip and the icons; it
+removes transitions only, so the ring and every `href` survive the preference.
+
+**The two pins this plan owed are now assertions.** `phase-04-entrance`'s carrier clause could only
+log before; it now fails if the carrier list stops naming six files, if a listed carrier stops naming
+the marker, or if `dock.tsx` ever puts `data-nav-item` on the dock's anchors — measured `carriers 9,
+dockCarriers 0`, which is the proof that the dock's six anchors are outside the stagger set even
+though the header now holds ten anchors. `phase-04-glass` gained a twelfth group: the ring's width
+and inset in both item files, the tooltip's two triggers, the two decorative nodes by opening tag, the
+six anchors' targets, and the belt's single head.
+
+**All eight roadmap criteria have a measured value behind them, and two of them were false.**
+`scripts/probe/render-reads-04.cjs` is committed (fresh document per state, settle loop, no
+dependency added), and its `04-RENDERED-READS.json` feeds `04-RENDERED-EVIDENCE.md`, which runs to 57
+numbered rows plus the per-section capsule table and keeps **four falsified expectations** with their
+measured values. The two that mattered:
+
+- The expanded marker painted **44.5 px — one full item — right of the label it marked while docked**,
+  because its `left` was the pill's padding and the docked row overflows that padding symmetrically.
+  Fixed in `navbar.tsx` (`placeIndicator` writes `left` from `items.offsetLeft`, which *is* the
+  padding at the top state, so the painted position there is unchanged).
+- **`projetos` and `experiencia` could never be the active section at all**: a 60 px sweep from 0 to
+  10500 produced exactly four active states (`top`, `sobre`, `skills`, `contato`), so the capsule and
+  the pill's theme stayed on Skills while the visitor read them — criterion 2, unmet. Cause:
+  `intersectionRatio` divides by the section's own height and the pinned stages are 2869 px and
+  3372 px against Skills' 846 px. `use-active-section.ts` now stores the section's share of the
+  **band** (`intersectionRect.height / rootBounds.height`), so the existing later-wins tie rule picks
+  the stage painted on top. The sweep now reads the spec's mapping exactly: `hero 0, sobre 0,
+  skills 1, projetos 2, experiencia 3, contato 3`.
+
+**The measured values, at 1440 × 900 on the gate's own build.** One glass recipe and `border-width
+0px` in both states; the dock pill `349 → 395` (`+46`) with its pointer gap `28 → 35.09` and back to
+`28` on leave; the expanded nav `438 → 487.98` (`+49.98`) with its gap `36.11 → 43.86`; item boxes
+`[47.91, 54.55, 59.38, 54.67, 48, 44.95]`, so the box under the pointer grew `1.3495×` and the row
+widened because the boxes did; the capsule `x 0 → −0.33` docked and `0 → 0` expanded while another
+item was hovered; the label tinted `oklch(0.709 0.01 56.259) → oklch(0.98611 0.03648 102.074)`; logo
+`16 → 16`, toggle `1302.8 → 1302.8`, toggle right `1424 → 1424`; `scrollWidth 1440 = innerWidth 1440`;
+`6 of 6` carrier roles present with `carriersTotal 9` recorded beside them.
+
+**The canonical chain is green from a removed build directory, and the byte line has not moved.**
+`rm -rf .next && npx tsc --noEmit && npm run lint && npm run build && npx tsc -p
+tsconfig.probe.json && npm run probe` exits 0 with **`✓ all 37 probes passed`**, the phase's own line
+`phase-04-glass … ring "2px" inset 2 tooltipTriggers 2 decorative 2 anchorTargets 6 beltHeads 1`, and
+`phase-03-budget total 61378 ceiling 61440 headroom 62 (own files 8)` — **unmoved**, because
+`src/lib/motion/tokens.ts` is byte-untouched and no plugin, no `requestAnimationFrame(` and no new
+dependency entered the tree.
+
+**Three deviations are recorded in `04-04-SUMMARY.md`** (two Rule-1 bugs in the painted page, one
+probe-instrument correction covering a substring head count, an element-count reflex, and a tooltip
+read taken after `blur()`). Four falsified expectations are recorded in `04-RENDERED-EVIDENCE.md`;
+the two not listed above are the `carriers` element count and a first read taken mid-morph.
+
+**Next:** `/gsd-verify-work 4`. The recorded limits are that the read is single-pass on one machine at
+one viewport, that the blur is measured as a computed string rather than perceived on every
+background, and that frame timing is `phase-08-perf`'s subject rather than this phase's.
+
+## Superseded — 04-02 (done)
 
 **One number moves one capsule, and the pill's material no longer depends on the state.** The
 detector's section index is resolved through `NAV_CAPSULE_SECTION_INDEX` — `hero`/`sobre` → 0,

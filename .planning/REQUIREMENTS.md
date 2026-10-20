@@ -62,7 +62,7 @@ probe suite plus the rendered reads recorded in that phase's `0N-VERIFICATION.md
 | V2-EXP-03 | Phase 3 | Complete |
 | V2-EXP-04 | Phase 3 | Complete |
 | V2-EXP-05 | Phase 3 | Complete (03-03) |
-| V2-NAV-01 | Phase 4 | Complete (04-01 recipe + pairs, 04-02 the expanded pill) |
-| V2-NAV-02 | Phase 4 | Complete (04-02 — the capsule marks the section; hover is a tint) |
-| V2-NAV-03 | Phase 4 | Complete (04-01) |
-| V2-NAV-04 | Phase 4 | Pending |
+| V2-NAV-01 | Phase 4 | Complete (04-01 recipe + pairs, 04-02 the expanded pill, 04-04 measured in both states) |
+| V2-NAV-02 | Phase 4 | Complete (04-02 the capsule marks the section; hover is a tint; 04-04 measured, and the detector now reaches all six sections) |
+| V2-NAV-03 | Phase 4 | Complete (04-01; 04-04 measured the icons, the tooltip on hover and focus, and the reduced-motion fallback) |
+| V2-NAV-04 | Phase 4 | Complete (04-03 the model; 04-04 measured the row widening and the gaps opening in both states) |
