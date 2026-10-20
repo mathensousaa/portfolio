@@ -38,7 +38,7 @@ export function ExperienceRail({
         <div
           data-timeline-fill=""
           aria-hidden="true"
-          className="bg-tertiary h-full w-full origin-left"
+          className="h-full w-full origin-left bg-tertiary"
         />
       </div>
 
@@ -54,21 +54,22 @@ export function ExperienceRail({
             <span
               data-experience-dot=""
               aria-hidden="true"
-              className="border-tertiary bg-primary data-[state=active]:bg-tertiary block h-[var(--timeline-node-size)] w-[var(--timeline-node-size)] rounded-[var(--radius-pill)] border-[length:var(--timeline-node-border)]"
+              className="block h-[var(--timeline-node-size)] w-[var(--timeline-node-size)] rounded-[var(--radius-pill)] border-[length:var(--timeline-node-border)] border-tertiary bg-primary data-[state=active]:bg-tertiary"
             />
             <span
               data-experience-chip=""
               aria-hidden="true"
-              className="flex h-[var(--experience-chip-size)] w-[var(--experience-chip-size)] items-center justify-center data-[state=past]:opacity-[var(--experience-chip-dim-opacity)]"
+              className="flex h-[var(--experience-chip-size)] w-[var(--experience-chip-size)] items-center justify-center"
             >
               <ExperienceMark
                 companyName={entry.company.companyName}
                 companyLogoUrl={entry.company.companyLogoUrl}
+                size="chip"
               />
             </span>
             <span
               aria-hidden="true"
-              className="text-mono-tiny text-muted-on-cream whitespace-nowrap uppercase"
+              className="text-mono-tiny whitespace-nowrap text-muted-on-cream uppercase"
             >
               {formatRolePeriod(entry.role, locale)}
             </span>

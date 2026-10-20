@@ -112,6 +112,54 @@ export const EXPERIENCE_TRAVEL_PROPERTY = '--experience-travel-height'
 export const EXPERIENCE_INDEX_PAD = 2
 
 /**
+ * The card's period-and-duration separator (spec row 31): space, middle dot, space.
+ *
+ * `SET 2024 – SET 2025 · 1 ano 1 mês`. Declared once here so the card composes its one time line
+ * from three named parts — the period helper, this separator and the duration helper — rather than
+ * from an inline literal, and so the open role's line drops the separator **with** the duration half
+ * instead of trailing one.
+ */
+export const CARD_TIME_SEPARATOR = ' · '
+
+/**
+ * How many cards are fully visible at rest (spec row 7, `sections[experiencia].entriesPerView`).
+ *
+ * The stylesheet's width formula divides by this value and multiplies the gutter by
+ * `EXPERIENCE_ENTRIES_PER_VIEW + 1`, which is D-02's `(viewport − 3 × gutter) / 2` at two per view.
+ * The phase probe reads the same number out of `docs/mockup-spec.json` at run time and asserts the
+ * two agree, so the formula cannot drift from the approved geometry.
+ */
+export const EXPERIENCE_ENTRIES_PER_VIEW = 2
+
+/**
+ * The company mark's geometry (spec row 36) — the card tile, the rail chip and the avatar's frame.
+ *
+ * The first four are the numbers the stylesheet mirrors as `--experience-mark-size`,
+ * `--experience-mark-radius`, `--experience-chip-size` and `--experience-chip-radius`; the last two
+ * are the avatar branch's `--experience-avatar-border` and `--experience-avatar-inset`. The phase
+ * probe requires this module in process, reads the stylesheet as text and asserts each pair equal,
+ * so a geometry change lands in both homes or in neither (D-06, D-12).
+ */
+export const MARK_SIZE_CARD_PX = 46
+export const MARK_RADIUS_CARD_PX = 12
+export const MARK_SIZE_CHIP_PX = 18
+export const MARK_RADIUS_CHIP_PX = 4
+export const MARK_AVATAR_BORDER_PX = 1
+export const MARK_AVATAR_INSET_PX = 6
+
+/**
+ * The mark's two closed kind values and its two closed size values (spec row 36).
+ *
+ * `data-kind` is chosen by the **payload** — `logo` when `companyLogoUrl` is a non-empty string,
+ * `avatar` when it is null — and never by a class a caller could pass, which is what stops a null
+ * value rendering an unframed image and a non-empty value rendering the placeholder frame
+ * (T-03-06). `data-size` is chosen by the call site: the 46px card tile or the 18px rail chip, the
+ * same component twice.
+ */
+export const MARK_KINDS = ['logo', 'avatar'] as const
+export const MARK_SIZES = ['card', 'chip'] as const
+
+/**
  * The node-state tuple — the two values the stage writes into `data-state` (D-05).
  *
  * It is the closed 2-key set the deleted `cva` leaf used to declare, now compared by **set

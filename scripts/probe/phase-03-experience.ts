@@ -33,6 +33,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, sep } from 'node:path'
 
 import { LOCALES, type Locale } from '@/i18n/locales'
+import * as EXPERIENCE_CONSTANTS from '@/components/experience/experience-constants'
 import { getResume } from '@/lib/api/accessors'
 import { formatRoleDuration, formatRolePeriod } from '@/lib/experience/dates'
 import { flattenExperienceRoles } from '@/lib/experience/roles'
@@ -50,6 +51,17 @@ const SECTION_FILE = 'src/components/sections/experience.tsx'
 /** The public directory the six logos live under. */
 const LOGOS_DIR = 'public/logos'
 const LOGOS_PREFIX = '/logos/'
+
+/** The token surface the mark's geometry is mirrored into. */
+const GLOBALS_FILE = 'src/globals.css'
+
+/**
+ * The approved proposal, read as text at run time.
+ *
+ * Rows 6, 7, 14, 22, 31, 34 and 36 are the authority for the geometry this plan ships, and row 36 is
+ * parsed for its four numbers rather than transcribed into this probe.
+ */
+const PROPOSAL_DOC = 'docs/v2-proposal-hero-experience.md'
 
 /** The message trees the present label is read out of — never typed into this probe. */
 const MESSAGES: Record<Locale, string> = {
@@ -165,6 +177,36 @@ function presentLabel(locale: Locale): string {
     fail(`${MESSAGES[locale]} carries no non-empty experience.presentLabel`)
   }
   return label
+}
+
+/** The declared value of a CSS custom property, read out of comment-stripped stylesheet text. */
+function cssValue(css: string, name: string): string {
+  const match = new RegExp(`${name}\\s*:\\s*([^;]+);`).exec(css)
+  if (match === null) fail(`${GLOBALS_FILE} does not declare ${name}`)
+  return match[1].trim()
+}
+
+/**
+ * Every declaration block that follows an occurrence of a selector fragment, in source order.
+ *
+ * A flat read, not a cascade simulation: the probe asserts the presence and the declared values of
+ * the rules it names, which is what "the stylesheet carries both branches" means.
+ */
+function cssBlocks(css: string, selector: string): string[] {
+  const blocks: string[] = []
+  let from = 0
+
+  for (;;) {
+    const at = css.indexOf(selector, from)
+    if (at === -1) return blocks
+
+    const open = css.indexOf('{', at)
+    const close = open === -1 ? -1 : css.indexOf('}', open)
+    if (open === -1 || close === -1) return blocks
+
+    blocks.push(css.slice(open + 1, close))
+    from = close + 1
+  }
 }
 
 export async function run(): Promise<void> {
@@ -290,6 +332,11 @@ export async function run(): Promise<void> {
       fail(`${MARK_FILE} builds a value with "${needle}" — the source is the payload's literal (T-03-01)`)
     }
   }
+  for (const needle of ['innerHTML', 'dangerouslySetInnerHTML']) {
+    if (count(markSource, needle) !== 0) {
+      fail(`${MARK_FILE} reaches ${needle} — the payload value is a prop, never markup (T-03-01)`)
+    }
+  }
 
   // ── 6. The trigger budget and the fill's mechanism ──────────────────────────────────────
   let triggers = 0
@@ -339,6 +386,149 @@ export async function run(): Promise<void> {
   }
   if (railSource.indexOf('data-timeline-fill') === -1) {
     fail(`${RAIL_FILE} does not render the fill layer`)
+  }
+
+  // ── 7. The mark's two branches, at the spec's own geometry ──────────────────────────────
+  const globalsSource = stripComments(read(GLOBALS_FILE))
+
+  if (count(markSource, 'data-kind') !== 1) {
+    fail(`${MARK_FILE} does not carry exactly one data-kind attribute on the mark root`)
+  }
+  if (markSource.indexOf("'avatar' : 'logo'") === -1) {
+    fail(`${MARK_FILE} does not derive its kind from the payload value — the branch must be chosen by the value, not by a class`)
+  }
+  if (count(markSource, '<Image') !== 1) {
+    fail(
+      `${MARK_FILE} renders ${count(markSource, '<Image')} image element(s) — exactly one, on the logo branch only, so a null value cannot 404`,
+    )
+  }
+  if (markSource.indexOf('initialsOf') === -1) {
+    fail(`${MARK_FILE} carries no monogram — the avatar branch is the null-value fallback`)
+  }
+
+  for (const kind of EXPERIENCE_CONSTANTS.MARK_KINDS) {
+    if (cssBlocks(globalsSource, `[data-kind='${kind}']`).length === 0) {
+      fail(
+        `${GLOBALS_FILE} carries no [data-kind='${kind}'] rule — the two branches are attribute-scoped, so a new company needs no edit`,
+      )
+    }
+  }
+
+  const logoRules = cssBlocks(globalsSource, "[data-kind='logo']").join('\n')
+  const avatarRules = cssBlocks(globalsSource, "[data-kind='avatar']").join('\n')
+  if (!/object-fit:\s*cover/.test(logoRules)) {
+    fail(`${GLOBALS_FILE}'s logo branch declares no cover fit — the mark fills its tile edge to edge (D-06)`)
+  }
+  if (/(?:^|[;\s])border(?:-width)?\s*:/.test(logoRules)) {
+    fail(`${GLOBALS_FILE}'s logo branch declares a border — the card and the chip marks are borderless (D-06)`)
+  }
+  if (/(?:^|[;\s])padding\s*:/.test(logoRules)) {
+    fail(`${GLOBALS_FILE}'s logo branch declares an inset — the logo is flush with the tile (D-06)`)
+  }
+  if (!/border:\s*var\(--experience-avatar-border\)/.test(avatarRules)) {
+    fail(`${GLOBALS_FILE}'s avatar branch declares no one-pixel hairline (spec row 36)`)
+  }
+  if (!/padding:\s*var\(--experience-avatar-inset\)/.test(avatarRules)) {
+    fail(`${GLOBALS_FILE}'s avatar branch declares no six-pixel inset (spec row 36)`)
+  }
+  if (!/background-color:\s*var\(--experience-avatar-surface\)/.test(avatarRules)) {
+    fail(`${GLOBALS_FILE}'s avatar branch declares no light surface (spec row 36)`)
+  }
+
+  const proposal = read(PROPOSAL_DOC)
+  const row36 = proposal.split('\n').find((line) => /^\|\s*36\s*\|/.test(line))
+  if (row36 === undefined) {
+    fail(`${PROPOSAL_DOC} carries no row 36 — the mark's geometry has no stated source`)
+  }
+
+  // The row is `| # | path | superseded value | approved value |`, so the geometry is the **last**
+  // non-empty cell. Reading the whole row would match the superseded 40 px tile and red correct code.
+  const row36Cells = row36
+    .split('|')
+    .map((cell) => cell.trim())
+    .filter((cell) => cell.length > 0)
+  const row36Approved = row36Cells[row36Cells.length - 1] ?? ''
+  if (row36Approved.length === 0) {
+    fail(`row 36 of ${PROPOSAL_DOC} carries no approved value cell`)
+  }
+
+  const row36Reads: readonly { label: string; pattern: RegExp; values: readonly number[] }[] = [
+    {
+      label: 'card tile',
+      pattern: /(\d+) px tile, (\d+) px radius/,
+      values: [
+        EXPERIENCE_CONSTANTS.MARK_SIZE_CARD_PX,
+        EXPERIENCE_CONSTANTS.MARK_RADIUS_CARD_PX,
+      ],
+    },
+    {
+      label: 'rail chip',
+      pattern: /(\d+) px \/ (\d+) px radius/,
+      values: [
+        EXPERIENCE_CONSTANTS.MARK_SIZE_CHIP_PX,
+        EXPERIENCE_CONSTANTS.MARK_RADIUS_CHIP_PX,
+      ],
+    },
+    {
+      label: 'avatar hairline',
+      pattern: /`(\d+) px` hairline/,
+      values: [EXPERIENCE_CONSTANTS.MARK_AVATAR_BORDER_PX],
+    },
+    {
+      label: 'avatar inset',
+      pattern: /`(\d+) px` inset/,
+      values: [EXPERIENCE_CONSTANTS.MARK_AVATAR_INSET_PX],
+    },
+  ]
+
+  for (const { label, pattern, values } of row36Reads) {
+    const measured = pattern.exec(row36Approved)
+    if (measured === null) {
+      fail(`row 36 of ${PROPOSAL_DOC} states no ${label}`)
+    }
+    values.forEach((value, index) => {
+      const stated = Number(measured[index + 1])
+      if (stated !== value) {
+        fail(
+          `row 36's ${label} reads ${stated} px, ${CONSTANTS_FILE} declares ${value} px — the mark's geometry has one source`,
+        )
+      }
+    })
+  }
+
+  const markMirror: readonly [string, number][] = [
+    ['--experience-mark-size', EXPERIENCE_CONSTANTS.MARK_SIZE_CARD_PX],
+    ['--experience-mark-radius', EXPERIENCE_CONSTANTS.MARK_RADIUS_CARD_PX],
+    ['--experience-chip-size', EXPERIENCE_CONSTANTS.MARK_SIZE_CHIP_PX],
+    ['--experience-chip-radius', EXPERIENCE_CONSTANTS.MARK_RADIUS_CHIP_PX],
+    ['--experience-avatar-border', EXPERIENCE_CONSTANTS.MARK_AVATAR_BORDER_PX],
+    ['--experience-avatar-inset', EXPERIENCE_CONSTANTS.MARK_AVATAR_INSET_PX],
+  ]
+  for (const [name, value] of markMirror) {
+    const declared = cssValue(globalsSource, name)
+    if (declared !== `${value}px`) {
+      fail(
+        `${GLOBALS_FILE}'s ${name} is "${declared}", ${CONSTANTS_FILE} declares ${value}px — the mirror cannot drift`,
+      )
+    }
+  }
+
+  if (count(railSource, '<ExperienceMark') !== 1) {
+    fail(
+      `${RAIL_FILE} mounts ${count(railSource, '<ExperienceMark')} mark(s) — the chip renders the shared component exactly once`,
+    )
+  }
+  if (railSource.indexOf('size="chip"') === -1) {
+    fail(`${RAIL_FILE} does not render the mark at the chip size`)
+  }
+  if (count(railSource, 'companyLogoUrl={entry.company.companyLogoUrl}') !== 1) {
+    fail(`${RAIL_FILE} does not pass the payload's own logo value to the chip — the two ABDOU chips share one mark (D-07)`)
+  }
+  if (count(listSource, '<ExperienceMark') !== 1 || listSource.indexOf('size="card"') === -1) {
+    fail(`${LIST_FILE} does not render the same component at the card size`)
+  }
+  if (count(cardSource, '<ExperienceMark') !== 1) {
+    fail(`${CARD_FILE} does not render the shared mark component exactly once`)
   }
 
   const first = roles[0]

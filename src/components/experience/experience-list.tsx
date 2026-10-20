@@ -42,6 +42,7 @@ export function ExperienceList({
             <ExperienceMark
               companyName={entry.company.companyName}
               companyLogoUrl={entry.company.companyLogoUrl}
+              size="card"
             />
             <p className="text-eyebrow text-green-deep">{entry.company.companyName}</p>
             <p className="text-card-title-md text-primary-foreground">{entry.role.title}</p>
@@ -54,7 +55,7 @@ export function ExperienceList({
             <p className="text-body-compact text-muted-on-cream">
               {entry.role.description[locale]}
             </p>
-            <div className="[&_[data-card-pill]]:text-muted-on-cream flex flex-wrap gap-[var(--pill-row-gap)]">
+            <div className="flex flex-wrap gap-[var(--pill-row-gap)] [&_[data-card-pill]]:text-muted-on-cream">
               {entry.role.tags.map((tag) => (
                 <CardPill key={tag} label={tag} />
               ))}
