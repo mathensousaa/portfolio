@@ -6,6 +6,13 @@
  * what that number covers. A byte total with no import clause is not the claim the criterion makes:
  * clause 2 is what makes clause 1 mean "the motion layer's bytes" rather than "some bytes".
  *
+ * **Clauses 3 and 4 — the Phase 3 guarantees.** Clause 3 asserts the registered plugin set is
+ * exactly `{ScrollTrigger, SplitText}` by set equality against the provider's own
+ * `gsap.registerPlugin(...)` call, and that no other file in `src/` registers one (D-12). Clause 4
+ * pins the byte total at its Phase 3 value instead of merely bounding it by the ceiling: a charged
+ * path that grows by a single byte would otherwise pass the bound while silently eating the phase's
+ * headroom, so a move is red with the measured and pinned figures named.
+ *
  * **Clause 1 — the byte total.** The budget figure is read from `docs/mockup-spec.json`
  * (`interactionArchitecture.performanceBudget.jsBudget`) at run time and parsed with one documented
  * expression; no kilobyte literal appears in this file. The total is the gzip-9 sum, through Node's
@@ -85,6 +92,29 @@ const IMPORT_ALLOWLIST: readonly string[] = [
 
 /** A fixed compression level, so the number is reproducible. */
 const GZIP_LEVEL = 9
+
+/**
+ * The registered plugin set — exactly the scroll trigger and the split-text plugin (D-12).
+ *
+ * Phase 3 adds no plugin, so the set is asserted by **set equality** against this literal and read
+ * out of the provider's own `gsap.registerPlugin(...)` call rather than transcribed. A third
+ * registration is red here, and so is a registration anywhere else in the tree: the provider is the
+ * one site the phase's decision names.
+ */
+const REGISTERED_PLUGINS: readonly string[] = ['ScrollTrigger', 'SplitText']
+
+/** The one file allowed to register a plugin. */
+const PLUGIN_REGISTRATION_FILE = 'src/providers/motion-provider.tsx'
+
+/**
+ * The pinned motion-layer byte total — the phase's headroom is proven untouched, not observed.
+ *
+ * The total is already printed and bounded by the ceiling, but a total that drifts **up** by a byte
+ * still passes that bound while silently eating headroom. Pinning the exact figure turns a charged
+ * path edit red instead of green-with-less-room (D-12). It is read from the probe's own computed
+ * total above, never from a transcribed line.
+ */
+const PINNED_TOTAL_BYTES = 61378
 
 /** @throws always — a named assertion failure, so the RED output reads as evidence. */
 function fail(message: string): never {
@@ -260,6 +290,51 @@ export async function run(): Promise<void> {
   if (outOfAllowlist.length > 0) {
     fail(
       `the motion layer declares module specifiers outside the allowlist: ${outOfAllowlist.join(', ')} — allowlist {${IMPORT_ALLOWLIST.join(', ')}}`,
+    )
+  }
+
+  // Clause 3 — the registered plugin set. Phase 3 adds no plugin, so the provider's own
+  // `gsap.registerPlugin(...)` argument list must be exactly `{ScrollTrigger, SplitText}` by set
+  // equality, and no other file may register one: a second registration site is how the set grew
+  // in the first place, and a single-file comparison would miss it.
+  const providerSource = stripComments(read(PLUGIN_REGISTRATION_FILE))
+  const registrationHeads = providerSource.match(/gsap\.registerPlugin\(/g) ?? []
+  if (registrationHeads.length !== 1) {
+    fail(
+      `${PLUGIN_REGISTRATION_FILE} must carry exactly one gsap.registerPlugin( call, found ${registrationHeads.length}`,
+    )
+  }
+  const registrationArgs = /gsap\.registerPlugin\(([^)]*)\)/.exec(providerSource)
+  if (registrationArgs === null) {
+    fail(`${PLUGIN_REGISTRATION_FILE} has a registerPlugin head with no readable argument list`)
+  }
+  const registered = registrationArgs[1]
+    .split(',')
+    .map((name) => name.trim())
+    .filter((name) => name.length > 0)
+    .sort()
+  const declaredPlugins = [...REGISTERED_PLUGINS].sort()
+  if (JSON.stringify(registered) !== JSON.stringify(declaredPlugins)) {
+    fail(
+      `the registered plugin set moved: found {${registered.join(', ')}}, declared {${declaredPlugins.join(', ')}} — the phase adds no plugin (D-12)`,
+    )
+  }
+  const otherRegistrationSites = motionLayerFiles()
+    .concat(walkDir('src'))
+    .filter((file) => file !== PLUGIN_REGISTRATION_FILE)
+    .filter((file) => stripComments(readFileSync(file, 'utf8')).includes('gsap.registerPlugin('))
+  if (otherRegistrationSites.length > 0) {
+    fail(
+      `a file other than ${PLUGIN_REGISTRATION_FILE} registers a plugin: ${otherRegistrationSites.join(', ')} — the registered set stays exactly {${declaredPlugins.join(', ')}}`,
+    )
+  }
+  console.log(`phase-03-budget plugins ${JSON.stringify(registered)} sites 1`)
+
+  // Clause 4 — the byte total is **unmoved**, not merely under the ceiling. A charged path that
+  // grows turns this red, so the phase's 62 bytes of headroom cannot be spent silently.
+  if (total !== PINNED_TOTAL_BYTES) {
+    fail(
+      `the motion-layer byte total moved: measured ${total}, pinned ${PINNED_TOTAL_BYTES} (delta ${total - PINNED_TOTAL_BYTES}) — Phase 3 adds nothing under the charged paths (D-12), so a move means a charged file was edited`,
     )
   }
 }
