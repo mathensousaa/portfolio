@@ -672,14 +672,26 @@ export async function run(): Promise<void> {
     width: 'focus-visible:[outline:var(--dock-focus-ring-width)_solid_currentColor]',
     inset: 'focus-visible:[outline-offset:calc(-1*var(--dock-focus-ring-width))]',
   }
-  for (const [label, source] of [
-    ['the dock icon', dock],
-    ['the nav item', linkSource],
-  ] as const) {
+  /**
+   * Seven tab targets, three ring sites, two files.
+   *
+   * `dock.tsx` draws the ring twice — once inside the six-icon map site and once on the CV anchor,
+   * which is a real `<a>` in the tab order while docked (the labelled `[data-cv-top]` button is
+   * `display: none` there) — and `navbar-link.tsx` draws it once for the four expanded labels. The
+   * retired stylesheet rule was removed on the grounds that "each anchor declares its own ring", so
+   * this clause counts the declarations rather than trusting the claim: a target with no ring falls
+   * back to the UA outline, which paints outside the 44px box at a different weight and colour.
+   */
+  const ringSites: Record<string, { source: string; expected: number }> = {
+    [DOCK_FILE]: { source: dock, expected: 2 },
+    [NAV_LINK_FILE]: { source: linkSource, expected: 1 },
+  }
+  for (const [file, { source, expected }] of Object.entries(ringSites)) {
     for (const [property, utility] of Object.entries(ringUtilities)) {
-      if (source.indexOf(utility) === -1) {
+      const sites = count(source, utility)
+      if (sites !== expected) {
         fail(
-          `${label} ships no ${property} of the focus ring (${utility}) — every interactive target keeps a two-pixel inset ring in its own current colour (D-10)`,
+          `${file} ships ${sites} ${property} declaration(s) of the focus ring (${utility}), expected ${expected} — all seven tab targets keep a two-pixel inset ring in their own current colour (D-10)`,
         )
       }
     }

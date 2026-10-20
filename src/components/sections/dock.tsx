@@ -309,7 +309,7 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
         href={cv.path}
         download={cv.filename}
         aria-label={t('downloadCV')}
-        className="flex size-[var(--dock-icon-size)] flex-none items-center justify-center rounded-[var(--radius-pill)] bg-tertiary text-tertiary-foreground"
+        className="flex size-[var(--dock-icon-size)] flex-none items-center justify-center rounded-[var(--radius-pill)] bg-tertiary text-tertiary-foreground focus-visible:[outline:var(--dock-focus-ring-width)_solid_currentColor] focus-visible:[outline-offset:calc(-1*var(--dock-focus-ring-width))]"
       >
         <Download aria-hidden="true" className="size-[var(--dock-icon-glyph-size)]" />
       </a>
