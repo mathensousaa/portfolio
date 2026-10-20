@@ -1,173 +1,120 @@
 # Roadmap: portfolio-2
 
-## Overview
-
-Milestone **v1.1 — Editorial Refresh** implements the approved v2 design. The v1.0 build shipped a
-working seven-section scroll-driven portfolio, but the owner reviewed it against the mockup and the
-identity that emerged later in the build, and asked for a focused set of corrections: the experience
-timeline becomes horizontal, the header becomes a glass Dynamic-Island-style dock, the hero aligns
-with the editorial type language, and the closing sections stop taking a full viewport.
-
-The design is already **decided and prototyped** — `mockups/Portfólio — Matheus de Sousa v2 (hero +
-experiência horizontal).html` is the visual reference and `docs/v2-proposal-hero-experience.md` holds
-the 45 spec deltas with their rationale. This milestone implements those deltas in the real app; it
-does not re-litigate the design.
-
-The work is ordered by dependency: the data layer learns to express multiple roles per company
-(required before the horizontal timeline can render them) → the hero and the section heights → the
-horizontal timeline → the chrome. Every phase ends with the page still shipping.
-
 ## Milestones
 
 - ✅ **v1.0 — Portfolio build from MockupSpec** — Phases 1-8 (shipped 2026-10-19)
-- 🚧 **v1.1 — Editorial Refresh** — Phases 1-4 (in progress)
+- ✅ **v1.1 — Editorial Refresh** — Phases 1-4 (shipped 2026-10-20)
 
 ## Phases
 
-**Phase Numbering:**
+<details>
+<summary>✅ v1.0 — Portfolio build from MockupSpec (Phases 1-8) — SHIPPED 2026-10-19</summary>
 
-- Integer phases (1, 2, 3): Planned milestone work
-- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+- [x] Phase 1: Foundation (5/5 plans) — completed 2026-10-17
+- [x] Phase 2: Typed Data Layer & API Contract (5/5 plans) — completed 2026-10-17
+- [x] Phase 3: Motion Scaffold & Reveal Primitives (5/5 plans) — completed 2026-10-17
+- [x] Phase 4: Hero & Sobre (7/7 plans) — completed 2026-10-18
+- [x] Phase 5: Skills (5/5 plans) — completed 2026-10-18
+- [x] Phase 6: Projects, Experience, Contact & Footer (5/5 plans) — completed 2026-10-18
+- [x] Phase 7: Header, i18n & Metadata (5/5 plans) — completed 2026-10-19
+- [x] Phase 8: Motion Polish, Cursor, Fallbacks & Performance (6/6 plans) — completed 2026-10-19
 
-Decimal phases appear between their surrounding integers in numeric order.
+Full phase detail, decisions and technical debt: `.planning/milestones/v1.0-ROADMAP.md`.
+Requirement outcomes: `.planning/milestones/v1.0-REQUIREMENTS.md`.
 
-- [x] **Phase 1: Experience Data Model & Logo Assets** - `roles[]` per company, derived company dates and durations, and the six local logo assets wired through `companyLogoUrl`
-- [x] **Phase 2: Hero Identity & Section Heights** - The hero name at the larger editorial scale with its colour layers, and Contato + footer sized to their content (completed 2026-10-20)
-- [x] **Phase 3: Horizontal Experiência** - The pinned horizontal timeline: seven cards, two per viewport, chronological, dates on the rail, company logos (completed 2026-10-20)
-- [x] **Phase 4: Glass Chrome** - The expanded nav and the Dynamic-Island dock sharing one glass language, with icon, magnify and gap-growth behaviour
+</details>
 
-## Phase Details
+<details>
+<summary>✅ v1.1 — Editorial Refresh (Phases 1-4) — SHIPPED 2026-10-20</summary>
 
-### Phase 1: Experience Data Model & Logo Assets
+- [x] Phase 1: Experience Data Model & Logo Assets (2/2 plans) — completed 2026-10-20
+- [x] Phase 2: Hero Identity & Section Heights (1/1 plan) — completed 2026-10-20
+- [x] Phase 3: Horizontal Experiência (4/4 plans) — completed 2026-10-20
+- [x] Phase 4: Glass Chrome (4/4 plans) — completed 2026-10-20
 
-**Goal**: The data layer can express any number of roles inside one company, derives every company's span and duration from those roles, and every company carries a local logo path.
-**Why**: The horizontal timeline renders one card per **role**, and ABDOU alone has two. The current `Experience` shape hardcodes exactly one role plus a single optional `sub`, so it cannot represent the LinkedIn truth (an intern role Jul 2023 – Sep 2024, then a full-stack role Sep 2024 – Sep 2025, company total 2 yrs 3 mos) without lying about the periods. Every rendering decision downstream depends on this being right first.
-**Depends on**: Nothing (first phase)
-**Requirements**: V2-DATA-01, V2-DATA-02, V2-DATA-03
-**Deliverable**: `Experience.roles[]` replaces `role` + `sub`; company `startDate` / `endDate` / duration become **derived** (earliest role start, latest role end, inclusive-month duration) rather than stored prose; `companyLogoUrl` points at `public/logos/{ciandt,8figure,vello,ifsp,industrial-service,abdou}.jpg`; the mock data, the type contract and the accessors move together.
-**Spec keys**: `data.experiences.items[]`, `data.experiences.items[3].sub`, `meta.role`, the v2 proposal's data-model delta row
-**Success Criteria** (what must be TRUE):
+**Shipped:** `roles[]` per company with derived spans and durations and six local logo marks; the hero
+at the editorial display scale in one viewport with a separated three-layer colour treatment;
+Contato and the footer sized to content; a pinned horizontal seven-card Experiência with its dates on
+the rail and a real reading list under reduce and below `md`; one glass recipe serving an expanded
+labelled pill and a six-icon dock, with a capsule bound to the active **section** and one
+proximity-magnify model in both states.
 
-  1. `Experience` exposes a `roles[]` array and no longer carries a singular `role` or a `sub` slot; TypeScript rejects a company with zero roles.
-  2. The six companies flatten to exactly **seven** roles, in the chronological order the timeline expects.
-  3. ABDOU's two roles carry their own real periods (Jul 2023 – Sep 2024 and Sep 2024 – Sep 2025) and the company resolves to one span, Jul 2023 – Sep 2025, with a duration of 2 yrs 3 mos derived inclusive — never typed by hand.
-  4. Every company's `companyLogoUrl` resolves to an existing file under `public/logos/`.
-  5. `tsc --noEmit`, `next lint`, `next build` and `npm run probe` all pass.
+- 16/16 V2 requirements delivered on evidence (phase probe clause + rendered read).
+- Gate: `✓ all 37 probes passed`, byte line `61378 / 61440 / 62` — **unmoved across all four phases**.
+- Full phase detail, decisions and technical debt: `.planning/milestones/v1.1-ROADMAP.md`.
+- Requirement outcomes: `.planning/milestones/v1.1-REQUIREMENTS.md`.
+- Audit: `.planning/milestones/v1.1-MILESTONE-AUDIT.md` (`status: tech_debt`).
 
-**Plans:** 2/2 plans complete
+</details>
 
-Plans:
-**Wave 1**
-- [x] 01-01-PLAN.md — New role-based contract, the seven roles, the spec sync, derived dates and the phase probe — `01-01-SUMMARY.md`
+## Milestone Audit Disposition — v1.1
 
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 01-02-PLAN.md — The seven-role flattening order, its evidence and the canonical gate
+**v1.1 closed under an accepted-debt override.** The milestone audit
+(`.planning/milestones/v1.1-MILESTONE-AUDIT.md`, head `bb551f8`) returned **`tech_debt`**, not
+`passed`. It found **16 of 16** requirements delivered, all four phases verifying on measurement,
+12 cross-phase connections with 11 WIRED and 1 ORPHANED, and a green canonical gate at 37 probes from
+a removed build. What kept it out of `passed` is residue, not breakage: one phase's verification is
+deferred on a perceptual item, and two debts were recorded nowhere.
 
----
+**The user was unavailable at close time, and the autonomous run's objective authorized the lifecycle
+step.** The orchestrator therefore took the **"continue anyway / accept the debt"** route. The debt is
+**accepted and recorded, not hidden**, and this is the record.
 
-### Phase 2: Hero Identity & Section Heights
+**Accepted debt (resume commands in `STATE.md` → `## Deferred Verification`):**
 
-**Goal**: The hero reads as the same editorial family as the six sections below it, and the closing sections stop occupying a full viewport.
-**Why**: The hero was built before the identity crystallised. Every other section opens with an eyebrow and a display heading; the hero's name is comparatively small and its colour layering is barely visible at rest. Separately, Contato and the footer are forced to `min-h-svh`, so the page ends with two near-empty screens.
-**Depends on**: Phase 1
-**Requirements**: V2-HERO-01, V2-HERO-02, V2-LAYOUT-01, V2-LAYOUT-02
-**Deliverable**: The hero title enlarged to the editorial display scale with a clearly separated three-layer colour treatment and **no eyebrow**; the hero shell held to exactly one viewport; Contato and the footer released from `min-h-svh` and sized to their content plus padding.
-**Spec keys**: `sections[hero]`, `sections[contato]`, `sections[footer]`, `meta.role`
-**Success Criteria** (what must be TRUE):
+1. **Phase 4 verification deferred (`human_needed`).** 8/8 criteria verified programmatically on a
+   production build; one perceptual item remains — whether the glass pill's blur is *perceived* over
+   moving content. Resume: `/gsd-verify-work 4`.
+2. **Hero base layer contrast** — `text-tertiary/50` measures **1.76:1** at rest (mid 3.76:1, core
+   19:1, reduce path 19:1), below the 3:1 large-text floor. A recorded owner decision under **D-03**:
+   SC2 asks the layers be *distinct*, which they are, and changing the alpha is a design call.
+   Owner's call to keep or raise (`WINDOWS.md` entry 27's sibling decision).
+3. **Probe-only helpers** — `companySpan`, `formatCompanyDuration` and `formatCompanyPeriod` have no
+   `src/` consumer; only `scripts/probe/phase-01-experience.ts` calls them. By design (v2 proposal row
+   29: no company total is printed). `WINDOWS.md` entry 28.
+4. **Hero display floor shipped at `44px`** where the delta said `48px`. **No phase recorded this.**
+   Impact confined below ~545px; 390 and 360 were measured wrapping to two lines with no clipping, so
+   nothing breaks. Now recorded: `WINDOWS.md` entry 27.
+5. **Ledger drift — repaired at this close.** `REQUIREMENTS.md`'s corrupted first line, its four
+   Phase-2 rows still reading `Pending`, `ROADMAP.md`'s `Plans: TBD` line, a YAML syntax error that
+   made `04-VERIFICATION.md` unparseable, and a `WINDOWS.md` register that v1.1 never wrote to. See
+   `## Bookkeeping Repairs — v1.1` below.
+6. **Accepted falsifications** — card **`540px`** (correct: `612` would leave no peek, breaking the
+   two-per-viewport rule) and travel **`2.40`** viewports (2.33 measured against the proposal's
+   `2.4–2.8` band — a taste call, the formula is implemented as written). Two others were real bugs and
+   are **fixed**: a probe pin defect, and the pre-existing active-section division bug that made
+   `projetos` and `experiencia` unreachable.
 
-  1. The hero name renders at the larger display scale on one line at ≥1200px and dominates the frame (roughly 65–75% of the viewport width at 1440).
-  2. The three flashlight layers are visibly distinct at rest — the base clearly deeper than the mid, the core cream — with no change to the pointer behaviour.
-  3. There is no eyebrow above the hero title.
-  4. `#top` measures exactly `100svh`; Sobre begins at the fold.
-  5. Contato and the footer each render at their content height, with no `min-h-svh`, and the footer's line row stays intact.
+**Carried v1.0 debt is not re-litigated and is unchanged:** `WINDOWS.md` entries 2, 3, 4, 15 and 19;
+the Lighthouse LCP (3906.6 ms) and handoff frame delta (30.81 ms) that `phase-08-perf` still prints;
+`email.copy` (POLISH-04). None is a v1.1 regression.
 
-**Plans:** 1/1 plan complete
+## Bookkeeping Repairs — v1.1
 
-Plans:
-- [x] 02-01-PLAN.md — The editorial hero scale with its three colour layers, the one-viewport hero shell, and Contato + footer released from `min-h-svh` — `02-01-SUMMARY.md`
+Repaired in commit `4c771a2` (`docs(v1.1): repair the requirement ledger, the phase-2 plan line and the
+windows register`), before the archive was taken so that the archived copies are clean:
 
----
+| Defect | Repair |
+|--------|--------|
+| `REQUIREMENTS.md` line 1 carried a corrupted tabular fragment (`\| V2-EXP-04 \| Phase 3 \| Complete \|\| …`) before the H1 | fragment deleted; the H1 is now line 1 |
+| The four Phase-2 traceability rows still read `Pending` although `02-VERIFICATION.md` passed 7/7 | marked `Complete (02-01)` with the verification result AND the one honest caveat (the 44px floor, `WINDOWS.md` 27) |
+| `ROADMAP.md:84` read `**Plans:** TBD` under a 1/1-complete phase | `1/1 plan complete` plus the plan line |
+| `04-VERIFICATION.md` frontmatter was unparseable YAML (`inline ""` inside a double-quoted scalar), so `init.manager` reported `verification_status: unparseable` | quoted literal replaced with `inline style empty`; the file now parses and reports `human_needed` |
+| `WINDOWS.md` was untouched by v1.1 (5 open, all carried from v1.0) — the two v1.1 debts were in no register | entries **27** and **28** added, `open_count` 5 → 7, `total_count` 26 → 28, table + JSON mirror + frontmatter reconciled |
+| `ROADMAP.md` had no versioned milestone heading, so `milestone complete` refused to scope the phase window | a versioned milestone heading now opens the phase section |
 
-### Phase 3: Horizontal Experiência
-
-**Goal**: The experience timeline becomes a pinned horizontal track — seven role cards travelling sideways under normal vertical scroll, with the dates living on the timeline itself.
-**Why**: Experiência is currently the least interactive section on the page: it reads, it doesn't perform. A pinned horizontal track turns a list into a scene, which is the language the rest of the site already speaks. It also fixes the crowded vertical timeline and gives the company marks somewhere to belong.
-**Depends on**: Phase 1
-**Requirements**: V2-EXP-01, V2-EXP-02, V2-EXP-03, V2-EXP-04, V2-EXP-05
-**Deliverable**: A sticky wrapper whose scroll progress translates the track; seven role cards, two visible per viewport, **chronological (oldest → newest)**; no card chrome; a static rail carrying the seven dates in one `MMM YYYY – MMM YYYY` grammar; per-role durations; the six official logos as borderless marks on both the cards and the rail chips; the two adjacent ABDOU cards distinguishable only by their repeated logo; and a real vertical-list fallback under reduced motion and below `md`.
-**Spec keys**: `sections[experiencia]`, `animations[experience.timelineFill]`, `components.timelineNode`, `interactionArchitecture.sectionHandoff.transitions[4]`
-**Success Criteria** (what must be TRUE):
-
-  1. Scrolling vertically through the section translates the card track horizontally, bidirectionally, with the heading staying put.
-  2. Exactly two cards are fully visible at a time at 1440px, and the other five are reachable.
-  3. The seven dates on the rail all read `MMM YYYY – MMM YYYY` with `ATUAL` for the open end; none is year-only or month-only.
-  4. Every card carries its company's real logo, borderless, and every card shows its derived duration.
-  5. The cards read oldest → newest, ending on the current role, and the two ABDOU roles are adjacent with the same mark.
-  6. Under `prefers-reduced-motion` and below `md`, the section renders as a vertical list with the same dates and durations — a real reading path, not hidden content.
-  7. The `<ol>` remains the accessible content (the rail, chips and counter are `aria-hidden`), and the page never scrolls horizontally.
-  8. The page does not jump from Experiência to Contato before the section has been scrolled through.
-
-**Plans:** 4/4 plans complete in 4 waves
-
-Plans:
-**Wave 1**
-- [x] 03-01-PLAN.md — the tracer: the sticky stage, the translating seven-card track, the rail, the reading list, the phase probe and the spec rows the change makes true
-
-**Wave 2** *(blocked on Wave 1)*
-- [x] 03-02-PLAN.md — the borderless marks, the typographic card, the period-and-duration line and the two-per-viewport geometry
-
-**Wave 3** *(blocked on Wave 2)*
-- [x] 03-03-PLAN.md — the accessible ordered list, the completed reduced-motion and below-`md` fallback, and the handoff that must not fire early
-
-**Wave 4** *(blocked on Wave 3)*
-- [x] 03-04-PLAN.md — the canonical six-command gate and the rendered evidence for all eight criteria
-
----
-
-### Phase 4: Glass Chrome
-
-**Goal**: The header's two states share one glass language — an expanded labelled nav and a compact Dynamic-Island-style icon dock, both with proximity magnify and gap growth.
-**Why**: The compact state was rebuilt as glass with six icons while the expanded one stayed a solid cream pill, so the same shape meant two different things and the 80px threshold flipped the pill's colour over an unchanged background. The dock also magnified without opening its gaps, which is the half of the macOS/Magic-UI behaviour that makes it feel alive.
-**Depends on**: Phase 2
-**Requirements**: V2-NAV-01, V2-NAV-02, V2-NAV-03, V2-NAV-04
-**Deliverable**: A shared glass recipe on both pills (blur, saturate, inset highlight, lift shadow, no border); the expanded pill dark glass with cream labels and an active capsule that never moves on hover (hover is a label tint); the compact pill as a six-icon dock with a sliding active capsule, a below-pill tooltip, the CV target inside, and the progress bar retired; one proximity-magnify model in both states that grows each item's box so the row widens and the gaps open.
-**Spec keys**: `components.header.top`, `components.header.docked`, `interactionArchitecture.stateTransitions.dockMorph`, `components.header.top.navPill.behaviour`
-**Success Criteria** (what must be TRUE):
-
-  1. Both pills use the same glass recipe and show zero `border-width`; content behind each is visibly blurred.
-  2. The active capsule marks the **current section** in both states and does not move when the pointer enters a different item; hovering instead tints that label to full cream.
-  3. The compact pill shows six icons — one per anchored section — with `aria-current` on the active one, a tooltip on hover/focus, and no progress bar.
-  4. Hovering magnifies the pointed-at item **and widens the row**: the pill's width and the gaps beside the pointer both grow measurably, then settle back on leave.
-  5. The model is identical in both states (base 1, +0.35 at the pointer, 100px radius, lerped), and the item under the pointer is what grows.
-  6. The `ms` logo and the language toggle do not move while the nav magnifies.
-  7. Under reduced motion there is no magnification, no gap growth and no morph animation, while the capsule still tracks the active section and every icon still navigates.
-  8. The page surface probe tuple stays `0/0/0/0` and the six `[data-nav-item]` carriers survive.
-
-**Plans:** 4 plans in 4 waves
-
-Plans:
-**Wave 1**
-- [x] 04-01-PLAN.md — the tracer: the six-icon glass dock end to end, the retired progress bar, and the dock's pins
-
-**Wave 2** *(blocked on Wave 1)*
-- [x] 04-02-PLAN.md — the expanded pill's glass, the capsule that marks the section, and the label tint
-
-**Wave 3** *(blocked on Wave 2)*
-- [x] 04-03-PLAN.md — one proximity model in both states, the box writes, and the row that opens its gaps
-
-**Wave 4** *(blocked on Wave 3)*
-- [x] 04-04-PLAN.md — the accessible contract, the reduced-motion fallback, the two owed pins, the rendered evidence and the gate
-
----
+**Nothing was waived.** All seven open `WINDOWS.md` entries are genuine open items, so `/gsd-ship`
+still blocks at `open_count > 0`. Waiver is an owner decision and the owner was unavailable; the
+orchestrator recorded instead of suppressing.
 
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Experience Data Model & Logo Assets | 2/2 | Complete    | 2026-10-20 |
-| 2. Hero Identity & Section Heights | 1/1 | Complete    | 2026-10-20 |
-| 3. Horizontal Experiência | 4/4 | Complete    | 2026-10-20 |
-| 4. Glass Chrome | 4/4 | Complete    | 2026-10-20 |
+| 1. Experience Data Model & Logo Assets | 2/2 | Complete | 2026-10-20 |
+| 2. Hero Identity & Section Heights | 1/1 | Complete | 2026-10-20 |
+| 3. Horizontal Experiência | 4/4 | Complete | 2026-10-20 |
+| 4. Glass Chrome | 4/4 | Complete (verification deferred — `human_needed`) | 2026-10-20 |
 
 ## Milestone Audit Disposition — v1.0
 

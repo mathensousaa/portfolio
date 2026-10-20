@@ -21,13 +21,13 @@
     {
       "number": "4",
       "name": "Glass Chrome",
-      "status": "in_progress"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd:progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 4 of 3 · executing"
+    "command": "/gsd:progress",
+    "label": "Show progress",
+    "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-10-20T13:50:47.958Z"
+  "updated_at": "2026-10-20T17:24:38.681Z"
 }

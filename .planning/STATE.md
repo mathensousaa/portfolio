@@ -2,31 +2,86 @@
 gsd_state_version: "1.0"
 milestone: v1.1
 milestone_name: Editorial Refresh
-current_phase: 4
-current_phase_name: Glass Chrome
-status: executing
-stopped_at: 04-04 complete — phase 4 is plan-complete at 4/4; `/gsd-verify-work 4` next
-last_updated: "2026-10-20T20:05:00.000Z"
+status: Awaiting next milestone
+stopped_at: v1.1 shipped and archived — audit returned tech_debt, accepted by the autonomous orchestrator; `/gsd-verify-work 4` still owed
+last_updated: "2026-10-20T17:45:00.000Z"
 last_activity: 2026-10-20
-last_activity_desc: 04-04 closed the phase on its accessible contract and on eight measured criteria, and fixed the two defects the rendered read found
-state_head: e80e106
+last_activity_desc: Milestone v1.1 completed and archived under an accepted-debt override, and the ledger repaired before the archive was taken
+state_head: 4c771a266021ab4d1fe3509654e62d3f7862c202
 progress:
   total_phases: 4
   completed_phases: 4
   total_plans: 11
   completed_plans: 11
+  percent: 100
+current_phase: 4
+current_phase_name: Glass Chrome
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 4 (Glass Chrome) — EXECUTING
-Plan: 4 of 4 plan-complete (04-04 landed); no plan remains
-Status: Executing — the phase is plan-complete and awaits `/gsd-verify-work 4`
-Last activity: 2026-10-20 — 04-04 closed the phase on its accessible contract and on eight measured criteria
+Phase: Milestone v1.1 complete — archived to `.planning/milestones/`
+Plan: —
+Status: Awaiting next milestone (`/gsd-new-milestone`)
+Last activity: 2026-10-20 — Milestone v1.1 shipped and archived under an accepted-debt override
 
-## Next Action — 04-04 (done): the phase is plan-complete
+## Milestone Closeout — v1.1 (override_closeout)
+
+**Milestone v1.1 — Editorial Refresh is complete and archived** (4 phases, 11 plans, 19 tasks; shipped
+2026-10-20). The archive is `.planning/milestones/v1.1-ROADMAP.md`,
+`v1.1-REQUIREMENTS.md`, `v1.1-MILESTONE-AUDIT.md` and `v1.1-phases/`; the summary is
+`.planning/MILESTONES.md`; the tag is `v1.1`.
+
+**The audit returned `tech_debt`, and the debt was ACCEPTED, not hidden.** `.planning/milestones/
+v1.1-MILESTONE-AUDIT.md` (head `bb551f8`) reported **16 of 16** requirements delivered, 12
+cross-phase connections with 11 WIRED and 1 ORPHANED **by design**, all four phases verifying on
+measurement, and the canonical gate green at 37 probes from a removed build with the byte line
+unmoved at `61378 / 61440 / 62`. **The user was unavailable at close time**, and the autonomous run's
+objective authorized this lifecycle step, so the **autonomous orchestrator took the "continue
+anyway / accept the debt" route** rather than leaving the milestone open.
+
+**Closeout type:** `override_closeout` — Phase 4 reports `human_needed`, so no phase satisfies
+`phase_complete === true` with `verification_status === 'passed'`. Phases 1-3 report `passed` in their
+own `VERIFICATION.md` but compute `stale`, because later phases edited or deleted files their
+`covered_digest` covers; that is disclosed below rather than re-run at close.
+
+**Known verification overrides:** 0 newly acknowledged, 15 carried forward from the v1.0 close (the
+pre-close artifact audit reported **all artifact types clear**; the 15 rows in `## Deferred Items`
+below are still the suppression record).
+
+**The debt being accepted — the record (do not lose these):**
+
+1. **Phase 4 verification deferred (`human_needed`).** 8/8 criteria verified programmatically on a
+   production build; one perceptual item remains — is the glass pill's blur *perceived* over moving
+   content. Resume: `/gsd-verify-work 4`.
+2. **Hero base layer `text-tertiary/50` = 1.76:1 at rest** (mid 3.76:1, core 19:1, reduce path 19:1),
+   below the 3:1 large-text floor. A recorded owner decision under **D-03**; SC2 asks the layers be
+   distinct, which they are. Owner's call.
+3. **Probe-only helpers** — `companySpan`, `formatCompanyDuration` and `formatCompanyPeriod` have no
+   `src/` consumer; only `scripts/probe/phase-01-experience.ts` calls them. By design (proposal row
+   29), and `formatCompanyPeriod` has no caller at all. `WINDOWS.md` entry 28.
+4. **Hero display floor shipped at `44px`** where the delta said `48px`; **no phase recorded it.**
+   Impact confined below ~545px; 390/360 were measured wrapping to two lines with no clipping. Now
+   `WINDOWS.md` entry 27.
+5. **Ledger drift — repaired at this close** in commit `4c771a2`, *before* the archive was taken so the
+   archived copies are clean: `REQUIREMENTS.md`'s corrupted first line, its four Phase-2 rows reading
+   `Pending`, `ROADMAP.md`'s `Plans: TBD` line, an unparseable YAML frontmatter in
+   `04-VERIFICATION.md`, and a `WINDOWS.md` register v1.1 never wrote to (entries 27 and 28 added;
+   `open_count` 5 → 7; table, JSON mirror and frontmatter reconciled). A versioned milestone heading
+   was added to `ROADMAP.md` because `milestone complete` could not scope the phase window without
+   one.
+6. **Accepted falsifications** — card **`540px`** (correct: `612` would leave no peek, breaking the
+   two-per-viewport rule) and travel **`2.40`** viewports (2.33 measured, below the proposal's
+   `2.4–2.8` band — a taste call; the formula is implemented as written). Two others were real bugs
+   and are **fixed**: a probe pin defect, and the pre-existing active-section division bug that made
+   `projetos` and `experiencia` unreachable.
+
+**Nothing was waived.** All seven open `WINDOWS.md` entries are genuine open items, so `/gsd-ship`
+still blocks at `open_count > 0`; waiver is an owner decision and the owner was unavailable.
+
+## Next Action — the milestone is closed; resume in order
 
 **The accessible contract is closed in both states, and it is measured rather than described.** Each
 of `dock.tsx` and `navbar-link.tsx` declares its own `:focus-visible` ring as a Tailwind arbitrary
@@ -414,14 +469,14 @@ carried from 01-01), then `/gsd-plan-phase 2`.
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-19 after v1.0)
+See: .planning/PROJECT.md (updated 2026-10-20 after v1.1)
 
 **Core value:** A visually distinctive, scroll-driven portfolio that makes a strong first impression on
 senior/staff technical recruiters and clients — every section reads as intentional editorial design,
 not a template.
-**Current focus:** Planning the next milestone (`/gsd-new-milestone`), starting with the accepted-gap
-closure work (Phase 8 criterion 8 / QUALITY-06, criterion 2 / CURSOR-02) and the stale phase
-verifications.
+**Current focus:** Planning the next milestone (`/gsd-new-milestone`). The first candidates are the two
+v1.1 debts — `/gsd-verify-work 4` (the perceived blur) and the seven open `WINDOWS.md` entries — then
+the carried v1.0 performance bar (QUALITY-06 / CURSOR-02).
 
 ## Milestone Closeout — v1.0 (override_closeout)
 
@@ -457,9 +512,14 @@ at close time**, and the autonomous run's objective authorized this lifecycle st
 
 ## Deferred Items
 
-Items acknowledged and deferred at the v1.0 milestone close (2026-10-19), most recent first. These were
-suppressed through the `audit-open acknowledge` writer at close time; the entries below are the
-disclosure record.
+Items acknowledged and deferred at milestone close, most recent first. These were suppressed through
+the `audit-open acknowledge` writer at close time; the entries below are the disclosure record.
+
+**At the v1.1 close (2026-10-20) the pre-close artifact audit reported all artifact types clear** — 0
+newly acknowledged, and the 15 rows below still suppressed from the v1.0 close. The v1.1 residue is
+therefore *not* an artifact-suppression matter: it is the accepted debt recorded in `ROADMAP.md` →
+`## Milestone Audit Disposition — v1.1`, in `WINDOWS.md` entries 27 and 28, and in
+`## Deferred Verification` above.
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
@@ -1289,6 +1349,19 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 - [Phase 8]: Plan 08-06 records the `lowEnd` observation as **forced**: the gate is a mount decision sampled from the shared ticker, and a naturally slow machine cannot be waited for on this host, so a 1300ms synchronous main-thread block starves the rAF-driven ticker past `CURSOR_FPS_SAMPLE_MS` (the layer unmounts, 5 → 0). The forcing is stated in the ledger row, in the evidence file and in the probe's own clause.
 
 ## Deferred Verification
+
+### v1.1 close (2026-10-20) — the accepted debt, with resume commands
+
+| Item | State | Resume |
+|------|-------|--------|
+| Phase 4 — Glass Chrome | `human_needed` (8/8 criteria verified programmatically; the *perceived* blur over moving content is the one perceptual item) | `/gsd-verify-work 4` |
+| Phases 1-3 | report `passed` (8/8, 7/7, 8/8) but compute `stale` — later phases edited or deleted files their `covered_digest` covers | `/gsd-execute-phase {1,2,3}` if a fresh digest is wanted; nothing in the delivery is in doubt |
+| Hero base layer contrast | `1.76:1` at rest, below the 3:1 large-text floor — recorded owner decision under **D-03** | owner's call; `ROADMAP.md` → `## Milestone Audit Disposition — v1.1` item 2 |
+| Hero display floor | `44px` shipped where the delta said `48px`; unrecorded by any phase until now | `WINDOWS.md` entry 27 — apply or accept |
+| Probe-only company formatters | `companySpan` / `formatCompanyDuration` / `formatCompanyPeriod` have no `src/` consumer | `WINDOWS.md` entry 28 — keep as the reserved derivation or delete |
+| `WINDOWS.md` | **7 open** (2, 3, 4, 15, 19 carried from v1.0; 27 and 28 opened here), **none waived** | `/gsd-ship` blocks at `open_count > 0`; waiving is an owner decision |
+
+### v1.0 close (2026-10-19) — carried, unchanged
 
 All eight phases shipped; the verifications below are the ones v1.0 closed with unresolved. Resume
 commands are authoritative — re-run the verifier rather than trusting a stale report.

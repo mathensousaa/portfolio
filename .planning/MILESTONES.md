@@ -1,5 +1,35 @@
 # Milestones
 
+## v1.1 Editorial Refresh (Shipped: 2026-10-20)
+
+**Phases completed:** 4 phases, 11 plans, 19 tasks
+
+**Key accomplishments:**
+- `Experience` became `roles[]` — a non-empty tuple carrying seven real roles across six companies — with the company span and inclusive-month duration **derived** from those roles at render (ABDOU: Jul 2023 – Sep 2025, `2 anos 3 meses` / `2 yrs 3 mos`) and six local logo paths behind `companyLogoUrl`, no CDN and no `remotePatterns`
+- One pure `flattenExperienceRoles` returns the seven roles oldest-first with `role.id` as the tiebreak, proven four ways — the exact seven-row sequence, the open CI&T end, a swapped-id fixture where the lower id wins whatever the input order, and a `JSON.stringify` purity check — with a deliberately reversed comparator observed RED before the clause was trusted
+- The hero now speaks the sections' type language: one `--type-hero-display-size` computes `126.72px` for all three layers, the title measures `1030.3px` (71.5% of 1440), the base/mid/core read as three distinct weights, the shell is exactly `100svh` with zero eyebrow candidates, and Contato (`811px`) and the footer (`356px`, 3 lines) left `min-h-svh` for their content height
+- Experiência became a scene: one scrubbed `ScrollTrigger` translates a seven-card track (`x 0 → −2188.22 → −2916 → 0`) under a heading that holds at `200.72px` (delta `0`), exactly two cards fully visible at 1440 with the third peeking `144px`, seven rail dates in one `MMM YYYY – MMM YYYY` grammar ending `JUN 2026 – ATUAL`, borderless marks at 46/12 on the card and 18/4 on the rail, and a real `<ol>` reading path with the same dates and durations under reduce and below `md`
+- The chrome became one material: a single glass recipe (`blur(24px) saturate(1.8) brightness(1.06)`, inset highlight, lift shadow, `border-width 0px`) on the node both states share, the six-icon dock with six anchored targets, a tooltip on hover **and** focus, one `aria-current`, the CV behind a hairline, and the progress bar and its `--p` write deleted outright rather than hidden
+- The capsule marks the **section**, not the pointer: one declared table (`NAV_CAPSULE_SECTION_INDEX`) feeds it, a 23-position wheel sweep produced **0** mismatches across `hero 0, sobre 0, skills 1, projetos 2, experiencia 3, contato 3`, and hovering another item changes the label's tint in 150ms instead of moving the marker — while one proximity model (`amplitude 0.35`, `radius 100`, `lift 3`) widens the pill (`349 → 395`, `438 → 487.98`) and opens its gaps (`28 → 35.09`) in both states
+- The header can finally reach every section: `useActiveSection` had divided by each section's own height, so the 2869px and 3372px pinned stages could **never** be active and the capsule sat on Skills while the visitor read them; it now stores the section's share of the **band**, and the same sweep reads the spec's mapping exactly
+
+**Known verification overrides:** 0 newly acknowledged, 0 carried forward from this milestone's close — the pre-close artifact audit reported **all artifact types clear** (15 items acknowledged at the v1.0 close are still suppressed; see `STATE.md` → `## Deferred Items`). Closeout type: **`override_closeout`** — Phase 4 reports `human_needed`, so no phase satisfies `phase_complete === true` with `verification_status === 'passed'`.
+
+**Known Gaps / accepted technical debt (recorded, not hidden):**
+
+- **Phase 4 verification deferred (`human_needed`).** 8/8 criteria verified programmatically on a production build; one perceptual item remains — whether the glass pill's blur is *perceived* over moving content. Resume: `/gsd-verify-work 4`.
+- **Hero base layer `text-tertiary/50` = 1.76:1 at rest** (mid 3.76:1, core 19:1, reduce path 19:1), below the 3:1 large-text floor — a recorded owner decision under **D-03**, not a defect against SC2, which asks the layers be distinct.
+- **Hero display floor shipped `44px`** where the delta said `48px`, unrecorded by any phase; impact confined below ~545px and nothing breaks at 390/360. Now `WINDOWS.md` entry 27.
+- **Probe-only helpers** — `companySpan`, `formatCompanyDuration`, `formatCompanyPeriod` have no `src/` consumer (proposal row 29: no company total is printed); `formatCompanyPeriod` has no caller at all. Now `WINDOWS.md` entry 28.
+- **Accepted falsifications** — card `540px` (correct; `612` would break the two-per-viewport rule), travel `2.40` viewports (2.33 measured, below the proposal's `2.4–2.8` band). Two others were real bugs and are **fixed**: a probe pin defect, and the pre-existing active-section division bug.
+- **`WINDOWS.md` open_count 7** (2, 3, 4, 15, 19 carried from v1.0; 27 and 28 added here), none waived — `/gsd-ship` blocks until the owner decides. Carried v1.0 debt is unchanged and is not a v1.1 regression.
+
+**Disposition:** the milestone audit returned **`tech_debt`** — 16/16 requirements delivered, 11 of 12 cross-phase connections wired, one orphaned by design, gate green at 37 probes with the byte line unmoved. **The user was unavailable** at close time and the autonomous run's objective authorized this lifecycle step, so the **autonomous orchestrator accepted the debt** rather than leaving the milestone open. See `ROADMAP.md` → `## Milestone Audit Disposition — v1.1` and `STATE.md` → `## Deferred Verification`.
+
+**Tag:** `v1.1` (annotated) — created, **not pushed** (the user was unavailable to authorize a remote push).
+
+---
+
 ## v1.0 Portfolio build from MockupSpec (Shipped: 2026-10-19)
 
 **Phases completed:** 8 phases, 45 plans, 111 tasks
