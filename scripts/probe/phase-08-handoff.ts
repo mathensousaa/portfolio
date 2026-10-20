@@ -983,54 +983,27 @@ export async function run(): Promise<void> {
     )
   }
 
-  // The two edges, evaluated on the phase's 900px reference viewport: the travel wrapper may be the
-  // measured travel or the content box, and the stage's `100svh` box is what it sticks inside. The
-  // handoff window opens exactly one bottom padding after the stage un-sticks.
-  const REFERENCE_VIEWPORT_PX = 900
-  const windowReadings: string[] = []
-  for (const travelPx of [0, REFERENCE_VIEWPORT_PX * 2, 2462]) {
-    const wrapperHeightPx = Math.max(
-      travelPx,
-      REFERENCE_VIEWPORT_PX - padTopPx - padBottomPx,
-    )
-    const sectionHeightPx = Math.max(
-      REFERENCE_VIEWPORT_PX,
-      padTopPx + wrapperHeightPx + padBottomPx,
-    )
-    if (wrapperHeightPx !== sectionHeightPx - padTopPx - padBottomPx) {
-      fail(
-        `travel ${travelPx}px: the wrapper measures ${wrapperHeightPx}px, not sectionHeight ${sectionHeightPx}px − ${padTopPx}px − ${padBottomPx}px`,
-      )
-    }
-    const wrapperBottomPx = padTopPx + wrapperHeightPx
-    if (sectionHeightPx - wrapperBottomPx !== padBottomPx) {
-      fail(
-        `travel ${travelPx}px: the travel wrapper's bottom sits ${sectionHeightPx - wrapperBottomPx}px above the section's bottom, expected one --pad-section-bottom (${padBottomPx}px)`,
-      )
-    }
-    const unstuckAtPx = wrapperBottomPx - REFERENCE_VIEWPORT_PX
-    const handoffAtPx = sectionHeightPx - REFERENCE_VIEWPORT_PX
-    if (unstuckAtPx > handoffAtPx) {
-      fail(
-        `travel ${travelPx}px: the stage is still stuck at scroll ${handoffAtPx}px — the handoff would begin while the stage is pinned (D-11)`,
-      )
-    }
-    if (handoffAtPx - unstuckAtPx !== padBottomPx) {
-      fail(
-        `travel ${travelPx}px: the handoff opens ${handoffAtPx - unstuckAtPx}px after the stage un-sticks, expected one --pad-section-bottom (${padBottomPx}px)`,
-      )
-    }
-    windowReadings.push(
-      `travel ${travelPx} → wrapper ${wrapperHeightPx} section ${sectionHeightPx} unstuck ${unstuckAtPx} handoff ${handoffAtPx}`,
+  // ── The strong half only ────────────────────────────────────────────────────────────────────
+  // The wrapper's exact `height:` declaration and the stage's `100svh` rule above are what pin the
+  // geometry, and they are asserted as literals — a change to either fails here.
+  //
+  // The numeric loop that used to follow is deleted rather than repaired: it derived
+  // `sectionHeight` from `wrapperHeight + paddings` and then asserted the same identity back, which
+  // holds by construction for every input and certifies nothing. The claim D-11 actually rests on —
+  // that the **DOM** section's box is `padTop + wrapper + padBottom`, so the stage un-sticks one
+  // bottom padding before the window opens — is a rendered fact, not a source fact. It is measured
+  // in `03-RENDERED-EVIDENCE.md` (`sectionTop` / `sectionHeight` against the wrapper's rect) and by
+  // the committed `scripts/probe/render-reads.cjs`, which takes both rectangles from the live DOM.
+  // Restating it here as arithmetic would only re-assert the arithmetic that was wrong.
+  if (padTopPx <= 0 || padBottomPx <= 0) {
+    fail(
+      `${GLOBALS_FILE}'s section paddings must be positive lengths (top ${padTopPx}px, bottom ${padBottomPx}px) — the un-stick point is offset by them`,
     )
   }
 
   console.log(
-    `phase-08-handoff-window start ${constants.HANDOFF_TRIGGER.start} end ${JSON.stringify(constants.HANDOFF_TRIGGER.end)} padTop ${padTopPx} padBottom ${padBottomPx} wrapper "${squash(declaredWrapperHeight)}"`,
+    `phase-08-handoff-window start ${constants.HANDOFF_TRIGGER.start} end ${JSON.stringify(constants.HANDOFF_TRIGGER.end)} padTop ${padTopPx} padBottom ${padBottomPx} wrapper "${squash(declaredWrapperHeight)}" stage width 100svh`,
   )
-  for (const reading of windowReadings) {
-    console.log(`phase-08-handoff-window ${reading}`)
-  }
 
   console.log(
     `phase-08-handoff rows ${rows.length} hookRows ${hookRows.length} newCount ${constants.HANDOFF_NEW_COUNT} blurCap ${constants.HANDOFF_BLUR_CAP_PX} spanVh ${constants.HANDOFF_SCROLL_SPAN_VH} fpsFloor ${constants.HANDOFF_FPS_FLOOR} trigger ${JSON.stringify({ ...constants.HANDOFF_TRIGGER })} ids ${JSON.stringify(Object.values(bridge))} footerIndex ${constants.HANDOFF_FOOTER_SHELL_INDEX} blurQuery ${JSON.stringify(constants.HANDOFF_BLUR_QUERY)} clipRows ${clipRows.length} inkRows ${inkRows.length} mechanics ${JSON.stringify({ ...constants.HANDOFF_MECHANICS })}`,
