@@ -32,7 +32,7 @@ horizontal timeline → the chrome. Every phase ends with the page still shippin
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Experience Data Model & Logo Assets** - `roles[]` per company, derived company dates and durations, and the six local logo assets wired through `companyLogoUrl`
-- [ ] **Phase 2: Hero Identity & Section Heights** - The hero name at the larger editorial scale with its colour layers, and Contato + footer sized to their content
+- [x] **Phase 2: Hero Identity & Section Heights** - The hero name at the larger editorial scale with its colour layers, and Contato + footer sized to their content (completed 2026-10-20)
 - [ ] **Phase 3: Horizontal Experiência** - The pinned horizontal timeline: seven cards, two per viewport, chronological, dates on the rail, company logos
 - [ ] **Phase 4: Glass Chrome** - The expanded nav and the Dynamic-Island dock sharing one glass language, with icon, magnify and gap-growth behaviour
 
@@ -136,7 +136,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Experience Data Model & Logo Assets | 2/2 | Complete    | 2026-10-20 |
-| 2. Hero Identity & Section Heights | 0/? | Not started | - |
+| 2. Hero Identity & Section Heights | 1/1 | Complete    | 2026-10-20 |
 | 3. Horizontal Experiência | 0/? | Not started | - |
 | 4. Glass Chrome | 0/? | Not started | - |
 

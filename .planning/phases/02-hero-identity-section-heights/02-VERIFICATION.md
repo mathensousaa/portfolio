@@ -13,6 +13,7 @@ covered_files:
 behavior_unverified: 0
 overrides_applied: 0
 gaps: []
+covered_digest: "v3:sha256:de30ae259e980db618d032480c4a4c37e34463749d78523a3894a91518110379"
 ---
 
 # Phase 2: Hero Identity & Section Heights — Verification Report
