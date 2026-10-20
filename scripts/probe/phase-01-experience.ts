@@ -721,7 +721,7 @@ function assertSourceContracts(): void {
 // The compile-time half of V2-DATA-01: on the non-empty tuple this directive suppresses the
 // expected assignment error; on a plain array type TypeScript prints TS2578 and the probe compile
 // fails.
-// @ts-expect-error
+// @ts-expect-error — a zero-role company must not typecheck (D-01); compiling fails with TS2578 if `ExperienceRoles` is ever widened to `ExperienceRole[]`
 const zeroRoles: ExperienceRoles = []
 void zeroRoles
 
