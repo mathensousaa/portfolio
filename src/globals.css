@@ -189,7 +189,7 @@
   --color-muted-on-cream: var(--muted-on-cream);
 
   /* ── type scale (FOUND-02) — the only place a spec literal is typed ── */
-  --type-hero-display-size: clamp(44px, 6.8vw, 140px);
+  --type-hero-display-size: clamp(44px, 8.8vw, 168px);
   --type-hero-display-weight: 800;
   --type-hero-display-tracking: -0.055em;
   --type-hero-display-leading: 1;

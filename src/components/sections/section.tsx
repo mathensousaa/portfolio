@@ -56,8 +56,8 @@ const SHELLS = [
     id: 'contato',
     surface: 'green',
     anchor: '#contato',
-    pad: 'section',
-    minHeight: 'viewport',
+    pad: 'contact',
+    minHeight: 'content',
   },
   {
     index: 7,
@@ -81,6 +81,7 @@ const PADDING = {
   hero: 'px-[var(--gutter-hero)]',
   skills: 'px-[var(--gutter)] pt-[var(--pad-skills-top)] pb-[var(--pad-skills-bottom)]',
   section: 'px-[var(--gutter)] pt-[var(--pad-section-top)] pb-[var(--pad-section-bottom)]',
+  contact: 'px-[var(--gutter)] pt-[var(--pad-section-top)] pb-[var(--pad-section-top)]',
 } as const
 
 export function Section({
