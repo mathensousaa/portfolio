@@ -390,7 +390,14 @@
   --experience-dim-opacity: 0.76;
   --experience-rail-gap: 8px;
   --experience-rail-offset: 32px;
-  --experience-list-gap: 40px;
+  /* The rail's own block height: dot, gap, chip, gap, label — every part derived, so the absolutely
+     positioned rail still reserves the box it paints into (IN-03). Without it the rail contributes
+     `height: 0` and the `--experience-rail-offset` slot under-reserves by the whole rail. */
+  --experience-rail-label-height: calc(var(--type-mono-tiny-size) * var(--type-mono-tiny-leading));
+  --experience-rail-height: calc(
+    var(--timeline-node-size) + var(--experience-chip-size) + var(--experience-rail-gap) * 2 +
+      var(--experience-rail-label-height)
+  );  --experience-list-gap: 40px;
   --experience-list-line-gap: 8px;
   --experience-stage-gap: 40px;
   --experience-heading-gap: 12px;
@@ -563,6 +570,13 @@
 
 .experience-viewport {
   container-type: inline-size;
+}
+
+/* The rail's groups are absolutely positioned so each one can be anchored at its own fraction of
+   the rail, which leaves the root itself with no in-flow child and `height: 0`. It reserves its
+   painted block height explicitly instead, derived from the same tokens the groups use (IN-03). */
+.experience-rail {
+  min-height: var(--experience-rail-height);
 }
 
 /* ── The travel wrapper is one viewport taller than the scroll it buys (D-11, row 33) ──

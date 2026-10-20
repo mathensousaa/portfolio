@@ -38,7 +38,7 @@ export function ExperienceRail({
   const steps = Math.max(roles.length - 1, 1)
 
   return (
-    <div data-timeline-rail="" aria-hidden="true" className="relative w-full">
+    <div data-timeline-rail="" aria-hidden="true" className="experience-rail relative w-full">
       <div className="absolute inset-x-[var(--timeline-rail-inset)] top-[calc(var(--timeline-node-size)/2)] h-[var(--timeline-rail-width)] bg-[var(--timeline-track)]">
         <div
           data-timeline-fill=""

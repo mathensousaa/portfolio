@@ -574,8 +574,25 @@ export async function run(): Promise<void> {
     }
   }
 
-  if (count(railSource, '<ExperienceMark') !== 1) {
+  // The rail's groups are all absolutely positioned, so the root itself would contribute
+  // `height: 0` and the `--experience-rail-offset` slot under it would reserve 32px for a ~62px
+  // object (IN-03). The reserved block height is a derived token, not a typed number.
+  if (!railSource.includes('experience-rail')) {
     fail(
+      `${RAIL_FILE} does not carry the rail's own block class — its absolutely positioned groups leave it zero-height`,
+    )
+  }
+  const railHeight = cssValue(globalsSource, '--experience-rail-height')
+  if (!railHeight.startsWith('calc(')) {
+    fail(
+      `${GLOBALS_FILE}'s --experience-rail-height is "${railHeight}" — the rail's height is derived from the dot, chip, gap and label tokens, not typed`,
+    )
+  }
+  if (!/min-height:\s*var\(--experience-rail-height\)/.test(cssBlocks(globalsSource, '.experience-rail').join('\n'))) {
+    fail(`${GLOBALS_FILE}'s .experience-rail does not apply --experience-rail-height`)
+  }
+
+  if (count(railSource, '<ExperienceMark') !== 1) {    fail(
       `${RAIL_FILE} mounts ${count(railSource, '<ExperienceMark')} mark(s) — the chip renders the shared component exactly once`,
     )
   }
