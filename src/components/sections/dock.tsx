@@ -109,7 +109,6 @@ function sectionLabel(entry: DockSection, locale: Locale): string {
     : resolveLocalized(SECTION_LABELS[entry.id], locale)
 }
 
-/** The two absolutely-positioned parts of the dock, which take no room in the row's own width. */
 /**
  * The row's natural width, measured from its own contents.
  *
