@@ -14,33 +14,51 @@ import {
  * The active-section detector (D-06, HEADER-03).
  *
  * ── What this hook owns ─────────────────────────────────────────────────────────────────────
- * One `IntersectionObserver` per `DOCK_SECTIONS` entry — **six**, not seven: the footer row in
- * `section.tsx` carries `anchor: undefined`, so the shell primitive emits no `id` for it and there
- * is nothing to observe. Each observer writes its own section's share of the reading band into a
- * per-index map; the map is then resolved to a single active index, and one write task lands
- * `data-active` on the sections plus `data-bg` and `data-dock-theme` on the header root.
+ * One measurement over `DOCK_SECTIONS` — **six**, not seven: the footer row in `section.tsx` carries
+ * `anchor: undefined`, so the shell primitive emits no `id` for it and there is nothing to measure.
+ * Each pass computes every section's share of the reading band from its **live** rectangle, resolves
+ * that map to a single active index, and lands one write task: `data-active` on the sections plus
+ * `data-bg` and `data-dock-theme` on the header root.
  *
- * ── Why a coverage map rather than `isIntersecting` ────────────────────────────────────────
- * The six observers fire independently, so a single callback cannot see the whole picture. The
- * 45%/45% margins leave a 10% band at the viewport's centre, and several sections can sit in it at
- * once — the pinned ones in particular stack, so a short pinned stage stays in the band while the
- * tall stages after it scroll up over it. The tie rule is therefore explicit: the greatest
- * **non-zero** coverage wins, and on a tie the **later** section wins, because the later one is the
- * stage painted on top of the earlier ones — it is the one being read.
+ * ── Why a live measurement and not an entry snapshot ────────────────────────────────────────
+ * The first version of this hook read `entry.intersectionRect.height / entry.rootBounds.height`
+ * inside an `IntersectionObserver` callback. That value is only ever delivered when a threshold is
+ * crossed, so the map held the coverage **at the instant a section entered the band** — with the
+ * default `threshold: [0]`, never again. Jumping to a section produced an entry at full coverage and
+ * read correctly, which is why the phase's jump-based table looked right; wheeling through the page
+ * produced `sobre 16/90`, `skills 76/90`, `projetos 16/90`, `experiencia 90/90`, `contato 61/90`,
+ * because a later section could not overtake a share frozen when it entered. Three of three wheel
+ * passes ended on the wrong section (`Skills` or `Experiência` at `contato`), and `projetos` was
+ * skipped entirely.
+ *
+ * The measurement is therefore taken from the current geometry on every scroll and resize: the
+ * answer is a property of where the viewport is, not of when something last crossed a line. Six
+ * `getBoundingClientRect` reads per scroll event are cheap — the browser already coalesces scroll
+ * events to one per frame, and nothing is written before them.
  *
  * ── Why the coverage is normalised by the BAND and not by the section ───────────────────────
  * `intersectionRatio` divides by the section's own height, which made a 2869px pinned stage score
- * 0.031 against a 846px stage's 0.106 even when both covered the whole band. Two of the six
- * sections (`projetos` and `experiencia`) could therefore never be marked: the capsule and the pill
- * stayed on `Skills` until `contato` arrived. Dividing the intersection by `rootBounds.height` —
- * the band the margins define — makes "covers the band" the unit, so the tie rule picks the stage
- * on top, which is the section the visitor is reading.
+ * 0.031 against a 846px stage's 0.106 even when both covered the whole band. Two of the six sections
+ * (`projetos` and `experiencia`) could therefore never be marked. Dividing the overlap by the band's
+ * own height makes "covers the band" the unit, so the tie rule picks the stage on top, which is the
+ * section the visitor is reading.
  *
- * ── `disconnect()` in both places ───────────────────────────────────────────────────────────
- * A root that has left the document can never report again, so its observer is disconnected inside
- * its own callback; the live set is disconnected in the effect's cleanup. A cleanup-only shape is
- * the `number-ticker.tsx` defect class — the `disconnect()`-in-both-places rule is what leaves six
- * observers rather than twelve across a React 19 Strict Mode double-invoke.
+ * ── The tie rule, and the fallback ──────────────────────────────────────────────────────────
+ * Several sections can sit in the band at once — the pinned ones in particular stack, so a short
+ * pinned stage stays in the band while the tall stages after it scroll up over it. The rule is
+ * explicit: the greatest **non-zero** coverage wins, and on a tie the **later** section wins, because
+ * the later one is the stage painted on top of the earlier ones — it is the one being read.
+ *
+ * When nothing covers the band the visitor is inside a shell the dock does not track (the footer, at
+ * the very bottom). The fallback is **measured too** — the last section that has begun, i.e. the one
+ * whose top is above the band's bottom edge — rather than the previous index, which is what kept a
+ * stale `Skills` on screen at the end of the page.
+ *
+ * ── One attach, one mirrored teardown ──────────────────────────────────────────────────────
+ * A passive `scroll` and a passive `resize` listener, and a cleanup that removes exactly those two.
+ * The passive flag is what keeps a measurement off the scroll's critical path; the mirrored removal
+ * is what keeps a React 19 Strict Mode double-invoke from leaving a second pair behind — the
+ * `number-ticker.tsx` defect class, restated for listeners now that no observer is built.
  *
  * ── Where the hook lives, and why ───────────────────────────────────────────────────────────
  * `src/hooks/`, never `src/lib/motion/`: the budget probe sums exactly three motion-layer paths, and
@@ -78,6 +96,26 @@ const HEADER_ROOT_SELECTOR = '[data-dock-state]'
 /** The hero is the initial active entry. */
 const INITIAL_ACTIVE_INDEX = 0
 
+/** The percentage scale the spec's root margin is written in — the band's one denominator. */
+const PERCENT = 100
+
+/**
+ * The reading band, derived from the spec's one root-margin string.
+ *
+ * `ACTIVE_SECTION_ROOT_MARGIN` is the spec's `'-45% 0px -45%'` verbatim: the band is the strip left
+ * between 45% from the top and 45% from the bottom, so it begins at the first percentage and its
+ * height is what the two insets leave. Parsing the declared string keeps the spec's own spelling the
+ * single home — the 45 is never retyped here.
+ */
+const BAND = (() => {
+  const [topInset] = ACTIVE_SECTION_ROOT_MARGIN.split(' ')
+  const start = Math.abs(Number.parseFloat(topInset)) / PERCENT
+  return { start, size: 1 - 2 * start }
+})()
+
+/** The listeners' options — `passive`, so a measurement can never block a scroll. */
+const LISTENER_OPTIONS: AddEventListenerOptions = { passive: true }
+
 /** A closed-alphabet member, so `bg` can never leave `SECTION_BG_VALUES`. */
 export type ActiveSectionBg = (typeof SECTION_BG_VALUES)[number]
 
@@ -89,17 +127,14 @@ export type ActiveSection = {
 export function useActiveSection(): ActiveSection {
   const [activeIndex, setActiveIndex] = useState<number>(INITIAL_ACTIVE_INDEX)
   const [bg, setBg] = useState<ActiveSectionBg>(SECTION_BG_VALUES[0])
-  const ratios = useRef<number[]>([])
-  const activeIndexRef = useRef<number>(INITIAL_ACTIVE_INDEX)
+  const appliedIndex = useRef<number | null>(null)
 
-  // One effect, an empty dependency list: `DOCK_SECTIONS` is a module constant, so the six
-  // observers are built once and never re-created per render — and the linter's own rule rejects an
+  // One effect, an empty dependency list: `DOCK_SECTIONS` is a module constant, so the measurement
+  // is wired once and never re-created per render — and the linter's own rule rejects an
   // outer-scope value as a dependency, which is the same fact stated from the other side.
   useEffect(() => {
     const header = document.querySelector<HTMLElement>(HEADER_ROOT_SELECTOR)
     const roots = DOCK_SECTIONS.map((entry) => document.getElementById(entry.anchor.slice(1)))
-    const observers: IntersectionObserver[] = []
-    ratios.current = DOCK_SECTIONS.map(() => 0)
 
     const resolveBg = (index: number): ActiveSectionBg => {
       const raw = roots[index]?.getAttribute(BG_ATTR)
@@ -108,6 +143,10 @@ export function useActiveSection(): ActiveSection {
     }
 
     const apply = (index: number): void => {
+      // Guarded, because the measurement runs once per scroll event: an unchanged index produces no
+      // attribute write, no state update and no re-render of the header tree (T-7-10).
+      if (appliedIndex.current === index) return
+      appliedIndex.current = index
       const nextBg = resolveBg(index)
       for (let i = 0; i < roots.length; i += 1) {
         roots[i]?.setAttribute(ACTIVE_ATTR, i === index ? 'true' : 'false')
@@ -116,53 +155,44 @@ export function useActiveSection(): ActiveSection {
         header.setAttribute(BG_ATTR, nextBg)
         header.setAttribute(THEME_ATTR, nextBg)
       }
-      activeIndexRef.current = index
-      setActiveIndex((previous) => (previous === index ? previous : index))
-      setBg((previous) => (previous === nextBg ? previous : nextBg))
+      setActiveIndex(index)
+      setBg(nextBg)
     }
 
-    const resolveActive = (): void => {
-      let next = activeIndexRef.current
+    const measure = (): void => {
+      const viewport = window.innerHeight
+      const bandTop = viewport * BAND.start
+      const bandBottom = bandTop + viewport * BAND.size
+      const bandHeight = bandBottom - bandTop
+      let next = INITIAL_ACTIVE_INDEX
       let best = 0
+      // The fallback's own measurement: the last section whose top has passed the band's bottom
+      // edge is the one the viewport has already begun, which is where a footer-only band belongs.
+      let begun = INITIAL_ACTIVE_INDEX
       for (let i = 0; i < roots.length; i += 1) {
-        const ratio = ratios.current[i]
+        const root = roots[i]
+        if (!root) continue
+        const rect = root.getBoundingClientRect()
+        if (rect.top <= bandBottom) begun = i
+        const overlap = Math.min(rect.bottom, bandBottom) - Math.max(rect.top, bandTop)
+        const ratio = overlap > 0 && bandHeight > 0 ? overlap / bandHeight : 0
         if (ratio > 0 && ratio >= best) {
           best = ratio
           next = i
         }
       }
-      apply(next)
+      apply(best > 0 ? next : begun)
     }
 
-    for (let index = 0; index < DOCK_SECTIONS.length; index += 1) {
-      const root = roots[index]
-      if (!root) continue
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            // The section's share of the reading band. `rootBounds` is the band the margins define,
-            // and `intersectionRect` is already clipped to it, so a fully covered band reads 1 for
-            // every stage in it and the tie rule picks the later (topmost) one.
-            const band = entry.rootBounds?.height ?? 0
-            ratios.current[index] =
-              band > 0 ? entry.intersectionRect.height / band : entry.intersectionRatio
-          }
-          if (!root.isConnected) {
-            observer.disconnect()
-            return
-          }
-          resolveActive()
-        },
-        { rootMargin: ACTIVE_SECTION_ROOT_MARGIN },
-      )
-      observer.observe(root)
-      observers.push(observer)
-    }
+    measure()
+    window.addEventListener('scroll', measure, LISTENER_OPTIONS)
+    window.addEventListener('resize', measure, LISTENER_OPTIONS)
 
-    resolveActive()
-
+    // Only `capture` affects a removal, and both listeners are registered with it defaulted to false,
+    // so the teardown takes no options object — the DOM's own removal signature accepts only that.
     return () => {
-      observers.forEach((observer) => observer.disconnect())
+      window.removeEventListener('scroll', measure)
+      window.removeEventListener('resize', measure)
     }
   }, [])
 

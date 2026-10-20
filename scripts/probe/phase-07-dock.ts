@@ -35,12 +35,15 @@
  *       the phase's files, zero `text-muted-foreground` in the dock's two files, no plugin
  *       registration, and no hand-rolled frame source (C7, A12).
  *    9. **The detector's shape.** `src/hooks/use-active-section.ts` reads `DOCK_SECTIONS` and
- *       `ACTIVE_SECTION_ROOT_MARGIN` (never inlined), builds exactly one `IntersectionObserver`
- *       inside the loop, calls `.disconnect()` at least twice, writes all three targets, narrows the
- *       background through `SECTION_BG_VALUES`, carries the ratio-map tie rule, and starts no frame
- *       source, no `matchMedia` **and no scroll listener** — the progress measurement's listener
- *       left with the bar (D-04). Both hooks exist under `src/hooks/` and **neither** exists under
- *       the charged `src/lib/motion/` (D-05, C10).
+ *       `ACTIVE_SECTION_ROOT_MARGIN` (never inlined), measures the band from the **live**
+ *       rectangles (`getBoundingClientRect`) on every scroll and resize, attaches exactly one
+ *       passive `scroll` and one passive `resize` listener with a removal for each, writes all three
+ *       targets, narrows the background through `SECTION_BG_VALUES`, carries the ratio tie rule, and
+ *       starts no frame source and no `matchMedia`. It builds **no** observer: an entry-time
+ *       coverage snapshot is exactly the defect Phase 4's verification found (the map held the share
+ *       at the moment a section entered the band, so a wheel pass ended on `Skills`), which is why
+ *       the live measurement and its listener pair replace it. Both hooks exist under `src/hooks/`
+ *       and **neither** exists under the charged `src/lib/motion/` (D-05, C10).
  *   10. **The dock-state write.** `src/hooks/use-scroll-progress.ts` attaches exactly one passive
  *       `scroll` listener writing the dock state, and references neither a quick setter, nor
  *       `ui/progress`, nor `ScrollTrigger`, nor a second engine subscription, nor a frame source.
@@ -583,15 +586,32 @@ export async function run(): Promise<void> {
     )
   }
   const observerCount = count(activeSection, 'new IntersectionObserver(')
-  if (observerCount !== 1) {
+  if (observerCount !== 0) {
     fail(
-      `${ACTIVE_SECTION_HOOK_FILE} constructs ${observerCount} IntersectionObserver instances — exactly one is built inside the loop over DOCK_SECTIONS`,
+      `${ACTIVE_SECTION_HOOK_FILE} constructs ${observerCount} IntersectionObserver instance(s) — an entry-time coverage snapshot is the defect the wheel path exposed, so the detector measures live geometry instead`,
     )
   }
-  const disconnectCount = count(activeSection, '.disconnect()')
-  if (disconnectCount < 2) {
+  const detectScroll = count(activeSection, "addEventListener('scroll'")
+  const detectResize = count(activeSection, "addEventListener('resize'")
+  if (detectScroll !== 1 || detectResize !== 1) {
     fail(
-      `${ACTIVE_SECTION_HOOK_FILE} calls disconnect() ${disconnectCount} time(s) — the rule is disconnect() in BOTH the callback and the cleanup, or Strict Mode leaves twelve observers`,
+      `${ACTIVE_SECTION_HOOK_FILE} attaches ${detectScroll} scroll and ${detectResize} resize listeners — the live measurement needs exactly one of each`,
+    )
+  }
+  if (!/addEventListener\('scroll',[^)]*LISTENER_OPTIONS/.test(activeSection)) {
+    fail(
+      `${ACTIVE_SECTION_HOOK_FILE} attaches its scroll listener without the passive options object — the measurement must never block a scroll`,
+    )
+  }
+  const detached = count(activeSection, "removeEventListener('scroll'") + count(activeSection, "removeEventListener('resize'")
+  if (detached !== 2) {
+    fail(
+      `${ACTIVE_SECTION_HOOK_FILE} removes ${detached} of its two listeners — a cleanup that leaves one behind is the number-ticker defect class, or Strict Mode leaves two pairs`,
+    )
+  }
+  if (activeSection.indexOf('getBoundingClientRect') === -1) {
+    fail(
+      `${ACTIVE_SECTION_HOOK_FILE} reads no live rectangle — the coverage must be measured from the geometry at the position the visitor is at`,
     )
   }
   for (const target of DETECTOR_WRITE_TARGETS) {
@@ -602,19 +622,9 @@ export async function run(): Promise<void> {
   if (activeSection.indexOf('--p') !== -1) {
     fail(`${ACTIVE_SECTION_HOOK_FILE} still writes the retired --p custom property`)
   }
-  if (activeSection.indexOf('addEventListener(') !== -1) {
-    fail(
-      `${ACTIVE_SECTION_HOOK_FILE} still attaches a listener — the scroll measurement left with the progress bar (D-04)`,
-    )
-  }
   if (activeSection.indexOf('SECTION_BG_VALUES') === -1) {
     fail(
       `${ACTIVE_SECTION_HOOK_FILE} does not narrow the background through the closed SECTION_BG_VALUES alphabet`,
-    )
-  }
-  if (activeSection.indexOf('ratios.current') === -1) {
-    fail(
-      `${ACTIVE_SECTION_HOOK_FILE} keeps no per-index ratio map — a single callback's isIntersecting cannot resolve the tie`,
     )
   }
   if (
@@ -745,6 +755,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-07-dock sections ${dockSections.length} nullIndex 1 themes ${JSON.stringify([...THEME_KEYS].sort())} morphEase ${declaredEase} morphDuration ${declaredDuration} themeDuration ${declaredThemeDuration} themeEase ${JSON.stringify(declaredThemeEase)} rootMargin ${JSON.stringify(dockConstants.ACTIVE_SECTION_ROOT_MARGIN)} glyphs ${JSON.stringify(dockSections.map((entry) => entry.glyph))} capsule 1 tooltip 1 divider 1 cv 1 zUtils 0 triggers 0 observers ${observerCount} disconnects ${disconnectCount} scrollListeners ${scrollListeners} gsapCalls 0 hooks 2 chargedHookPaths 0`,
+    `phase-07-dock sections ${dockSections.length} nullIndex 1 themes ${JSON.stringify([...THEME_KEYS].sort())} morphEase ${declaredEase} morphDuration ${declaredDuration} themeDuration ${declaredThemeDuration} themeEase ${JSON.stringify(declaredThemeEase)} rootMargin ${JSON.stringify(dockConstants.ACTIVE_SECTION_ROOT_MARGIN)} glyphs ${JSON.stringify(dockSections.map((entry) => entry.glyph))} capsule 1 tooltip 1 divider 1 cv 1 zUtils 0 triggers 0 observers ${observerCount} detectorListeners ${detectScroll + detectResize}/${detached} scrollListeners ${scrollListeners} gsapCalls 0 hooks 2 chargedHookPaths 0`,
   )
 }

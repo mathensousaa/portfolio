@@ -1,7 +1,177 @@
 {
   "viewport": "1440x900",
   "deviceScaleFactor": 1,
-  "base": "http://localhost:4005",
+  "base": "http://localhost:4007",
+  "wheel": {
+    "samples": [
+      {
+        "scrollY": 399,
+        "expectedIndex": 0,
+        "activeIndex": 0,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 799,
+        "expectedIndex": 1,
+        "activeIndex": 1,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 1199,
+        "expectedIndex": 1,
+        "activeIndex": 1,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 1599,
+        "expectedIndex": 2,
+        "activeIndex": 2,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 1998,
+        "expectedIndex": 2,
+        "activeIndex": 2,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 2399,
+        "expectedIndex": 3,
+        "activeIndex": 3,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 2799,
+        "expectedIndex": 3,
+        "activeIndex": 3,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 3199,
+        "expectedIndex": 3,
+        "activeIndex": 3,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 3599,
+        "expectedIndex": 3,
+        "activeIndex": 3,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 3999,
+        "expectedIndex": 3,
+        "activeIndex": 3,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 4399,
+        "expectedIndex": 3,
+        "activeIndex": 3,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 4799,
+        "expectedIndex": 3,
+        "activeIndex": 3,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 5199,
+        "expectedIndex": 4,
+        "activeIndex": 4,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 5599,
+        "expectedIndex": 4,
+        "activeIndex": 4,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 5999,
+        "expectedIndex": 4,
+        "activeIndex": 4,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 6399,
+        "expectedIndex": 4,
+        "activeIndex": 4,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 6799,
+        "expectedIndex": 4,
+        "activeIndex": 4,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 7198,
+        "expectedIndex": 4,
+        "activeIndex": 4,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 7599,
+        "expectedIndex": 4,
+        "activeIndex": 4,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 7999,
+        "expectedIndex": 4,
+        "activeIndex": 4,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 8398,
+        "expectedIndex": 4,
+        "activeIndex": 4,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 8799,
+        "expectedIndex": 5,
+        "activeIndex": 5,
+        "capsuleDelta": 0,
+        "atBottom": false
+      },
+      {
+        "scrollY": 9010,
+        "expectedIndex": 5,
+        "activeIndex": 5,
+        "capsuleDelta": 0,
+        "atBottom": true
+      }
+    ],
+    "mismatches": [],
+    "settledPositions": 23,
+    "passes": true,
+    "endActive": 5,
+    "endExpected": 5
+  },
   "dock": {
     "icons": 6,
     "iconBox": {
@@ -107,8 +277,8 @@
     "capsuleWhileHoveringOther": {
       "x": 0,
       "width": 92,
-      "indicatorLeft": 420.17,
-      "markedItemLeft": 420.17,
+      "indicatorLeft": 420.19,
+      "markedItemLeft": 420.19,
       "index": 0
     },
     "capsuleIndexPerSection": [
@@ -247,6 +417,40 @@
     "carriersTotal": 9,
     "dockAnchors": 6
   },
+  "narrow": [
+    {
+      "viewport": "375x812",
+      "width": 349,
+      "left": 12,
+      "right": 361,
+      "backdropFilter": "blur(24px) saturate(1.8) brightness(1.06)",
+      "backgroundColor": "oklab(0.11492 2.01050e-7 -0.00000999798 / 0.52)",
+      "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.18) 0px 10px 40px 0px",
+      "borderWidth": "0px",
+      "icons": 6,
+      "iconLeft": 18,
+      "iconRight": 302,
+      "iconsInsideViewport": true,
+      "innerWidth": 375,
+      "scrollWidth": 375
+    },
+    {
+      "viewport": "320x568",
+      "width": 296,
+      "left": 12,
+      "right": 308,
+      "backdropFilter": "blur(24px) saturate(1.8) brightness(1.06)",
+      "backgroundColor": "oklab(0.11492 2.01050e-7 -0.00000999798 / 0.52)",
+      "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.18) 0px 10px 40px 0px",
+      "borderWidth": "0px",
+      "icons": 6,
+      "iconLeft": 5.5,
+      "iconRight": 269.5,
+      "iconsInsideViewport": true,
+      "innerWidth": 320,
+      "scrollWidth": 320
+    }
+  ],
   "reduce": {
     "magnifyDelta": 0,
     "gapDelta": 0,
