@@ -50,17 +50,21 @@ import { join, sep } from 'node:path'
 
 /** The section-local constants module — required in process (C9). */
 const CONSTANTS_FILE = 'src/components/experience/experience-constants.ts'
-/** The node's `cva` leaf. */
-const NODE_FILE = 'src/components/experience/timeline-node.tsx'
-/** The entry leaf. */
-const ENTRY_FILE = 'src/components/experience/timeline-entry.tsx'
-/** The section's one client leaf. */
-const TIMELINE_FILE = 'src/components/experience/timeline.tsx'
+/** The stage: the travel wrapper, the sticky stage, the track, the pinned layer and the trigger. */
+const STAGE_FILE = 'src/components/experience/experience-stage.tsx'
+/** The rail: the hairline, its fill, the seven dots, chips and labels. */
+const RAIL_FILE = 'src/components/experience/experience-rail.tsx'
+/** One card: the mark, the company, the role, its derived time line and its tags. */
+const CARD_FILE = 'src/components/experience/experience-card.tsx'
+/** The `<ol>` reading path: the reduced-motion and below-`md` fallback. */
+const LIST_FILE = 'src/components/experience/experience-list.tsx'
+/** The company mark: the borderless logo and the bordered monogram avatar. */
+const MARK_FILE = 'src/components/experience/experience-mark.tsx'
 /** The Server Component section. */
 const SECTION_FILE = 'src/components/sections/experience.tsx'
 /** The token surface the §3a variables are declared in. */
 const GLOBALS_FILE = 'src/globals.css'
-/** The contract union the node's key set is compared to. */
+/** The contract union the node-state tuple is compared to. */
 const ENTITIES_FILE = 'src/types/entities.ts'
 /** The approved spec, read as data at run time (never transcribed). */
 const SPEC_JSON = 'docs/mockup-spec.json'
@@ -71,19 +75,38 @@ const EXPERIENCE_DIR = 'src/components/experience'
 /** The source tree the `RAIL_FILL_SAMPLE_PERCENT` no-reader clause is scoped to. */
 const SRC_DIR = 'src'
 
-/** The four files this plan creates under `src/components/experience/`. */
+/** The six files this phase ships under `src/components/experience/`. */
 const EXPERIENCE_FILES: readonly string[] = [
   CONSTANTS_FILE,
-  NODE_FILE,
-  ENTRY_FILE,
-  TIMELINE_FILE,
+  STAGE_FILE,
+  RAIL_FILE,
+  CARD_FILE,
+  LIST_FILE,
+  MARK_FILE,
 ]
 
-/** The five files the colour rule is scoped to. */
+/** The seven files the colour rule is scoped to. */
 const OWNED_FILES: readonly string[] = [...EXPERIENCE_FILES, SECTION_FILE]
 
 /** The spec's animation row id whose `params.rail` is the geometry's source. */
 const FILL_ROW_ID = 'experience.timelineFill'
+
+/**
+ * A box-dimension write: `height:` or `width:` as a CSS property, **not** the `max-width:` of a
+ * media query.
+ *
+ * The character before the property name may not be a hyphen or a word character, so the stage's
+ * own `'(max-width: 767px)'` query string is not mistaken for a layout write (C4).
+ */
+const BOX_PROPERTY_WRITE = /(?:^|[^-\w])(?:height|width)\s*:/m
+
+/**
+ * The four reveal numbers the constants module may not retype.
+ *
+ * Whole-value patterns rather than substrings: `0.7` is a prefix of the travel ratio `0.72`, so a
+ * plain `indexOf` would red correct code (the `phase-01-experience.ts` anchoring rule).
+ */
+const RETYPED_TOKEN_PATTERNS: readonly RegExp[] = [/\b0\.7\b/, /\b0\.08\b/, /\by: 24\b/]
 
 /** @throws always — a named assertion failure, so the RED output reads as evidence. */
 function fail(message: string): never {
@@ -152,65 +175,6 @@ function matchingDelimiter(text: string, openIndex: number, open: string, close:
     i++
   }
   return -1
-}
-
-/** The identifier keys at depth 0 of an object body, in source order. */
-function topLevelKeys(body: string): string[] {
-  const keys: string[] = []
-  const push = (segment: string) => {
-    const trimmed = segment.trim()
-    const colon = trimmed.indexOf(':')
-    if (colon <= 0) return
-    const key = trimmed.slice(0, colon).trim()
-    if (/^[A-Za-z_$][\w$]*$/.test(key)) keys.push(key)
-  }
-
-  let depth = 0
-  let start = 0
-  let i = 0
-  while (i < body.length) {
-    const ch = body[i]
-    if (ch === '"' || ch === "'" || ch === '`') {
-      i = skipString(body, i)
-      continue
-    }
-    if (ch === '{' || ch === '[' || ch === '(') depth++
-    else if (ch === '}' || ch === ']' || ch === ')') depth--
-    else if (ch === ',' && depth === 0) {
-      push(body.slice(start, i))
-      start = i + 1
-    }
-    i++
-  }
-  push(body.slice(start))
-  return keys
-}
-
-/**
- * The variant key set of a `cva(` leaf's first variant axis.
- *
- * The `cva(` head is located and its balanced argument object walked — never a regex over the whole
- * file, so a comment or a class string can never be mistaken for a variant key.
- */
-function cvaVariantKeys(source: string): string[] {
-  const head = source.indexOf('cva(')
-  if (head < 0) fail(`${NODE_FILE} does not call cva(`)
-  const open = source.indexOf('(', head)
-  const close = matchingDelimiter(source, open, '(', ')')
-  if (close < 0) fail(`${NODE_FILE}'s cva( call has no matching parenthesis`)
-  const args = source.slice(open + 1, close)
-
-  const variantsAt = args.indexOf('variants:')
-  if (variantsAt < 0) fail(`${NODE_FILE}'s cva( call declares no variants block`)
-  const variantsOpen = args.indexOf('{', variantsAt)
-  const variantsClose = matchingDelimiter(args, variantsOpen, '{', '}')
-  if (variantsClose < 0) fail(`${NODE_FILE}'s variants block has no matching brace`)
-  const variantsBody = args.slice(variantsOpen + 1, variantsClose)
-
-  const axisOpen = variantsBody.indexOf('{')
-  const axisClose = matchingDelimiter(variantsBody, axisOpen, '{', '}')
-  if (axisOpen < 0 || axisClose < 0) fail(`${NODE_FILE}'s variant axis carries no key object`)
-  return topLevelKeys(variantsBody.slice(axisOpen + 1, axisClose))
 }
 
 /** Every `.ts`/`.tsx` file under a directory, with forward-slash paths, in sorted order. */
@@ -282,7 +246,7 @@ export async function run(): Promise<void> {
         rail?: string
       }
     }
-    data?: { experiences?: { items?: readonly { node?: string }[] } }
+    data?: { experiences?: { items?: readonly { node?: string; roles?: readonly unknown[] }[] } }
   }
 
   // ── 1. The constants module, required in process (C9) ─────────────────────────────────────
@@ -294,7 +258,9 @@ export async function run(): Promise<void> {
     ['TIMELINE_ACTIVE_FALLBACK_COUNT', constants.TIMELINE_ACTIVE_FALLBACK_COUNT, 4],
     ['TIMELINE_PAST_FALLBACK_COUNT', constants.TIMELINE_PAST_FALLBACK_COUNT, 2],
     ['RAIL_FILL_SAMPLE_PERCENT', constants.RAIL_FILL_SAMPLE_PERCENT, 62],
-    ['NODE_FOCUS_COMPANY_SHIFT_PX', constants.NODE_FOCUS_COMPANY_SHIFT_PX, 4],
+    ['EXPERIENCE_TRAVEL_MIN_VIEWPORTS', constants.EXPERIENCE_TRAVEL_MIN_VIEWPORTS, 2],
+    ['EXPERIENCE_TRAVEL_OVERFLOW_RATIO', constants.EXPERIENCE_TRAVEL_OVERFLOW_RATIO, 0.72],
+    ['EXPERIENCE_INDEX_PAD', constants.EXPERIENCE_INDEX_PAD, 2],
     ['MS_PER_SECOND', constants.MS_PER_SECOND, 1000],
   ]
   for (const [name, actual, want] of scalarExpectations) {
@@ -308,10 +274,11 @@ export async function run(): Promise<void> {
     start: 'top top',
     end: 'bottom bottom',
   })
-  assertDeepEqual(`${CONSTANTS_FILE}'s NODE_FOCUS`, constants.NODE_FOCUS, {
-    scale: 1.35,
-    duration: 0.4,
+  assertDeepEqual(`${CONSTANTS_FILE}'s CARD_ENTRANCE`, constants.CARD_ENTRANCE, {
+    yPx: 16,
+    duration: 0.5,
     ease: 'ui',
+    stagger: constants.ENTRY_REVEAL.stagger,
   })
 
   const attributeExpectations: readonly [string, unknown, unknown][] = [
@@ -321,6 +288,9 @@ export async function run(): Promise<void> {
     ['TIMELINE_NODE_ATTR', constants.TIMELINE_NODE_ATTR, 'data-timeline-node'],
     ['TIMELINE_ENTRY_ATTR', constants.TIMELINE_ENTRY_ATTR, 'data-timeline-entry'],
     ['TIMELINE_STATE_ATTR', constants.TIMELINE_STATE_ATTR, 'data-state'],
+    ['EXPERIENCE_PINNED_ATTR', constants.EXPERIENCE_PINNED_ATTR, 'data-experience-pinned'],
+    ['EXPERIENCE_MODE_ATTR', constants.EXPERIENCE_MODE_ATTR, 'data-experience-mode'],
+    ['EXPERIENCE_MODE_PINNED', constants.EXPERIENCE_MODE_PINNED, 'pinned'],
   ]
   for (const [name, actual, want] of attributeExpectations) {
     if (actual !== want) {
@@ -343,55 +313,30 @@ export async function run(): Promise<void> {
 
   const css = stripComments(read(GLOBALS_FILE))
 
-  // The three §3a variables whose only consumer is a GSAP tween (a TS constant) rather than a CSS
-  // rule are declared as the CSS mirror of `NODE_FOCUS` and `NODE_FOCUS_COMPANY_SHIFT_PX`; each is
-  // asserted equal to its TS twin so the two homes cannot drift (IN-02, the `--ease-ui` precedent in
-  // `phase-06-contact.ts`).
-  assertDeepEqual(
-    `${CONSTANTS_FILE}'s NODE_FOCUS.scale vs --timeline-node-focus-scale`,
-    `${constants.NODE_FOCUS.scale}`,
-    cssValue(css, '--timeline-node-focus-scale'),
-  )
-  assertDeepEqual(
-    `${CONSTANTS_FILE}'s NODE_FOCUS.duration vs --timeline-node-focus-duration`,
-    `${constants.NODE_FOCUS.duration * constants.MS_PER_SECOND}ms`,
-    cssValue(css, '--timeline-node-focus-duration'),
-  )
-  assertDeepEqual(
-    `${CONSTANTS_FILE}'s NODE_FOCUS_COMPANY_SHIFT_PX vs --timeline-company-shift`,
-    `${constants.NODE_FOCUS_COMPANY_SHIFT_PX}px`,
-    cssValue(css, '--timeline-company-shift'),
-  )
-
+  // The rail's thickness is the one value the fill row still states as a pixel number after the
+  // horizontal rewrite; the retired `left` / `top` placement of the vertical rail is gone with the
+  // rail that consumed it (Phase 3 retired the variables and their comparisons together).
   const railNumbers = railParam.match(/-?[0-9.]+px/g) ?? []
-  const [specRailWidth, specRailLeft, specRailTop] = railNumbers
-  if (railNumbers.length < 3) {
-    fail(`${SPEC_JSON}'s ${FILL_ROW_ID}.params.rail ("${railParam}") does not state three pixel values`)
+  const [specRailWidth] = railNumbers
+  if (railNumbers.length < 1) {
+    fail(`${SPEC_JSON}'s ${FILL_ROW_ID}.params.rail ("${railParam}") states no pixel value`)
   }
-  const declaredRail = [
-    ['--timeline-rail-width', specRailWidth],
-    ['--timeline-rail-left', specRailLeft],
-    ['--timeline-rail-top', specRailTop],
-  ] as const
-  for (const [name, want] of declaredRail) {
-    const declared = cssValue(css, name)
-    if (declared !== want) {
-      fail(`${GLOBALS_FILE}'s ${name} is "${declared}", not the spec's ${FILL_ROW_ID}.params.rail value "${want}"`)
+  {
+    const declared = cssValue(css, '--timeline-rail-width')
+    if (declared !== specRailWidth) {
+      fail(`${GLOBALS_FILE}'s --timeline-rail-width is "${declared}", not the spec's ${FILL_ROW_ID}.params.rail value "${specRailWidth}"`)
     }
   }
 
   // `components` is an object addressed by key — a `find(...)` over it would throw on correct code.
   const nodeRailNumbers = (nodeRow.rail ?? '').match(/-?[0-9.]+px/g) ?? []
-  if (nodeRailNumbers.length < 2) {
-    fail(`${SPEC_JSON}'s components.timelineNode.rail ("${nodeRow.rail}") does not state two pixel values`)
+  if (nodeRailNumbers.length < 1) {
+    fail(`${SPEC_JSON}'s components.timelineNode.rail ("${nodeRow.rail}") states no pixel value`)
   }
-  for (const [name, want] of [
-    ['--timeline-rail-width', nodeRailNumbers[0]],
-    ['--timeline-rail-left', nodeRailNumbers[1]],
-  ] as const) {
-    const declared = cssValue(css, name)
-    if (declared !== want) {
-      fail(`${GLOBALS_FILE}'s ${name} is "${declared}", not components.timelineNode.rail's "${want}"`)
+  {
+    const declared = cssValue(css, '--timeline-rail-width')
+    if (declared !== nodeRailNumbers[0]) {
+      fail(`${GLOBALS_FILE}'s --timeline-rail-width is "${declared}", not components.timelineNode.rail's "${nodeRailNumbers[0]}"`)
     }
   }
 
@@ -406,16 +351,14 @@ export async function run(): Promise<void> {
       `${GLOBALS_FILE}'s --timeline-node-border is "${declaredNodeBorder}", not components.timelineNode.border's "${nodeBorderNumbers[0]}"`,
     )
   }
-  for (const name of ['--timeline-entry-inset', '--timeline-entry-gap']) {
-    cssValue(css, name)
-  }
 
-  const timelineSource = stripComments(read(TIMELINE_FILE))
+  const railSource = stripComments(read(RAIL_FILE))
+  const stageSource = stripComments(read(STAGE_FILE))
   if (!fillColour.startsWith('tertiary')) {
     fail(`${SPEC_JSON}'s ${FILL_ROW_ID}.params.fill ("${fillColour}") is not a tertiary fill`)
   }
-  if (count(timelineSource, 'bg-tertiary') !== 1) {
-    fail(`${TIMELINE_FILE} does not carry the fill's bg-tertiary surface`)
+  if (count(railSource, 'bg-tertiary') < 1) {
+    fail(`${RAIL_FILE} does not carry the fill's bg-tertiary surface`)
   }
 
   const declaredSample = Number.parseFloat(mockupSample)
@@ -434,53 +377,50 @@ export async function run(): Promise<void> {
   }
 
   // ── 3. The fill's mechanism, and the absence of any height write ─────────────────────────
-  if (timelineSource.indexOf('scaleY') === -1) {
-    fail(`${TIMELINE_FILE} does not use scaleY for the fill`)
+  if (stageSource.indexOf('scaleX') === -1) {
+    fail(`${STAGE_FILE} does not use scaleX for the fill`)
   }
-  if (timelineSource.indexOf('origin-top') === -1) {
-    fail(`${TIMELINE_FILE} does not set the fill's transform origin to top`)
+  if (railSource.indexOf('origin-left') === -1) {
+    fail(`${RAIL_FILE} does not set the fill's transform origin to the left`)
   }
   for (const file of EXPERIENCE_FILES) {
     const stripped = stripComments(read(file))
-    for (const needle of ['height:', 'width:']) {
-      if (count(stripped, needle) !== 0) {
-        fail(`${file} writes ${needle} — the fill is scaleY on a fixed-height rail (D-02, C4)`)
-      }
+    const boxWrite = BOX_PROPERTY_WRITE.exec(stripped)
+    if (boxWrite !== null) {
+      fail(`${file} writes "${boxWrite[0].trim()}" — the fill is a horizontal scale on a fixed-thickness rail (D-01, C4)`)
     }
   }
-  for (const args of gsapCallArgs(timelineSource)) {
-    if (/\b(?:height|width)\s*:/.test(args)) {
-      fail(`${TIMELINE_FILE} names height or width inside a gsap.*( call's arguments (C4)`)
+  for (const args of gsapCallArgs(stageSource)) {
+    if (BOX_PROPERTY_WRITE.test(args)) {
+      fail(`${STAGE_FILE} names height or width inside a gsap.*( call's arguments (C4)`)
     }
   }
-  if (count(timelineSource, 'scaleY(0)') !== 0) {
-    fail(`${TIMELINE_FILE} ships the from state on the fill — the server output must be the visible state`)
+  if (count(stageSource, 'scaleX(0)') !== 0) {
+    fail(`${STAGE_FILE} ships the from state as a transform — the server output must be the visible state`)
   }
 
-  // ── 4. The node's closed 2-key set, against the contract union ───────────────────────────
-  const nodeKeys = cvaVariantKeys(stripComments(read(NODE_FILE)))
+  // ── 4. The node-state tuple, against the contract union ─────────────────────────────────
   const entities = read(ENTITIES_FILE)
   const unionMatch = /node:\s*'([A-Za-z]+)'\s*\|\s*'([A-Za-z]+)'/.exec(entities)
   if (!unionMatch) fail(`${ENTITIES_FILE} carries no Experience.node union declaration`)
   assertSetEquals(
-    `${NODE_FILE}'s cva variant key set vs ${ENTITIES_FILE}'s Experience.node union`,
-    nodeKeys,
+    `${CONSTANTS_FILE}'s EXPERIENCE_NODE_STATES vs ${ENTITIES_FILE}'s Experience.node union`,
+    [...constants.EXPERIENCE_NODE_STATES],
     [unionMatch[1], unionMatch[2]],
   )
 
-  // ── 5. The two node-state facts stay distinct ────────────────────────────────────────────
-  const nodeSource = stripComments(read(NODE_FILE))
-  if (nodeSource.indexOf('data-state={node}') === -1) {
-    fail(`${NODE_FILE} does not render the payload's node field into data-state (the static path)`)
+  // ── 5. One write site for the state attribute ───────────────────────────────────────────
+  if (stageSource.indexOf('TIMELINE_STATE_ATTR') === -1) {
+    fail(`${STAGE_FILE} never writes the runtime node state`)
   }
-  if (timelineSource.indexOf('dataset.state') === -1) {
-    fail(`${TIMELINE_FILE} never writes the runtime node state to dataset.state`)
+  for (const file of [CARD_FILE, RAIL_FILE, LIST_FILE]) {
+    const stripped = stripComments(read(file))
+    if (count(stripped, 'TIMELINE_STATE_ATTR') !== 0 || count(stripped, 'data-state=') !== 0) {
+      fail(`${file} carries a state write — the stage is the one write site (D-05)`)
+    }
   }
-  if (nodeSource.indexOf('dataset.state') !== -1) {
-    fail(`${NODE_FILE} carries the runtime write — the static and runtime paths must be different sites`)
-  }
-  if (timelineSource.indexOf('data-state=') !== -1) {
-    fail(`${TIMELINE_FILE} carries the static data-state write — the two node-state facts must stay distinct`)
+  if (stageSource.indexOf('data-state=') !== -1) {
+    fail(`${STAGE_FILE} carries a static data-state write — the server never renders a scroll-derived state`)
   }
 
   const items = spec.data?.experiences?.items ?? []
@@ -499,6 +439,12 @@ export async function run(): Promise<void> {
   if (items.length !== constants.TIMELINE_NODE_COUNT) {
     fail(`the payload carries ${items.length} company rows, not TIMELINE_NODE_COUNT (${constants.TIMELINE_NODE_COUNT})`)
   }
+  const roleCount = items.reduce((total, item) => total + (item.roles?.length ?? 0), 0)
+  if (roleCount !== 7) {
+    fail(
+      `the payload carries ${roleCount} roles over ${items.length} company rows — the track is seven cards over six rows (D-02)`,
+    )
+  }
 
   // ── 6. The reveal is re-exported, never retyped ──────────────────────────────────────────
   const constantsSource = stripComments(read(CONSTANTS_FILE))
@@ -508,46 +454,51 @@ export async function run(): Promise<void> {
   if (constantsSource.indexOf('export {') === -1) {
     fail(`${CONSTANTS_FILE} does not carry an export { … } re-export line`)
   }
-  for (const literal of ['0.7', '0.08', 'y: 24']) {
-    if (constantsSource.indexOf(literal) !== -1) {
-      fail(`${CONSTANTS_FILE} retypes the token value ${literal} — the reveal must be re-exported (D-01, §3b)`)
+  for (const pattern of RETYPED_TOKEN_PATTERNS) {
+    const hit = pattern.exec(constantsSource)
+    if (hit !== null) {
+      fail(`${CONSTANTS_FILE} retypes the token value ${hit[0]} — the reveal must be re-exported (D-01, §3b)`)
     }
   }
-  for (const name of ['ENTRY_REVEAL', 'ENTRY_REVEAL_FROM']) {
-    if (timelineSource.indexOf(name) === -1) {
-      fail(`${TIMELINE_FILE} does not read ${name} from the constants module`)
-    }
+  if (constantsSource.indexOf('ENTRY_REVEAL') === -1) {
+    fail(`${CONSTANTS_FILE} does not declare or re-export ENTRY_REVEAL`)
+  }
+  if (stageSource.indexOf('CARD_ENTRANCE') === -1) {
+    fail(`${STAGE_FILE} does not read CARD_ENTRANCE from the constants module`)
+  }
+  if (count(constantsSource, 'yPx: 16') !== 1) {
+    fail(`${CONSTANTS_FILE} does not declare CARD_ENTRANCE's spec-row-22 geometry`)
   }
 
   // ── 7. The trigger budget ────────────────────────────────────────────────────────────────
-  let triggers = count(timelineSource, 'ScrollTrigger.create(') + count(timelineSource, 'scrollTrigger:')
+  let triggers = count(stageSource, 'ScrollTrigger.create(') + count(stageSource, 'scrollTrigger:')
   triggers += count(stripComments(read(SECTION_FILE)), 'ScrollTrigger.create(')
   for (const file of sourceFiles(EXPERIENCE_DIR)) {
-    if (file === TIMELINE_FILE) continue
+    if (file === STAGE_FILE) continue
     triggers += count(stripComments(read(file)), 'ScrollTrigger.create(')
   }
   if (triggers !== 1) {
     fail(
-      `the timeline's new-ScrollTrigger budget is exactly one, measured ${triggers} across ${EXPERIENCE_DIR}/ + ${SECTION_FILE}`,
+      `the track's new-ScrollTrigger budget is exactly one, measured ${triggers} across ${EXPERIENCE_DIR}/ + ${SECTION_FILE}`,
     )
   }
-  if (timelineSource.indexOf('RAIL_FILL.scrub') === -1) {
-    fail(`${TIMELINE_FILE}'s trigger config does not read RAIL_FILL.scrub`)
+  if (stageSource.indexOf('RAIL_FILL.scrub') === -1) {
+    fail(`${STAGE_FILE}'s trigger config does not read RAIL_FILL.scrub`)
   }
   for (const needle of ['pin:', 'ScrollTrigger.refresh(', 'requestAnimationFrame(', 'IntersectionObserver']) {
-    if (count(timelineSource, needle) !== 0) {
-      fail(`${TIMELINE_FILE} carries ${needle}`)
+    if (count(stageSource, needle) !== 0) {
+      fail(`${STAGE_FILE} carries ${needle}`)
     }
   }
 
   // ── 8. The tertiary accounting ───────────────────────────────────────────────────────────
   const bareTertiary = /\b(?:bg|border)-tertiary(?!-)/g
   const tertiaryAcrossLeaves =
-    matches(stripComments(read(TIMELINE_FILE)), bareTertiary) +
-    matches(stripComments(read(NODE_FILE)), bareTertiary)
+    matches(stripComments(read(RAIL_FILE)), bareTertiary) +
+    matches(stripComments(read(STAGE_FILE)), bareTertiary)
   if (tertiaryAcrossLeaves !== 3) {
     fail(
-      `the tertiary surfaces across ${TIMELINE_FILE} + ${NODE_FILE} number ${tertiaryAcrossLeaves}, expected exactly 3 (the rail fill, the node ring, the active node fill)`,
+      `the tertiary surfaces across ${RAIL_FILE} + ${STAGE_FILE} number ${tertiaryAcrossLeaves}, expected exactly 3 (the rail fill, the dot ring, the filled dot)`,
     )
   }
   const sectionBareTertiary = matches(stripComments(read(SECTION_FILE)), /\btext-tertiary(?!-)/g)
@@ -555,33 +506,43 @@ export async function run(): Promise<void> {
     fail(`${SECTION_FILE} carries ${sectionBareTertiary} bare text-tertiary use(s), expected exactly 1 (the accent span)`)
   }
   for (const file of [...sourceFiles(EXPERIENCE_DIR), SECTION_FILE]) {
-    if (file === TIMELINE_FILE || file === NODE_FILE || file === SECTION_FILE) continue
+    if (file === RAIL_FILE || file === SECTION_FILE) continue
     const hits = matches(stripComments(read(file)), bareTertiary)
     if (hits !== 0) {
       fail(`${file} carries ${hits} bare bg-tertiary / border-tertiary use(s) — permit #3 allows none there`)
     }
   }
 
-  // ── 9. The list shape ────────────────────────────────────────────────────────────────────
+  // ── 9. The track and the list read one order source ─────────────────────────────────────
   const sectionSource = stripComments(read(SECTION_FILE))
-  if (sectionSource.indexOf('<TimelineEntry') === -1 || sectionSource.indexOf('experiences.map(') === -1) {
-    fail(`${SECTION_FILE} does not map experiences into <TimelineEntry>`)
+  const listSource = stripComments(read(LIST_FILE))
+  const cardSource = stripComments(read(CARD_FILE))
+  if (count(sectionSource, '<ExperienceCard') !== 1 || sectionSource.indexOf('roles.map(') === -1) {
+    fail(`${SECTION_FILE} does not map the flattened roles into <ExperienceCard>`)
   }
-  const entrySource = stripComments(read(ENTRY_FILE))
-  if (count(entrySource, 'data-timeline-entry') !== 1) {
-    fail(`${ENTRY_FILE} does not render exactly one <li data-timeline-entry>`)
+  if (count(sectionSource, 'flattenExperienceRoles(') !== 1) {
+    fail(`${SECTION_FILE} does not call flattenExperienceRoles( exactly once`)
   }
-  if (entrySource.indexOf('previousRoles.length > 0 ?') === -1) {
-    fail(`${ENTRY_FILE} does not conditionally render the company's earlier roles`)
+  if (count(sectionSource, 'experiences.map(') !== 0) {
+    fail(`${SECTION_FILE} maps companies into cards — one card per role comes from the flattened array`)
   }
-  if (entrySource.indexOf('previousRole.title') === -1) {
-    fail(`${ENTRY_FILE} does not read the earlier role's title`)
+  if (count(sectionSource, '.sort(') !== 0) {
+    fail(`${SECTION_FILE} sorts — the flattening helper owns the order`)
   }
-  if (entrySource.indexOf('bg-[var(--timeline-track)]') === -1) {
-    fail(`${ENTRY_FILE}'s decorative earlier-role node is not sized from the existing variables`)
+  if (count(listSource, '<ol') !== 1 || count(listSource, '<li') !== 1) {
+    fail(`${LIST_FILE} does not render exactly one <ol> with one <li> template`)
   }
-  if (count(entrySource, 'data-timeline-node') !== 0 || count(entrySource, 'data-state') !== 0) {
-    fail(`${ENTRY_FILE} carries a data-timeline-node or data-state — the earlier-role node must stay decorative`)
+  if (count(listSource, 'data-experience-list') !== 1) {
+    fail(`${LIST_FILE} does not carry exactly one data-experience-list marker`)
+  }
+  if (cardSource.indexOf('formatRolePeriod(') === -1) {
+    fail(`${CARD_FILE} does not derive its time line from the role's own dates`)
+  }
+  if (cardSource.indexOf('role.description[locale]') === -1) {
+    fail(`${CARD_FILE} does not read the role's own description`)
+  }
+  if (cardSource.indexOf('companyDescription') !== -1 || cardSource.indexOf('scopeLine') !== -1 || cardSource.indexOf('location') !== -1) {
+    fail(`${CARD_FILE} reads a retired company field — the card reads the role only (proposal rows 14 and 32)`)
   }
 
   // ── 10. The colour rule ──────────────────────────────────────────────────────────────────
@@ -594,11 +555,11 @@ export async function run(): Promise<void> {
       fail(`${file} carries a hex or oklch colour literal (CONVENTIONS (b))`)
     }
   }
-  if (entrySource.indexOf('text-muted-on-cream') === -1) {
-    fail(`${ENTRY_FILE} does not carry the cream panel's secondary token`)
+  if (cardSource.indexOf('text-muted-on-cream') === -1) {
+    fail(`${CARD_FILE} does not carry the cream panel's secondary token`)
   }
-  if (entrySource.indexOf('text-green-deep') === -1) {
-    fail(`${ENTRY_FILE} does not use the blessed company token text-green-deep (D-15)`)
+  if (cardSource.indexOf('text-green-deep') === -1) {
+    fail(`${CARD_FILE} does not use the blessed company token text-green-deep (D-15)`)
   }
   if (sectionSource.indexOf('text-muted-on-cream') === -1) {
     fail(`${SECTION_FILE} does not carry the cream panel's secondary token`)
@@ -611,6 +572,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-06-timeline nodes ${constants.TIMELINE_NODE_COUNT} split ${constants.TIMELINE_ACTIVE_FALLBACK_COUNT}/${constants.TIMELINE_PAST_FALLBACK_COUNT} rail ${specRailWidth} left ${specRailLeft} top ${specRailTop} node ${declaredNodeSize} border ${declaredNodeBorder} scrub ${constants.RAIL_FILL.scrub} sample ${constants.RAIL_FILL_SAMPLE_PERCENT} triggers ${triggers} tertiary ${tertiaryAcrossLeaves} nodeKeys ${JSON.stringify(nodeKeys)}`,
+    `phase-06-timeline nodes ${constants.TIMELINE_NODE_COUNT} roles ${roleCount} split ${constants.TIMELINE_ACTIVE_FALLBACK_COUNT}/${constants.TIMELINE_PAST_FALLBACK_COUNT} rail ${specRailWidth} node ${declaredNodeSize} border ${declaredNodeBorder} scrub ${constants.RAIL_FILL.scrub} sample ${constants.RAIL_FILL_SAMPLE_PERCENT} triggers ${triggers} tertiary ${tertiaryAcrossLeaves} nodeKeys ${JSON.stringify([...constants.EXPERIENCE_NODE_STATES])}`,
   )
 }

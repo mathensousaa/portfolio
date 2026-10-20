@@ -69,12 +69,16 @@ const HEADED_SHELLS: readonly (readonly [string, string])[] = [
 /** The locked eyebrow separator literal: space, em dash, space. */
 const EYEBROW_SEPARATOR_LITERAL = ' — '
 
-/** The timeline leaf: the rail, its fill and the section's one scrubbed trigger. */
-const TIMELINE_FILE = 'src/components/experience/timeline.tsx'
-/** One timeline entry: the one `<li>` per company row and the company's conditional earlier roles. */
-const TIMELINE_ENTRY_FILE = 'src/components/experience/timeline-entry.tsx'
-/** One timeline node: decorative, unfocusable and never a ring. */
-const TIMELINE_NODE_FILE = 'src/components/experience/timeline-node.tsx'
+/** The rail: the hairline, its fill, the seven dots, chips and derived labels. */
+const TIMELINE_FILE = 'src/components/experience/experience-rail.tsx'
+/** The reading path: one `<li>` per flattened role, the reduced-motion and below-`md` fallback. */
+const TIMELINE_ENTRY_FILE = 'src/components/experience/experience-list.tsx'
+/** One card: the company mark, the company, the role and its derived time line. */
+const TIMELINE_NODE_FILE = 'src/components/experience/experience-card.tsx'
+/** The company mark: the borderless logo and the bordered monogram avatar. */
+const EXPERIENCE_MARK_FILE = 'src/components/experience/experience-mark.tsx'
+/** The stage: the travel wrapper, the sticky stage, the pinned layer and the trigger. */
+const STAGE_FILE = 'src/components/experience/experience-stage.tsx'
 /** The card's arrow: the icon inside it is a decorative layer. */
 const CARD_ARROW_FILE = 'src/components/projects/card-arrow.tsx'
 /** The card's image slot: its tinted placeholder is a decorative layer. */
@@ -369,113 +373,97 @@ export async function run(): Promise<void> {
   const entry = stripComments(read(TIMELINE_ENTRY_FILE))
   const timeline = stripComments(read(TIMELINE_FILE))
   const node = stripComments(read(TIMELINE_NODE_FILE))
+  const mark = stripComments(read(EXPERIENCE_MARK_FILE))
   const slot = stripComments(read(IMAGE_SLOT_FILE))
   const arrow = stripComments(read(CARD_ARROW_FILE))
 
   // ── 6. The ordered list's shape ──────────────────────────────────────────────────────────
   const listShape = {
-    mapsPayload: count(experience, 'experiences.map('),
-    mountsEntry: count(experience, '<TimelineEntry'),
-    entryAttributes: count(entry, 'data-timeline-entry'),
-    earlierRoleGuard: count(entry, 'previousRoles.length > 0 ?'),
-    earlierRoleRead: count(entry, 'previousRole.title'),
-    nestedUlInsideLi: 0,
+    mapsPayload: count(entry, 'roles.map('),
+    mountsList: count(experience, '<ExperienceList'),
+    listItems: count(entry, '<li'),
+    listMarker: count(entry, 'data-experience-list'),
+    companyMaps: count(experience, 'experiences.map('),
   }
 
   if (listShape.mapsPayload !== 1) {
     fail(
-      `${EXPERIENCE_FILE} maps the payload ${listShape.mapsPayload} time(s) — one <TimelineEntry> per row comes from one \`experiences.map(\` call (A4, EXP-02)`,
+      `${TIMELINE_ENTRY_FILE} maps the flattened roles ${listShape.mapsPayload} time(s) — one <li> per role comes from one \`roles.map(\` call (A4, EXP-02)`,
     )
   }
-  if (listShape.mountsEntry !== 1) {
+  if (listShape.mountsList !== 1) {
     fail(
-      `${EXPERIENCE_FILE} mounts <TimelineEntry> ${listShape.mountsEntry} time(s) — the map's body is the only site (A4)`,
+      `${EXPERIENCE_FILE} mounts <ExperienceList> ${listShape.mountsList} time(s) — the list is mounted exactly once (A4)`,
     )
   }
-  if (listShape.entryAttributes !== 1) {
+  if (listShape.listItems !== 1) {
     fail(
-      `${TIMELINE_ENTRY_FILE} carries ${listShape.entryAttributes} data-timeline-entry attribute(s), expected exactly 1 — the sub-role is never a seventh top-level entry (A4)`,
+      `${TIMELINE_ENTRY_FILE} carries ${listShape.listItems} <li> openings, expected exactly 1 — the seven rows come from one template (A4)`,
     )
   }
-  if (listShape.earlierRoleRead !== 1) {
-    fail(`${TIMELINE_ENTRY_FILE} does not read the earlier role's title — it renders from the payload (A4)`)
+  if (listShape.listMarker !== 1) {
+    fail(`${TIMELINE_ENTRY_FILE} carries ${listShape.listMarker} data-experience-list marker(s), expected exactly 1`)
   }
-  if (listShape.earlierRoleGuard < 1) {
+  if (listShape.companyMaps !== 0) {
     fail(
-      `${TIMELINE_ENTRY_FILE} renders the earlier roles without a guard over previousRoles — a single-role company must render none (A4)`,
+      `${EXPERIENCE_FILE} maps companies ${listShape.companyMaps} time(s) — the list and the track read the flattened roles, never the company rows (D-02)`,
     )
   }
 
   {
-    // The nested <ul> must sit **inside the entry's own <li>**, never beside it. The outer <li>
-    // encloses a nested <li>, so only a depth walk can answer that: from the entry's own opening
-    // tag, count `<li` openings against `</li>` closings and stop at the one that returns to zero.
-    const entryStart = entry.indexOf('<li')
-    if (entryStart < 0) fail(`${TIMELINE_ENTRY_FILE} renders no <li> at all (A4)`)
-    let depth = 0
-    let at = entryStart
-    let end = -1
-    for (;;) {
-      const nextOpen = entry.indexOf('<li', at + 1)
-      const nextClose = entry.indexOf('</li>', at + 1)
-      if (nextClose < 0) fail(`${TIMELINE_ENTRY_FILE}'s outer <li> is never closed (A4)`)
-      if (nextOpen >= 0 && nextOpen < nextClose) {
-        depth++
-        at = nextOpen
-        continue
-      }
-      if (depth === 0) {
-        end = nextClose
-        break
-      }
-      depth--
-      at = nextClose
+    // The list's own <ol> must enclose every <li>: from the `<ol` opening tag, count `<li` against
+    // `</li>` and require the balance to be closed before the list's own close. A list rendered
+    // beside its items — or a flattened sub-role beside the outer `<li>` — would leave the count
+    // unbalanced, which is the shape A4 measures.
+    const listStart = entry.indexOf('<ol')
+    const listEnd = entry.indexOf('</ol>')
+    if (listStart < 0 || listEnd < 0) fail(`${TIMELINE_ENTRY_FILE} renders no closed <ol> (A4)`)
+    const listRegion = entry.slice(listStart, listEnd)
+    if (count(listRegion, '<li') < 1) {
+      fail(`${TIMELINE_ENTRY_FILE}'s <ol> encloses no <li> — the list would render empty (A4)`)
     }
-    const entryRegion = entry.slice(entryStart, end)
-    if (!entryRegion.includes('<ul')) {
-      fail(
-        `${TIMELINE_ENTRY_FILE}'s nested <ul> is not inside the entry's own <li> — the sub-role is flattened (A4)`,
-      )
+    if (count(listRegion, '</li>') < count(listRegion, '<li')) {
+      fail(`${TIMELINE_ENTRY_FILE}'s <li> elements are not closed inside the <ol> (A4)`)
     }
-    listShape.nestedUlInsideLi = 1
   }
 
-  // ── 7. The rail's ancestor chain excludes the <h2> ────────────────────────────────────────
+  // ── 7. The rail's file carries no heading, and the heading stays outside the pinned layer ──
+  const stage = stripComments(read(STAGE_FILE))
+  const pinnedAt = stage.indexOf('data-experience-pinned')
   const railParentage = {
     headingOffset: experience.indexOf('<h2'),
-    timelineOffset: tagOffset(experience, '<Timeline'),
-    timelineEnclosesHeading: 0,
-    timelineHeadings: count(timeline, '<h2'),
+    stageOffset: tagOffset(experience, '<ExperienceStage'),
+    pinnedOffset: pinnedAt,
+    railHeadings: count(timeline, '<h2'),
+    stageHeadings: count(stage, '<h2'),
     railMarker: count(timeline, 'data-timeline-rail'),
+    pinnedMarkers: count(stage, 'data-experience-pinned'),
+    headingAfterPinned: pinnedAt >= 0 ? stage.slice(pinnedAt).includes('heading') : true,
   }
 
   if (railParentage.headingOffset < 0) {
     fail(`${EXPERIENCE_FILE} carries no <h2> — the section has exactly one heading (A15)`)
   }
-  if (railParentage.timelineOffset < 0) {
-    fail(`${EXPERIENCE_FILE} carries no <Timeline> mount (A15)`)
+  if (railParentage.stageOffset < 0) {
+    fail(`${EXPERIENCE_FILE} carries no <ExperienceStage> mount (A15)`)
   }
-  if (railParentage.headingOffset > railParentage.timelineOffset) {
+  const railPropOffset = experience.indexOf('rail={')
+  if (railPropOffset < 0) {
+    fail(`${EXPERIENCE_FILE} does not pass a rail slot to the stage (A15)`)
+  }
+  if (railParentage.headingOffset > railPropOffset) {
     fail(
-      `${EXPERIENCE_FILE} places its <h2> after <Timeline> — the rail could meet the heading (A15)`,
+      `${EXPERIENCE_FILE} places its <h2> after the rail slot — the heading is the stage's first slot (A15)`,
     )
   }
-
-  {
-    const closeAt = experience.indexOf('</Timeline>', railParentage.timelineOffset)
-    if (closeAt < 0) fail(`${EXPERIENCE_FILE}'s <Timeline> is never closed (A15)`)
-    const region = experience.slice(railParentage.timelineOffset, closeAt)
-    if (region.includes('<h2')) {
-      fail(
-        `${EXPERIENCE_FILE}'s <Timeline> encloses the <h2> — the rail's ancestor chain would reach a heading (A15)`,
-      )
-    }
-    railParentage.timelineEnclosesHeading = 0
-  }
-
-  if (railParentage.timelineHeadings !== 0) {
+  if (railParentage.railHeadings !== 0) {
     fail(
-      `${TIMELINE_FILE} carries ${railParentage.timelineHeadings} <h2> — the rail lives in a file with no heading (A15)`,
+      `${TIMELINE_FILE} carries ${railParentage.railHeadings} <h2> — the rail lives in a file with no heading (A15)`,
+    )
+  }
+  if (railParentage.stageHeadings !== 0) {
+    fail(
+      `${STAGE_FILE} carries ${railParentage.stageHeadings} <h2> — the heading is a slot the section passes in, never markup the stage owns (D-09)`,
     )
   }
   if (railParentage.railMarker !== 1) {
@@ -483,11 +471,21 @@ export async function run(): Promise<void> {
       `${TIMELINE_FILE} carries ${railParentage.railMarker} data-timeline-rail marker(s) — the rail and the heading never share a file (A15)`,
     )
   }
+  if (railParentage.pinnedMarkers !== 1) {
+    fail(
+      `${STAGE_FILE} carries ${railParentage.pinnedMarkers} data-experience-pinned marker(s) — exactly one pinned layer exists (D-08)`,
+    )
+  }
+  if (railParentage.headingAfterPinned) {
+    fail(
+      `${STAGE_FILE} renders the heading slot after the pinned layer — the heading must never sit inside the layer the list mode hides (D-08, D-09)`,
+    )
+  }
 
   // ── 8. The decorative layer set is aria-hidden, and the slot writes no HTML ───────────────
   const decorative = {
     railAndFill: count(timeline, 'aria-hidden'),
-    node: count(node, 'aria-hidden'),
+    mark: count(mark, 'aria-hidden'),
     imageSlot: count(slot, 'aria-hidden'),
     arrowIcon: count(arrow, 'aria-hidden'),
     injectionApis: count(slot, 'innerHTML') + count(slot, 'dangerouslySetInnerHTML'),
@@ -498,8 +496,8 @@ export async function run(): Promise<void> {
       `${TIMELINE_FILE} marks ${decorative.railAndFill} layer(s) aria-hidden — the rail and the fill are both decorative (A12)`,
     )
   }
-  if (decorative.node < 1) {
-    fail(`${TIMELINE_NODE_FILE} is not aria-hidden — the node is a decorative layer (A12)`)
+  if (decorative.mark < 1) {
+    fail(`${EXPERIENCE_MARK_FILE} is not aria-hidden — the company mark is a decorative layer (A12)`)
   }
   if (decorative.imageSlot < 1) {
     fail(`${IMAGE_SLOT_FILE}'s placeholder is not aria-hidden — the tinted slot is a decorative layer (A12)`)
@@ -513,12 +511,23 @@ export async function run(): Promise<void> {
     )
   }
 
-  // ── 9. The node is unfocusable, and no file this phase owns names a tertiary ring ─────────
-  const focus = { nodeTabIndex: count(node, 'tabIndex'), ringTertiary: 0, ringFilesWalked: 0 }
+  // ── 9. No card, list or rail element is focusable, and no file names a tertiary ring ──────
+  const focus = {
+    cardTabIndex: count(node, 'tabIndex'),
+    listTabIndex: count(entry, 'tabIndex'),
+    railTabIndex: count(timeline, 'tabIndex'),
+    ringTertiary: 0,
+    ringFilesWalked: 0,
+  }
 
-  if (focus.nodeTabIndex !== 0) {
+  if (focus.cardTabIndex !== 0) {
     fail(
-      `${TIMELINE_NODE_FILE} carries ${focus.nodeTabIndex} tabIndex — the node's focus is a scroll trigger, never keyboard focus (A11)`,
+      `${TIMELINE_NODE_FILE} carries ${focus.cardTabIndex} tabIndex — a card is never focusable (A11)`,
+    )
+  }
+  if (focus.listTabIndex !== 0 || focus.railTabIndex !== 0) {
+    fail(
+      `${TIMELINE_ENTRY_FILE} / ${TIMELINE_FILE} carry a tabIndex — the keyboard path is the list's natural order, never a tab stop per row (A11)`,
     )
   }
 
@@ -585,7 +594,7 @@ export async function run(): Promise<void> {
     const contact = stripComments(read(CONTACT_FILE))
     const footer = stripComments(read(FOOTER_FILE))
     colours.controls = {
-      'timeline-entry.tsx text-muted-on-cream': bareOccurrences(entry, 'text-muted-on-cream'),
+      'experience-card.tsx text-muted-on-cream': bareOccurrences(node, 'text-muted-on-cream'),
       'experience.tsx text-muted-on-cream': bareOccurrences(experience, 'text-muted-on-cream'),
       'contact.tsx text-tertiary-foreground': bareOccurrences(contact, 'text-tertiary-foreground'),
       'footer.tsx text-muted-foreground': bareOccurrences(footer, 'text-muted-foreground'),

@@ -39,8 +39,9 @@
     "eyebrow": "experiência",
     "heading": "experi",
     "headingAccent": "ência",
-    "timelineLabel": "Experiência profissional, mais recente primeiro",
-    "presentLabel": "Atual"
+    "timelineLabel": "Experiência profissional, da mais antiga para a mais recente",
+    "presentLabel": "Atual",
+    "hint": "a linha se preenche conforme você rola"
   },
   "contact": {
     "eyebrow": "contato",
@@ -87,4 +88,3 @@
     "open": "abrir"
   }
 }
-

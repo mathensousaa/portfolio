@@ -204,7 +204,7 @@ const DATES_FILE = 'src/lib/experience/dates.ts'
 const NEXT_CONFIG_FILE = 'next.config.ts'
 const PAGE_FILE = 'src/app/[locale]/page.tsx'
 const SECTION_FILE = 'src/components/sections/experience.tsx'
-const TIMELINE_FILE = 'src/components/experience/timeline.tsx'
+const TIMELINE_FILE = 'src/components/experience/experience-stage.tsx'
 const SPEC_FILE = 'docs/mockup-spec.json'
 
 /** A multi-argument local-time date construct: the form that renders the previous month on a UTC+X host. */

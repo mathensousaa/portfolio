@@ -355,17 +355,34 @@
   --micro-hover-duration-reduced: 120ms;
   --ease-ui: cubic-bezier(0.33, 1, 0.68, 1);
   --timeline-rail-width: 2px;
-  --timeline-rail-left: 19px;
-  --timeline-rail-top: 10px;
+  --timeline-rail-inset: 8px;
   --timeline-track: color-mix(in oklab, var(--primary-foreground) 18%, transparent);
   --timeline-node-size: 16px;
   --timeline-node-border: 2px;
-  --timeline-entry-inset: 56px;
-  --timeline-entry-gap: 72px;
-  --experience-columns-gap: 64px;
-  --timeline-node-focus-scale: 1.35;
-  --timeline-node-focus-duration: 400ms;
-  --timeline-company-shift: 4px;
+
+  /* ── the horizontal track (Phase 3, §3a) ──
+     `--experience-card-width` is D-02's formula — `(viewport − 3 × gutter) / 2` — so exactly two
+     cards are fully visible at rest and the third peeks. It is a **container** query (`100cqw`)
+     over the clipping viewport, which is the element that owns the clip, so the page itself never
+     scrolls horizontally and no ancestor of the sticky stage clips. The dim opacities are D-05's
+     and D-06's (`0.65` for an inactive card, `0.5` for a dimmed chip), both above the 3:1 floor.
+     `--experience-travel-height` is **not** declared here: the stage writes it, because it is a
+     measured value, and it is read only under the pinned mode attribute. */
+  --experience-card-width: calc((100cqw - 3 * var(--gutter)) / 2);
+  --experience-card-gap: 48px;
+  --experience-card-line-gap: 10px;
+  --experience-mark-size: 46px;
+  --experience-mark-radius: 12px;
+  --experience-chip-size: 18px;
+  --experience-chip-dim-opacity: 0.5;
+  --experience-dim-opacity: 0.65;
+  --experience-rail-gap: 8px;
+  --experience-rail-offset: 32px;
+  --experience-list-gap: 40px;
+  --experience-list-line-gap: 8px;
+  --experience-stage-gap: 40px;
+  --experience-heading-gap: 12px;
+  --experience-heading-row-gap: 24px;
   --email-underline-hover-width: 5px;
   --email-hover-duration: 150ms;
   --actions-row-gap: 12px;
@@ -501,7 +518,64 @@
   }
 }
 
-/* ── the entrance gate (D-09) — top level, after the base layer (P-6 placement) ──
+/* ── the horizontal Experiência stage (Phase 3, D-01/D-05/D-08) — top level, after the base layer ──
+   The stage's **resting** state is the list: no mode attribute, so the travel wrapper keeps its
+   natural height, the sticky stage is a static box, and the pinned layer is `display: none`. That
+   is the box a reduced-motion or no-JS visitor gets, and it is a real, unhidden reading path.
+
+   Only the pinned layer is hidden in list mode. The heading slot and the list mount are never
+   hidden: `#experiencia-heading` is the nav's anchor target, so hiding an ancestor of it would
+   hand the nav an unfocusable target (D-08, D-09), and hiding the list mount would delete the
+   fallback entirely.
+
+   Under the pinned mode the wrapper takes the **measured** travel height (written by the stage as
+   a custom property, never as a tween), the stage sticks to the viewport top with a
+   viewport-tall box, the clipping viewport owns the horizontal clip so the page itself never
+   scrolls sideways, and the list is clipped to a one-pixel box so it stays in the reading order
+   without painting twice. */
+[data-experience-pinned] {
+  display: none;
+}
+
+.experience-viewport {
+  container-type: inline-size;
+}
+
+[data-experience-mode='pinned'].experience-travel {
+  height: var(--experience-travel-height);
+}
+
+[data-experience-mode='pinned'] .experience-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+[data-experience-mode='pinned'] [data-experience-pinned] {
+  display: block;
+}
+
+[data-experience-mode='pinned'] .experience-list-slot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[data-experience-mode='pinned'] [data-experience-card][data-state='past'] {
+  opacity: var(--experience-dim-opacity);
+}
+
+[data-experience-chip] [data-experience-mark] {
+  height: 100%;
+  width: 100%;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+
    The curtain's markup is server-rendered and always present; this gate is what decides whether it
    paints, off the `data-entrance` attribute the locale layout's pre-paint script writes. With
    JavaScript disabled the attribute is never written, so the curtain stays hidden and content is

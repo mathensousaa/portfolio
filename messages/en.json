@@ -39,8 +39,9 @@
     "eyebrow": "experience",
     "heading": "experi",
     "headingAccent": "ence",
-    "timelineLabel": "Professional experience, most recent first",
-    "presentLabel": "Present"
+    "timelineLabel": "Professional experience, oldest first",
+    "presentLabel": "Present",
+    "hint": "the line fills as you scroll"
   },
   "contact": {
     "eyebrow": "contact",
@@ -87,4 +88,3 @@
     "open": "open"
   }
 }
-

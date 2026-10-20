@@ -1,15 +1,15 @@
 /**
  * The Experiência section's section-local constants — the uncharged half of the Phase 6 token
- * split (D-01, D-02).
+ * split (D-01, D-02), extended by Phase 3's horizontal track.
  *
  * A value that exactly one section's client leaf reads is a section-local named constant, even
  * when a GSAP tween config or a `ScrollTrigger` config reads it; `src/lib/motion/tokens.ts` holds
  * only values shared across sections or phases, and its own header warns that it is charged
  * against the motion budget's headroom. `scripts/probe/phase-03-budget.ts:65-69` sums exactly
  * three motion-layer paths (`src/lib/motion`, `src/components/motion`,
- * `src/providers/motion-provider.tsx`), and headroom is 85 B — so every number this section
+ * `src/providers/motion-provider.tsx`), and headroom is 62 B — so every number this section
  * introduces lives under `src/components/experience/`, outside the charged set. This is the
- * `skills-constants.ts` precedent (Phase 5 D-01).
+ * `skills-constants.ts` precedent (Phase 5 D-01, Phase 3 D-12).
  *
  * Runtime-import-free: it must not import `gsap`, `react` or any `next/*` module. Its only module
  * edge is a re-export from `@/lib/motion/tokens`, which is itself directive-free and import-free
@@ -18,7 +18,7 @@
  * enter the probe program.
  */
 
-import { REVEAL_FROM } from '@/lib/motion/tokens'
+import { TIMELINE_ENTRY_REVEAL } from '@/lib/motion/tokens'
 
 /**
  * The timeline entry's reveal, **re-exported rather than retyped** (§3b's "never retyped" rule).
@@ -30,30 +30,36 @@ import { REVEAL_FROM } from '@/lib/motion/tokens'
 export { TIMELINE_ENTRY_REVEAL as ENTRY_REVEAL, REVEAL_FROM } from '@/lib/motion/tokens'
 
 /**
- * The entry's `from` geometry — the `timelineEntry` member of the shared `REVEAL_FROM` map.
+ * One card's entrance (`textSystem['timeline.entry.reveal']`, spec row 22) — the horizontal
+ * track's replacement for the vertical entry reveal.
  *
- * Derived from the re-exported map rather than retyped, so the two never diverge.
+ * `yPx` and `duration` are the spec row's own numbers; `ease` is a registry **key** into
+ * `eases.ts`, never a raw ease string (the `skills-constants.ts:65` rule). `stagger` is derived
+ * from the re-exported `ENTRY_REVEAL` rather than retyped, so the two cannot diverge.
  */
-export const ENTRY_REVEAL_FROM = REVEAL_FROM.timelineEntry
+export const CARD_ENTRANCE = {
+  yPx: 16,
+  duration: 0.5,
+  ease: 'ui',
+  stagger: TIMELINE_ENTRY_REVEAL.stagger,
+} as const
 
 /** Milliseconds in one second. Declared locally, exactly as `skills-constants.ts:43` does. */
 export const MS_PER_SECOND = 1000
 
 /**
- * The number of company rows in `data.experiences.items` (6) — the `<ol>`'s length and the registry
- * assertion.
+ * The number of company rows in `data.experiences.items` (6) — the registry assertion.
  *
- * The six company rows carry seven roles between them: ABDOU alone has two, which the entry nests
- * under its own `<li>` rather than flattening into a seventh top-level node (D-01, A4).
+ * The six company rows carry seven roles between them: ABDOU alone has two. Phase 3 renders one
+ * **card per role**, so the track carries seven cards over six company rows (D-02) — the two
+ * numbers are asserted separately so they can never be confused for one another.
  */
 export const TIMELINE_NODE_COUNT = 6
 
 /**
  * The payload's static split — the first four company rows render `active` (D-14).
  *
- * This is the **reduced-motion and no-JS** node state. It is consumed only on the static path:
- * the server renders each node's `data-state` from the payload's own `node` field, and no
- * reduced-motion or no-JS visitor ever receives a scroll-derived state (C10).
+ * This is the **reduced-motion and no-JS** node state. It is consumed only on the static path.
  */
 export const TIMELINE_ACTIVE_FALLBACK_COUNT = 4
 
@@ -64,18 +70,16 @@ export const TIMELINE_PAST_FALLBACK_COUNT = 2
  * The section's one scrubbed `ScrollTrigger` config (`mechanics.scrub`, 0.6).
  *
  * ── Why `start` is `top top`, not the reveal threshold ────────────────────────────────────────
- * The rail is this section's **own** scroll, and it must not begin until the *previous* section's
+ * The track is this section's **own** scroll, and it must not begin until the *previous* section's
  * own scroll has finished. Projetos owns a 2868px sticky card stack whose reveal trigger window
  * closes at the stack's own bottom; while that window is still open the Projetos section is the
- * pinned one, so a rail keyed to the reveal threshold (`top 82%`) opened ~740px *before* Projetos
- * yielded and the two sections' scrolls ran concurrently. Anchoring `start` to the timeline's own
- * top reaching the viewport top means the rail opens only once this section has arrived — strictly
- * after the Projetos window closes. `end: 'bottom bottom'` closes the fill when the timeline's own
- * bottom reaches the viewport bottom — its last role fully displayed and 200px (the section's
- * bottom padding) before the Experiência → Contato handoff begins — so the incoming section can
- * never cut the rail short. A scrubbed
- * trigger is inherently reversible — no `toggleActions` play/reverse pair — so scrolling up
- * reverses cleanly with no snap, which is exactly ROADMAP criterion 4.
+ * pinned one, so a track keyed to the reveal threshold (`top 82%`) opened ~740px *before* Projetos
+ * yielded and the two sections' scrolls ran concurrently. Anchoring `start` to the travel
+ * wrapper's own top reaching the viewport top means the track opens only once this section has
+ * arrived — strictly after the Projetos window closes. `end: 'bottom bottom'` closes the travel
+ * when the wrapper's own bottom reaches the viewport bottom, so the incoming section can never cut
+ * the track short. A scrubbed trigger is inherently reversible — no `toggleActions` play/reverse
+ * pair — so scrolling up reverses cleanly with no snap, which is exactly ROADMAP criterion 4.
  */
 export const RAIL_FILL = {
   scrub: 0.6,
@@ -87,29 +91,37 @@ export const RAIL_FILL = {
  * The mockup's captured rail sample (`animations[experience.timelineFill].params.mockupSample`).
  *
  * **Declared as the mockup's sample, never a target.** A probe reads it; no component does, and no
- * code may stop the fill at this percentage. The spec's `transitions[4].extra[0]` ("the timeline
- * rail completes 62% → 100% during the handoff") is Phase 8's (D-14, C10; §Spec conflicts #1).
+ * code may stop the fill at this percentage.
  */
 export const RAIL_FILL_SAMPLE_PERCENT = 62
 
 /**
- * The in-view focus (`microInteractions[timeline.node.focus]`) — verbatim.
+ * The travel height's two multipliers (proposal row 33): the wrapper is at least two viewport
+ * heights tall, or `0.72` of the track's measured overflow, whichever is larger.
  *
- * `ease` is a **registry key** into `eases.ts`, never a raw ease string (the
- * `skills-constants.ts:65` rule). The node scales `1 → scale` while its entry is centred in the
- * viewport; this is a **scroll** trigger, never keyboard focus (D-16, A5, A11).
+ * Declared here rather than inlined so the scroll math's two numbers have one home, and read by
+ * `experience-stage.tsx` only.
  */
-export const NODE_FOCUS = {
-  scale: 1.35,
-  duration: 0.4,
-  ease: 'ui',
-} as const
+export const EXPERIENCE_TRAVEL_MIN_VIEWPORTS = 2
+export const EXPERIENCE_TRAVEL_OVERFLOW_RATIO = 0.72
 
-/** The company line's in-view translate, in pixels (`…timeline.node.focus.properties.company`). */
-export const NODE_FOCUS_COMPANY_SHIFT_PX = 4
+/** The CSS custom property the measured travel height is written to (never a tween). */
+export const EXPERIENCE_TRAVEL_PROPERTY = '--experience-travel-height'
+
+/** The two-digit padding every counter field carries (`01 / 07`). */
+export const EXPERIENCE_INDEX_PAD = 2
 
 /**
- * The five DOM-contract attribute names the leaf queries and the node/entry leaves render.
+ * The node-state tuple — the two values the stage writes into `data-state` (D-05).
+ *
+ * It is the closed 2-key set the deleted `cva` leaf used to declare, now compared by **set
+ * equality** to the contract union `Experience.node` (`src/types/entities.ts`), never to a
+ * hand-typed list.
+ */
+export const EXPERIENCE_NODE_STATES = ['active', 'past'] as const
+
+/**
+ * The DOM-contract attribute names the experience tree's writer and reader pairs share.
  *
  * Declared as constants rather than inlined, so the writer and the reader of each attribute can
  * never disagree (the `projects-constants.ts` precedent). Each is a static literal — never
@@ -124,8 +136,35 @@ export const TIMELINE_ENTRY_ATTR = 'data-timeline-entry'
 /**
  * The node-state attribute name.
  *
- * Written by two declared sites that must stay distinct (C10): the server renders it from the
- * payload's `node` field (the **static** path), and the leaf's `onUpdate` writes it from the
- * timeline's own smoothed progress (the **runtime** path).
+ * Phase 3 has **one** write site: the stage's `onUpdate`, from the timeline's own smoothed
+ * progress. The old static path (the server rendering the payload's `node` field) went with the
+ * vertical leaves, so the two-facts rule is now a one-site rule.
  */
 export const TIMELINE_STATE_ATTR = 'data-state'
+
+/**
+ * The mode attribute and its two values.
+ *
+ * The server renders **no** mode attribute, so the list is the resting reading path; the stage
+ * adds `pinned` once it has measured a real overflow, and removes it again on cleanup. The
+ * pinned-mode rules in `src/globals.css` are scoped under this attribute, so a reduced-motion or
+ * below-`md` visitor keeps the server's unhidden list.
+ */
+export const EXPERIENCE_MODE_ATTR = 'data-experience-mode'
+export const EXPERIENCE_MODE_PINNED = 'pinned'
+
+/**
+ * The **pinned layer** — the clipping viewport and the rail slot, and nothing else.
+ *
+ * This is the one subtree the list mode hides. It is deliberately not the stage and not an
+ * ancestor of `#experiencia-heading`: the heading slot and the list mount stay visible in list
+ * mode, because the heading is the nav's anchor target and the list is the fallback (D-08, D-09).
+ */
+export const EXPERIENCE_PINNED_ATTR = 'data-experience-pinned'
+
+/** The card, dot, chip, list and counter markers the stage queries. */
+export const EXPERIENCE_CARD_ATTR = 'data-experience-card'
+export const EXPERIENCE_DOT_ATTR = 'data-experience-dot'
+export const EXPERIENCE_CHIP_ATTR = 'data-experience-chip'
+export const EXPERIENCE_LIST_ATTR = 'data-experience-list'
+export const EXPERIENCE_COUNTER_ATTR = 'data-experience-counter'

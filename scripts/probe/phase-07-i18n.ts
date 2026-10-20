@@ -90,6 +90,7 @@ const COVER: readonly string[] = [
   'experience.headingAccent',
   'experience.timelineLabel',
   'experience.presentLabel',
+  'experience.hint',
   'contact.eyebrow',
   'contact.heading',
   'contact.headingAccent',
