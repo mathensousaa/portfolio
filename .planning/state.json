@@ -1,53 +1,33 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v1.0 — Portfolio build from MockupSpec",
+  "milestone": "v1.1 — Editorial Refresh",
   "phases": [
     {
       "number": "1",
-      "name": "Foundations & Design System",
-      "status": "complete"
+      "name": "Experience Data Model & Logo Assets",
+      "status": "not_started"
     },
     {
       "number": "2",
-      "name": "Typed Data Layer & API Contract",
-      "status": "in_progress"
+      "name": "Hero Identity & Section Heights",
+      "status": "not_started"
     },
     {
       "number": "3",
-      "name": "Motion Scaffold & Reveal Primitives",
-      "status": "complete"
+      "name": "Horizontal Experiência",
+      "status": "not_started"
     },
     {
       "number": "4",
-      "name": "Hero v2 & Sobre",
-      "status": "in_progress"
-    },
-    {
-      "number": "5",
-      "name": "Skills Physics Section",
-      "status": "complete"
-    },
-    {
-      "number": "6",
-      "name": "Projetos, Experiência & Contato",
-      "status": "complete"
-    },
-    {
-      "number": "7",
-      "name": "Header, i18n & Metadata",
-      "status": "complete"
-    },
-    {
-      "number": "8",
-      "name": "Custom Cursor, Cross-section Motion & Hardening",
-      "status": "in_progress"
+      "name": "Glass Chrome",
+      "status": "not_started"
     }
   ],
   "next": {
-    "command": "/gsd:progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "/gsd-autonomous",
+    "label": "Run the milestone autonomously",
+    "reason": "Milestone v1.1 is planned and ready to execute"
   },
-  "updated_at": "2026-10-19T11:07:32.744Z"
+  "updated_at": "2026-10-20T02:34:06.140Z"
 }
