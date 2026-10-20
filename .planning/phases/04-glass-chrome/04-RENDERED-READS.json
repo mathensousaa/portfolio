@@ -124,7 +124,7 @@
         "atBottom": false
       },
       {
-        "scrollY": 7198,
+        "scrollY": 7199,
         "expectedIndex": 4,
         "activeIndex": 4,
         "capsuleDelta": 0,
@@ -152,7 +152,7 @@
         "atBottom": false
       },
       {
-        "scrollY": 8799,
+        "scrollY": 8798,
         "expectedIndex": 5,
         "activeIndex": 5,
         "capsuleDelta": 0,
@@ -210,10 +210,10 @@
       "activeLeft": 551.5
     },
     "capsuleWhileHoveringOther": {
-      "x": -0.33,
+      "x": 0.02,
       "width": 44,
       "capsuleLeft": 535,
-      "activeLeft": 535.33
+      "activeLeft": 534.98
     },
     "hoveredIndex": 2,
     "activeIndexAtRest": 0,
@@ -277,8 +277,8 @@
     "capsuleWhileHoveringOther": {
       "x": 0,
       "width": 92,
-      "indicatorLeft": 420.19,
-      "markedItemLeft": 420.19,
+      "indicatorLeft": 420.17,
+      "markedItemLeft": 420.17,
       "index": 0
     },
     "capsuleIndexPerSection": [
@@ -389,7 +389,29 @@
     "text": "Skills",
     "hoverOpacity": 1,
     "hoverText": "Skills",
-    "focusText": "Skills"
+    "focusText": "Skills",
+    "ownership": {
+      "focusedAlone": {
+        "opacity": 1,
+        "visibility": "visible",
+        "text": "Contato"
+      },
+      "hoverOverFocus": {
+        "opacity": 1,
+        "visibility": "visible",
+        "text": "Skills"
+      },
+      "afterPointerLeaves": {
+        "opacity": 1,
+        "visibility": "visible",
+        "text": "Contato"
+      },
+      "cleared": {
+        "opacity": 0,
+        "visibility": "visible",
+        "text": ""
+      }
+    }
   },
   "focusRing": {
     "dock": {

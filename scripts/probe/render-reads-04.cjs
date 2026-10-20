@@ -34,7 +34,9 @@
  *   3. The **reduced-motion** context: the largest box delta and the gap delta with the pointer over
  *      an icon (both must be zero), whether the capsule still marks the section, and how many icons
  *      resolve to a shipped section.
- *   4. The page surface, the six carriers, and the tooltip's two triggers.
+ *   4. The page surface, the six carriers, the tooltip's two triggers, and the **two-owner
+ *      sequence** — focus one anchor, hover another, leave the pill — which is the read that
+ *      distinguishes "both triggers paint a tooltip" from "each trigger owns its own".
  *   5. The **docked pill at 375 x 812 and 320 x 568** — the same three surface properties the
  *      desktop read takes, plus whether the pill's box and its seven targets stay inside the
  *      viewport. Criterion 1 was only ever proved at 1440, which is exactly where "the dock has no
@@ -529,6 +531,25 @@ async function main() {
     await dockPage.evaluate(() => document.activeElement.blur())
     await restPointer(dockPage)
 
+    // The two owners, in sequence (D-10): tab to the last anchor, hover a different one, then take
+    // the pointer off the pill. A single shared hover/focus index erased the tooltip the focused
+    // anchor still owned at the last step, so this read is the one each-trigger-in-isolation cannot
+    // make. The last line proves the tooltip does clear when neither source holds an anchor.
+    await dockPage.evaluate((selector) => {
+      const last = document.querySelectorAll(selector)[5]
+      if (last !== undefined) last.focus()
+    }, DOCK_LINK)
+    await dockPage.waitForTimeout(SETTLE_INTERVAL_MS * 2)
+    const tooltipFocusedAlone = await readTooltip(dockPage)
+    await hoverElement(dockPage, DOCK_LINK, 2)
+    const tooltipHoverOverFocus = await readTooltip(dockPage)
+    await restPointer(dockPage)
+    await dockPage.waitForTimeout(SETTLE_INTERVAL_MS * 3)
+    const tooltipAfterPointerLeaves = await readTooltip(dockPage)
+    await dockPage.evaluate(() => document.activeElement.blur())
+    await dockPage.waitForTimeout(SETTLE_INTERVAL_MS * 3)
+    const tooltipCleared = await readTooltip(dockPage)
+
     // The capsule while a DIFFERENT icon is hovered: one to the right of the active icon, so a
     // neighbour's growth cannot displace the box the marker marks.
     const dockOtherIndex = dockActiveIndex === dockIcons - 1 ? 0 : dockIcons - 1
@@ -760,6 +781,12 @@ async function main() {
       hoverOpacity: tooltipHover === null ? null : tooltipHover.opacity,
       hoverText: tooltipHover === null ? null : tooltipHover.text,
       focusText: tooltipFocus === null ? null : tooltipFocus.text,
+      ownership: {
+        focusedAlone: tooltipFocusedAlone,
+        hoverOverFocus: tooltipHoverOverFocus,
+        afterPointerLeaves: tooltipAfterPointerLeaves,
+        cleared: tooltipCleared,
+      },
     }
 
     reads.focusRing = { dock: dockRing, expanded: expandedRing }
