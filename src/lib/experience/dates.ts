@@ -26,8 +26,34 @@ const LAST_MONTH = MONTHS_PER_YEAR
 /** The first valid day of any month in the supported ISO shape. */
 const FIRST_DAY = 1
 
-/** The last valid day of any month in the supported ISO shape (day validity beyond the range is the backend's column). */
-const LAST_DAY = 31
+/**
+ * How many days each month carries in a common year, January first.
+ *
+ * The day check reads this table rather than round-tripping a `Date.UTC` instant: constructing
+ * first would let an impossible day (`2023-04-31`) roll into the next month and render a plausible
+ * wrong month with no signal. February's entry is the common-year length; a leap year adds a day.
+ */
+const MONTH_LENGTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+
+/** February's ISO month number — the only month whose length a leap year changes. */
+const FEBRUARY = 2
+
+/** The day February carries in a leap year. */
+const LEAP_FEBRUARY_DAY = 29
+
+/** A leap year is divisible by 4, except centuries unless they are also divisible by 400. */
+const LEAP_YEAR_INTERVAL = 4
+const CENTURY_INTERVAL = 100
+const LEAP_CENTURY_INTERVAL = 400
+
+/**
+ * The lowest year this module accepts.
+ *
+ * `Date.UTC` maps the two-digit years `0..99` onto `1900..1999`, so `0099-01-01` would silently
+ * render `Jan 1999`. Rejecting anything below four digits keeps the rendered year the year the ISO
+ * string names, which is the promise `formatMonthYear` makes.
+ */
+const MINIMUM_PLAUSIBLE_YEAR = 1000
 
 /** How many `-`-separated parts an ISO `YYYY-MM-DD` date carries. */
 const ISO_DATE_PARTS = 3
@@ -86,11 +112,28 @@ function invalidDate(iso: string): RangeError {
   return new RangeError(`${iso} is not a valid ISO date (expected YYYY-MM-DD)`)
 }
 
+/** Whether the given year carries 29 February days. */
+function isLeapYear(year: number): boolean {
+  return (
+    year % LEAP_YEAR_INTERVAL === 0 &&
+    (year % CENTURY_INTERVAL !== 0 || year % LEAP_CENTURY_INTERVAL === 0)
+  )
+}
+
+/** The last day the given ISO month actually carries in the given year. */
+function lastDayOfMonth(year: number, month: number): number {
+  return month === FEBRUARY && isLeapYear(year)
+    ? LEAP_FEBRUARY_DAY
+    : MONTH_LENGTHS[month - FIRST_MONTH]
+}
+
 /**
  * Parses an ISO `YYYY-MM-DD` date into its three range-checked numbers.
  *
- * The shape is matched by a named anchored pattern and the month and day are range-checked before
- * any arithmetic runs, so a bad value can never reach `Date.UTC` or a month count as `NaN`.
+ * The shape is matched by a named anchored pattern and the year, the month and the day the month
+ * actually carries are checked before any arithmetic runs, so a bad value can never reach
+ * `Date.UTC` or a month count as `NaN`. `2023-04-31` and `2023-02-30` fail **here**, naming the
+ * string, rather than reaching a formatter that would roll them into May or March.
  *
  * @throws {RangeError} when the string is malformed or a part is out of range.
  */
@@ -105,7 +148,15 @@ export function parseIsoMonth(iso: string): IsoMonthParts {
   const month = Number(match[2])
   const day = Number(match[3])
 
-  if (month < FIRST_MONTH || month > LAST_MONTH || day < FIRST_DAY || day > LAST_DAY) {
+  if (year < MINIMUM_PLAUSIBLE_YEAR) {
+    throw invalidDate(iso)
+  }
+
+  if (month < FIRST_MONTH || month > LAST_MONTH) {
+    throw invalidDate(iso)
+  }
+
+  if (day < FIRST_DAY || day > lastDayOfMonth(year, month)) {
     throw invalidDate(iso)
   }
 
@@ -252,7 +303,8 @@ export function formatDuration(months: number, locale: Locale): string {
  * **The instant is UTC-anchored** (`Date.UTC` from the parsed parts) and the formatter is pinned to
  * `timeZone: 'UTC'`, so the rendered month is the month the ISO date names on every host. A
  * local-time construct renders the previous month on a UTC+X host and would only look right on a
- * negative-offset machine (D-03).
+ * negative-offset machine (D-03). `parseIsoMonth` has already rejected a day the month does not
+ * carry, so the instant cannot roll into a neighbouring month.
  *
  * @throws {RangeError} when the date is malformed or the locale carries no month/year parts.
  */

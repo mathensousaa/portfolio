@@ -601,6 +601,18 @@ function assertHelpers(): void {
   assertRangeError('inclusiveMonthCount(2025-09-01, 2023-07-01)', () =>
     inclusiveMonthCount('2025-09-01', '2023-07-01'),
   )
+
+  // WR-03: a day the month does not carry fails in `parseIsoMonth` rather than rolling into the
+  // next month inside `Date.UTC` (`2023-04-31` used to render `mai 2023`), and a two-digit year
+  // cannot be mapped onto 19xx by `Date.UTC`.
+  assertRangeError('formatMonthYear(2023-04-31, pt-BR)', () =>
+    formatMonthYear('2023-04-31', 'pt-BR'),
+  )
+  assertRangeError('formatMonthYear(2023-02-30, en)', () => formatMonthYear('2023-02-30', 'en'))
+  assertRangeError('formatMonthYear(0099-01-01, en)', () => formatMonthYear('0099-01-01', 'en'))
+
+  // The positive control: a day the month does carry in a leap year still formats.
+  assertEqual('formatMonthYear(2024-02-29, en)', formatMonthYear('2024-02-29', 'en'), 'Feb 2024')
 }
 
 function assertSpecParity(experiences: Experience[]): void {
