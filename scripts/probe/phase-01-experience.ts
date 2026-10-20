@@ -438,6 +438,11 @@ function assertAbdou(experiences: Experience[]): void {
     formatRoleDuration(fullstack, 'pt-BR'),
     '1 ano 1 mês',
   )
+
+  // IN-06: a role whose end precedes its start must fail in `companySpan`, not be silently ignored.
+  assertRangeError(`${ABDOU_COMPANY} reversed role span`, () =>
+    companySpan({ ...abdou, roles: [{ ...fullstack, endDate: intern.startDate }] }),
+  )
 }
 
 function assertFlatOrder(experiences: Experience[]): void {

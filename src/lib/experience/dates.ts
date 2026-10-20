@@ -177,9 +177,11 @@ export function inclusiveMonthCount(startDate: string, endDate: string): number 
  *
  * The start is the earliest role start and the end the latest role end; the end is `null` while any
  * role is open, because an open role makes the company open. Every role's dates are parsed on the
- * way, so a malformed one fails here rather than downstream.
+ * way — shape, ranges and ordering — so a malformed or reversed role fails here rather than
+ * downstream.
  *
- * @throws {RangeError} when the company carries no roles or a role's date is malformed.
+ * @throws {RangeError} when the company carries no roles, a role's date is malformed, or a role
+ * ends before it starts.
  */
 export function companySpan(experience: Experience): ExperienceSpan {
   if (experience.roles.length === 0) {
@@ -194,18 +196,23 @@ export function companySpan(experience: Experience): ExperienceSpan {
 
   for (const role of experience.roles) {
     const roleStartIndex = monthIndex(parseIsoMonth(role.startDate))
+    const roleEndIndex = role.endDate === null ? null : monthIndex(parseIsoMonth(role.endDate))
+
+    // A reversed pair contributes no honest span: the latest end would win the comparison below and
+    // the company total would be derived from a row the bad end never reached. Fail loud instead.
+    if (roleEndIndex !== null && roleEndIndex < roleStartIndex) {
+      throw new RangeError(`${role.startDate}..${String(role.endDate)} ends before it starts`)
+    }
 
     if (roleStartIndex < startIndex) {
       startIndex = roleStartIndex
       startDate = role.startDate
     }
 
-    if (role.endDate === null) {
+    if (roleEndIndex === null) {
       hasOpenRole = true
       continue
     }
-
-    const roleEndIndex = monthIndex(parseIsoMonth(role.endDate))
 
     if (roleEndIndex > endIndex) {
       endIndex = roleEndIndex
