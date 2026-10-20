@@ -62,7 +62,7 @@ probe suite plus the rendered reads recorded in that phase's `0N-VERIFICATION.md
 | V2-EXP-03 | Phase 3 | Complete |
 | V2-EXP-04 | Phase 3 | Complete |
 | V2-EXP-05 | Phase 3 | Complete (03-03) |
-| V2-NAV-01 | Phase 4 | Pending |
+| V2-NAV-01 | Phase 4 | Pending — recipe + three pairs landed (04-01); the expanded pill's content is 04-02's |
 | V2-NAV-02 | Phase 4 | Pending |
-| V2-NAV-03 | Phase 4 | Pending |
+| V2-NAV-03 | Phase 4 | Complete (04-01) |
 | V2-NAV-04 | Phase 4 | Pending |

@@ -5,28 +5,86 @@ milestone_name: Editorial Refresh
 current_phase: 4
 current_phase_name: Glass Chrome
 status: executing
-stopped_at: Phase 3 complete, ready to plan Phase 4
-last_updated: "2026-10-20T13:50:47.876Z"
+stopped_at: 04-01 complete (the dock tracer); 04-02 next
+last_updated: "2026-10-20T14:13:03.000Z"
 last_activity: 2026-10-20
-last_activity_desc: Phase 3 complete, transitioned to Phase 4
-state_head: e481d85aaf427e493a950b9897b86f4a83d1a3d4
+last_activity_desc: 04-01 landed the six-icon glass dock end to end and retired the progress bar
+state_head: e0f1724
 progress:
   total_phases: 3
   completed_phases: 3
   total_plans: 4
-  completed_plans: 7
+  completed_plans: 8
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 4 (Glass Chrome) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-10-20 — Phase 3 complete, transitioned to Phase 4
+Phase: 4 (Glass Chrome) — EXECUTING
+Plan: 04-01 complete (1 of 4); 04-02 next
+Status: Executing
+Last activity: 2026-10-20 — 04-01 landed the six-icon glass dock end to end
 
-## Next Action — 03-04 (done)
+## Next Action — 04-01 (done)
+
+**The compact pill is the six-icon glass dock, proven against the prerendered document rather than
+the source.** `.next/server/app/en.html` carries exactly six `<a data-dock-link>` in document order
+(`#top`, `#sobre`, `#skills`, `#projetos`, `#experiencia`, `#contato`), six `aria-label`s
+(`Home`/`About`/`Skills`/`Projects`/`Experience`/`Contact` in `en`), exactly one `aria-current`, one
+capsule, one tooltip, one divider and one CV — and **zero** `data-dock-progress` or
+`role="progressbar"`. The bar is deleted, not hidden: `PROGRESS_MIN`/`PROGRESS_MAX`/
+`DOCK_PROGRESS_WIDTH_PX`, the fill ref, the measurement helper and its passive scroll listener, the
+`--p` write on the header root and the constants `DOCK_THEMES` / `DOCK_THEME_TWEEN` /
+`DOCK_THEME_PROPERTIES` / `DOCK_LABEL_*` / `DOCK_ICON_GLYPH` all left in the same change, so no
+variable has a dead consumer and `dock-constants.ts` now has **no import at all**.
+
+**The surface moved onto the node both states share, and the recipe is one declaration.** Measured
+on a production build at 1440×900 (Playwright): the docked pill is **349 × 56**, computed
+`background-color: oklab(0.11492 … / 0.52)` (the ink token at the glass alpha),
+`backdrop-filter: blur(24px) saturate(1.8) brightness(1.06)`,
+`box-shadow: rgba(255,255,255,0.28) 0 1px 0 inset, rgba(0,0,0,0.18) 0 10px 40px`,
+`border-width: 0px`; the top state measures the **same** background and filter (438 × 56), so the
+80px crossing resizes the glass instead of recolouring it (D-02). Three `[data-dock-theme='…']`
+rules on the header root carry the surface/content/capsule pairs, and the swap is a 300ms CSS
+transition on the registry's `ui` bezier — `DOCK_THEME_EASE` moved `'soft'` → `'ui'` because a CSS
+member is required and coining one is forbidden.
+
+**The capsule is a measurement and it does not mean "hover".** 44 × 44 at `left 515.09` — exactly
+the active anchor's own left edge — and it reads `515.09` again after PROJETOS is hovered, because
+the marker tracks the active **section** (D-03/D-06). It is written from
+`offsetLeft`/`offsetTop`/`offsetWidth`/`offsetHeight` and re-measured through a `ResizeObserver` on
+the contents root; the first implementation measured once at mount and left the capsule 45px off in
+the docked state (found in the browser, fixed before the commit — Rule 1).
+
+**Two probe clauses were RED on correct code and both were brought level, not loosened.** The
+"one map over `DOCK_SECTIONS`" clause counted the label-resolver map, so it now counts sites inside
+the render body; deleting the retired `dock.progress` copy removed the `dock` sibling from both
+message trees, so `phase-08-cursor`'s shipped sibling list lost it and its set equality (shipped +
+`cursor`, nothing else) is unchanged. `phase-07-i18n` moved `dock.progress` from `COVER` to
+`EXCLUDED`, so the retired copy is now asserted **absent** and the coverage clause stays exhaustive.
+
+**The canonical chain is green and the byte line has not moved.** `rm -rf .next && npx tsc --noEmit
+&& npm run lint && npm run build && npx tsc -p tsconfig.probe.json && npm run probe` exits 0 with
+**`✓ all 37 probes passed`** (the new `phase-04-glass` prints
+`phase-04-glass glass icons 6 capsule 1 progress 0 tooltip 1 divider 1 cv 1 surfaces 3 recipe
+"blur(24px) saturate(1.8) brightness(1.06)"`) and
+`phase-03-budget total 61378 ceiling 61440 headroom 62 (own files 8)` — **unmoved**, because
+`src/lib/motion/tokens.ts` is byte-untouched and every new value is a section-local constant or a
+`globals.css` variable.
+
+**Two deviations are recorded in `04-01-SUMMARY.md` (both Rule 1).** The capsule's stale box, and
+the two clause forms above. One process note for 04-02: `next build` type-checks `scripts/probe/**`,
+so a source change that deletes a constant is never separable from the probe amendment — the
+commits were split as "the slice plus every moved pin" (`8a1ca74`) and "the phase's own probe"
+(`e0f1724`).
+
+**Next:** `/gsd-execute-phase 4` continues with **04-02** (the expanded pill's glass, the capsule
+that marks the section, and the label tint). It must not re-pin what 04-01 already made true: the
+surface rule, the three theme pairs, `--pill-surface`/`--pill-content` and the `min-width: 768px`
+scoping are live, and `components.header.top.navPill` in the spec is still untouched for it.
+
+## Superseded — 03-04 Next Action (kept for continuity)
 
 **The gate is reproducible from its own record, and the section was read in a browser rather than
 trusted.** `03-GATE-EVIDENCE.md` carries the six commands, `Exit status: 0`, `✓ all 36 probes
