@@ -116,17 +116,15 @@ const BAND = (() => {
 /** The listeners' options — `passive`, so a measurement can never block a scroll. */
 const LISTENER_OPTIONS: AddEventListenerOptions = { passive: true }
 
-/** A closed-alphabet member, so `bg` can never leave `SECTION_BG_VALUES`. */
-export type ActiveSectionBg = (typeof SECTION_BG_VALUES)[number]
+/** A closed-alphabet member, so the theme attribute can never leave `SECTION_BG_VALUES`. */
+type ActiveSectionBg = (typeof SECTION_BG_VALUES)[number]
 
 export type ActiveSection = {
   activeIndex: number
-  bg: ActiveSectionBg
 }
 
 export function useActiveSection(): ActiveSection {
   const [activeIndex, setActiveIndex] = useState<number>(INITIAL_ACTIVE_INDEX)
-  const [bg, setBg] = useState<ActiveSectionBg>(SECTION_BG_VALUES[0])
   const appliedIndex = useRef<number | null>(null)
 
   // One effect, an empty dependency list: `DOCK_SECTIONS` is a module constant, so the measurement
@@ -156,7 +154,6 @@ export function useActiveSection(): ActiveSection {
         header.setAttribute(THEME_ATTR, nextBg)
       }
       setActiveIndex(index)
-      setBg(nextBg)
     }
 
     const measure = (): void => {
@@ -196,5 +193,5 @@ export function useActiveSection(): ActiveSection {
     }
   }, [])
 
-  return { activeIndex, bg }
+  return { activeIndex }
 }
