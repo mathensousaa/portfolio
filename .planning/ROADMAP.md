@@ -111,7 +111,7 @@ Plans:
 - [x] 03-01-PLAN.md — the tracer: the sticky stage, the translating seven-card track, the rail, the reading list, the phase probe and the spec rows the change makes true
 
 **Wave 2** *(blocked on Wave 1)*
-- [ ] 03-02-PLAN.md — the borderless marks, the typographic card, the period-and-duration line and the two-per-viewport geometry
+- [x] 03-02-PLAN.md — the borderless marks, the typographic card, the period-and-duration line and the two-per-viewport geometry
 
 **Wave 3** *(blocked on Wave 2)*
 - [ ] 03-03-PLAN.md — the accessible ordered list, the completed reduced-motion and below-`md` fallback, and the handoff that must not fire early
@@ -150,7 +150,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Experience Data Model & Logo Assets | 2/2 | Complete    | 2026-10-20 |
 | 2. Hero Identity & Section Heights | 1/1 | Complete    | 2026-10-20 |
-| 3. Horizontal Experiência | 1/4 | In progress | - |
+| 3. Horizontal Experiência | 2/4 | In progress | - |
 | 4. Glass Chrome | 0/? | Not started | - |
 
 ## Milestone Audit Disposition — v1.0

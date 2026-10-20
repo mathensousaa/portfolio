@@ -1,4 +1,4 @@
-# Requirements: portfolio-2 — v1.1 Editorial Refresh
+| V2-EXP-04 | Phase 3 | Complete || V2-EXP-03 | Phase 3 | Complete || V2-EXP-02 | Phase 3 | Complete |# Requirements: portfolio-2 — v1.1 Editorial Refresh
 
 **Milestone:** v1.1 — Editorial Refresh
 **Source of truth:** `docs/v2-proposal-hero-experience.md` (45 spec deltas) and
@@ -58,9 +58,9 @@ probe suite plus the rendered reads recorded in that phase's `0N-VERIFICATION.md
 | V2-LAYOUT-01 | Phase 2 | Pending |
 | V2-LAYOUT-02 | Phase 2 | Pending |
 | V2-EXP-01 | Phase 3 | Pending |
-| V2-EXP-02 | Phase 3 | Pending |
-| V2-EXP-03 | Phase 3 | Pending |
-| V2-EXP-04 | Phase 3 | Pending |
+| V2-EXP-02 | Phase 3 | Complete |
+| V2-EXP-03 | Phase 3 | Complete |
+| V2-EXP-04 | Phase 3 | Complete |
 | V2-EXP-05 | Phase 3 | Pending |
 | V2-NAV-01 | Phase 4 | Pending |
 | V2-NAV-02 | Phase 4 | Pending |

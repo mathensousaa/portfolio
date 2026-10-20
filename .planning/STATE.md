@@ -5,16 +5,16 @@ milestone_name: Editorial Refresh
 current_phase: 3
 current_phase_name: Horizontal Experiencia
 status: executing
-stopped_at: Phase 3 plan 03-01 complete (tracer), 36 probes green
-last_updated: "2026-10-20T11:50:34.000Z"
+stopped_at: Phase 3 plan 03-02 complete (card anatomy), 36 probes green
+last_updated: "2026-10-20T12:40:00.000Z"
 last_activity: 2026-10-20
-last_activity_desc: Phase 3 tracer landed — the horizontal track, the rail, the list and the phase probe
-state_head: 2de0dd44802d5506dd40115461a74645b7eb115c
+last_activity_desc: Phase 3 card anatomy landed — borderless marks, the typographic card, the two-per-viewport geometry
+state_head: d855648
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 3
 ---
 
 # Project State
@@ -22,11 +22,56 @@ progress:
 ## Current Position
 
 Phase: 3 (Horizontal Experiencia) — EXECUTING
-Plan: 03-01 complete (`ec49150`, `1aa1f91`, `2de0dd4`); 03-02 next
-Status: 1/4 plans
-Last activity: 2026-10-20 — the horizontal track, the rail, the list and the phase probe landed
+Plan: 03-02 complete (`a6c4d65`, `d855648`); 03-03 next
+Status: 2/4 plans
+Last activity: 2026-10-20 — the six marks, the typographic card, the one time line and the geometry landed
 
-## Next Action — 03-02 (next)
+## Next Action — 03-02 (done)
+
+**The card anatomy is in: every mark is borderless at 46/12 on the card and 18/4 on the rail, the
+card draws no box, and each card states `set 2024 – set 2025 · 1 ano 1 mês` on one line.**
+`experience-mark.tsx` carries `data-kind` (`logo` / `avatar`, chosen by the payload value) and
+`data-size` (`card` / `chip`), and the two treatments are attribute-scoped rules in `globals.css` —
+the logo branch is borderless (`overflow: hidden` applies the radius, `object-fit: cover`, no border,
+no inset, no filter) and the avatar branch keeps the 1px hairline, the `color-mix(#fff 70%,
+--primary)` surface and the 6px inset, so a future null-logo company needs no stylesheet edit.
+
+**The card is a typographic block.** No `border`, `shadow`, `rounded` or `bg` utility survives in its
+comment-stripped source, and it carries no zero-value reset either. Its time line is one element
+composed from `formatRolePeriod`, the declared `CARD_TIME_SEPARATOR` and `formatRoleDuration`, with
+the duration half conditional — `jun 2026 – atual` / `Jun 2026 – Present` states the period alone.
+It keeps its own period alongside the rail's label per D-04, and the file records why.
+
+**Opacity has one writer.** Four attribute-scoped rules map the card and the chip states to `1` and
+to `--experience-dim-opacity` (0.65) / `--experience-chip-dim-opacity` (0.5); neither the card nor
+the stage writes `opacity` at all. The row-22 entrance is a one-shot `y`-only tween (16px over 0.5s
+on `EASES['ui'].gsap`, staggered) started from the existing trigger's `onEnter` behind an
+`entrancePlayed` flag — the phase's trigger budget is still exactly one.
+
+**The geometry reads its tokens.** `--experience-card-width` is
+`calc((100cqw - (var(--experience-entries-per-view) + 1) * var(--gutter)) / var(--experience-entries-per-view))`,
+the track's gap is one gutter, and the constants module mirrors both into `globals.css` with the
+probe comparing each pair and the per-view count against the spec's own `entriesPerView`.
+
+**The canonical chain is green and the byte line has not moved.**
+`rm -rf .next && npx tsc --noEmit && npm run lint && npm run build && npx tsc -p tsconfig.probe.json
+&& npm run probe` exits 0 with `✓ all 36 probes passed`,
+`phase-03-experience roles 7 first 1 last 7 triggers 1` and
+`phase-03-budget total 61378 ceiling 61440 headroom 62 (own files 8)` — 62 B of headroom, exactly as
+before.
+
+**Three deviations are recorded in `03-02-SUMMARY.md`.** The load-bearing ones: row 36's superseded
+cell was being read instead of its approved cell, and the plan's "third card begins at the right
+edge" cannot follow from its own width formula, so the probe asserts the formula's real invariant
+(`n·w + (n+1)·g === V`) instead of an equality it cannot produce. `onEnter` joined
+`phase-03-props`' declared ScrollTrigger callback family.
+
+**Next:** `/gsd-execute-phase 3` continues with **03-03** (the accessible `<ol>`, the completed
+reduced-motion and below-`md` fallback, and the handoff that must not fire early). It must not
+re-point a clause 03-02 already made true.
+
+## Superseded — 03-01 Next Action (kept for continuity)
+
 
 **The tracer is in: seven role cards travel sideways under one scrubbed trigger, and the section
 reads as a real list everywhere the track does not run.** `experience-stage.tsx` owns the travel
