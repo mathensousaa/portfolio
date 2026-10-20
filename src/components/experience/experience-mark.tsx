@@ -1,18 +1,20 @@
 import Image from 'next/image'
 
+import { MARK_SIZE_CARD_PX, MARK_SIZE_CHIP_PX } from '@/components/experience/experience-constants'
 import { cn } from '@/lib/utils'
 
 /**
- * The mark's intrinsic render box, in pixels.
+ * The mark's intrinsic render box, read from the geometry the same phase already owns.
  *
- * `next/image` needs an intrinsic size, and the mark's CSS box is 46px at the card size and 18px at
- * the chip size, so the two cannot drift — the box comes from `data-size` and the stylesheet, and
- * this number only keeps the optimizer out of the picture. `unoptimized` is what makes a **local
- * SVG** legal here: the optimizer rejects SVG sources unless `dangerouslyAllowSVG` is enabled, which
- * this project does not do, and the asset is a six-file local sprite that gains nothing from a
- * resize pipeline.
+ * `next/image` needs an intrinsic size, and the mark's CSS box comes from `data-size` and the
+ * stylesheet, so the two cannot drift — this number only keeps the optimizer out of the picture. It
+ * is **imported**, never retyped: `MARK_SIZE_CARD_PX` / `MARK_SIZE_CHIP_PX` are the one home of the
+ * 46px tile and the 18px chip, mirrored as `--experience-mark-size` and `--experience-chip-size`,
+ * and the phase probe asserts the pair agrees (IN-04). `unoptimized` is what makes a **local SVG**
+ * legal here: the optimizer rejects SVG sources unless `dangerouslyAllowSVG` is enabled, which this
+ * project does not do, and the asset is a six-file local sprite that gains nothing from a resize
+ * pipeline.
  */
-const MARK_RENDER_PX = 46
 
 /**
  * A company's initials — the first letter of its first two words.
@@ -72,6 +74,7 @@ export function ExperienceMark({
   const logo =
     typeof companyLogoUrl === 'string' && companyLogoUrl.length > 0 ? companyLogoUrl : null
   const kind = logo === null ? 'avatar' : 'logo'
+  const renderPx = size === 'chip' ? MARK_SIZE_CHIP_PX : MARK_SIZE_CARD_PX
 
   return (
     <span
@@ -84,7 +87,7 @@ export function ExperienceMark({
       {logo === null ? (
         <span className="text-eyebrow text-primary-foreground">{initialsOf(companyName)}</span>
       ) : (
-        <Image src={logo} alt="" width={MARK_RENDER_PX} height={MARK_RENDER_PX} unoptimized />
+        <Image src={logo} alt="" width={renderPx} height={renderPx} unoptimized />
       )}
     </span>
   )

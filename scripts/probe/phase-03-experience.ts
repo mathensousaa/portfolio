@@ -466,6 +466,14 @@ export async function run(): Promise<void> {
   if (markSource.indexOf('initialsOf') === -1) {
     fail(`${MARK_FILE} carries no monogram — the avatar branch is the null-value fallback`)
   }
+  if (/\b46\b/.test(stripAllComments(markSource))) {
+    fail(
+      `${MARK_FILE} retypes the 46px tile — the image's intrinsic box comes from MARK_SIZE_CARD_PX / MARK_SIZE_CHIP_PX (IN-04)`,
+    )
+  }
+  if (markSource.indexOf('MARK_SIZE_CARD_PX') === -1 || markSource.indexOf('MARK_SIZE_CHIP_PX') === -1) {
+    fail(`${MARK_FILE} does not read the mark's geometry from ${CONSTANTS_FILE} (IN-04)`)
+  }
 
   for (const kind of EXPERIENCE_CONSTANTS.MARK_KINDS) {
     if (cssBlocks(globalsSource, `[data-kind='${kind}']`).length === 0) {
