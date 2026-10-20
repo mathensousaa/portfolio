@@ -261,7 +261,6 @@ export async function run(): Promise<void> {
     ['EXPERIENCE_TRAVEL_MIN_VIEWPORTS', constants.EXPERIENCE_TRAVEL_MIN_VIEWPORTS, 2.4],
     ['EXPERIENCE_TRAVEL_OVERFLOW_RATIO', constants.EXPERIENCE_TRAVEL_OVERFLOW_RATIO, 0.72],
     ['EXPERIENCE_INDEX_PAD', constants.EXPERIENCE_INDEX_PAD, 2],
-    ['MS_PER_SECOND', constants.MS_PER_SECOND, 1000],
   ]
   for (const [name, actual, want] of scalarExpectations) {
     if (actual !== want) {
@@ -288,7 +287,6 @@ export async function run(): Promise<void> {
     ['TIMELINE_NODE_ATTR', constants.TIMELINE_NODE_ATTR, 'data-timeline-node'],
     ['TIMELINE_ENTRY_ATTR', constants.TIMELINE_ENTRY_ATTR, 'data-timeline-entry'],
     ['TIMELINE_STATE_ATTR', constants.TIMELINE_STATE_ATTR, 'data-state'],
-    ['EXPERIENCE_PINNED_ATTR', constants.EXPERIENCE_PINNED_ATTR, 'data-experience-pinned'],
     ['EXPERIENCE_MODE_ATTR', constants.EXPERIENCE_MODE_ATTR, 'data-experience-mode'],
     ['EXPERIENCE_MODE_PINNED', constants.EXPERIENCE_MODE_PINNED, 'pinned'],
   ]

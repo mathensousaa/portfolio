@@ -44,9 +44,6 @@ export const CARD_ENTRANCE = {
   stagger: TIMELINE_ENTRY_REVEAL.stagger,
 } as const
 
-/** Milliseconds in one second. Declared locally, exactly as `skills-constants.ts:43` does. */
-export const MS_PER_SECOND = 1000
-
 /**
  * The number of company rows in `data.experiences.items` (6) — the registry assertion.
  *
@@ -155,16 +152,15 @@ export const MARK_AVATAR_BORDER_PX = 1
 export const MARK_AVATAR_INSET_PX = 6
 
 /**
- * The mark's two closed kind values and its two closed size values (spec row 36).
+ * The mark's two closed kind values (spec row 36).
  *
  * `data-kind` is chosen by the **payload** — `logo` when `companyLogoUrl` is a non-empty string,
  * `avatar` when it is null — and never by a class a caller could pass, which is what stops a null
  * value rendering an unframed image and a non-empty value rendering the placeholder frame
  * (T-03-06). `data-size` is chosen by the call site: the 46px card tile or the 18px rail chip, the
- * same component twice.
+ * same component twice; its two values are the `MARK_SIZE_*` pair above, not a second list.
  */
 export const MARK_KINDS = ['logo', 'avatar'] as const
-export const MARK_SIZES = ['card', 'chip'] as const
 
 /**
  * The node-state tuple — the two values the stage writes into `data-state` (D-05).
@@ -209,17 +205,14 @@ export const EXPERIENCE_MODE_ATTR = 'data-experience-mode'
 export const EXPERIENCE_MODE_PINNED = 'pinned'
 
 /**
- * The **pinned layer** — the clipping viewport and the rail slot, and nothing else.
+ * The card, dot, chip, list and counter markers the stage queries.
  *
- * This is the one subtree the list mode hides. It is deliberately not the stage and not an
- * ancestor of `#experiencia-heading`: the heading slot and the list mount stay visible in list
- * mode, because the heading is the nav's anchor target and the list is the fallback (D-08, D-09).
+ * Each is written by the component that renders it and read by the stage; `EXPERIENCE_LIST_ATTR`
+ * and `EXPERIENCE_PINNED_ATTR` were deleted with Phase 3's review: the list and the pinned layer
+ * both write their marker as a JSX literal and the stylesheet selects it as text, so a constant
+ * with no writer asserted only its own value (IN-01).
  */
-export const EXPERIENCE_PINNED_ATTR = 'data-experience-pinned'
-
-/** The card, dot, chip, list and counter markers the stage queries. */
 export const EXPERIENCE_CARD_ATTR = 'data-experience-card'
 export const EXPERIENCE_DOT_ATTR = 'data-experience-dot'
 export const EXPERIENCE_CHIP_ATTR = 'data-experience-chip'
-export const EXPERIENCE_LIST_ATTR = 'data-experience-list'
 export const EXPERIENCE_COUNTER_ATTR = 'data-experience-counter'
