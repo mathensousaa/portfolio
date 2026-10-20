@@ -56,7 +56,6 @@ const COVER: readonly string[] = [
   'metadata.keywords',
   'a11y.switchToLocale',
   'a11y.languageGroup',
-  'dock.progress',
   'navbar.ariaLabel',
   'navbar.downloadCV',
   'navbar.home',
@@ -108,8 +107,17 @@ const COVER: readonly string[] = [
   'cursor.open',
 ]
 
-/** The keys that must be ABSENT from both trees. */
+/**
+ * The keys that must be ABSENT from both trees.
+ *
+ * `dock.progress` joined this list in Phase 4: the dock's progress bar was the only reader of that
+ * accessible name, and the bar is retired (D-04), so the copy is deleted from both trees in the same
+ * change and asserted **absent** here. That keeps the coverage clause above exhaustive — a key that
+ * is present has no way to be unaccounted for, and a retired key that comes back reds the suite
+ * instead of silently escaping the list.
+ */
 const EXCLUDED: readonly string[] = [
+  'dock.progress',
   'misc.marquee',
   'contact.copied',
   'footer.motionToggle',

@@ -1,19 +1,16 @@
 'use client'
 
-import gsap from 'gsap'
 import { useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 
-import { PROGRESS_MIN } from '@/components/sections/dock-constants'
 import {
   DOCK_STATE_DOCKED,
   DOCK_STATE_TOP,
   DOCK_TRIGGER_PX,
 } from '@/components/sections/header-constants'
-import { usePrefersReducedMotion } from '@/providers/motion-provider'
 
 /**
- * The dock-state writer and the progress bar's one write path (D-06, HEADER-03).
+ * The dock-state writer (D-06, HEADER-03).
  *
  * ── The state attribute's writer ────────────────────────────────────────────────────────────
  * A **passive** `window` scroll listener flips `data-dock-state` at the spec's 80px crossing. It is
@@ -27,16 +24,12 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * they agree, so a full page pass produces a bounded number of attribute writes rather than one per
  * frame (T-7-10). The listener is `{ passive: true }` so it can never block a scroll.
  *
- * ── The bar ─────────────────────────────────────────────────────────────────────────────────
- * The track is a fixed 96×3 element and the fill is an absolutely-positioned child; the fill is
- * written **only** through `gsap.quickSetter(fill, 'scaleX')` — never `width`, never `height`.
- * `@/components/ui/progress` animates width and is disqualified twice, so it is not imported here.
- * No frame source is started: `requestAnimationFrame(` is banned across `src/`, so the GSAP setter
- * is the only permitted driver.
- *
- * ── Reduced motion ──────────────────────────────────────────────────────────────────────────
- * The state attribute still flips — the dock is a state, not a motion — but the setter is never
- * created and never called, so the bar renders at its measured value with no interpolation.
+ * ── The progress bar is gone ────────────────────────────────────────────────────────────────
+ * Phase 7's second effect created a `gsap.quickSetter(fill, 'scaleX')` and wrote the retired 96 × 3
+ * track. Phase 4 deletes the bar (D-04) and the fill had no other consumer, so the setter, its
+ * element ref, the reduced-motion reader it needed and the `progress` input all leave with it: this
+ * hook is now exactly one guarded passive listener and nothing else. The `--p` custom property the
+ * setter's band depended on has neither a writer nor a reader anywhere in the tree.
  */
 
 /** The docked crossing's listener options — `passive`, so the handler can never block a scroll. */
@@ -44,12 +37,9 @@ const SCROLL_LISTENER_OPTIONS: AddEventListenerOptions = { passive: true }
 
 export type ScrollProgressOptions = {
   rootRef: RefObject<HTMLElement | null>
-  fillRef: RefObject<HTMLElement | null>
-  progress: number
 }
 
-export function useScrollProgress({ rootRef, fillRef, progress }: ScrollProgressOptions): void {
-  const reducedMotion = usePrefersReducedMotion()
+export function useScrollProgress({ rootRef }: ScrollProgressOptions): void {
   const docked = useRef<boolean | null>(null)
 
   useEffect(() => {
@@ -69,11 +59,4 @@ export function useScrollProgress({ rootRef, fillRef, progress }: ScrollProgress
     // so the teardown takes no options object — the DOM's own removal signature accepts only that.
     return () => window.removeEventListener('scroll', write)
   }, [rootRef])
-
-  useEffect(() => {
-    const fill = fillRef.current
-    if (!fill || reducedMotion) return
-    const setScaleX = gsap.quickSetter(fill, 'scaleX')
-    setScaleX(Math.max(PROGRESS_MIN, progress))
-  }, [fillRef, progress, reducedMotion])
 }

@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react'
 
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { DownloadCvButton } from '@/components/download-cv-button'
-import { PROGRESS_MIN, SECTION_BG_VALUES } from '@/components/sections/dock-constants'
+import { SECTION_BG_VALUES } from '@/components/sections/dock-constants'
 import { DOCK_STATE_TOP } from '@/components/sections/header-constants'
 import { NavBar } from '@/components/sections/navbar'
 import { Logo } from '@/components/ui/logo'
@@ -18,9 +18,10 @@ import { cn } from '@/lib/utils'
  *
  * ── One node, two states ────────────────────────────────────────────────────────────────────
  * The dock is not a second fixed chrome node: it is this root's second state. The `<header>`
- * carries the dock state, the section background, the dock theme and the `--p` progress variable,
- * and its `<nav>` child is the node that morphs (`data-dock-nav`). Because the state lives here,
- * the page's own surface is untouched — `src/app/[locale]/page.tsx` needs **no edit** and the
+ * carries the dock state, the section background and the dock theme, and its `<nav>` child is the
+ * node that morphs (`data-dock-nav`) **and** the node that wears the one glass surface, because
+ * the `[data-dock-theme='…']` rules below land here and the nav reads them. Because the state lives
+ * here, the page's own surface is untouched — `src/app/[locale]/page.tsx` needs **no edit** and the
  * page-surface tuple stays at zero wraps.
  *
  * ── Why the split is CSS, not a React branch ────────────────────────────────────────────────
@@ -30,17 +31,22 @@ import { cn } from '@/lib/utils'
  *
  * ── The static values, and the two hooks that replace them at runtime ────────────────────────
  * Every value below is a **server** value, so the prerendered document already carries the state
- * contract the stylesheet keys off: the top state, the first member of the closed background
- * alphabet, its matching theme and the progress minimum. `useActiveSection()` (the six-observer
- * detector) and `useScrollProgress()` (the dock-state writer and the bar's one write path) take
- * over from there; both write imperatively, and the values they also return drive this render — so
- * the attributes and the render cannot drift. The static values stay constant across renders, so
- * React never re-writes the attributes the hooks own.
+ * contract the stylesheet keys off: the top state and the first member of the closed background
+ * alphabet, for both the section background and the dock theme. `useActiveSection()` (the
+ * six-observer detector) and `useScrollProgress()` (the dock-state writer) take over from there;
+ * both write imperatively, and the index the detector also returns drives this render — so the
+ * attributes and the anchor marked current cannot drift. The static values stay constant across
+ * renders, so React never re-writes the attributes the hooks own.
+ *
+ * ── The retired progress variable ───────────────────────────────────────────────────────────
+ * Phase 7 wrote `--p` on this root's inline style for the dock's 96 × 3 fill. Phase 4 retires the
+ * bar and the variable together (D-04): there is no writer here, none in the detector and none in
+ * the state writer, so the root declares no custom property at all.
  *
  * ── Where the dock's values go ──────────────────────────────────────────────────────────────
  * The dock is mounted inside `<NavBar />` — it is the nav pill's absolutely-positioned overlay, so
- * it cannot be a direct child of this root without filling the whole header. The hook's values are
- * therefore forwarded through `NavBar` as one `dockProps` object.
+ * it cannot be a direct child of this root without filling the whole header. The detector's index
+ * is therefore forwarded through `NavBar` as one `dockProps` object.
  *
  * ── Why the CV affordance is a sibling of the nav, not a child of it ────────────────────────
  * The nav node is the one that morphs, and its morph animates `width` — so a labelled CV button
@@ -60,10 +66,9 @@ import { cn } from '@/lib/utils'
 
 export const Header = ({ className, ref, style, ...props }: ComponentProps<'header'>) => {
   const rootRef = useRef<HTMLElement | null>(null)
-  const fillRef = useRef<HTMLSpanElement | null>(null)
-  const { activeIndex, progress, bg } = useActiveSection()
+  const { activeIndex } = useActiveSection()
 
-  useScrollProgress({ rootRef, fillRef, progress })
+  useScrollProgress({ rootRef })
 
   // The root ref is the detector's write target, so it is attached through a callback that also
   // forwards any ref the caller passed, rather than letting one of the two silently win.
@@ -83,7 +88,7 @@ export const Header = ({ className, ref, style, ...props }: ComponentProps<'head
       data-dock-state={DOCK_STATE_TOP}
       data-bg={SECTION_BG_VALUES[0]}
       data-dock-theme={SECTION_BG_VALUES[0]}
-      style={{ ...style, ['--p' as string]: PROGRESS_MIN }}
+      style={style}
       className={cn(
         'fixed inset-x-0 z-70 mx-auto flex w-full flex-wrap items-center justify-between gap-[var(--dock-gap)] px-3 py-3 md:px-4',
         className,
@@ -92,7 +97,7 @@ export const Header = ({ className, ref, style, ...props }: ComponentProps<'head
     >
       <Logo />
       <div data-header-cluster className="flex items-center gap-[var(--dock-gap)]">
-        <NavBar activeIndex={activeIndex} dockProps={{ fillRef, activeIndex, progress, bg }} />
+        <NavBar activeIndex={activeIndex} dockProps={{ activeIndex }} />
         <DownloadCvButton />
       </div>
       <LanguageSwitcher />

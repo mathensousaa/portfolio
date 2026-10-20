@@ -80,7 +80,7 @@ const SRC_DIR = 'src'
 /** The approved spec, read as data at run time (never transcribed). */
 const SPEC_JSON = 'docs/mockup-spec.json'
 
-/** The fourteen top-level siblings the two message files shipped before this phase. */
+/** The thirteen top-level siblings the two message files shipped before Phase 8. */
 const SHIPPED_MESSAGE_SIBLINGS: readonly string[] = [
   'metadata',
   'hero',
@@ -94,7 +94,6 @@ const SHIPPED_MESSAGE_SIBLINGS: readonly string[] = [
   'common',
   'navigation',
   'navbar',
-  'dock',
   'a11y',
 ]
 

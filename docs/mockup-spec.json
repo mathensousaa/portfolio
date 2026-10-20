@@ -710,51 +710,117 @@
         "transition": "300ms",
         "pillContents": [
           {
-            "part": "msBadge",
-            "size": "44px",
-            "radius": "999px",
-            "font": "20px / 800 / italic",
-            "background": "ink on cream surfaces, cream on ink surfaces"
+            "part": "sectionIcons",
+            "count": 6,
+            "target": "44px",
+            "glyph": "20px",
+            "gap": "4px",
+            "order": "document order",
+            "nameSource": "the section own label, resolved from NAV_ITEMS for the four nav-backed shells and SECTION_LABELS for the two the nav does not carry",
+            "current": "aria-current=\"true\" on the active icon only",
+            "anchors": [
+              {
+                "glyph": "house",
+                "anchor": "#top",
+                "section": "hero"
+              },
+              {
+                "glyph": "user-round",
+                "anchor": "#sobre",
+                "section": "sobre"
+              },
+              {
+                "glyph": "layers",
+                "anchor": "#skills",
+                "section": "skills"
+              },
+              {
+                "glyph": "folder-open",
+                "anchor": "#projetos",
+                "section": "projetos"
+              },
+              {
+                "glyph": "briefcase",
+                "anchor": "#experiencia",
+                "section": "experiencia"
+              },
+              {
+                "glyph": "mail",
+                "anchor": "#contato",
+                "section": "contato"
+              }
+            ]
           },
           {
-            "part": "sectionLabel",
-            "format": "{index} · {section}",
-            "font": "JetBrains Mono 13px uppercase, letter-spacing 0.06em",
-            "example": "02 · skills"
-          },
-          {
-            "part": "progressBar",
-            "size": "96px x 3px",
-            "radius": "999px",
-            "trackAlpha": "20-25%",
-            "fillNotes": "fill % = section scroll progress (mockup samples: 30% / 55% / 78%)"
+            "part": "divider",
+            "size": "1px x 20px",
+            "colour": "currentColor at 24%",
+            "role": "the hairline between the six section anchors and the CV target"
           },
           {
             "part": "cvIconButton",
             "size": "44px",
             "radius": "999px",
             "background": "tertiary",
-            "icon": "download 18px"
+            "icon": "download 20px",
+            "position": "inside the pill, after the hairline"
           }
         ],
+        "indicator": {
+          "size": "44px x 44px",
+          "count": 1,
+          "position": "from the active icon own offsetLeft / offsetTop / offsetWidth / offsetHeight",
+          "transition": "left, top, width and height 420ms cubic-bezier(.34, 1.56, .64, 1)",
+          "behaviour": "marks the active section; hover never moves it",
+          "pairs": {
+            "dark": {
+              "fill": "primary (cream)",
+              "glyph": "primaryForeground (ink)"
+            },
+            "green": {
+              "fill": "primaryForeground (ink)",
+              "glyph": "primary (cream)"
+            },
+            "cream": {
+              "fill": "primaryForeground (ink)",
+              "glyph": "primary (cream)"
+            }
+          }
+        },
+        "tooltip": {
+          "position": "absolute, below the pill",
+          "why": "a chip above the pill would be clipped at the viewport top edge",
+          "content": "the hovered or focused section own label",
+          "font": "JetBrains Mono 11px uppercase (text-mono-tiny)",
+          "pair": "the same capsule pair, so it never lands cream-on-cream under a light pane",
+          "triggers": [
+            "hover",
+            ":focus-visible"
+          ],
+          "layout": "absolutely positioned, so it never shifts the layout"
+        },
+        "size": {
+          "pill": "357px x 52px",
+          "note": "a mockup measurement at 1440x900 with Inter metrics; the shipped width is measured, never pinned"
+        },
         "variants": [
           {
             "surface": "dark",
-            "pillBackground": "navPillSurface oklch(0.86 0.03 102)",
-            "pillColor": "ink"
+            "pillBackground": "ink",
+            "pillColor": "primary"
           },
           {
             "surface": "green",
-            "pillBackground": "ink",
-            "pillColor": "primary"
+            "pillBackground": "navPillSurface",
+            "pillColor": "ink"
           },
           {
             "surface": "cream",
-            "pillBackground": "ink",
-            "pillColor": "primary"
+            "pillBackground": "navPillSurface",
+            "pillColor": "ink"
           }
         ],
-        "behaviour": "marks the active section and inverts its palette against the section background; hides the full nav"
+        "behaviour": "marks the active section and its surface is matched to the section behind it; hides the full nav"
       }
     },
     "pills": {
@@ -1313,7 +1379,7 @@
             "rotation": 0
           },
           "timing": {
-            "duration": 1.0,
+            "duration": 1,
             "ease": "entrance",
             "stagger": {
               "chars": 0.02,
@@ -1472,7 +1538,7 @@
         {
           "name": "media",
           "trigger": "portrait / project image",
-          "ringScale": 2.0,
+          "ringScale": 2,
           "label": {
             "pt-BR": "abrir",
             "en": "open"
@@ -1756,15 +1822,16 @@
     "stateTransitions": {
       "dockMorph": {
         "trigger": "scrollY > 80",
-        "mechanism": "Flip.shared element between the full nav and the dock pill (same DOM node preferred over two nodes)",
+        "mechanism": "same-node CSS transition on the one nav element (nothing is swapped or remounted)",
         "duration": 0.38,
         "ease": "entrance",
         "steps": [
           "nav items fade + collapse (0.12s)",
-          "pill morphs to the dock width via Flip (0.38s)",
-          "dock contents stagger in 60ms apart (ms badge, label, progress, CV icon)"
+          "the same node morphs to the dock width over 380ms cubic-bezier(.34, 1.56, .64, 1)",
+          "the six icon anchors cascade in at 40ms intervals from 160ms (opacity 0 -> 1, translateY 6px -> 0, scale .82 -> 1)",
+          "nothing is swapped or remounted"
         ],
-        "return": "scrollY < 80 morphs back into the full nav"
+        "return": "scrollY < 80 morphs back into the full nav, unwinding in reverse"
       },
       "activeSection": {
         "detector": "IntersectionObserver on each section root, rootMargin '-45% 0px -45%'",
@@ -1783,18 +1850,18 @@
         "variants": [
           {
             "surface": "dark",
-            "pillBackground": "navPillSurface oklch(0.86 0.03 102)",
-            "pillColor": "ink"
+            "pillBackground": "ink",
+            "pillColor": "primary"
           },
           {
             "surface": "green",
-            "pillBackground": "ink",
-            "pillColor": "primary"
+            "pillBackground": "navPillSurface",
+            "pillColor": "ink"
           },
           {
             "surface": "cream",
-            "pillBackground": "ink",
-            "pillColor": "primary"
+            "pillBackground": "navPillSurface",
+            "pillColor": "ink"
           }
         ]
       },
@@ -2142,7 +2209,7 @@
           "label": "TypeScript",
           "fill": "cream",
           "x": 65.8,
-          "y": -1.0,
+          "y": -1,
           "rotation": -0.2
         },
         {
@@ -2159,7 +2226,7 @@
           "fill": "cream",
           "x": 260.4,
           "y": 1.2,
-          "rotation": -1.0
+          "rotation": -1
         },
         {
           "slug": "react",
@@ -2174,7 +2241,7 @@
           "label": "Node.js",
           "fill": "cream",
           "x": 462.1,
-          "y": 7.0,
+          "y": 7,
           "rotation": 3.3
         },
         {
@@ -2182,7 +2249,7 @@
           "label": "Docker",
           "fill": "ink",
           "x": 564.1,
-          "y": 2.0,
+          "y": 2,
           "rotation": 3.5
         },
         {
@@ -2205,7 +2272,7 @@
           "slug": "nestjs",
           "label": "NestJS",
           "fill": "ink",
-          "x": 866.0,
+          "x": 866,
           "y": -0.3,
           "rotation": -1.1
         },
@@ -2222,7 +2289,7 @@
           "label": "GraphQL",
           "fill": "cream",
           "x": 1065.9,
-          "y": 5.0,
+          "y": 5,
           "rotation": 0.4
         },
         {
@@ -2230,7 +2297,7 @@
           "label": "FastAPI",
           "fill": "deep",
           "x": 116.2,
-          "y": 93.0,
+          "y": 93,
           "rotation": 3.5
         },
         {
@@ -2262,14 +2329,14 @@
           "label": "AWS",
           "fill": "ink",
           "x": 538.4,
-          "y": 94.0,
+          "y": 94,
           "rotation": 1.5
         },
         {
           "slug": "tailwindcss",
           "label": "Tailwind",
           "fill": "cream",
-          "x": 660.0,
+          "x": 660,
           "y": 89.8,
           "rotation": 11.5
         },
@@ -2317,7 +2384,7 @@
           "slug": null,
           "label": "RAG",
           "fill": "deep",
-          "x": 561.0,
+          "x": 561,
           "y": 169.2,
           "rotation": -9.7
         },
@@ -2327,7 +2394,7 @@
           "fill": "cream",
           "x": 670.1,
           "y": 172.6,
-          "rotation": 13.0
+          "rotation": 13
         },
         {
           "slug": null,
@@ -2349,9 +2416,9 @@
           "slug": null,
           "label": "LLMs",
           "fill": "cream",
-          "x": 330.0,
-          "y": 372.0,
-          "rotation": -14.0,
+          "x": 330,
+          "y": 372,
+          "rotation": -14,
           "note": "the mid-air tile"
         }
       ],

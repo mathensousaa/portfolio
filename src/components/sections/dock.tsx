@@ -1,193 +1,214 @@
 'use client'
 
-import gsap from 'gsap'
-import { Download, type LucideIcon } from 'lucide-react'
+import {
+  Briefcase,
+  Download,
+  FolderOpen,
+  House,
+  Layers,
+  Mail,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
-import { useEffect, useRef } from 'react'
-import type { RefObject } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import {
-  DOCK_ICON_GLYPH,
-  DOCK_LABEL_INDEX_PAD,
-  DOCK_LABEL_SEPARATOR,
   DOCK_SECTIONS,
-  DOCK_THEMES,
-  DOCK_THEME_DURATION_S,
-  DOCK_THEME_EASE,
-  DOCK_THEME_TWEEN,
-  PROGRESS_MAX,
-  PROGRESS_MIN,
-  SECTION_BG_VALUES,
+  type DockGlyph,
+  type DockSection,
 } from '@/components/sections/dock-constants'
 import { NAV_ITEMS } from '@/components/sections/header-constants'
 import { useCvDownload } from '@/hooks/use-cv-download'
-import type { ActiveSectionBg } from '@/hooks/use-active-section'
 import { DEFAULT_LOCALE, isValidLocale, type Locale } from '@/i18n/locales'
 import { resolveLocalized } from '@/lib/i18n/localized'
-import { EASES } from '@/lib/motion/eases'
 import { SECTION_LABELS } from '@/lib/presentation/sections'
 import { cn } from '@/lib/utils'
-import { usePrefersReducedMotion } from '@/providers/motion-provider'
 
 /**
- * The dock — the always-mounted contents of the header's second state (D-01, D-07, D-08).
+ * The dock — the six-icon contents of the header's second state (D-01, D-04, D-10).
  *
  * ── What this file is ───────────────────────────────────────────────────────────────────────
  * The dock is **not** a second fixed chrome node: it is the contents of the one shared node's
- * second state. Its three children are always mounted and never conditional on the state attribute
- * — only their `opacity`, `visibility` and `transition-delay` change — so the `[data-nav-item]`
- * carriers survive the morph, the accessibility tree keeps its links, and the progress fill's
- * element reference stays stable.
+ * second state. Seven children are always mounted and never conditional on the state attribute —
+ * six icon anchors, the capsule, the tooltip, the hairline divider and the CV target — so only
+ * their `opacity`, `visibility` and `transition-delay` change. The `[data-nav-item]` carriers
+ * survive the morph, and the accessibility tree keeps its six links and the CV affordance.
  *
- * ── The removed `msBadge`, recorded as a mockup deviation ────────────────────────────────────
- * The spec's `components.header.docked.pillContents[0]` is an `msBadge` (44px, 999px radius,
- * "20px / 800 / italic"). The site owner has explicitly overridden that row: the left-hand `ms`
- * logo already carries the brand mark, so the badge is a duplicate. It is therefore removed, the
- * dock's contents are the label, the progress bar and the CV icon, and `--dock-width` is recomputed
- * for those three.
+ * ── The removed `msBadge`, the removed label and the retired progress bar ────────────────────
+ * Phase 7 rendered a label with an `{index} · ` prefix and a 96 × 3 progress track. Phase 4 retires
+ * both (D-04): the prefix, the separator and the bar's `role="progressbar"` wrapper are deleted
+ * rather than hidden, because the six icons carry position and the capsule carries "you are here".
+ * Their constants left `dock-constants.ts` in the same change, so no variable has a dead consumer
+ * (IN-01). The `msBadge` stays removed by the site owner's override.
  *
- * ── The label ───────────────────────────────────────────────────────────────────────────────
- * The section name comes from the active entry's `navId` through `NAV_ITEMS` for the four
- * nav-backed shells and from `SECTION_LABELS` for the two `navId: null` shells, always through
- * `resolveLocalized(label, locale)`. The `{index} · ` prefix and the separator are rendered
- * **together** and only while the index is non-null, so the hero's label is the section name alone.
- * `text-overflow: ellipsis` never changes `textContent`, so a screen reader reads the full string
- * even when the box truncates.
+ * ── Why the surface is not here ─────────────────────────────────────────────────────────────
+ * The pill is the one glass element (D-01), and it is the node both states share — the `<nav>`
+ * carrying `data-dock-nav`. Its surface, its `backdrop-filter`, its inset edge and its lift are
+ * declared once in `src/globals.css` and read from `--pill-surface`, `--glass-filter`,
+ * `--glass-edge` and `--glass-lift`, so nothing here paints a background and exactly one node
+ * filters the backdrop in each state (T-04-02). The theme swap is a CSS transition of that surface
+ * and its content colour, keyed by the `data-dock-theme` attribute the detector writes on the
+ * header root — which is why this file carries no `gsap.` call and no tween descriptor any more.
  *
- * ── Why the theme tween spreads a vars object ───────────────────────────────────────────────
- * `scripts/probe/phase-03-props.ts` is a **positive allowlist**: a key that is neither an allowed
- * animated property nor a non-property config key is a violation, and the tree-wide clause asserts
- * **set equality** against a two-entry exception list. `backgroundColor` and `color` are on neither
- * list, so a literal object here would make this file a third violating entry and turn the suite RED
- * on otherwise-correct code. `DOCK_THEME_TWEEN` is declared in a module with no `gsap.*(` call, and
- * the spread below contributes no key to the call — the call's own keys reduce to `duration` and
- * `ease`, both allowlisted (the `hero-seam.tsx` precedent).
+ * ── The capsule is a measurement, not arithmetic ────────────────────────────────────────────
+ * One decorative `span` is the dock's first child, so it shares the icons' offset parent and fades
+ * with them. Its four edges are written from the **active anchor's own** `offsetLeft`, `offsetTop`,
+ * `offsetWidth` and `offsetHeight` (D-06), so a `48 × index` translation can never disagree with
+ * the box the glyph actually occupies — and when Plan 03's magnify grows the boxes, the capsule
+ * follows them without a second source of truth. It never reads the pointer: the capsule marks the
+ * active **section**, so hovering a different icon moves nothing (D-03).
  *
- * ── The theme tween's target ────────────────────────────────────────────────────────────────
- * The target is the node that **carries** the `DOCK_THEMES` variant class, because that is where
- * the two custom properties resolve. Tweening the header root instead would paint a full-width bar
- * across the chrome. The header root owns the `data-dock-theme` **attribute**, this node owns the
- * surface.
- *
- * ── Why this file does not write `data-dock-theme` ──────────────────────────────────────────
- * `data-dock-theme` has exactly **one** writer: `use-active-section.ts`, which derives it from the
- * same section `data-bg` it already owns and writes both in the same task (D-08). The dock used to
- * write the attribute a second time from this effect, which gave the attribute two provenances —
- * the hook's write lands on every section change including the first, while this effect's is
- * skipped on mount by the change guard above — so the duplicate write is removed and this file
- * reads `bg` for its variant class and its tween only (IN-02).
- *
- * ── The theme tween's change guard ──────────────────────────────────────────────────────────
- * The effect compares the resolved theme against the one it last applied and returns early when
- * they agree, so the tween fires **at most once per section change** — at most six times over a
- * full pass, never per frame.
+ * ── One label, two consumers ────────────────────────────────────────────────────────────────
+ * The tooltip below the pill and each anchor's `aria-label` read the **same** resolved name: the
+ * four nav-backed shells resolve `NAV_ITEMS[i].label` and the two `navId: null` shells resolve
+ * `SECTION_LABELS[id]`, always through `resolveLocalized(label, locale)`, which has no fallback.
+ * No string is built from a `data-` attribute and no `dangerouslySetInnerHTML` is introduced, so a
+ * section id can never become markup (T-04-01). The tooltip is `aria-hidden` — it repeats the
+ * anchor's own accessible name — and the anchors are the only announced elements (D-10).
  */
 
-/** The closed glyph map the icon's spec name is looked up through — never a conditional render. */
-const DOCK_ICONS: Record<string, LucideIcon> = { [DOCK_ICON_GLYPH]: Download }
+/** The closed glyph map the six spec names are looked up through — never a conditional render. */
+const DOCK_GLYPHS: Record<DockGlyph, LucideIcon> = {
+  house: House,
+  'user-round': UserRound,
+  layers: Layers,
+  'folder-open': FolderOpen,
+  briefcase: Briefcase,
+  mail: Mail,
+}
 
-/** The hero's index — the initial active entry, and the only one whose label omits the prefix. */
+/** The hero's index — the initial active entry and the one the capsule starts on. */
 const DOCK_INITIAL_ACTIVE_INDEX = 0
 
+/** The resolved name of one shell: `NAV_ITEMS` for the four nav-backed, `SECTION_LABELS` for two. */
+function sectionLabel(entry: DockSection, locale: Locale): string {
+  if (entry.navId === null) return resolveLocalized(SECTION_LABELS[entry.id], locale)
+  const item = NAV_ITEMS.find((candidate) => candidate.id === entry.navId)
+  return item
+    ? resolveLocalized(item.label, locale)
+    : resolveLocalized(SECTION_LABELS[entry.id], locale)
+}
+
 /**
- * The dock's inputs. Every one is optional and defaults to the hero's static state, so the dock
- * renders its three always-mounted contents even for a caller that supplies no detector — which is
- * what keeps the mount/unmount pair out of this node entirely. `header.tsx` supplies all five.
+ * The dock's inputs. `activeIndex` defaults to the hero, so a caller that supplies no detector
+ * still renders the six anchors and marks exactly one of them current — which is what keeps the
+ * mount/unmount pair out of this node entirely. `header.tsx` supplies it.
  */
 export type DockProps = {
-  fillRef?: RefObject<HTMLElement | null>
   activeIndex?: number
-  progress?: number
-  bg?: ActiveSectionBg
   className?: string
 }
 
-export function Dock({
-  fillRef,
-  activeIndex = DOCK_INITIAL_ACTIVE_INDEX,
-  progress = PROGRESS_MIN,
-  bg = SECTION_BG_VALUES[0],
-  className,
-}: DockProps) {
+export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: DockProps) {
   const rawLocale = useLocale()
   // `useLocale()` is typed as a plain string, so it is narrowed through the project's own type guard
   // before it reaches `resolveLocalized`, exactly as the Skills and Experiência sections do.
   const locale: Locale = isValidLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE
   const t = useTranslations('navbar')
-  const tDock = useTranslations('dock')
   const { cvConfig } = useCvDownload()
-  const reducedMotion = usePrefersReducedMotion()
-  const surfaceRef = useRef<HTMLDivElement>(null)
-
-  // The theme the surface last applied. Seeded with the first render's value so the mount is not a
-  // section change: the initial palette comes from the variant class, not from a tween.
-  const appliedTheme = useRef<ActiveSectionBg>(bg)
-
-  const entry = DOCK_SECTIONS[activeIndex] ?? DOCK_SECTIONS[0]
-  const navItem = entry.navId === null ? null : NAV_ITEMS.find((item) => item.id === entry.navId)
-  const label = navItem
-    ? resolveLocalized(navItem.label, locale)
-    : resolveLocalized(SECTION_LABELS[entry.id], locale)
-
   const cv = cvConfig[locale as keyof typeof cvConfig] || cvConfig.en
-  const Glyph = DOCK_ICONS[DOCK_ICON_GLYPH]
 
+  const capsuleRef = useRef<HTMLSpanElement | null>(null)
+  const linkRefs = useRef<Array<HTMLAnchorElement | null>>([])
+  const [hovered, setHovered] = useState<number | null>(null)
+
+  const labels = DOCK_SECTIONS.map((entry) => sectionLabel(entry, locale))
+  const tooltipLabel = hovered === null ? '' : labels[hovered]
+
+  // The capsule's four edges come from the active anchor's live box. `ResizeObserver` re-measures
+  // whenever the contents root changes size — the docked morph is a 380ms `width` transition on the
+  // nav, and the top state centres the row in a wider pill, so a single measurement at mount would
+  // leave the capsule on the wrong icon's box after the first scroll. It never reads the pointer,
+  // so hovering cannot move it (D-03).
   useEffect(() => {
-    const surface = surfaceRef.current
-    if (appliedTheme.current === bg) return
-    appliedTheme.current = bg
-    if (!surface || reducedMotion) return
-    gsap.to(surface, {
-      ...DOCK_THEME_TWEEN,
-      duration: DOCK_THEME_DURATION_S,
-      ease: EASES[DOCK_THEME_EASE].gsap,
-    })
-  }, [bg, reducedMotion])
+    const capsule = capsuleRef.current
+    const contents = capsule?.parentElement
+    const active = linkRefs.current[activeIndex]
+    if (!capsule || !contents || !active) return
+
+    const place = (): void => {
+      capsule.style.left = `${active.offsetLeft}px`
+      capsule.style.top = `${active.offsetTop}px`
+      capsule.style.width = `${active.offsetWidth}px`
+      capsule.style.height = `${active.offsetHeight}px`
+    }
+
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(contents)
+    return () => observer.disconnect()
+  }, [activeIndex])
 
   return (
     <div
-      ref={surfaceRef}
       data-slot="dock"
       data-dock-contents
       className={cn(
-        DOCK_THEMES({ theme: bg }),
-        'absolute inset-0 flex items-center gap-[var(--dock-gap)] rounded-[var(--radius-pill)] px-[var(--nav-pill-padding)]',
+        'absolute inset-0 flex items-center justify-center gap-[var(--dock-icon-gap)] px-[var(--nav-pill-padding)]',
         className,
       )}
     >
-      <span data-dock-label className="min-w-0 grow basis-auto truncate text-eyebrow">
-        {entry.index === null ? null : (
-          <>
-            {entry.index.padStart(DOCK_LABEL_INDEX_PAD, '0')}
-            {DOCK_LABEL_SEPARATOR}
-          </>
-        )}
-        {label}
-      </span>
       <span
-        data-dock-progress
-        role="progressbar"
-        aria-label={tDock('progress')}
-        aria-valuemin={PROGRESS_MIN}
-        aria-valuemax={PROGRESS_MAX}
-        aria-valuenow={progress}
-        className="relative block h-[var(--dock-progress-height)] w-[var(--dock-progress-width)] flex-none rounded-[var(--dock-progress-radius)] bg-[var(--dock-progress-track)]"
-      >
-        <span
-          ref={fillRef}
-          aria-hidden="true"
-          className="absolute inset-0 origin-left [transform:scaleX(var(--p))] bg-current"
-        />
-      </span>
+        ref={capsuleRef}
+        data-dock-capsule
+        aria-hidden="true"
+        className="pointer-events-none absolute rounded-[var(--radius-pill)] bg-[var(--dock-capsule-fill)]"
+      />
+      {DOCK_SECTIONS.map((entry, index) => {
+        const Glyph = DOCK_GLYPHS[entry.glyph]
+        const isActive = index === activeIndex
+        return (
+          <a
+            key={entry.id}
+            ref={(node) => {
+              linkRefs.current[index] = node
+            }}
+            data-dock-link
+            href={entry.anchor}
+            aria-label={labels[index]}
+            aria-current={isActive ? 'true' : undefined}
+            onMouseEnter={() => setHovered(index)}
+            onMouseLeave={() => setHovered(null)}
+            onFocus={() => setHovered(index)}
+            onBlur={() => setHovered(null)}
+            className={cn(
+              'group relative flex size-[var(--dock-icon-size)] flex-none items-center justify-center rounded-[var(--radius-pill)] text-[var(--pill-content)]',
+              isActive && 'text-[var(--dock-capsule-glyph)]',
+            )}
+          >
+            <Glyph
+              aria-hidden="true"
+              className={cn(
+                'size-[var(--dock-icon-glyph-size)] transition-opacity duration-[var(--dock-tooltip-duration)]',
+                isActive ? 'opacity-100' : 'opacity-70 group-hover:opacity-100',
+              )}
+            />
+          </a>
+        )
+      })}
+      <span
+        data-dock-divider
+        aria-hidden="true"
+        className="block h-[var(--dock-divider-height)] w-[var(--dock-divider-width)] flex-none bg-[var(--dock-divider-color)]"
+      />
       <a
-        data-dock-icon
+        data-dock-cv
         href={cv.path}
         download={cv.filename}
         aria-label={t('downloadCV')}
         className="flex size-[var(--dock-icon-size)] flex-none items-center justify-center rounded-[var(--radius-pill)] bg-tertiary text-tertiary-foreground"
       >
-        <Glyph aria-hidden="true" className="size-[var(--dock-icon-glyph-size)]" />
+        <Download aria-hidden="true" className="size-[var(--dock-icon-glyph-size)]" />
       </a>
+      <span
+        data-dock-tooltip
+        data-active={hovered === null ? 'false' : 'true'}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[calc(100%+var(--dock-tooltip-offset))] left-1/2 -translate-x-1/2 rounded-[var(--radius-pill)] bg-[var(--dock-capsule-fill)] px-2 py-1 text-mono-tiny whitespace-nowrap text-[var(--dock-capsule-glyph)]"
+      >
+        {tooltipLabel}
+      </span>
     </div>
   )
 }

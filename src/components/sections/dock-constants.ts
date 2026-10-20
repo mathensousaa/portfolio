@@ -1,38 +1,42 @@
 /**
  * The dock's section-local constants — the uncharged half of the Phase 7 token split (D-03).
  *
- * The same discipline as `header-constants.ts`: every value a class, a GSAP tween config, an
- * `IntersectionObserver` option or a JS computation in the dock reads lands here, in a
- * directive-free, runtime-import-free module. The only import is `cva`, which CONVENTIONS (a)
- * requires for a closed variant set.
+ * The same discipline as `header-constants.ts`: every value a class, an `IntersectionObserver`
+ * option or a JS computation in the dock reads lands here, in a directive-free,
+ * runtime-import-free module. It has **no import at all** since Phase 4: the theme map that used
+ * `cva` is gone with the solid surface (D-01), because the three surface rules now live where the
+ * `data-dock-theme` attribute lives — `src/globals.css`.
  *
- * This file carries **no `gsap.*(` call at all**, and that is load-bearing rather than incidental:
- * `DOCK_THEME_TWEEN` is declared here precisely because
- * `scripts/probe/phase-03-props.ts`'s `tweenConfigKeys()` collects the keys of every object literal
- * inside a `gsap.*(` call's arguments, and that probe's tree-wide clause set-equality-locks the
- * violating-file set to exactly two pre-existing entries. A file with no tween call contributes no
- * heads, so the two colour keys can live here and travel into `dock.tsx` as a **spread** — which
- * `objectEntries`' key regex cannot match, so the call's own keys reduce to `duration`/`ease`, both
- * allowlisted. See `src/components/sections/hero-seam.tsx:31-37` for the recorded precedent.
- *
- * The dock label's separator is this file's **own** literal. `src/components/sections/about.tsx`
- * owns a different separator for its eyebrow, and reusing that constant here would give the dock
- * label a second, wrong home (D-07).
+ * Phase 4 moved the dock's surface, its capsule, its tooltip and its theme swap out of this file
+ * and into the stylesheet (D-01, D-08). What remains is the *data* the component and the probes
+ * read: the six tracked shells with their glyph names, the detector's contract and the one
+ * background alphabet.
  */
 
-import { cva } from 'class-variance-authority'
+/**
+ * The six glyph names, verbatim from the spec's `docked.pillContents[0].anchors[].glyph` (D-04).
+ *
+ * The names stay **strings** here so this module keeps no runtime import: `dock.tsx` owns the
+ * closed record that maps each name to its Lucide component, and the closed union below is what
+ * makes an absent key a type error rather than a blank icon (D-08).
+ */
+export type DockGlyph = 'house' | 'user-round' | 'layers' | 'folder-open' | 'briefcase' | 'mail'
 
 /**
- * One tracked shell, as the dock needs it: its id, its anchor, its spec index and its nav item.
+ * One tracked shell, as the dock needs it: its id, its anchor, its spec index, its nav item and the
+ * glyph that names it.
  *
- * `navId` names the `NAV_ITEMS` entry whose bilingual label the dock label reads; the two shells
- * with no nav item carry `null` and resolve their name from `SECTION_LABELS` instead (D-07/D-13).
+ * `navId` names the `NAV_ITEMS` entry whose bilingual label the anchor and the tooltip read; the two
+ * shells with no nav item carry `null` and resolve their name from `SECTION_LABELS` instead
+ * (D-07/D-13). `index` is the spec's `sections[]` document number, still pinned by
+ * `scripts/probe/phase-07-dock.ts` to the spec's own row.
  */
 export type DockSection = {
   id: string
   anchor: string
   index: string | null
   navId: string | null
+  glyph: DockGlyph
 }
 
 /**
@@ -41,39 +45,24 @@ export type DockSection = {
  * Six and not seven: the last shell carries no anchor, so the shell primitive emits no `id` for it
  * and there is nothing to observe. `hero` is the single `index: null` entry, and that null is a real
  * reachable state — the dock appears at 80px of scroll while the hero is still the active section.
+ *
+ * The glyph column is document order as well, which is what makes the rendered anchors' order the
+ * spec's order without a second list to drift from (D-04).
  */
 export const DOCK_SECTIONS: readonly DockSection[] = [
-  { id: 'hero', anchor: '#top', index: null, navId: 'home' },
-  { id: 'sobre', anchor: '#sobre', index: '01', navId: null },
-  { id: 'skills', anchor: '#skills', index: '02', navId: 'skills' },
-  { id: 'projetos', anchor: '#projetos', index: '03', navId: 'projects' },
-  { id: 'experiencia', anchor: '#experiencia', index: '04', navId: 'experience' },
-  { id: 'contato', anchor: '#contato', index: '05', navId: null },
-]
-
-/**
- * The dock's one colour home — the closed three-key union, as a `cva` variant map (CONVENTIONS (a)).
- *
- * Each surface declares the two pill custom properties from **semantic tokens only** and then
- * consumes them, so no hex or oklch literal reaches a class name. The badge's two derived
- * properties are removed with the badge itself (the site owner's override), so each surface now has
- * exactly one colour pair and no second home.
- *
- * The map is keyed by the same three values the shell primitive's `data-bg` carries, which is what
- * makes the lookup a literal one (`DOCK_THEMES({ theme })`) rather than an interpolation.
- */
-export const DOCK_THEMES = cva('', {
-  variants: {
-    theme: {
-      dark: 'bg-[var(--dock-pill-background)] text-[var(--dock-pill-color)] [--dock-pill-background:var(--nav-pill-surface)] [--dock-pill-color:var(--primary-foreground)]',
-      green:
-        'bg-[var(--dock-pill-background)] text-[var(--dock-pill-color)] [--dock-pill-background:var(--primary-foreground)] [--dock-pill-color:var(--primary)]',
-      cream:
-        'bg-[var(--dock-pill-background)] text-[var(--dock-pill-color)] [--dock-pill-background:var(--primary-foreground)] [--dock-pill-color:var(--primary)]',
-    },
+  { id: 'hero', anchor: '#top', index: null, navId: 'home', glyph: 'house' },
+  { id: 'sobre', anchor: '#sobre', index: '01', navId: null, glyph: 'user-round' },
+  { id: 'skills', anchor: '#skills', index: '02', navId: 'skills', glyph: 'layers' },
+  { id: 'projetos', anchor: '#projetos', index: '03', navId: 'projects', glyph: 'folder-open' },
+  {
+    id: 'experiencia',
+    anchor: '#experiencia',
+    index: '04',
+    navId: 'experience',
+    glyph: 'briefcase',
   },
-  defaultVariants: { theme: 'dark' },
-})
+  { id: 'contato', anchor: '#contato', index: '05', navId: null, glyph: 'mail' },
+]
 
 /** The active section's `data-bg` attribute name — the theme lookup's key, verbatim (D-08). */
 export const DOCK_THEME_INPUT = 'data-bg'
@@ -84,59 +73,28 @@ export const DOCK_THEME_OUTPUT = 'data-dock-theme'
 /** The theme swap's duration in seconds, verbatim from the spec's `dock.theme.swap.timing`. */
 export const DOCK_THEME_DURATION_S = 0.3
 
-/** The theme swap's ease — a **registry key** into `eases.ts`, never a raw ease string (D-05). */
-export const DOCK_THEME_EASE = 'soft'
-
 /**
- * The theme swap's two properties, verbatim from the spec's `dock.theme.swap.properties.surface`.
+ * The theme swap's ease — a **registry key** into `eases.ts`, never a raw ease string (D-05).
  *
- * A **declared descriptor** read by `scripts/probe/phase-07-dock.ts`, never the tween's key source:
- * neither `backgroundColor` nor `color` is on `phase-03-props.ts`'s animated-property allowlist or
- * its non-property config-key list, so a literal key inside the call would turn the suite RED.
+ * Phase 7 named `soft` here because the swap was a GSAP tween. Phase 4 makes the swap a CSS
+ * transition (D-01), and `soft` carries **no `css` member**, so the swap reads the registry's
+ * `ui` entry — the one CSS-bearing bezier the spec already gives. The CSS twin is
+ * `--dock-theme-ease`, and the two strings must stay equal (the `--dock-morph-ease` mechanism);
+ * coining a bezier for `soft` is forbidden (D-07).
  */
-export const DOCK_THEME_PROPERTIES = ['backgroundColor', 'color'] as const
-
-/**
- * The tween's vars object — **the spread source**, declared in a file with no `gsap.*(` call.
- *
- * The two values are the custom properties the `DOCK_THEMES` variants declare, so the palette stays
- * single-sourced: the tween interpolates the properties, never a colour literal.
- */
-export const DOCK_THEME_TWEEN = {
-  backgroundColor: 'var(--dock-pill-background)',
-  color: 'var(--dock-pill-color)',
-} as const
-
-/** The dock label's separator — its own literal, with real spaces around the middle dot (D-07). */
-export const DOCK_LABEL_SEPARATOR = ' · '
-
-/** The label index's zero-padding width, so `01`–`05` never render as a bare `1`. */
-export const DOCK_LABEL_INDEX_PAD = 2
-
-/** The no-index marker: the hero's spec index is `null`, so its label omits the prefix entirely. */
-export const DOCK_LABEL_NO_INDEX = null
-
-/** The progress bar's fixed width in CSS pixels — never animated (CSS twin: `--dock-progress-width`). */
-export const DOCK_PROGRESS_WIDTH_PX = 96
+export const DOCK_THEME_EASE = 'ui'
 
 /** The active-section detector's `rootMargin`, verbatim from `activeSection.detector`. */
 export const ACTIVE_SECTION_ROOT_MARGIN = '-45% 0px -45%'
 
-/** The detector's three write targets, verbatim from `activeSection.writes`. */
+/**
+ * The detector's two write targets, verbatim from `activeSection.writes` — the custom property is
+ * gone with the progress bar it fed (D-04).
+ */
 export const ACTIVE_SECTION_WRITES = {
   active: 'data-active',
   bg: 'data-bg',
-  progress: '--p',
 } as const
 
 /** The closed background alphabet the detector narrows a section's `data-bg` through. */
 export const SECTION_BG_VALUES = ['dark', 'green', 'cream'] as const
-
-/** The `scaleX` clamp's lower bound. */
-export const PROGRESS_MIN = 0
-
-/** The `scaleX` clamp's upper bound. */
-export const PROGRESS_MAX = 1
-
-/** The docked CV icon's lucide glyph name, verbatim from `docked.pillContents[3].icon`. */
-export const DOCK_ICON_GLYPH = 'download'

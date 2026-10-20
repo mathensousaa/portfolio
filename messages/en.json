@@ -75,9 +75,6 @@
     "links": "Links",
     "downloadCV": "Download CV"
   },
-  "dock": {
-    "progress": "Section progress"
-  },
   "a11y": {
     "switchToLocale": "Switch to {language}",
     "languageGroup": "Language"

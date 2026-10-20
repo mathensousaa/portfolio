@@ -1,60 +1,66 @@
 /**
- * The dock's committed evidence — HEADER-02/03's source clauses (D-01, D-06, D-07, D-08).
+ * The dock's committed evidence — HEADER-02/03's source clauses (D-01, D-04, D-06, D-08, D-10).
  *
- * Twelve clause groups, each an assertion the phase's own architecture depends on:
+ * Twelve clause groups, each an assertion the dock's architecture depends on:
  *
  *    1. **The morph is a transition on one node.** `src/globals.css` declares a `transition` on
  *       `[data-dock-nav]` over `width`, `border-radius` and `transform`, the docked-state selector
- *       exists, and `dock.tsx` renders all three dock contents **always mounted** — no mount/unmount
- *       pair and no `display: none` (D-01, RESEARCH §Pattern 1). The `msBadge` was removed by the
- *       site owner's override, so the contents are the label, the progress bar and the CV icon.
+ *       exists, and `dock.tsx` renders the six links, the capsule, the tooltip, the divider and the
+ *       CV **always mounted** — no mount/unmount pair and no `display: none`. The removed badge is
+ *       not resurrected.
  *    2. **The ease mirror cannot drift.** `--dock-morph-ease` equals `EASES.entrance.css`
  *       string-for-string and `--dock-morph-duration` is `380ms` (C12, the `--ease-ui` mechanism).
- *    3. **`DOCK_THEMES` is the closed three-key union, matching BOTH spec rows.** The two rows are
- *       deep-equal to each other (C11), and each surface's class string carries the token the spec
- *       names, resolved through a declared three-entry token map.
+ *    3. **The three surface pairs live where the attribute lives.** The spec's two variant rows are
+ *       deep-equal to each other (C11), and each `[data-dock-theme='…']` rule declares the surface,
+ *       the content and the capsule pair the spec's row names — read through a declared three-entry
+ *       token map. Phase 4 replaced the deleted `DOCK_THEMES` `cva` map with these rules, so the
+ *       same equality is asserted where the colours actually come from.
  *    4. **`DOCK_SECTIONS` tracks six shells, not seven.** Six entries, `hero` the single
  *       `index: null`, the footer absent, and each entry's `anchor`/`index` deep-equal to the
  *       matching `sections[]` row read from the spec at run time (RESEARCH Pitfall P3).
- *    5. **The theme tween's key safety.** `DOCK_THEME_PROPERTIES` is exactly the spec's two
- *       properties, `dock.tsx` **spreads** `DOCK_THEME_TWEEN` and carries no literal colour key
- *       inside the call, and `dock-constants.ts` carries no `gsap.` call at all — which is what
- *       keeps `phase-03-props.ts`'s positive allowlist green on correct code (Pitfall P2, C6).
- *    6. **The detector's contract, verbatim.** `ACTIVE_SECTION_ROOT_MARGIN`, `ACTIVE_SECTION_WRITES`,
- *       `SECTION_BG_VALUES`, the progress clamps and the fixed bar width (D-06).
- *    7. **The label.** `DOCK_LABEL_SEPARATOR` is its own literal with the about section's separator
- *       constant appearing **zero** times across the dock's two files, the index is zero-padded
- *       through `padStart(`, the label's flex/`min-width: 0`/ellipsis declarations exist with no
- *       `max-width` literal, and the section name resolves through `resolveLocalized(` (D-07, C13).
+ *    5. **The theme swap is a CSS transition, not a tween.** `DOCK_THEME_EASE` is the registry's
+ *       CSS-bearing `ui` key and `DOCK_THEME_DURATION_S` is `0.3`; the stylesheet's two variables
+ *       mirror both; and `dock.tsx` carries **no `gsap.` call at all** — a strictly stronger
+ *       property than the spread it replaces (phase-03-props.ts's allowlist stays green because the
+ *       file contributes no tween head).
+ *    6. **The detector's contract, verbatim.** `ACTIVE_SECTION_ROOT_MARGIN`, the two-key
+ *       `ACTIVE_SECTION_WRITES`, `SECTION_BG_VALUES`, and the absence of the retired custom
+ *       property, the progress clamps and the bar's width. The six anchors' glyph names are
+ *       asserted against the spec's six names, in order (D-04).
+ *    7. **The tooltip's label.** The separator and index-pad constants are **absent** rather than
+ *       dead, the about section's separator constant appears zero times across the dock's files, the
+ *       section name resolves through `resolveLocalized(` from exactly the two declared sources, and
+ *       the tooltip is the one render site of the resolved name besides the anchors (D-07, C13).
  *    8. **The tree-wide bans.** Zero `z-` utilities in the dock, zero `ScrollTrigger.create(` across
- *       the phase's files, zero `text-muted-foreground` in the dock's two files, and the three
- *       closed descriptor values (C7, A12).
+ *       the phase's files, zero `text-muted-foreground` in the dock's two files, no plugin
+ *       registration, and no hand-rolled frame source (C7, A12).
  *    9. **The detector's shape.** `src/hooks/use-active-section.ts` reads `DOCK_SECTIONS` and
  *       `ACTIVE_SECTION_ROOT_MARGIN` (never inlined), builds exactly one `IntersectionObserver`
- *       inside the loop, calls `.disconnect()` at least twice, writes all four targets, narrows the
+ *       inside the loop, calls `.disconnect()` at least twice, writes all three targets, narrows the
  *       background through `SECTION_BG_VALUES`, carries the ratio-map tie rule, and starts no frame
- *       source and no `matchMedia`. Both hooks exist under `src/hooks/` and **neither** exists under
+ *       source, no `matchMedia` **and no scroll listener** — the progress measurement's listener
+ *       left with the bar (D-04). Both hooks exist under `src/hooks/` and **neither** exists under
  *       the charged `src/lib/motion/` (D-05, C10).
- *   10. **The progress write.** `src/hooks/use-scroll-progress.ts` attaches exactly one passive
- *       `scroll` listener writing the dock state, creates `gsap.quickSetter(` with `scaleX` and never
- *       `width`, and references neither `ui/progress`, `ScrollTrigger`, a second engine subscription
- *       nor a hand-rolled frame source. Zero `ScrollTrigger.create(` across the four phase files (C7).
- *   11. **The theme swap's key safety and its change guard.** The tween's own extracted key set is a
- *       subset of the two allowlists read **as text** out of `phase-03-props.ts`, and the change
- *       guard precedes the call (T-7-12, Pitfall P2).
- *   12. **The label, the progressbar and the colour prohibitions.** The index prefix and the
- *       separator are gated on one conditional, the wrapper carries `aria-valuenow`, the fill ref is
- *       attached, the fill indicator is `aria-hidden`, and the bar's fixed width is 96
- *       (D-07, A3, A11, A12, C13).
+ *   10. **The dock-state write.** `src/hooks/use-scroll-progress.ts` attaches exactly one passive
+ *       `scroll` listener writing the dock state, and references neither a quick setter, nor
+ *       `ui/progress`, nor `ScrollTrigger`, nor a second engine subscription, nor a frame source.
+ *       Zero `ScrollTrigger.create(` across the four phase files (C7).
+ *   11. **The magnify's absence-of-tween, and the props probe untouched.** `dock.tsx` imports no
+ *       ease registry and calls nothing under `gsap`, and `phase-03-props.ts`'s exception list is
+ *       still exactly the two declared entries — the set-equality clause cannot have been widened
+ *       to swallow this change.
+ *   12. **The six anchors, one current, and the decorative pair.** Six `aria-label` values resolve
+ *       from the two declared sources, exactly one `aria-current` renders, the capsule and the
+ *       tooltip are `aria-hidden`, and the CV sits **after** the divider inside the pill.
  *
  * Every expectation about copy and geometry is read out of `docs/mockup-spec.json` at run time. The
  * spec's `sections` collection is an **array of rows keyed by `id`**, so `find(row => row.id === …)`
  * is the only correct read; `components` is not an array, so it is never walked with `find(...)`.
  *
  * It reads every file as **text** with `node:fs` and never imports a React leaf under `src/`
- * (Pitfall 10). The two modules it *requires* in process — `dock-constants.ts` and
- * `header-constants.ts` — are directive-free and runtime-import-free, which is why
- * `tsconfig.probe.json`'s `include` gains them (C9).
+ * (Pitfall 10). The three modules it *requires* in process — `dock-constants.ts`,
+ * `header-constants.ts` and `sections.ts` — are directive-free and runtime-import-free, which is
+ * why `tsconfig.probe.json`'s `include` carries them (C9).
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -87,22 +93,17 @@ const DOCK_FILES: readonly string[] = [DOCK_FILE, DOCK_CONSTANTS_FILE]
 
 /** The active-section detector — the six-observer hook, uncharged (D-05, C10). */
 const ACTIVE_SECTION_HOOK_FILE = 'src/hooks/use-active-section.ts'
-/** The dock-state writer and the bar's one write path, uncharged (D-05, C10). */
+/** The dock-state writer, uncharged (D-05, C10). */
 const SCROLL_PROGRESS_HOOK_FILE = 'src/hooks/use-scroll-progress.ts'
 /** The two charged paths D-05 forbids either hook from living in. */
 const FORBIDDEN_HOOK_FILES: readonly string[] = [
   'src/lib/motion/use-active-section.ts',
   'src/lib/motion/use-scroll-progress.ts',
 ]
-/** The props probe whose own two allowlists this file mirrors as text (T-7-12). */
+/** The props probe whose exception list this file mirrors as text (T-7-12). */
 const PROPS_PROBE_FILE = 'scripts/probe/phase-03-props.ts'
-/** The detector's three `data-*` targets plus the one custom property, verbatim (D-06). */
-const DETECTOR_WRITE_TARGETS: readonly string[] = [
-  'data-active',
-  'data-bg',
-  'data-dock-theme',
-  '--p',
-]
+/** The detector's three `data-*` targets, verbatim (D-06). The custom property is retired. */
+const DETECTOR_WRITE_TARGETS: readonly string[] = ['data-active', 'data-bg', 'data-dock-theme']
 /** The four files the zero-new-`ScrollTrigger` clause is scoped to (C7). */
 const TRIGGER_SCOPE_FILES: readonly string[] = [
   DOCK_FILE,
@@ -140,6 +141,22 @@ const THEME_TOKENS: Record<string, string> = {
   ink: 'var(--primary-foreground)',
   primary: 'var(--primary)',
 }
+
+/**
+ * The capsule pair each surface must carry, as a **token name** pair: the dark pane wears a cream
+ * capsule carrying an ink glyph, the two light panes the inverse (spec row 40).
+ */
+const CAPSULE_PAIR: Record<string, { fill: string; glyph: string }> = {
+  dark: { fill: 'primary', glyph: 'ink' },
+  green: { fill: 'ink', glyph: 'primary' },
+  cream: { fill: 'ink', glyph: 'primary' },
+}
+
+/** The two entries `phase-03-props.ts`'s exception list must still carry, verbatim. */
+const PROPS_EXCEPTION_PATHS: readonly string[] = [
+  'src/components/ui/text-fill.tsx',
+  'src/components/ui/number-ticker.tsx',
+]
 
 /** @throws always — a named assertion failure, so the RED output reads as evidence. */
 function fail(message: string): never {
@@ -188,164 +205,46 @@ function cssValue(css: string, name: string): string {
   return match[1].trim()
 }
 
-/** The balanced span from an opening delimiter, or -1. String and comment bodies are skipped. */
-function matchingDelimiter(
-  text: string,
-  open: number,
-  opening: string,
-  closing: string,
-): number {
-  let depth = 0
-  let i = open
-  while (i < text.length) {
-    const ch = text[i]
-    if (ch === '"' || ch === "'" || ch === '`') {
-      const quote = ch
-      i += 1
-      while (i < text.length && text[i] !== quote) {
-        if (text[i] === '\\') i += 1
-        i += 1
-      }
-      i += 1
-      continue
-    }
-    if (ch === '/' && text[i + 1] === '*') {
-      const close = text.indexOf('*/', i + 2)
-      i = close < 0 ? text.length : close + 2
-      continue
-    }
-    if (ch === '/' && text[i + 1] === '/') {
-      const close = text.indexOf('\n', i)
-      i = close < 0 ? text.length : close + 1
-      continue
-    }
-    if (ch === opening) depth += 1
-    else if (ch === closing) {
-      depth -= 1
-      if (depth === 0) return i
-    }
-    i += 1
-  }
-  return -1
-}
-
-/** The brace-depth-zero object literals inside a call's argument text. */
-function objectBodies(args: string): string[] {
+/** The body of every rule whose selector matches `needle`, as raw declaration text. */
+function ruleBodies(css: string, needle: string): string[] {
   const bodies: string[] = []
-  let i = 0
-  let depth = 0
-  while (i < args.length) {
-    const ch = args[i]
-    if (ch === '"' || ch === "'" || ch === '`') {
-      const quote = ch
-      i += 1
-      while (i < args.length && args[i] !== quote) {
-        if (args[i] === '\\') i += 1
-        i += 1
-      }
-      i += 1
-      continue
-    }
-    if (ch === '{') {
-      const close = matchingDelimiter(args, i, '{', '}')
-      if (close < 0) break
-      if (depth === 0) bodies.push(args.slice(i + 1, close))
-      i = close + 1
-      continue
-    }
-    if (ch === '(' || ch === '[') depth += 1
-    else if (ch === ')' || ch === ']') depth -= 1
-    i += 1
+  let from = css.indexOf(needle)
+  while (from !== -1) {
+    const open = css.indexOf('{', from)
+    if (open === -1) break
+    const close = css.indexOf('}', open)
+    if (close === -1) break
+    bodies.push(css.slice(open + 1, close))
+    from = css.indexOf(needle, close)
   }
   return bodies
 }
 
 /**
- * The top-level keys of an object body, mirroring `phase-03-props.ts`'s own key regex
- * (`/^([A-Za-z_$][\w$]*)\s*:/`, tested at brace depth zero).
- *
- * The regex cannot match a `...` spread, which is exactly why the spread shape keeps a
- * non-allowlisted property key out of the call.
+ * One rule's body by its exact selector. `[data-dock-theme='dark']` occurs once per surface — the
+ * theme block is where the surface, content and capsule pair are declared, so the clause reads it
+ * rather than trusting a grep against the whole file.
  */
-function objectKeys(body: string): string[] {
-  const keys: string[] = []
-  let i = 0
-  let depth = 0
-  while (i < body.length) {
-    const ch = body[i]
-    if (ch === '"' || ch === "'" || ch === '`') {
-      const quote = ch
-      i += 1
-      while (i < body.length && body[i] !== quote) {
-        if (body[i] === '\\') i += 1
-        i += 1
-      }
-      i += 1
-      continue
-    }
-    if (ch === '{' || ch === '[' || ch === '(') {
-      depth += 1
-      i += 1
-      continue
-    }
-    if (ch === '}' || ch === ']' || ch === ')') {
-      depth -= 1
-      i += 1
-      continue
-    }
-    if (depth === 0) {
-      const match = /^([A-Za-z_$][\w$]*)\s*:/.exec(body.slice(i))
-      if (match) {
-        keys.push(match[1])
-        i += match[0].length
-        continue
-      }
-    }
-    i += 1
+function themeRuleBody(css: string, surface: string): string {
+  const selector = `[data-dock-theme='${surface}']`
+  const bodies = ruleBodies(css, selector)
+  if (bodies.length !== 1) {
+    fail(`${GLOBALS_FILE} declares ${bodies.length} ${selector} rules, expected exactly one`)
   }
-  return keys
-}
-
-/** Every key contributed by the tween calls whose head matches the needle, across one source text. */
-function tweenCallKeys(source: string, needle: string): string[] {
-  const keys: string[] = []
-  let from = source.indexOf(needle)
-  while (from !== -1) {
-    const open = source.indexOf('(', from)
-    if (open === -1) break
-    const close = matchingDelimiter(source, open, '(', ')')
-    if (close === -1) break
-    for (const body of objectBodies(source.slice(open + 1, close))) {
-      keys.push(...objectKeys(body))
-    }
-    from = source.indexOf(needle, close)
-  }
-  return keys
-}
-
-/**
- * A `readonly string[]` allowlist declared in `phase-03-props.ts`, read **as text**.
- *
- * Read rather than re-declared, so this clause cannot drift from the probe it protects: if the
- * props probe's allowlist changes, this one moves with it in the same commit (T-7-12).
- */
-function allowlistFromPropsProbe(name: string): string[] {
-  const source = read(PROPS_PROBE_FILE)
-  const block = new RegExp(
-    `${name}\\s*:\\s*readonly\\s+string\\[\\]\\s*=\\s*\\[([\\s\\S]*?)\\]`,
-  ).exec(source)
-  if (!block) fail(`${PROPS_PROBE_FILE} does not declare ${name} as a readonly string list`)
-  const entries = [...block[1].matchAll(/'([^']+)'/g)].map((match) => match[1])
-  if (entries.length === 0) {
-    fail(`${PROPS_PROBE_FILE}'s ${name} could not be read — the mirrored clause would be vacuous`)
-  }
-  return entries
+  return bodies[0]
 }
 
 export async function run(): Promise<void> {
   const spec = JSON.parse(read(SPEC_JSON)) as {
     sections?: readonly { id?: string; anchor?: string; index?: string | null }[]
-    components?: { header?: { docked?: { variants?: readonly Record<string, string>[] } } }
+    components?: {
+      header?: {
+        docked?: {
+          pillContents?: readonly Record<string, unknown>[]
+          variants?: readonly Record<string, string>[]
+        }
+      }
+    }
     interactionArchitecture?: {
       stateTransitions?: {
         dockTheme?: { variants?: readonly Record<string, string>[] }
@@ -356,6 +255,8 @@ export async function run(): Promise<void> {
   const dockConstants =
     require('@/components/sections/dock-constants') as typeof import('@/components/sections/dock-constants')
   require('@/components/sections/header-constants')
+  const sectionsModule = require('@/lib/presentation/sections') as typeof import('@/lib/presentation/sections')
+  const navModule = require('@/components/sections/header-constants') as typeof import('@/components/sections/header-constants')
 
   const css = stripComments(read(GLOBALS_FILE))
   const dock = stripComments(read(DOCK_FILE))
@@ -376,9 +277,15 @@ export async function run(): Promise<void> {
   if (!/\[data-dock-state=['"]?docked['"]?\]/.test(css)) {
     fail(`${GLOBALS_FILE} declares no docked-state selector`)
   }
-  for (const attribute of ['data-dock-label', 'data-dock-progress', 'data-dock-icon']) {
+  for (const attribute of [
+    'data-dock-link',
+    'data-dock-capsule',
+    'data-dock-tooltip',
+    'data-dock-divider',
+    'data-dock-cv',
+  ]) {
     if (dock.indexOf(attribute) === -1) {
-      fail(`${DOCK_FILE} does not render ${attribute} — all three dock contents are always mounted`)
+      fail(`${DOCK_FILE} does not render ${attribute} — every dock content is always mounted`)
     }
   }
   if (dock.indexOf('display: none') !== -1 || dock.indexOf('display:none') !== -1) {
@@ -403,7 +310,7 @@ export async function run(): Promise<void> {
     fail(`${GLOBALS_FILE}'s --dock-morph-duration is "${declaredDuration}", expected 380ms (dockMorph.duration 0.38)`)
   }
 
-  // ── 3. The closed three-key `DOCK_THEMES`, matching both spec rows (C11) ──────────────────
+  // ── 3. The three surface pairs, matching both spec rows (C11) ─────────────────────────────
   const dockedVariants = spec.components?.header?.docked?.variants ?? []
   const themeVariants = spec.interactionArchitecture?.stateTransitions?.dockTheme?.variants ?? []
   if (dockedVariants.length !== 3 || themeVariants.length !== 3) {
@@ -416,46 +323,46 @@ export async function run(): Promise<void> {
     dockedVariants,
     themeVariants,
   )
-  // The variant map is read from the module **as text**: `class-variance-authority@0.7.1`'s CommonJS
-  // build returns the class-name function without attaching its `variants` map, so the runtime object
-  // cannot be walked. The key-anchored regex below is what keeps the read specific — a `dark:` key
-  // can only come from the variant map.
-  const variantMatches = [
-    ...dockConstantsText.matchAll(/\b(dark|green|cream):\s*'([^']*)'/g),
-  ].map((match) => ({ key: match[1], classString: match[2] }))
-  assertDeepEqual(
-    `${DOCK_CONSTANTS_FILE}'s DOCK_THEMES key set`,
-    variantMatches.map((entry) => entry.key).sort(),
-    [...THEME_KEYS].sort(),
-  )
+  const themeSelectors = matches(css, /\[data-dock-theme='/g)
+  if (themeSelectors !== 3) {
+    fail(`${GLOBALS_FILE} declares ${themeSelectors} [data-dock-theme='…'] rules, expected exactly 3`)
+  }
   for (const row of dockedVariants) {
     const surface = row.surface ?? ''
-    const entry = variantMatches.find((candidate) => candidate.key === surface)
-    if (!entry) {
-      fail(`${DOCK_CONSTANTS_FILE}'s DOCK_THEMES carries no variant for the surface ${surface}`)
+    const pair = CAPSULE_PAIR[surface]
+    if (!pair) fail(`${SPEC_JSON}'s dock surface ${JSON.stringify(surface)} is outside the closed alphabet`)
+    const surfaceToken = THEME_TOKENS[row.pillBackground ?? '']
+    const contentToken = THEME_TOKENS[row.pillColor ?? '']
+    const fillToken = THEME_TOKENS[pair.fill]
+    const glyphToken = THEME_TOKENS[pair.glyph]
+    if (!surfaceToken || !contentToken || !fillToken || !glyphToken) {
+      fail(`${SPEC_JSON}'s ${surface} row names a token the declared map does not carry`)
     }
-    const classString = entry.classString
-    for (const [name, tokenName] of [
-      ['pillBackground', row.pillBackground],
-      ['pillColor', row.pillColor],
-    ] as const) {
-      const token = String(tokenName ?? '').split(' ')[0]
-      const expected = THEME_TOKENS[token]
-      if (!expected) {
-        fail(`${SPEC_JSON}'s ${surface}.${name} names the unknown token ${JSON.stringify(token)}`)
-      }
-      if (classString.indexOf(expected) === -1) {
-        fail(
-          `${DOCK_CONSTANTS_FILE}'s ${surface} variant does not carry ${expected} for the spec's ${name} (${token})`,
-        )
+    const body = themeRuleBody(css, surface)
+    const expected = [
+      `--pill-surface: color-mix(in oklab, ${surfaceToken} var(--glass-surface-alpha), transparent);`,
+      `--pill-content: ${contentToken};`,
+      `--dock-capsule-fill: ${fillToken};`,
+      `--dock-capsule-glyph: ${glyphToken};`,
+    ]
+    for (const declaration of expected) {
+      if (body.indexOf(declaration) === -1) {
+        fail(`${GLOBALS_FILE}'s [data-dock-theme='${surface}'] rule does not declare ${declaration}`)
       }
     }
-    for (const derived of ['--dock-badge-background', '--dock-badge-color']) {
-      if (classString.indexOf(derived) !== -1) {
-        fail(
-          `${DOCK_CONSTANTS_FILE}'s ${surface} variant still declares the removed badge property ${derived} — the msBadge was deleted, so the derived pair has no consumer`,
-        )
-      }
+  }
+  if (!/\[data-dock-nav\][^{]*\{[^}]*backdrop-filter:\s*var\(--glass-filter\)/.test(css)) {
+    fail(`${GLOBALS_FILE}'s pill does not read the one glass recipe through --glass-filter`)
+  }
+  if (css.indexOf('-webkit-backdrop-filter: var(--glass-filter)') === -1) {
+    fail(`${GLOBALS_FILE}'s pill carries no -webkit- alias for the glass filter`)
+  }
+  if (!/\[data-dock-nav\][^{]*\{[^}]*box-shadow:\s*var\(--glass-edge\),\s*var\(--glass-lift\)/.test(css)) {
+    fail(`${GLOBALS_FILE}'s pill does not compose the inset edge and the lift into one shadow list`)
+  }
+  for (const body of [...ruleBodies(css, '[data-dock-nav]'), ...THEME_KEYS.map((s) => themeRuleBody(css, s))]) {
+    if (/(^|[^-])border(-width)?\s*:/.test(body)) {
+      fail(`${GLOBALS_FILE} declares a border on the pill — the glass edge is the inset highlight (D-01)`)
     }
   }
   for (const literal of ['#000', '#fff', 'oklch']) {
@@ -469,7 +376,7 @@ export async function run(): Promise<void> {
   if (dockSections.length !== 6) {
     fail(`${DOCK_CONSTANTS_FILE}'s DOCK_SECTIONS carries ${dockSections.length} entries, expected 6`)
   }
-  const nullIndexEntries = dockSections.filter((entry) => entry.index === dockConstants.DOCK_LABEL_NO_INDEX)
+  const nullIndexEntries = dockSections.filter((entry) => entry.index === null)
   if (nullIndexEntries.length !== 1) {
     fail(
       `${DOCK_CONSTANTS_FILE}'s DOCK_SECTIONS carries ${nullIndexEntries.length} null-index entries, expected exactly one (the hero)`,
@@ -498,9 +405,7 @@ export async function run(): Promise<void> {
     )
   }
   const dockAnchors = dockSections.map((entry) => entry.anchor)
-  for (const navItem of require('@/components/sections/header-constants').NAV_ITEMS as readonly {
-    href: string
-  }[]) {
+  for (const navItem of navModule.NAV_ITEMS) {
     if (!dockAnchors.includes(navItem.href)) {
       fail(
         `${DOCK_CONSTANTS_FILE}'s DOCK_SECTIONS is not a superset of the nav's anchors — ${navItem.href} is missing`,
@@ -508,45 +413,40 @@ export async function run(): Promise<void> {
     }
   }
 
-  // ── 5. The theme tween's key safety (Pitfall P2, C6) ─────────────────────────────────────
-  assertDeepEqual(
-    `${DOCK_CONSTANTS_FILE}'s DOCK_THEME_PROPERTIES`,
-    [...dockConstants.DOCK_THEME_PROPERTIES],
-    ['backgroundColor', 'color'],
-  )
-  if (dock.indexOf('...DOCK_THEME_TWEEN') === -1) {
+  // ── 5. The theme swap as a CSS transition (D-01, D-05) ────────────────────────────────────
+  const uiCss = /ui:\s*\{[^}]*css:\s*'([^']+)'/.exec(easeRegistry)
+  if (!uiCss) fail(`${EASES_FILE} declares no css member for the ui ease`)
+  if (dockConstants.DOCK_THEME_EASE !== 'ui') {
     fail(
-      `${DOCK_FILE} does not spread DOCK_THEME_TWEEN — a literal backgroundColor/color object makes this file a third violating entry in phase-03-props.ts`,
+      `${DOCK_CONSTANTS_FILE}'s DOCK_THEME_EASE is ${JSON.stringify(dockConstants.DOCK_THEME_EASE)}, expected 'ui' — 'soft' carries no CSS member`,
     )
-  }
-  if (dock.indexOf('backgroundColor:') !== -1 || dock.indexOf('color:') !== -1) {
-    fail(`${DOCK_FILE} carries a literal colour key inside its tween call`)
-  }
-  if (dock.indexOf('gsap.to(') === -1) {
-    fail(`${DOCK_FILE} does not call gsap.to( — the theme swap is a tween`)
-  }
-  if (dockConstantsText.indexOf('gsap.') !== -1) {
-    fail(
-      `${DOCK_CONSTANTS_FILE} carries a gsap call, so tweenConfigKeys() finds a head in the tween-key home`,
-    )
-  }
-  if (dock.indexOf('EASES[DOCK_THEME_EASE]') === -1) {
-    fail(`${DOCK_FILE} does not read the theme ease through the registry key`)
-  }
-  if (dock.indexOf('DOCK_THEME_DURATION_S') === -1) {
-    fail(`${DOCK_FILE} does not read DOCK_THEME_DURATION_S`)
-  }
-  if (dockConstants.DOCK_THEME_EASE !== 'soft') {
-    fail(`${DOCK_CONSTANTS_FILE}'s DOCK_THEME_EASE is ${JSON.stringify(dockConstants.DOCK_THEME_EASE)}, expected 'soft'`)
   }
   if (dockConstants.DOCK_THEME_DURATION_S !== 0.3) {
     fail(`${DOCK_CONSTANTS_FILE}'s DOCK_THEME_DURATION_S is ${dockConstants.DOCK_THEME_DURATION_S}, expected 0.3`)
   }
-  if (dockConstants.DOCK_ICON_GLYPH !== 'download') {
-    fail(`${DOCK_CONSTANTS_FILE}'s DOCK_ICON_GLYPH is ${JSON.stringify(dockConstants.DOCK_ICON_GLYPH)}, expected 'download'`)
+  const declaredThemeDuration = cssValue(css, '--dock-theme-duration')
+  if (declaredThemeDuration !== `${dockConstants.DOCK_THEME_DURATION_S * 1000}ms`) {
+    fail(
+      `${GLOBALS_FILE}'s --dock-theme-duration is "${declaredThemeDuration}", not the mirror of DOCK_THEME_DURATION_S (${dockConstants.DOCK_THEME_DURATION_S}s)`,
+    )
+  }
+  const declaredThemeEase = cssValue(css, '--dock-theme-ease')
+  if (declaredThemeEase !== uiCss[1]) {
+    fail(
+      `${GLOBALS_FILE}'s --dock-theme-ease is "${declaredThemeEase}", not the registry's EASES.ui.css "${uiCss[1]}"`,
+    )
+  }
+  if (dock.indexOf('gsap') !== -1) {
+    fail(`${DOCK_FILE} still references gsap — the theme swap is a CSS transition now`)
+  }
+  if (dockConstantsText.indexOf('gsap.') !== -1) {
+    fail(`${DOCK_CONSTANTS_FILE} carries a gsap call, so tweenConfigKeys() finds a head in the token home`)
+  }
+  if (dockConstantsText.indexOf('class-variance-authority') !== -1) {
+    fail(`${DOCK_CONSTANTS_FILE} still imports cva — the closed theme map is gone with the solid surface`)
   }
 
-  // ── 6. The detector's contract, verbatim (D-06) ───────────────────────────────────────────
+  // ── 6. The detector's contract, verbatim (D-04, D-06) ─────────────────────────────────────
   if (dockConstants.ACTIVE_SECTION_ROOT_MARGIN !== '-45% 0px -45%') {
     fail(
       `${DOCK_CONSTANTS_FILE}'s ACTIVE_SECTION_ROOT_MARGIN is ${JSON.stringify(dockConstants.ACTIVE_SECTION_ROOT_MARGIN)}, not the spec's verbatim '-45% 0px -45%'`,
@@ -555,23 +455,34 @@ export async function run(): Promise<void> {
   assertDeepEqual(`${DOCK_CONSTANTS_FILE}'s ACTIVE_SECTION_WRITES`, dockConstants.ACTIVE_SECTION_WRITES, {
     active: 'data-active',
     bg: 'data-bg',
-    progress: '--p',
   })
+  if (dockConstantsText.indexOf("'--p'") !== -1) {
+    fail(`${DOCK_CONSTANTS_FILE} still declares the retired --p write target`)
+  }
+  for (const retired of ['PROGRESS_MIN', 'PROGRESS_MAX', 'DOCK_PROGRESS_WIDTH_PX']) {
+    if (dockConstantsText.indexOf(retired) !== -1) {
+      fail(`${DOCK_CONSTANTS_FILE} still declares ${retired} — the bar's consumers are gone (IN-01)`)
+    }
+  }
   assertDeepEqual(
     `${DOCK_CONSTANTS_FILE}'s SECTION_BG_VALUES`,
     [...dockConstants.SECTION_BG_VALUES],
     [...THEME_KEYS],
   )
-  if (dockConstants.PROGRESS_MIN !== 0 || dockConstants.PROGRESS_MAX !== 1) {
-    fail(
-      `${DOCK_CONSTANTS_FILE}'s progress clamps are ${dockConstants.PROGRESS_MIN}/${dockConstants.PROGRESS_MAX}, expected 0/1`,
-    )
+  const iconRow = (spec.components?.header?.docked?.pillContents ?? []).find(
+    (row) => row.part === 'sectionIcons',
+  )
+  const specAnchors = iconRow?.anchors as readonly { glyph?: string }[] | undefined
+  if (!specAnchors) {
+    fail(`${SPEC_JSON}'s docked.pillContents carries no sectionIcons row with its six anchors`)
   }
-  if (dockConstants.DOCK_PROGRESS_WIDTH_PX !== 96) {
-    fail(`${DOCK_CONSTANTS_FILE}'s DOCK_PROGRESS_WIDTH_PX is ${dockConstants.DOCK_PROGRESS_WIDTH_PX}, expected 96`)
-  }
+  assertDeepEqual(
+    `${DOCK_CONSTANTS_FILE}'s glyph names in document order vs the spec's six anchors`,
+    dockSections.map((entry) => entry.glyph),
+    specAnchors.map((row) => row.glyph),
+  )
 
-  // ── 7. The label (D-07, C13) ──────────────────────────────────────────────────────────────
+  // ── 7. The tooltip's label (D-04, C13) ────────────────────────────────────────────────────
   const separatorCount = DOCK_FILES.reduce(
     (total, file) => total + count(stripComments(read(file)), 'EYEBROW_SEPARATOR'),
     0,
@@ -581,40 +492,43 @@ export async function run(): Promise<void> {
       `the dock's two files name the about section's separator constant ${separatorCount} time(s) — the dock owns its own literal (C13)`,
     )
   }
-  if (count(dockConstantsText, "DOCK_LABEL_SEPARATOR = ' · '") !== 1) {
-    fail(
-      `${DOCK_CONSTANTS_FILE} does not declare DOCK_LABEL_SEPARATOR as its own ' · ' literal exactly once`,
-    )
-  }
-  if (dockConstants.DOCK_LABEL_INDEX_PAD !== 2) {
-    fail(`${DOCK_CONSTANTS_FILE}'s DOCK_LABEL_INDEX_PAD is ${dockConstants.DOCK_LABEL_INDEX_PAD}, expected 2`)
-  }
-  if (dock.indexOf('padStart(') === -1) {
-    fail(`${DOCK_FILE} does not zero-pad the label index through padStart(`)
-  }
-  for (const declaration of ['min-w-0', 'grow', 'truncate']) {
-    if (dock.indexOf(declaration) === -1) {
-      fail(`${DOCK_FILE}'s label does not carry the ${declaration} declaration (rows 34, 39)`)
+  for (const retired of ['DOCK_LABEL_SEPARATOR', 'DOCK_LABEL_INDEX_PAD', 'DOCK_LABEL_NO_INDEX']) {
+    if (dockConstantsText.indexOf(retired) !== -1) {
+      fail(`${DOCK_CONSTANTS_FILE} still declares ${retired} — the label's prefix is retired, so it is absent rather than dead`)
     }
   }
-  if (/max-w-\[/.test(dock)) {
-    fail(`${DOCK_FILE} carries a max-width literal on the label — min-width: 0 and ellipsis are the mechanism`)
+  if (dock.indexOf('padStart(') !== -1) {
+    fail(`${DOCK_FILE} still zero-pads an index — the label's prefix is retired`)
   }
   if (dock.indexOf('resolveLocalized(') === -1) {
-    fail(`${DOCK_FILE} does not resolve the label through resolveLocalized(`)
+    fail(`${DOCK_FILE} does not resolve the section name through resolveLocalized(`)
   }
   if (dock.indexOf('SECTION_LABELS') === -1) {
     fail(`${DOCK_FILE} does not read SECTION_LABELS for the two shells with no nav item`)
   }
   if (dock.indexOf('NAV_ITEMS') === -1) {
-    fail(`${DOCK_FILE} does not resolve the four nav-backed labels from NAV_ITEMS`)
+    fail(`${DOCK_FILE} does not resolve the four nav-backed names from NAV_ITEMS`)
   }
-  const sectionsModule = stripComments(read(SECTIONS_FILE))
-  if (sectionsModule.indexOf('SECTION_LABELS') === -1) {
+  if (dock.indexOf('NAV_ITEMS.find(') === -1) {
+    fail(`${DOCK_FILE} does not bypass the two label sources — NAV_ITEMS.find( is the nav-backed read`)
+  }
+  const sectionsSource = stripComments(read(SECTIONS_FILE))
+  if (sectionsSource.indexOf('SECTION_LABELS') === -1) {
     fail(`${SECTIONS_FILE} does not export SECTION_LABELS`)
   }
-  if (count(sectionsModule, "':") === 0) {
+  if (count(sectionsSource, "':") === 0) {
     fail(`${SECTIONS_FILE}'s SECTION_LABELS declares no bilingual entry`)
+  }
+  if (dock.indexOf('data-dock-tooltip') === -1) {
+    fail(`${DOCK_FILE} renders no tooltip — the hovered section's name has no surface`)
+  }
+  if (dock.indexOf('top-[calc(100%+var(--dock-tooltip-offset))]') === -1) {
+    fail(
+      `${DOCK_FILE}'s tooltip is not positioned below the pill — a chip above would be clipped at the viewport's top edge`,
+    )
+  }
+  if (dock.indexOf('aria-hidden="true"') === -1) {
+    fail(`${DOCK_FILE} marks no decorative layer aria-hidden (A11)`)
   }
 
   // ── 8. The tree-wide bans and the closed descriptor values (C7, A12) ──────────────────────
@@ -635,8 +549,13 @@ export async function run(): Promise<void> {
       fail(`${file} registers a plugin — the registered set stays exactly {ScrollTrigger, SplitText}`)
     }
   }
+  for (const file of DOCK_FILES) {
+    if (stripComments(read(file)).indexOf('requestAnimationFrame(') !== -1) {
+      fail(`${file} starts a frame source of its own — D-09 bans requestAnimationFrame( across src/`)
+    }
+  }
 
-  // ── 9. The detector's shape (D-06, C10) ───────────────────────────────────────────────────
+  // ── 9. The detector's shape (D-04, D-06, C10) ─────────────────────────────────────────────
   for (const hookFile of [ACTIVE_SECTION_HOOK_FILE, SCROLL_PROGRESS_HOOK_FILE]) {
     if (!existsSync(join(process.cwd(), hookFile))) {
       fail(
@@ -680,6 +599,14 @@ export async function run(): Promise<void> {
       fail(`${ACTIVE_SECTION_HOOK_FILE} does not write ${target}`)
     }
   }
+  if (activeSection.indexOf('--p') !== -1) {
+    fail(`${ACTIVE_SECTION_HOOK_FILE} still writes the retired --p custom property`)
+  }
+  if (activeSection.indexOf('addEventListener(') !== -1) {
+    fail(
+      `${ACTIVE_SECTION_HOOK_FILE} still attaches a listener — the scroll measurement left with the progress bar (D-04)`,
+    )
+  }
   if (activeSection.indexOf('SECTION_BG_VALUES') === -1) {
     fail(
       `${ACTIVE_SECTION_HOOK_FILE} does not narrow the background through the closed SECTION_BG_VALUES alphabet`,
@@ -707,7 +634,7 @@ export async function run(): Promise<void> {
     )
   }
 
-  // ── 10. The progress write (D-06, C7) ─────────────────────────────────────────────────────
+  // ── 10. The dock-state write (D-06, C7) ───────────────────────────────────────────────────
   const scrollProgress = stripComments(read(SCROLL_PROGRESS_HOOK_FILE))
   const scrollListeners = count(scrollProgress, "addEventListener('scroll'")
   if (scrollListeners !== 1) {
@@ -726,26 +653,17 @@ export async function run(): Promise<void> {
   if (scrollProgress.indexOf('DOCK_TRIGGER_PX') === -1) {
     fail(`${SCROLL_PROGRESS_HOOK_FILE} does not read DOCK_TRIGGER_PX — the crossing is the spec's 80px`)
   }
-  if (scrollProgress.indexOf('gsap.quickSetter(') === -1) {
-    fail(`${SCROLL_PROGRESS_HOOK_FILE} does not call gsap.quickSetter(`)
-  }
-  if (scrollProgress.indexOf("'scaleX'") === -1 && scrollProgress.indexOf('"scaleX"') === -1) {
-    fail(`${SCROLL_PROGRESS_HOOK_FILE} does not pass scaleX to the quickSetter`)
-  }
-  if (/quickSetter\([^)]*'width'/.test(scrollProgress)) {
-    fail(
-      `${SCROLL_PROGRESS_HOOK_FILE} passes width to the quickSetter — the bar is fixed-width and only scaleX may be written`,
-    )
-  }
   for (const banned of [
+    'quickSetter(',
     'ui/progress',
     'ScrollTrigger',
     "lenis.on('scroll'",
     'requestAnimationFrame(',
+    'gsap',
   ]) {
     if (scrollProgress.indexOf(banned) !== -1) {
       fail(
-        `${SCROLL_PROGRESS_HOOK_FILE} references ${banned} — the writer is a passive window listener, not a second engine subscription and not a trigger`,
+        `${SCROLL_PROGRESS_HOOK_FILE} references ${banned} — the writer is a passive window listener and the bar's setter is retired`,
       )
     }
   }
@@ -755,92 +673,68 @@ export async function run(): Promise<void> {
     }
   }
 
-  // ── 11. The theme swap's key safety and its change guard (T-7-12, Pitfall P2) ─────────────
-  const animatedProperties = allowlistFromPropsProbe('ANIMATED_PROPERTY_ALLOWLIST')
-  const nonPropertyKeys = allowlistFromPropsProbe('NON_PROPERTY_CONFIG_KEYS')
-  const allowedTweenKeys = new Set([...animatedProperties, ...nonPropertyKeys])
-  const tweenKeys = tweenCallKeys(dock, 'gsap.to(')
-  if (tweenKeys.length === 0) {
+  // ── 11. The magnify's absence-of-tween, and the props probe untouched (T-7-12) ─────────────
+  if (dock.indexOf('gsap.') !== -1) {
     fail(
-      `${DOCK_FILE}'s gsap.to( call contributes no readable key — the mirrored allowlist clause would be vacuous`,
+      `${DOCK_FILE} still calls gsap — the theme swap is CSS and the magnify is Plan 03's, so no tween belongs here yet`,
     )
   }
-  const offendingKeys = tweenKeys.filter((key) => !allowedTweenKeys.has(key))
-  if (offendingKeys.length > 0) {
-    fail(
-      `${DOCK_FILE}'s tween keys ${JSON.stringify(offendingKeys)} are outside ${PROPS_PROBE_FILE}'s own two allowlists (${animatedProperties.length} animated + ${nonPropertyKeys.length} config) — the vars object did not spread`,
-    )
+  if (dock.indexOf("from '@/lib/motion/eases'") !== -1) {
+    fail(`${DOCK_FILE} imports the ease registry with no tween to feed — dead weight (IN-01)`)
   }
-  const guardAt = dock.indexOf('appliedTheme.current === bg')
-  const tweenAt = dock.indexOf('gsap.to(')
-  if (dock.indexOf('appliedTheme') === -1 || dock.indexOf('useRef<') === -1) {
-    fail(
-      `${DOCK_FILE} holds no useRef tracking the previously applied theme — the tween would fire on every render`,
-    )
-  }
-  if (guardAt === -1 || tweenAt === -1 || guardAt > tweenAt) {
-    fail(
-      `${DOCK_FILE}'s change guard does not precede the tween — the theme tween must fire at most once per section change`,
-    )
-  }
+  const propsProbe = stripComments(read(PROPS_PROBE_FILE))
+  const exceptionPaths = [...propsProbe.matchAll(/path:\s*'([^']+)'/g)].map((match) => match[1])
+  assertDeepEqual(
+    `${PROPS_PROBE_FILE}'s exception list (the set-equality clause cannot have been widened)`,
+    exceptionPaths,
+    [...PROPS_EXCEPTION_PATHS],
+  )
 
-  // ── 12. The label, the progressbar and the colour prohibitions (D-07, A3, A11, A12, C13) ──
-  const indexBranchStart = dock.indexOf('entry.index === null')
-  const labelAt = dock.indexOf('{label}')
-  if (indexBranchStart === -1 || labelAt === -1 || labelAt < indexBranchStart) {
+  // ── 12. The six anchors, one current, and the decorative pair (D-04, D-10) ────────────────
+  const ariaCurrentSites = count(dock, 'aria-current')
+  if (ariaCurrentSites !== 1) {
+    fail(`${DOCK_FILE} carries ${ariaCurrentSites} aria-current sites, expected exactly one (the active anchor)`)
+  }
+  if (dock.indexOf("aria-current={isActive ? 'true' : undefined}") === -1) {
+    fail(`${DOCK_FILE} does not mark the active anchor with aria-current="true" only`)
+  }
+  const labelledAnchors = count(dock, 'aria-label={labels[index]}')
+  if (labelledAnchors !== 1) {
     fail(
-      `${DOCK_FILE} does not gate the index prefix on entry.index === null — the hero's label must render the name alone`,
+      `${DOCK_FILE} carries ${labelledAnchors} anchor label sites — each of the six anchors takes its own resolved label from one map`,
     )
   }
-  const indexBranch = dock.slice(indexBranchStart, labelAt)
-  if (indexBranch.indexOf('padStart(') === -1) {
-    fail(`${DOCK_FILE} does not zero-pad the label index inside the index branch`)
+  const renderBody = dock.slice(dock.indexOf('return ('))
+  if (count(renderBody, 'DOCK_SECTIONS.map(') !== 1) {
+    fail(`${DOCK_FILE} does not render the six anchors from exactly one map over DOCK_SECTIONS`)
   }
-  if (indexBranch.indexOf('DOCK_LABEL_SEPARATOR') === -1) {
-    fail(
-      `${DOCK_FILE} renders the separator outside the index branch — the prefix and the separator must be omitted together`,
-    )
+  if (dock.indexOf('data-dock-divider') === -1 || dock.indexOf('data-dock-cv') === -1) {
+    fail(`${DOCK_FILE} does not render the divider and the CV target`)
   }
-  if (count(dock.slice(dock.indexOf('return (')), 'DOCK_LABEL_SEPARATOR') !== 1) {
-    fail(
-      `${DOCK_FILE} names DOCK_LABEL_SEPARATOR ${count(dock.slice(dock.indexOf('return (')), 'DOCK_LABEL_SEPARATOR')} times in its markup — the separator has one render site`,
-    )
+  if (dock.indexOf('data-dock-divider') > dock.indexOf('data-dock-cv')) {
+    fail(`${DOCK_FILE} renders the CV before the divider — the CV sits inside the pill behind the hairline`)
   }
-  if (dock.indexOf('NAV_ITEMS.find(') === -1) {
-    fail(`${DOCK_FILE} does not resolve the nav-backed labels from NAV_ITEMS.find(`)
+  const capsuleAt = dock.indexOf('data-dock-capsule')
+  if (dock.slice(capsuleAt, capsuleAt + 200).indexOf('aria-hidden="true"') === -1) {
+    fail(`${DOCK_FILE}'s capsule is not aria-hidden — it is a decorative marker (D-10)`)
   }
-  if (dock.indexOf('fillRef') === -1) {
-    fail(`${DOCK_FILE} does not attach the fill ref — the quickSetter has no element without it`)
+  const tooltipAt = dock.indexOf('data-dock-tooltip')
+  if (dock.slice(tooltipAt, tooltipAt + 240).indexOf('aria-hidden="true"') === -1) {
+    fail(`${DOCK_FILE}'s tooltip is not aria-hidden — it repeats the anchor's own accessible name (D-10)`)
   }
-  const progressbarAt = dock.indexOf('role="progressbar"')
-  if (progressbarAt === -1) {
-    fail(`${DOCK_FILE} carries no role="progressbar" wrapper`)
-  }
-  if (dock.slice(progressbarAt, progressbarAt + 400).indexOf('aria-valuenow') === -1) {
-    fail(
-      `${DOCK_FILE}'s progressbar wrapper carries no aria-valuenow — the accessible value lives on the wrapper, not the 3px track (A3)`,
-    )
-  }
-  for (const [label, marker, window] of [
-    ['indicator', 'ref={fillRef}', 200],
-  ] as const) {
-    const at = dock.indexOf(marker)
-    if (at === -1) {
-      fail(`${DOCK_FILE} renders no ${marker}`)
+  for (const entry of dockSections) {
+    const label =
+      entry.navId === null
+        ? sectionsModule.SECTION_LABELS[entry.id]
+        : navModule.NAV_ITEMS.find((item) => item.id === entry.navId)?.label
+    if (!label) {
+      fail(`${DOCK_CONSTANTS_FILE}'s ${entry.id} entry resolves no label — the anchor would be unnamed`)
     }
-    if (dock.slice(at, at + window).indexOf('aria-hidden="true"') === -1) {
-      fail(`${DOCK_FILE}'s ${label} is not aria-hidden (A11)`)
-    }
-  }
-  const progressWidth = dockConstants.DOCK_PROGRESS_WIDTH_PX
-  if (progressWidth !== 96) {
-    fail(
-      `${DOCK_CONSTANTS_FILE}'s DOCK_PROGRESS_WIDTH_PX is ${progressWidth}, expected 96 — the bar is fixed-width (rows 34, 39)`,
-    )
-  }
-  for (const declaration of ['min-w-0', 'truncate']) {
-    if (dock.indexOf(declaration) === -1) {
-      fail(`${DOCK_FILE}'s label does not carry the ${declaration} declaration`)
+    for (const locale of ['pt-BR', 'en'] as const) {
+      const value = label[locale]
+      if (typeof value !== 'string' || value.trim() === '') {
+        fail(`${DOCK_CONSTANTS_FILE}'s ${entry.id} label is empty in ${locale}`)
+      }
     }
   }
 
@@ -851,6 +745,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-07-dock sections ${dockSections.length} nullIndex 1 themes ${JSON.stringify(variantMatches.map((entry) => entry.key).sort())} morphEase ${declaredEase} morphDuration ${declaredDuration} themeProps ${JSON.stringify([...dockConstants.DOCK_THEME_PROPERTIES])} rootMargin ${JSON.stringify(dockConstants.ACTIVE_SECTION_ROOT_MARGIN)} progressWidth ${dockConstants.DOCK_PROGRESS_WIDTH_PX} separatorOwn true zUtils 0 triggers 0 observers ${observerCount} disconnects ${disconnectCount} scrollListeners ${scrollListeners} tweenKeys ${JSON.stringify(tweenKeys.sort())} hooks 2 chargedHookPaths 0`,
+    `phase-07-dock sections ${dockSections.length} nullIndex 1 themes ${JSON.stringify([...THEME_KEYS].sort())} morphEase ${declaredEase} morphDuration ${declaredDuration} themeDuration ${declaredThemeDuration} themeEase ${JSON.stringify(declaredThemeEase)} rootMargin ${JSON.stringify(dockConstants.ACTIVE_SECTION_ROOT_MARGIN)} glyphs ${JSON.stringify(dockSections.map((entry) => entry.glyph))} capsule 1 tooltip 1 divider 1 cv 1 zUtils 0 triggers 0 observers ${observerCount} disconnects ${disconnectCount} scrollListeners ${scrollListeners} gsapCalls 0 hooks 2 chargedHookPaths 0`,
   )
 }

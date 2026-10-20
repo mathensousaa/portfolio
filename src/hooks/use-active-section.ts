@@ -7,8 +7,6 @@ import {
   ACTIVE_SECTION_WRITES,
   DOCK_SECTIONS,
   DOCK_THEME_OUTPUT,
-  PROGRESS_MAX,
-  PROGRESS_MIN,
   SECTION_BG_VALUES,
 } from '@/components/sections/dock-constants'
 
@@ -20,7 +18,7 @@ import {
  * `section.tsx` carries `anchor: undefined`, so the shell primitive emits no `id` for it and there
  * is nothing to observe. Each observer writes its own section's ratio into a per-index map; the
  * map is then resolved to a single active index, and one write task lands `data-active` on the
- * sections plus `data-bg`, `data-dock-theme` and `--p` on the header root.
+ * sections plus `data-bg` and `data-dock-theme` on the header root.
  *
  * ── Why a ratio map rather than `isIntersecting` ────────────────────────────────────────────
  * The six observers fire independently, so a single callback cannot see the whole picture. The
@@ -39,21 +37,21 @@ import {
  * the spec's own `implementationFiles` paths for these two hooks are overridden by the 85-byte
  * routing rule (D-05, C10). Nothing here is charged.
  *
+ * ── The progress measurement is retired (D-04) ──────────────────────────────────────────────
+ * Phase 7 also measured the active section's own scroll fraction and wrote it as `--p` for the
+ * dock's 96 × 3 fill. Phase 4 deletes the bar, so that measurement, its precision constant, its
+ * passive `scroll` listener and the `progress` state all leave in the same change — a write path
+ * whose only reader is gone is dead weight, not a spare (IN-01). What remains is the index and the
+ * background, which are what the anchors' `aria-current`, the capsule and the theme rules read.
+ *
  * ── Reduced motion ─────────────────────────────────────────────────────────────────────────
- * The detector still runs and still writes all four values: it animates nothing. No second
+ * The detector still runs and still writes all three values: it animates nothing. No second
  * reduced-motion reader is opened here — `usePrefersReducedMotion()` in the provider is the one
  * reader, and this hook has no reason to consult it.
- *
- * ── The progress write ─────────────────────────────────────────────────────────────────────
- * `--p` is the **active section's own** progress, `(viewportCentre − sectionTop) / sectionHeight`
- * clamped to `[PROGRESS_MIN, PROGRESS_MAX]` and rounded, written as a **unitless number** so
- * `scaleX()` can read it. The observer fires when a section crosses the band rather than while it
- * travels through it, so the same measurement rides a passive `scroll` listener — one read and one
- * write per scroll event, with the React state updated only when the rounded value actually moves.
  */
 
 /**
- * The four write targets, pinned to the DOM's own spellings at the type level.
+ * The three write targets, pinned to the DOM's own spellings at the type level.
  *
  * `dock-constants.ts` declares the contract (`ACTIVE_SECTION_WRITES` plus `DOCK_THEME_OUTPUT`) and
  * `scripts/probe/phase-07-dock.ts` asserts both the constants and the literals below, so a rename
@@ -62,16 +60,12 @@ import {
  */
 const ACTIVE_ATTR: 'data-active' = ACTIVE_SECTION_WRITES.active
 const BG_ATTR: 'data-bg' = ACTIVE_SECTION_WRITES.bg
-const PROGRESS_VAR: '--p' = ACTIVE_SECTION_WRITES.progress
 const THEME_ATTR: 'data-dock-theme' = DOCK_THEME_OUTPUT
 
 /** The one shared node every write lands on — the header root, found by its own state attribute. */
 const HEADER_ROOT_SELECTOR = '[data-dock-state]'
 
-/** The progress value's precision, so a sub-pixel scroll delta does not re-render the dock. */
-const PROGRESS_STEP = 1000
-
-/** The hero is the initial active entry, and the only one whose label omits the index prefix. */
+/** The hero is the initial active entry. */
 const INITIAL_ACTIVE_INDEX = 0
 
 /** A closed-alphabet member, so `bg` can never leave `SECTION_BG_VALUES`. */
@@ -79,13 +73,11 @@ export type ActiveSectionBg = (typeof SECTION_BG_VALUES)[number]
 
 export type ActiveSection = {
   activeIndex: number
-  progress: number
   bg: ActiveSectionBg
 }
 
 export function useActiveSection(): ActiveSection {
   const [activeIndex, setActiveIndex] = useState<number>(INITIAL_ACTIVE_INDEX)
-  const [progress, setProgress] = useState<number>(PROGRESS_MIN)
   const [bg, setBg] = useState<ActiveSectionBg>(SECTION_BG_VALUES[0])
   const ratios = useRef<number[]>([])
   const activeIndexRef = useRef<number>(INITIAL_ACTIVE_INDEX)
@@ -99,27 +91,6 @@ export function useActiveSection(): ActiveSection {
     const observers: IntersectionObserver[] = []
     ratios.current = DOCK_SECTIONS.map(() => 0)
 
-    const clampProgress = (value: number): number =>
-      Math.min(PROGRESS_MAX, Math.max(PROGRESS_MIN, value))
-
-    const roundProgress = (value: number): number =>
-      Math.round(value * PROGRESS_STEP) / PROGRESS_STEP
-
-    const measureProgress = (index: number): number => {
-      const root = roots[index]
-      if (!root) return PROGRESS_MIN
-      const rect = root.getBoundingClientRect()
-      // A zero-height section is a real state — an un-laid-out or `display: none` root — and dividing
-      // by it yields `Infinity`, or `NaN` when `rect.top` also equals the viewport centre. The clamp
-      // does not sanitise either (`Math.min(1, Math.max(0, NaN))` is `NaN`), so an unguarded divide
-      // would write `--p: NaN` and `aria-valuenow={NaN}` — an invalid ARIA value and an invalid
-      // `scaleX()` argument (WR-04). The section's own progress is therefore undefined at zero
-      // height and resolves to the clamp's lower bound.
-      if (!rect.height) return PROGRESS_MIN
-      const viewportCentre = window.innerHeight / 2
-      return roundProgress(clampProgress((viewportCentre - rect.top) / rect.height))
-    }
-
     const resolveBg = (index: number): ActiveSectionBg => {
       const raw = roots[index]?.getAttribute(BG_ATTR)
       const narrowed = SECTION_BG_VALUES.find((value) => value === raw)
@@ -128,19 +99,16 @@ export function useActiveSection(): ActiveSection {
 
     const apply = (index: number): void => {
       const nextBg = resolveBg(index)
-      const nextProgress = measureProgress(index)
       for (let i = 0; i < roots.length; i += 1) {
         roots[i]?.setAttribute(ACTIVE_ATTR, i === index ? 'true' : 'false')
       }
       if (header) {
         header.setAttribute(BG_ATTR, nextBg)
         header.setAttribute(THEME_ATTR, nextBg)
-        header.style.setProperty(PROGRESS_VAR, String(nextProgress))
       }
       activeIndexRef.current = index
       setActiveIndex((previous) => (previous === index ? previous : index))
       setBg((previous) => (previous === nextBg ? previous : nextBg))
-      setProgress((previous) => (previous === nextProgress ? previous : nextProgress))
     }
 
     const resolveActive = (): void => {
@@ -176,23 +144,12 @@ export function useActiveSection(): ActiveSection {
       observers.push(observer)
     }
 
-    const onScroll = (): void => {
-      if (!header) return
-      const nextProgress = measureProgress(activeIndexRef.current)
-      header.style.setProperty(PROGRESS_VAR, String(nextProgress))
-      setProgress((previous) => (previous === nextProgress ? previous : nextProgress))
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-
     resolveActive()
 
     return () => {
-      // Only `capture` affects a removal, and the listener is registered with it defaulted to false,
-      // so the teardown takes no options object — the DOM's own removal signature accepts only that.
-      window.removeEventListener('scroll', onScroll)
       observers.forEach((observer) => observer.disconnect())
     }
   }, [])
 
-  return { activeIndex, progress, bg }
+  return { activeIndex, bg }
 }
