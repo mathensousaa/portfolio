@@ -229,13 +229,32 @@ function cssValue(css: string, name: string): string {
 }
 
 /**
+ * `--gutter` resolved at a reference viewport width — the one gutter the width formula multiplies.
+ *
+ * The token is `clamp(20px, 5vw, 80px)`, so its value at the reference is a *derivation*, not a
+ * second literal: the probe evaluates the same clamp the browser would. A non-clamp value parses as
+ * a plain number, and a non-`vw` middle term falls back to the clamp's floor.
+ */
+function resolveGutterPx(css: string, viewportPx: number): number {
+  const declaration = cssValue(css, '--gutter')
+  const clamp = /clamp\(([^)]*)\)/.exec(declaration)
+  if (clamp === null) return Number.parseFloat(declaration)
+
+  const [floor, preferred, ceiling] = clamp[1].split(',').map((part) => part.trim())
+  const viewportTerm = /^(-?[\d.]+)vw$/.exec(preferred)
+  if (viewportTerm === null) return Number.parseFloat(floor)
+
+  const preferredPx = (Number.parseFloat(viewportTerm[1]) / 100) * viewportPx
+  return Math.min(Number.parseFloat(ceiling), Math.max(Number.parseFloat(floor), preferredPx))
+}
+
+/**
  * Every declaration block that follows an occurrence of a selector fragment, in source order.
  *
  * A flat read, not a cascade simulation: the probe asserts the presence and the declared values of
  * the rules it names, which is what "the stylesheet carries both branches" means.
  */
-function cssBlocks(css: string, selector: string): string[] {
-  const blocks: string[] = []
+function cssBlocks(css: string, selector: string): string[] {  const blocks: string[] = []
   let from = 0
 
   for (;;) {
@@ -789,22 +808,33 @@ export async function run(): Promise<void> {
     fail(`${GLOBALS_FILE}'s --experience-card-gap is "${gapExpression}" — the track's gap is one gutter`)
   }
 
-  // The formula's arithmetic, evaluated on the spec's own 1440 × 900 reference: `n` cards, their
-  // `n − 1` inner gaps and the two outer gutters fill the container exactly, so two cards are fully
-  // visible at rest and the third begins at the viewport's edge.
+  // The formula's arithmetic, evaluated on the spec's own 1440 × 900 reference. The width divides
+  // `100cqw` — the **container**, which is the clipping viewport's padded box (`1440 − 2 × 72 =
+  // 1296px`), not the viewport — so the identity closes at 1296 and the card is the 540px the
+  // rendered read measured. Evaluating it against the viewport instead would be unfalsifiable: the
+  // expression checked would be its own definition, and it is the arithmetic that once printed a
+  // 612px card the DOM contradicted.
   const referenceViewportPx = 1440
-  const referenceGutterPx = 72
-  const cardWidthPx = (referenceViewportPx - (entriesPerView + 1) * referenceGutterPx) / entriesPerView
-  const filledPx = entriesPerView * cardWidthPx + (entriesPerView + 1) * referenceGutterPx
-  if (filledPx !== referenceViewportPx) {
+  const referenceGutterPx = resolveGutterPx(globalsSource, referenceViewportPx)
+  const referenceContainerPx = referenceViewportPx - 2 * referenceGutterPx
+  const measuredCardWidthPx = 540
+  const cardWidthPx =
+    (referenceContainerPx - (entriesPerView + 1) * referenceGutterPx) / entriesPerView
+  if (cardWidthPx !== measuredCardWidthPx) {
     fail(
-      `the width formula fills ${filledPx}px of a ${referenceViewportPx}px viewport — the two-per-view geometry does not close`,
+      `the width formula yields ${cardWidthPx}px at ${referenceViewportPx}×900, expected the rendered read's ${measuredCardWidthPx}px — the formula divides the padded container, not the viewport`,
+    )
+  }
+  const filledPx = entriesPerView * cardWidthPx + (entriesPerView + 1) * referenceGutterPx
+  if (filledPx !== referenceContainerPx) {
+    fail(
+      `the width formula fills ${filledPx}px of the ${referenceContainerPx}px container — the two-per-view geometry does not close`,
     )
   }
   const twoCardsPx = entriesPerView * cardWidthPx + (entriesPerView - 1) * referenceGutterPx
-  if (twoCardsPx > referenceViewportPx) {
+  if (twoCardsPx > referenceContainerPx) {
     fail(
-      `two ${cardWidthPx}px cards and their gap measure ${twoCardsPx}px — wider than the ${referenceViewportPx}px viewport`,
+      `two ${cardWidthPx}px cards and their gap measure ${twoCardsPx}px — wider than the ${referenceContainerPx}px container`,
     )
   }
 
