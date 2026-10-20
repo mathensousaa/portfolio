@@ -67,8 +67,9 @@ const EXPECTED_COMPANIES = [
   'Industrial Service',
 ]
 const EXPERIENCE_COUNT = 6
-const SUB_ROLE_INDEX = 3
-const EXPECTED_SUB_ROLE = 'Front-end Software Development Intern'
+const ABDOU_INDEX = 3
+const EXPECTED_ABDOU_ROLE_COUNT = 2
+const EXPECTED_INTERN_ROLE = 'Front-end Software Development Intern'
 
 const EXPECTED_PROJECT_NAMES = ['Taskion', 'orcaAi', 'Wedhub']
 const PROJECT_COUNT = 4
@@ -449,11 +450,17 @@ function assertCareerPayload(experiences: Experience[], projects: SideProject[])
     }
   })
 
-  const sub = experiences[SUB_ROLE_INDEX].sub
+  const abdouRoles = experiences[ABDOU_INDEX].roles
 
-  if (sub === null || sub.role !== EXPECTED_SUB_ROLE) {
+  if (abdouRoles.length !== EXPECTED_ABDOU_ROLE_COUNT) {
     throw new Error(
-      `experiences[${SUB_ROLE_INDEX}].sub.role: expected "${EXPECTED_SUB_ROLE}", received ${JSON.stringify(sub?.role ?? null)}`,
+      `experiences[${ABDOU_INDEX}].roles.length: expected ABDOU's ${EXPECTED_ABDOU_ROLE_COUNT} roles, received ${abdouRoles.length}`,
+    )
+  }
+
+  if (abdouRoles[0].title !== EXPECTED_INTERN_ROLE) {
+    throw new Error(
+      `experiences[${ABDOU_INDEX}].roles[0].title: expected "${EXPECTED_INTERN_ROLE}", received "${abdouRoles[0].title}"`,
     )
   }
 

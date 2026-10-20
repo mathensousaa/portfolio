@@ -2426,156 +2426,194 @@
       }
     ],
     "experiences": {
-      "$comment": "Real LinkedIn content. Maps to the backend contract entities Experience + ExperienceBullet (most recent first). node: 'active' = tertiary fill, 'past' = cream fill.",
+      "$comment": "Real LinkedIn content: six company rows (most recent first) whose roles[] carry the ISO dates. A company’s span and duration are derived from its roles — earliest start, latest end, inclusive month count — and never stored. companyLogoUrl is a local asset under public/logos/. node is the retained pre-Phase-3 vertical-list state (\"active\" = tertiary fill, \"past\" = cream fill) until Phase 3 derives it per role.",
       "items": [
         {
-          "period": {
-            "pt-BR": "jun 2026 – atual",
-            "en": "Jun 2026 – Present"
-          },
-          "role": "Senior AI Engineer",
           "company": "CI&T",
-          "meta": {
-            "pt-BR": "Tempo integral · Remoto",
-            "en": "Full-time · Remote"
-          },
+          "companyLogoUrl": "/logos/ciandt.jpg",
+          "location": "Remoto",
           "text": {
             "pt-BR": "AI Evangelist no programa Acelera AI: levo práticas estruturadas de desenvolvimento com IA (AI-DLC) a times de engenharia de uma das maiores instituições financeiras da América Latina, com automações que elevam produtividade e qualidade em ambientes regulados.",
             "en": "AI Evangelist in the Acelera AI program: I bring structured AI-driven development practices (AI-DLC) to engineering teams at one of Latin America's largest financial institutions, with automations that raise productivity and quality in regulated environments."
           },
-          "tags": [
-            "AI-DLC",
-            "Distributed Systems",
-            "AI Governance",
-            "Agentic Workflows"
-          ],
-          "node": "active"
+          "node": "active",
+          "roles": [
+            {
+              "id": 7,
+              "title": "Senior AI Engineer",
+              "employmentType": "full-time",
+              "startDate": "2026-06-01",
+              "endDate": null,
+              "description": {
+                "pt-BR": "AI Evangelist no programa Acelera AI: levo práticas estruturadas de desenvolvimento com IA (AI-DLC) a times de engenharia de uma das maiores instituições financeiras da América Latina, com automações que elevam produtividade e qualidade em ambientes regulados.",
+                "en": "AI Evangelist in the Acelera AI program: I bring structured AI-driven development practices (AI-DLC) to engineering teams at one of Latin America's largest financial institutions, with automations that raise productivity and quality in regulated environments."
+              },
+              "tags": [
+                "AI-DLC",
+                "Distributed Systems",
+                "AI Governance",
+                "Agentic Workflows"
+              ]
+            }
+          ]
         },
         {
-          "period": {
-            "pt-BR": "out 2025 – jun 2026",
-            "en": "Oct 2025 – Jun 2026"
-          },
-          "role": "AI Engineer",
           "company": "8 Figure Agency",
-          "meta": {
-            "pt-BR": "Tempo integral · Santa Mónica, Califórnia · Remoto",
-            "en": "Full-time · Santa Monica, California · Remote"
-          },
+          "companyLogoUrl": "/logos/8figure.jpg",
+          "location": "Santa Mónica, Califórnia · Remoto",
           "text": {
             "pt-BR": "Automações, agentes de IA e sistemas com LLMs para agências de marketing com mais de US$500M em receita: relatórios gerados automaticamente, pipelines com n8n, RabbitMQ, PostgreSQL e Supabase, além de RAG, embeddings e busca semântica.",
             "en": "Automations, AI agents and LLM systems for marketing agencies with over US$500M in revenue: auto-generated reports, pipelines with n8n, RabbitMQ, PostgreSQL and Supabase, plus RAG, embeddings and semantic search."
           },
-          "tags": [
-            "LLMs",
-            "RAG",
-            "n8n",
-            "NestJS",
-            "Next.js",
-            "Supabase"
-          ],
-          "node": "active"
+          "node": "active",
+          "roles": [
+            {
+              "id": 6,
+              "title": "AI Engineer",
+              "employmentType": "full-time",
+              "startDate": "2025-10-01",
+              "endDate": "2026-06-01",
+              "description": {
+                "pt-BR": "Automações, agentes de IA e sistemas com LLMs para agências de marketing com mais de US$500M em receita: relatórios gerados automaticamente, pipelines com n8n, RabbitMQ, PostgreSQL e Supabase, além de RAG, embeddings e busca semântica.",
+                "en": "Automations, AI agents and LLM systems for marketing agencies with over US$500M in revenue: auto-generated reports, pipelines with n8n, RabbitMQ, PostgreSQL and Supabase, plus RAG, embeddings and semantic search."
+              },
+              "tags": [
+                "LLMs",
+                "RAG",
+                "n8n",
+                "NestJS",
+                "Next.js",
+                "Supabase"
+              ]
+            }
+          ]
         },
         {
-          "period": {
-            "pt-BR": "set 2025 – out 2025",
-            "en": "Sep 2025 – Oct 2025"
-          },
-          "role": "Full-stack Software Engineer",
           "company": "Vello Aceleradora de E-commerces",
-          "meta": {
-            "pt-BR": "Contrato · São José dos Campos, SP · Presencial",
-            "en": "Contract · São José dos Campos, SP · On-site"
-          },
+          "companyLogoUrl": "/logos/vello.jpg",
+          "location": "São José dos Campos, SP · Presencial",
           "text": {
             "pt-BR": "Liderei o desenho e a implementação de uma API unificada integrando e-commerce (Shopify, VTEX) e analytics (Google Ads, Google Analytics), definindo a arquitetura para facilitar onboarding e entregas.",
             "en": "Led the design and implementation of a unified API integrating e-commerce (Shopify, VTEX) and analytics (Google Ads, Google Analytics), defining the architecture to ease onboarding and delivery."
           },
-          "tags": [
-            "Shopify",
-            "VTEX",
-            "Google Ads",
-            "Arquitetura"
-          ],
-          "node": "active"
+          "node": "active",
+          "roles": [
+            {
+              "id": 5,
+              "title": "Full-stack Software Engineer",
+              "employmentType": "contract",
+              "startDate": "2025-09-01",
+              "endDate": "2025-10-01",
+              "description": {
+                "pt-BR": "Liderei o desenho e a implementação de uma API unificada integrando e-commerce (Shopify, VTEX) e analytics (Google Ads, Google Analytics), definindo a arquitetura para facilitar onboarding e entregas.",
+                "en": "Led the design and implementation of a unified API integrating e-commerce (Shopify, VTEX) and analytics (Google Ads, Google Analytics), defining the architecture to ease onboarding and delivery."
+              },
+              "tags": [
+                "Shopify",
+                "VTEX",
+                "Google Ads",
+                "Arquitetura"
+              ]
+            }
+          ]
         },
         {
-          "period": {
-            "pt-BR": "jul 2023 – set 2025",
-            "en": "Jul 2023 – Sep 2025"
-          },
-          "role": "Full-stack Software Engineer",
           "company": "ABDOU | Retail Design",
-          "meta": {
-            "pt-BR": "2 anos 3 meses · Jacareí, SP · Presencial",
-            "en": "2 yrs 3 mos · Jacareí, SP · On-site"
-          },
+          "companyLogoUrl": "/logos/abdou.jpg",
+          "location": "Jacareí, SP · Presencial",
           "text": {
             "pt-BR": "Aplicações web e sistemas interativos de ponta a ponta, com Vue, React, Next.js, Flask e Django. Chatbot de atendimento com n8n e EvolutionAPI e sistemas IoT em tempo real com Raspberry Pi e ESP32.",
             "en": "End-to-end web applications and interactive systems with Vue, React, Next.js, Flask and Django. Support chatbot with n8n and EvolutionAPI, and real-time IoT systems with Raspberry Pi and ESP32."
           },
-          "sub": {
-            "role": "Front-end Software Development Intern",
-            "period": {
-              "pt-BR": "jul 2023 – set 2024",
-              "en": "Jul 2023 – Sep 2024"
+          "node": "active",
+          "roles": [
+            {
+              "id": 3,
+              "title": "Front-end Software Development Intern",
+              "employmentType": "intern",
+              "startDate": "2023-07-01",
+              "endDate": "2024-09-01",
+              "description": {
+                "pt-BR": "Reescrita e otimização de aplicações em React, Next.js e Vue, dashboards personalizáveis e totens IoT com WebSocket.",
+                "en": "Rewrote and optimized React, Next.js and Vue applications, customizable dashboards and IoT kiosks with WebSocket."
+              },
+              "tags": [
+                "Next.js",
+                "Vue",
+                "WebSocket"
+              ]
             },
-            "text": {
-              "pt-BR": "Reescrita e otimização de aplicações em React, Next.js e Vue, dashboards personalizáveis e totens IoT com WebSocket.",
-              "en": "Rewrote and optimized React, Next.js and Vue applications, customizable dashboards and IoT kiosks with WebSocket."
+            {
+              "id": 4,
+              "title": "Full-stack Software Engineer",
+              "employmentType": "full-time",
+              "startDate": "2024-09-01",
+              "endDate": "2025-09-01",
+              "description": {
+                "pt-BR": "Aplicações web e sistemas interativos de ponta a ponta, com Vue, React, Next.js, Flask e Django. Chatbot de atendimento com n8n e EvolutionAPI e sistemas IoT em tempo real com Raspberry Pi e ESP32.",
+                "en": "End-to-end web applications and interactive systems with Vue, React, Next.js, Flask and Django. Support chatbot with n8n and EvolutionAPI, and real-time IoT systems with Raspberry Pi and ESP32."
+              },
+              "tags": [
+                "Flask",
+                "Django",
+                "IoT"
+              ]
             }
-          },
-          "tags": [
-            "Next.js",
-            "Vue",
-            "Flask",
-            "Django",
-            "IoT",
-            "WebSocket"
-          ],
-          "node": "active"
+          ]
         },
         {
-          "period": {
-            "pt-BR": "abr 2023 – dez 2023",
-            "en": "Apr 2023 – Dec 2023"
-          },
-          "role": "Bolsista de Projeto de Ensino",
           "company": "IFSP · Instituto Federal de São Paulo",
-          "meta": {
-            "pt-BR": "Aprendizagem · Jacareí, SP · Remoto",
-            "en": "Apprenticeship · Jacareí, SP · Remote"
-          },
+          "companyLogoUrl": "/logos/ifsp.jpg",
+          "location": "Jacareí, SP · Remoto",
           "text": {
             "pt-BR": "Projeto SIRE.EDU: sistema de recomendação de produtos educacionais e metodologias de ensino, com desenvolvimento de software de meta-análise.",
             "en": "SIRE.EDU project: recommendation system for educational products and teaching methodologies, with meta-analysis software development."
           },
-          "tags": [
-            "Vercel",
-            "Amazon RDS"
-          ],
-          "node": "past"
+          "node": "past",
+          "roles": [
+            {
+              "id": 2,
+              "title": "Bolsista de Projeto de Ensino",
+              "employmentType": "apprenticeship",
+              "startDate": "2023-04-01",
+              "endDate": "2023-12-01",
+              "description": {
+                "pt-BR": "Projeto SIRE.EDU: sistema de recomendação de produtos educacionais e metodologias de ensino, com desenvolvimento de software de meta-análise.",
+                "en": "SIRE.EDU project: recommendation system for educational products and teaching methodologies, with meta-analysis software development."
+              },
+              "tags": [
+                "Vercel",
+                "Amazon RDS"
+              ]
+            }
+          ]
         },
         {
-          "period": {
-            "pt-BR": "fev 2023 – mar 2023",
-            "en": "Feb 2023 – Mar 2023"
-          },
-          "role": "Web Developer",
           "company": "Industrial Service",
-          "meta": {
-            "pt-BR": "Freelance · Jacareí, SP · Remoto",
-            "en": "Freelance · Jacareí, SP · Remote"
-          },
+          "companyLogoUrl": "/logos/industrial-service.jpg",
+          "location": "Jacareí, SP · Remoto",
           "text": {
             "pt-BR": "Desenvolvimento da landing page da Industrial Service.",
             "en": "Developed the Industrial Service landing page."
           },
-          "tags": [
-            "Next.js",
-            "Figma"
-          ],
-          "node": "past"
+          "node": "past",
+          "roles": [
+            {
+              "id": 1,
+              "title": "Web Developer",
+              "employmentType": "freelance",
+              "startDate": "2023-02-01",
+              "endDate": "2023-03-01",
+              "description": {
+                "pt-BR": "Desenvolvimento da landing page da Industrial Service.",
+                "en": "Developed the Industrial Service landing page."
+              },
+              "tags": [
+                "Next.js",
+                "Figma"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -2712,6 +2750,7 @@
         "SkillCategory",
         "Skill",
         "Experience",
+        "ExperienceRole",
         "ExperienceBullet",
         "SideProject",
         "Education",
@@ -2723,7 +2762,7 @@
       "mapping": {
         "data.skillCategories": "SkillCategory[] (order defines the pill row)",
         "data.skillTiles.tiles": "Skill[] + presentation-only fields (fill, x, y, rotation) — keep presentation fields in a UI layer, not the API type",
-        "data.experiences.items": "Experience[] with tags → ExperienceBullet[]",
+        "data.experiences.items": "Experience[] with roles[] → ExperienceRole[] and tags → ExperienceBullet[]",
         "data.projectCards": "SideProject[]",
         "data.socialLinks": "SocialLink[]",
         "resume": "ResumeResponse"

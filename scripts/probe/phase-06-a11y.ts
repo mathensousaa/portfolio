@@ -26,8 +26,9 @@
  *
  *   6. **The ordered list's shape.** `experience.tsx` maps the payload into one `<TimelineEntry>`
  *      per row and `timeline-entry.tsx` renders exactly one `<li data-timeline-entry>`, with the
- *      sub-role **conditional** (a guard over `sub`) and its nested `<ul>` inside that same `<li>`
- *      — never flattened to a seventh top-level entry (A4, EXP-02).
+ *      company's earlier roles **conditional** (a guard over `previousRoles.length`) and their
+ *      nested `<ul>` inside that same `<li>` — never flattened to a seventh top-level entry
+ *      (A4, EXP-02).
  *   7. **The rail's ancestor chain excludes the `<h2>`.** The `<h2 id="experiencia-heading">`
  *      precedes and is a **sibling** of `<Timeline>`, and `timeline.tsx` — which owns the rail —
  *      contains no `<h2` at all, so no heading can meet the rail at any width (A15, criterion 7).
@@ -70,7 +71,7 @@ const EYEBROW_SEPARATOR_LITERAL = ' — '
 
 /** The timeline leaf: the rail, its fill and the section's one scrubbed trigger. */
 const TIMELINE_FILE = 'src/components/experience/timeline.tsx'
-/** One timeline entry: the one `<li>` per payload row and the conditional sub-role. */
+/** One timeline entry: the one `<li>` per company row and the company's conditional earlier roles. */
 const TIMELINE_ENTRY_FILE = 'src/components/experience/timeline-entry.tsx'
 /** One timeline node: decorative, unfocusable and never a ring. */
 const TIMELINE_NODE_FILE = 'src/components/experience/timeline-node.tsx'
@@ -376,8 +377,8 @@ export async function run(): Promise<void> {
     mapsPayload: count(experience, 'experiences.map('),
     mountsEntry: count(experience, '<TimelineEntry'),
     entryAttributes: count(entry, 'data-timeline-entry'),
-    subRoleGuard: count(entry, '{sub ?') + count(entry, '{sub &&'),
-    subRoleRead: count(entry, 'sub.role'),
+    earlierRoleGuard: count(entry, 'previousRoles.length > 0 ?'),
+    earlierRoleRead: count(entry, 'previousRole.title'),
     nestedUlInsideLi: 0,
   }
 
@@ -396,12 +397,12 @@ export async function run(): Promise<void> {
       `${TIMELINE_ENTRY_FILE} carries ${listShape.entryAttributes} data-timeline-entry attribute(s), expected exactly 1 — the sub-role is never a seventh top-level entry (A4)`,
     )
   }
-  if (listShape.subRoleRead !== 1) {
-    fail(`${TIMELINE_ENTRY_FILE} does not read sub.role — the sub-role renders from the payload (A4)`)
+  if (listShape.earlierRoleRead !== 1) {
+    fail(`${TIMELINE_ENTRY_FILE} does not read the earlier role's title — it renders from the payload (A4)`)
   }
-  if (listShape.subRoleGuard < 1) {
+  if (listShape.earlierRoleGuard < 1) {
     fail(
-      `${TIMELINE_ENTRY_FILE} renders the sub-role without a guard over sub — a null sub must render nothing (A4)`,
+      `${TIMELINE_ENTRY_FILE} renders the earlier roles without a guard over previousRoles — a single-role company must render none (A4)`,
     )
   }
 

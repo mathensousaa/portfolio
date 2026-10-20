@@ -26,7 +26,8 @@
  *       `timeline.tsx` + `timeline-node.tsx`, exactly 1 bare `text-tertiary` in the section, and
  *       zero everywhere else this plan owns — matched with a trailing boundary.
  *    9. The list shape: the section maps `experiences` into `<TimelineEntry>`, the entry renders one
- *       `<li data-timeline-entry>`, and the sub-role is conditionally rendered, never flattened.
+ *       `<li data-timeline-entry>`, and the company's earlier roles are conditionally rendered under
+ *       that same `<li>`, never flattened.
  *   10. The colour rule: zero `text-muted-foreground` in the cream tree, `text-muted-on-cream` and
  *       `text-green-deep` present, and zero hex or oklch literals in the five files.
  *
@@ -487,16 +488,16 @@ export async function run(): Promise<void> {
   const pastCount = items.filter((item) => item.node === 'past').length
   if (activeCount !== constants.TIMELINE_ACTIVE_FALLBACK_COUNT) {
     fail(
-      `the payload carries ${activeCount} active roles, not TIMELINE_ACTIVE_FALLBACK_COUNT (${constants.TIMELINE_ACTIVE_FALLBACK_COUNT})`,
+      `the payload carries ${activeCount} active company rows, not TIMELINE_ACTIVE_FALLBACK_COUNT (${constants.TIMELINE_ACTIVE_FALLBACK_COUNT})`,
     )
   }
   if (pastCount !== constants.TIMELINE_PAST_FALLBACK_COUNT) {
     fail(
-      `the payload carries ${pastCount} past roles, not TIMELINE_PAST_FALLBACK_COUNT (${constants.TIMELINE_PAST_FALLBACK_COUNT})`,
+      `the payload carries ${pastCount} past company rows, not TIMELINE_PAST_FALLBACK_COUNT (${constants.TIMELINE_PAST_FALLBACK_COUNT})`,
     )
   }
   if (items.length !== constants.TIMELINE_NODE_COUNT) {
-    fail(`the payload carries ${items.length} roles, not TIMELINE_NODE_COUNT (${constants.TIMELINE_NODE_COUNT})`)
+    fail(`the payload carries ${items.length} company rows, not TIMELINE_NODE_COUNT (${constants.TIMELINE_NODE_COUNT})`)
   }
 
   // ── 6. The reveal is re-exported, never retyped ──────────────────────────────────────────
@@ -570,17 +571,17 @@ export async function run(): Promise<void> {
   if (count(entrySource, 'data-timeline-entry') !== 1) {
     fail(`${ENTRY_FILE} does not render exactly one <li data-timeline-entry>`)
   }
-  if (entrySource.indexOf('sub ?') === -1 && entrySource.indexOf('sub &&') === -1) {
-    fail(`${ENTRY_FILE} does not conditionally render the sub-role`)
+  if (entrySource.indexOf('previousRoles.length > 0 ?') === -1) {
+    fail(`${ENTRY_FILE} does not conditionally render the company's earlier roles`)
   }
-  if (entrySource.indexOf('sub.role') === -1) {
-    fail(`${ENTRY_FILE} does not read the sub-role from sub.role`)
+  if (entrySource.indexOf('previousRole.title') === -1) {
+    fail(`${ENTRY_FILE} does not read the earlier role's title`)
   }
   if (entrySource.indexOf('bg-[var(--timeline-track)]') === -1) {
-    fail(`${ENTRY_FILE}'s decorative sub-role node is not sized from the existing variables`)
+    fail(`${ENTRY_FILE}'s decorative earlier-role node is not sized from the existing variables`)
   }
   if (count(entrySource, 'data-timeline-node') !== 0 || count(entrySource, 'data-state') !== 0) {
-    fail(`${ENTRY_FILE} carries a data-timeline-node or data-state — the sub-role node must stay decorative`)
+    fail(`${ENTRY_FILE} carries a data-timeline-node or data-state — the earlier-role node must stay decorative`)
   }
 
   // ── 10. The colour rule ──────────────────────────────────────────────────────────────────

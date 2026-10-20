@@ -39,11 +39,17 @@ export const ENTRY_REVEAL_FROM = REVEAL_FROM.timelineEntry
 /** Milliseconds in one second. Declared locally, exactly as `skills-constants.ts:43` does. */
 export const MS_PER_SECOND = 1000
 
-/** The number of roles in `data.experiences.items` (6) — the `<ol>` and the registry assertion. */
+/**
+ * The number of company rows in `data.experiences.items` (6) — the `<ol>`'s length and the registry
+ * assertion.
+ *
+ * The six company rows carry seven roles between them: ABDOU alone has two, which the entry nests
+ * under its own `<li>` rather than flattening into a seventh top-level node (D-01, A4).
+ */
 export const TIMELINE_NODE_COUNT = 6
 
 /**
- * The payload's static split — the first four roles render `active` (D-14).
+ * The payload's static split — the first four company rows render `active` (D-14).
  *
  * This is the **reduced-motion and no-JS** node state. It is consumed only on the static path:
  * the server renders each node's `data-state` from the payload's own `node` field, and no
@@ -51,7 +57,7 @@ export const TIMELINE_NODE_COUNT = 6
  */
 export const TIMELINE_ACTIVE_FALLBACK_COUNT = 4
 
-/** The payload's static split — the last two roles render `past` (D-14). See the note above. */
+/** The payload's static split — the last two company rows render `past` (D-14). See the note above. */
 export const TIMELINE_PAST_FALLBACK_COUNT = 2
 
 /**

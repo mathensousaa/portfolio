@@ -3,8 +3,8 @@
  *
  * It imports `@/lib/api/accessors` and never a `@/lib/mock/*` module, so it proves the assembled
  * payload a section will render rather than the literals alone. Every mismatch throws an `Error`
- * that names the failing row and field, so a wrong company is distinguishable from a missing
- * sub-role or a short `bullets` array.
+ * that names the failing row and field, so a wrong company is distinguishable from a wrong role
+ * count or a short `bullets` array.
  *
  * The project half compares against `docs/mockup-spec.json` itself rather than against a
  * transcription, so the assertion survives the author replacing card 04's declared placeholder.
@@ -28,8 +28,25 @@ const EXPECTED_COMPANIES = [
 ]
 
 const EXPERIENCE_COUNT = 6
-const SUB_ROLE_INDEX = 3
-const EXPECTED_SUB_ROLE = 'Front-end Software Development Intern'
+/** Each company's role count, in `EXPECTED_COMPANIES` order. */
+const EXPECTED_ROLE_COUNTS = [1, 1, 1, 2, 1, 1]
+const EXPECTED_ROLE_TOTAL = 7
+const ABDOU_INDEX = 3
+/** ABDOU's two roles, per the owner's LinkedIn export, earliest first. */
+const EXPECTED_ABDOU_ROLES = [
+  {
+    title: 'Front-end Software Development Intern',
+    employmentType: 'intern',
+    startDate: '2023-07-01',
+    endDate: '2024-09-01',
+  },
+  {
+    title: 'Full-stack Software Engineer',
+    employmentType: 'full-time',
+    startDate: '2024-09-01',
+    endDate: '2025-09-01',
+  },
+]
 
 // The runtime mirror of the `EmploymentType` union. Typing it as the union is what keeps the two
 // from drifting: a value dropped from the union stops compiling here.
@@ -75,37 +92,72 @@ function assertExperiences(experiences: Experience[]): void {
       )
     }
 
-    assertBilingual(`experiences[${index}].period`, experience.period)
+    const expectedRoleCount = EXPECTED_ROLE_COUNTS[index]
 
-    if (experience.bullets.length !== experience.tags.length) {
+    if (experience.roles.length !== expectedRoleCount) {
       throw new Error(
-        `experiences[${index}].bullets: expected one bullet per tag (${experience.tags.length}), received ${experience.bullets.length}`,
+        `experiences[${index}].roles: expected ${expectedRoleCount}, received ${experience.roles.length}`,
       )
     }
 
-    if (!EMPLOYMENT_TYPE_SET.has(experience.employmentType)) {
+    experience.roles.forEach((role, roleIndex) => {
+      const label = `experiences[${index}].roles[${roleIndex}]`
+
+      assertBilingual(`${label}.description`, role.description)
+
+      if (!EMPLOYMENT_TYPE_SET.has(role.employmentType)) {
+        throw new Error(
+          `${label}.employmentType: "${role.employmentType}" is outside the EmploymentType union`,
+        )
+      }
+    })
+
+    const roleTags = experience.roles.flatMap((role) => role.tags)
+
+    if (experience.bullets.length !== roleTags.length) {
       throw new Error(
-        `experiences[${index}].employmentType: "${experience.employmentType}" is outside the EmploymentType union`,
+        `experiences[${index}].bullets: expected one bullet per role tag (${roleTags.length}), received ${experience.bullets.length}`,
       )
     }
   })
 
-  const sub = experiences[SUB_ROLE_INDEX].sub
+  const roleTotal = experiences.reduce((total, experience) => total + experience.roles.length, 0)
 
-  if (sub === null) {
+  if (roleTotal !== EXPECTED_ROLE_TOTAL) {
     throw new Error(
-      `experiences[${SUB_ROLE_INDEX}].sub: expected the nested sub-role, received null`,
+      `experiences[].roles: expected ${EXPECTED_ROLE_TOTAL} roles in total, received ${roleTotal}`,
     )
   }
 
-  if (sub.role !== EXPECTED_SUB_ROLE) {
+  const abdouRoles = experiences[ABDOU_INDEX].roles
+
+  if (abdouRoles.length !== EXPECTED_ABDOU_ROLES.length) {
     throw new Error(
-      `experiences[${SUB_ROLE_INDEX}].sub.role: expected "${EXPECTED_SUB_ROLE}", received "${sub.role}"`,
+      `experiences[${ABDOU_INDEX}].roles: expected ABDOU's ${EXPECTED_ABDOU_ROLES.length} roles, received ${abdouRoles.length}`,
     )
   }
 
-  assertBilingual(`experiences[${SUB_ROLE_INDEX}].sub.period`, sub.period)
-  assertBilingual(`experiences[${SUB_ROLE_INDEX}].sub.text`, sub.text)
+  EXPECTED_ABDOU_ROLES.forEach((expected, index) => {
+    const role = abdouRoles[index]
+
+    if (role.title !== expected.title) {
+      throw new Error(
+        `experiences[${ABDOU_INDEX}].roles[${index}].title: expected "${expected.title}", received "${role.title}"`,
+      )
+    }
+
+    if (role.employmentType !== expected.employmentType) {
+      throw new Error(
+        `experiences[${ABDOU_INDEX}].roles[${index}].employmentType: expected "${expected.employmentType}", received "${role.employmentType}"`,
+      )
+    }
+
+    if (role.startDate !== expected.startDate || role.endDate !== expected.endDate) {
+      throw new Error(
+        `experiences[${ABDOU_INDEX}].roles[${index}] dates: expected ${expected.startDate}..${expected.endDate}, received ${role.startDate}..${role.endDate}`,
+      )
+    }
+  })
 }
 
 /** Every text member of a card the D-09/D-10 placeholder scoping applies to. */

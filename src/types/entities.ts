@@ -76,46 +76,64 @@ export interface Skill {
 export type EmploymentType = 'full-time' | 'contract' | 'intern' | 'apprenticeship' | 'freelance'
 
 /**
- * A single work row: a top-level role, or — through `parentId` — a nested one.
+ * One spell of work at a company (D-01).
+ *
+ * The unit the horizontal timeline renders and the unit the company's span is derived from. Its
+ * dates are the only time facts the data stores: a company's start, end and duration are computed
+ * from these (D-02, D-03), never kept beside them.
+ */
+export interface ExperienceRole {
+  id: number
+  title: string
+  /** The backend's `employment_type` column, closed to the values the spec states. */
+  employmentType: EmploymentType
+  /** An ISO date string (`YYYY-MM-DD`). */
+  startDate: string
+  /** An ISO date string, or `null` while the role is current. */
+  endDate: string | null
+  /** The bilingual role description from `docs/mockup-spec.json` `data.experiences.items[].roles[]`. */
+  description: Localized<string>
+  /** Tag labels from the same role row. */
+  tags: string[]
+}
+
+/**
+ * A company's roles: at least one, then any number (D-01).
+ *
+ * A tuple rather than `ExperienceRole[]` so a company with zero roles is a compile-time error
+ * instead of a runtime sentinel nobody reads.
+ */
+export type ExperienceRoles = [ExperienceRole, ...ExperienceRole[]]
+
+/**
+ * A single company row: one company, one or more roles (D-01 through D-04).
  *
  * The bilingual fields and the `node` union are not backend columns; they come from
  * `docs/mockup-spec.json` `data.experiences.items`. The backend's snake_case columns are an
- * implementation detail it converts at its serializer (D-03), and the spec's sentinel values are
- * replaced by real CV content in plan 02-02.
+ * implementation detail it converts at its serializer (D-03).
+ *
+ * **The company's span and duration are derived, never stored** (D-02, D-03): `startDate` is the
+ * earliest role start, `endDate` the latest role end (or open while any role is), and the duration
+ * an inclusive month count localized at render. The prose `period` is retired and `meta` is reduced
+ * to `location`, the one fact the roles cannot derive (D-04).
  */
 export interface Experience {
   id: number
   companyName: string
   companyDescription: string | null
   companyLogoUrl: string | null
-  role: string
+  /** The company's city and work mode, e.g. `"Jacareí, SP · Presencial"` (D-04). */
   location: string | null
-  /** The backend's `employment_type` column, closed to the values the spec states. */
-  employmentType: EmploymentType
-  /** An ISO date string. */
-  startDate: string
-  /** An ISO date string, or `null` while the role is current. */
-  endDate: string | null
   scopeLine: string | null
   isVisible: boolean
   displayOrder: number
   /** The self-reference to a parent row, or `null` at the top level. */
   parentId: number | null
   metadata: Record<string, unknown> | null
-  /** Bilingual period from `docs/mockup-spec.json` `data.experiences.items[].period` (D-05). */
-  period: Localized<string>
-  /** Bilingual meta line from `docs/mockup-spec.json` `data.experiences.items[].meta` (D-05). */
-  meta: Localized<string>
-  /** Bilingual description from `docs/mockup-spec.json` `data.experiences.items[].text` (D-05). */
+  /** Bilingual company description from `docs/mockup-spec.json` `data.experiences.items[].text`. */
   text: Localized<string>
-  /** The spec's nested sub-role (`data.experiences.items[3].sub`), or `null` when there is none. */
-  sub: {
-    role: string
-    period: Localized<string>
-    text: Localized<string>
-  } | null
-  /** Tag labels from `docs/mockup-spec.json` `data.experiences.items[].tags`. */
-  tags: string[]
+  /** The company's roles, earliest first; at least one (D-01). */
+  roles: ExperienceRoles
   /** The timeline node state, from `docs/mockup-spec.json` `data.experiences.items[].node`. */
   node: 'active' | 'past'
   bullets: ExperienceBullet[]
