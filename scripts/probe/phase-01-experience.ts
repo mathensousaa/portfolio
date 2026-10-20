@@ -228,7 +228,7 @@ interface SpecRole {
 interface SpecCompany {
   company: string
   companyLogoUrl: string
-  location: string
+  location: Localized<string>
   text: Localized<string>
   node: string
   roles: SpecRole[]
@@ -326,10 +326,18 @@ function assertCompanies(experiences: Experience[]): void {
       }
     }
 
-    if (typeof company.location !== 'string' || company.location.length === 0) {
-      fail(
-        `${companyName}.location: expected a non-empty string, received ${JSON.stringify(company.location)}`,
-      )
+    if (company.location === null) {
+      fail(`${companyName}.location: expected a bilingual location, received null`)
+    }
+
+    for (const locale of LOCALES) {
+      const located = company.location[locale]
+
+      if (typeof located !== 'string' || located.length === 0) {
+        fail(
+          `${companyName}.location.${locale}: expected a non-empty string, received ${JSON.stringify(located)}`,
+        )
+      }
     }
 
     if (!hasOwn(EXPECTED_LOGOS, companyName)) {
@@ -613,7 +621,13 @@ function assertSpecParity(experiences: Experience[]): void {
       company.companyLogoUrl,
       specItem.companyLogoUrl,
     )
-    assertEqual(`${SPEC_FILE} ${companyName}.location`, company.location, specItem.location)
+    for (const locale of LOCALES) {
+      assertEqual(
+        `${SPEC_FILE} ${companyName}.location.${locale}`,
+        company.location === null ? null : company.location[locale],
+        specItem.location[locale],
+      )
+    }
     assertEqual(`${SPEC_FILE} ${companyName}.node`, company.node, specItem.node)
     assertEqual(
       `${SPEC_FILE} ${companyName}.roles.length`,

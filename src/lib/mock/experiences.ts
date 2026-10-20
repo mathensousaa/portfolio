@@ -15,8 +15,10 @@ import type { Experience, ExperienceBullet } from '@/types/entities'
  * `Freelance` line), and only ABDOU's intern row takes `intern` — the export's `internship`, which
  * the union already carries.
  *
- * `location` is the one company fact the roles cannot derive (D-04); the company's span and
- * duration are derived from the role ISO dates in `src/lib/experience/dates.ts` (D-02, D-03).
+ * `location` is the one company fact the roles cannot derive (D-04), and it is bilingual like every
+ * other content field (I18N-01): a single Portuguese string would render `Remoto` on the English
+ * page. The company's span and duration are derived from the role ISO dates in
+ * `src/lib/experience/dates.ts` (D-02, D-03).
  * `companyDescription` and `scopeLine` are `null` on every row. `companyLogoUrl` is the local
  * asset under `public/logos/`, never a remote URL (D-06).
  *
@@ -69,7 +71,7 @@ export const experiences: Experience[] = [
     companyName: 'CI&T',
     companyDescription: null,
     companyLogoUrl: '/logos/ciandt.jpg',
-    location: 'Remoto',
+    location: { 'pt-BR': 'Remoto', en: 'Remote' },
     scopeLine: null,
     isVisible: true,
     displayOrder: 0,
@@ -104,7 +106,10 @@ export const experiences: Experience[] = [
     companyName: '8 Figure Agency',
     companyDescription: null,
     companyLogoUrl: '/logos/8figure.jpg',
-    location: 'Santa Mónica, Califórnia · Remoto',
+    location: {
+      'pt-BR': 'Santa Mónica, Califórnia · Remoto',
+      en: 'Santa Monica, California · Remote',
+    },
     scopeLine: null,
     isVisible: true,
     displayOrder: 1,
@@ -139,7 +144,10 @@ export const experiences: Experience[] = [
     companyName: 'Vello Aceleradora de E-commerces',
     companyDescription: null,
     companyLogoUrl: '/logos/vello.jpg',
-    location: 'São José dos Campos, SP · Presencial',
+    location: {
+      'pt-BR': 'São José dos Campos, SP · Presencial',
+      en: 'São José dos Campos, SP · On-site',
+    },
     scopeLine: null,
     isVisible: true,
     displayOrder: 2,
@@ -174,7 +182,7 @@ export const experiences: Experience[] = [
     companyName: 'ABDOU | Retail Design',
     companyDescription: null,
     companyLogoUrl: '/logos/abdou.jpg',
-    location: 'Jacareí, SP · Presencial',
+    location: { 'pt-BR': 'Jacareí, SP · Presencial', en: 'Jacareí, SP · On-site' },
     scopeLine: null,
     isVisible: true,
     displayOrder: 3,
@@ -222,7 +230,7 @@ export const experiences: Experience[] = [
     companyName: 'IFSP · Instituto Federal de São Paulo',
     companyDescription: null,
     companyLogoUrl: '/logos/ifsp.jpg',
-    location: 'Jacareí, SP · Remoto',
+    location: { 'pt-BR': 'Jacareí, SP · Remoto', en: 'Jacareí, SP · Remote' },
     scopeLine: null,
     isVisible: true,
     displayOrder: 4,
@@ -257,7 +265,7 @@ export const experiences: Experience[] = [
     companyName: 'Industrial Service',
     companyDescription: null,
     companyLogoUrl: '/logos/industrial-service.jpg',
-    location: 'Jacareí, SP · Remoto',
+    location: { 'pt-BR': 'Jacareí, SP · Remoto', en: 'Jacareí, SP · Remote' },
     scopeLine: null,
     isVisible: true,
     displayOrder: 5,

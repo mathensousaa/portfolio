@@ -115,15 +115,19 @@ export type ExperienceRoles = [ExperienceRole, ...ExperienceRole[]]
  * **The company's span and duration are derived, never stored** (D-02, D-03): `startDate` is the
  * earliest role start, `endDate` the latest role end (or open while any role is), and the duration
  * an inclusive month count localized at render. The prose `period` is retired and `meta` is reduced
- * to `location`, the one fact the roles cannot derive (D-04).
+ * to the bilingual `location`, the one fact the roles cannot derive (D-04).
  */
 export interface Experience {
   id: number
   companyName: string
   companyDescription: string | null
   companyLogoUrl: string | null
-  /** The company's city and work mode, e.g. `"Jacareí, SP · Presencial"` (D-04). */
-  location: string | null
+  /**
+   * The company's city and work mode, bilingual like every other content field (D-04, I18N-01):
+   * `"Jacareí, SP · Presencial"` / `"Jacareí, SP · On-site"`. A single Portuguese string would
+   * render `Remoto` on the English page, which is the regression this shape prevents.
+   */
+  location: Localized<string> | null
   scopeLine: string | null
   isVisible: boolean
   displayOrder: number

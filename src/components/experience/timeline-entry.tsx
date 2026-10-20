@@ -91,7 +91,7 @@ export function TimelineEntry({ experience, locale }: { experience: Experience; 
         <p className="text-mono-tiny text-muted-on-cream">{primaryRoleDuration}</p>
       ) : null}
       {experience.location !== null ? (
-        <p className="text-mono-tiny text-muted-on-cream">{experience.location}</p>
+        <p className="text-mono-tiny text-muted-on-cream">{experience.location[locale]}</p>
       ) : null}
       <p className="text-body-compact text-muted-on-cream">{experience.text[locale]}</p>
 

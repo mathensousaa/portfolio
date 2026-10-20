@@ -2431,7 +2431,10 @@
         {
           "company": "CI&T",
           "companyLogoUrl": "/logos/ciandt.jpg",
-          "location": "Remoto",
+          "location": {
+            "pt-BR": "Remoto",
+            "en": "Remote"
+          },
           "text": {
             "pt-BR": "AI Evangelist no programa Acelera AI: levo práticas estruturadas de desenvolvimento com IA (AI-DLC) a times de engenharia de uma das maiores instituições financeiras da América Latina, com automações que elevam produtividade e qualidade em ambientes regulados.",
             "en": "AI Evangelist in the Acelera AI program: I bring structured AI-driven development practices (AI-DLC) to engineering teams at one of Latin America's largest financial institutions, with automations that raise productivity and quality in regulated environments."
@@ -2460,7 +2463,10 @@
         {
           "company": "8 Figure Agency",
           "companyLogoUrl": "/logos/8figure.jpg",
-          "location": "Santa Mónica, Califórnia · Remoto",
+          "location": {
+            "pt-BR": "Santa Mónica, Califórnia · Remoto",
+            "en": "Santa Monica, California · Remote"
+          },
           "text": {
             "pt-BR": "Automações, agentes de IA e sistemas com LLMs para agências de marketing com mais de US$500M em receita: relatórios gerados automaticamente, pipelines com n8n, RabbitMQ, PostgreSQL e Supabase, além de RAG, embeddings e busca semântica.",
             "en": "Automations, AI agents and LLM systems for marketing agencies with over US$500M in revenue: auto-generated reports, pipelines with n8n, RabbitMQ, PostgreSQL and Supabase, plus RAG, embeddings and semantic search."
@@ -2491,7 +2497,10 @@
         {
           "company": "Vello Aceleradora de E-commerces",
           "companyLogoUrl": "/logos/vello.jpg",
-          "location": "São José dos Campos, SP · Presencial",
+          "location": {
+            "pt-BR": "São José dos Campos, SP · Presencial",
+            "en": "São José dos Campos, SP · On-site"
+          },
           "text": {
             "pt-BR": "Liderei o desenho e a implementação de uma API unificada integrando e-commerce (Shopify, VTEX) e analytics (Google Ads, Google Analytics), definindo a arquitetura para facilitar onboarding e entregas.",
             "en": "Led the design and implementation of a unified API integrating e-commerce (Shopify, VTEX) and analytics (Google Ads, Google Analytics), defining the architecture to ease onboarding and delivery."
@@ -2520,7 +2529,10 @@
         {
           "company": "ABDOU | Retail Design",
           "companyLogoUrl": "/logos/abdou.jpg",
-          "location": "Jacareí, SP · Presencial",
+          "location": {
+            "pt-BR": "Jacareí, SP · Presencial",
+            "en": "Jacareí, SP · On-site"
+          },
           "text": {
             "pt-BR": "Aplicações web e sistemas interativos de ponta a ponta, com Vue, React, Next.js, Flask e Django. Chatbot de atendimento com n8n e EvolutionAPI e sistemas IoT em tempo real com Raspberry Pi e ESP32.",
             "en": "End-to-end web applications and interactive systems with Vue, React, Next.js, Flask and Django. Support chatbot with n8n and EvolutionAPI, and real-time IoT systems with Raspberry Pi and ESP32."
@@ -2564,7 +2576,10 @@
         {
           "company": "IFSP · Instituto Federal de São Paulo",
           "companyLogoUrl": "/logos/ifsp.jpg",
-          "location": "Jacareí, SP · Remoto",
+          "location": {
+            "pt-BR": "Jacareí, SP · Remoto",
+            "en": "Jacareí, SP · Remote"
+          },
           "text": {
             "pt-BR": "Projeto SIRE.EDU: sistema de recomendação de produtos educacionais e metodologias de ensino, com desenvolvimento de software de meta-análise.",
             "en": "SIRE.EDU project: recommendation system for educational products and teaching methodologies, with meta-analysis software development."
@@ -2591,7 +2606,10 @@
         {
           "company": "Industrial Service",
           "companyLogoUrl": "/logos/industrial-service.jpg",
-          "location": "Jacareí, SP · Remoto",
+          "location": {
+            "pt-BR": "Jacareí, SP · Remoto",
+            "en": "Jacareí, SP · Remote"
+          },
           "text": {
             "pt-BR": "Desenvolvimento da landing page da Industrial Service.",
             "en": "Developed the Industrial Service landing page."
