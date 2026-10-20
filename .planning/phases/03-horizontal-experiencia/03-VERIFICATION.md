@@ -19,6 +19,7 @@ covered_files:
   - messages/en.json
   - messages/pt-BR.json
 gaps: []
+covered_digest: "v3:sha256:1e297fec0234ef22ef81b0cb0d7675255368951c60fe087ee9a9bcfaff8ecba4"
 ---
 
 # Phase 3: Horizontal Experiência Verification Report
