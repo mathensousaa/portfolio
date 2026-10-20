@@ -969,10 +969,10 @@ export async function run(): Promise<void> {
   }
   const declaredWrapperHeight = heightDeclaration[1]
   const expectedWrapperHeight =
-    'max(var(--experience-travel-height), calc(100svh - var(--pad-section-top) - var(--pad-section-bottom)))'
+    'max(calc(100svh + var(--experience-travel-height)), calc(100svh - var(--pad-section-top) - var(--pad-section-bottom)))'
   if (squash(declaredWrapperHeight) !== squash(expectedWrapperHeight)) {
     fail(
-      `the travel wrapper's height is "${squash(declaredWrapperHeight)}", not the content-box height "${squash(expectedWrapperHeight)}" — the wrapper's bottom must sit one --pad-section-bottom above the section bottom (D-11)`,
+      `the travel wrapper's height is "${squash(declaredWrapperHeight)}", not the content-box height "${squash(expectedWrapperHeight)}" — the wrapper is one sticky viewport taller than the travel, and its bottom must sit one --pad-section-bottom above the section bottom (D-11)`,
     )
   }
 

@@ -96,13 +96,20 @@ export const RAIL_FILL = {
 export const RAIL_FILL_SAMPLE_PERCENT = 62
 
 /**
- * The travel height's two multipliers (proposal row 33): the wrapper is at least two viewport
- * heights tall, or `0.72` of the track's measured overflow, whichever is larger.
+ * The travel's two multipliers (proposal row 33, `03-CONTEXT.md` specifics): the track consumes at
+ * least 2.4 viewports of vertical scroll, or `0.72` of its measured overflow, whichever is larger.
+ *
+ * The value is a **scroll distance**, not the wrapper's height. The wrapper holds a `100svh`
+ * sticky stage, so the scroll the track actually consumes is `wrapper − viewport`; the stylesheet
+ * therefore declares the wrapper as `100svh + the measured travel`, and these two numbers describe
+ * the travel half only. `2.4` is the floor of the approved `2.4–2.8` band: the overflow term is
+ * derived from the cards' own width, so it is the one that scales with the content, and at the
+ * spec's 1440×900 reference it is `2099.52px` — below the floor, which is why the floor wins there.
  *
  * Declared here rather than inlined so the scroll math's two numbers have one home, and read by
  * `experience-stage.tsx` only.
  */
-export const EXPERIENCE_TRAVEL_MIN_VIEWPORTS = 2
+export const EXPERIENCE_TRAVEL_MIN_VIEWPORTS = 2.4
 export const EXPERIENCE_TRAVEL_OVERFLOW_RATIO = 0.72
 
 /** The CSS custom property the measured travel height is written to (never a tween). */

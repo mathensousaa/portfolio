@@ -570,7 +570,7 @@
       "layout": "horizontal",
       "order": "oldest-first",
       "entriesPerView": 2,
-      "travel": "max(2 viewports, 0.72 x the measured overflow) of vertical scroll drives the track from the first card to the last, bidirectionally",
+      "travel": "a wrapper 100svh + max(2.4 viewports, 0.72 x the measured overflow) tall; the sticky stage consumes one viewport of it, so the track travels over the remainder — 2.4 viewports of vertical scroll at 1440, inside the approved 2.4–2.8 band, bidirectionally",
       "headingRow": "one line at md and up; the span line, the 01 / 07 counter (decorative) and the hint sit right-aligned beside the heading",
       "rail": "seven dots, seven 18px chips and seven labels, static while the cards move; each label is MMM YYYY - MMM YYYY with the locale's present label on an open end, uppercased by CSS, never year-only or month-only",
       "duration": "each card states its own role period and derived duration; the open role states the period alone",

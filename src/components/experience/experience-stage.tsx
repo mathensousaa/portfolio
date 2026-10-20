@@ -148,6 +148,11 @@ export function ExperienceStage({
       const steps = Math.max(cards.length - 1, 1)
 
       const writeTravelHeight = (overflow: number) => {
+        // The measured **travel** — the scroll distance the track consumes, which the stylesheet
+        // adds to one viewport to make the wrapper. Writing the travel rather than the wrapper
+        // height keeps the approved band (2.4–2.8 viewports of scroll) the thing this formula is
+        // evaluated against: the sticky stage sits inside the wrapper, so the wrapper is always one
+        // viewport taller than the scroll it buys.
         const travel = Math.max(
           window.innerHeight * EXPERIENCE_TRAVEL_MIN_VIEWPORTS,
           overflow * EXPERIENCE_TRAVEL_OVERFLOW_RATIO,

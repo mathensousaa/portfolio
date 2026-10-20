@@ -559,20 +559,23 @@
   container-type: inline-size;
 }
 
-/* ── The travel wrapper's bottom sits one `--pad-section-bottom` above the section's bottom (D-11) ──
-   This is the invariant the handoff's `bottom bottom` start depends on. The wrapper is the section's
-   whole content box, so its height is the larger of the measured travel and the viewport minus both
-   section paddings: when the travel is the taller one the content box *is* the travel, and when it
-   is not, the wrapper still fills the content box instead of leaving a gap under it. Either way
+/* ── The travel wrapper is one viewport taller than the scroll it buys (D-11, row 33) ──
+   This is the invariant the handoff's `bottom bottom` start depends on. `--experience-travel-height`
+   is the **travel** — the scroll distance the track consumes, `max(2.4 viewports, 0.72 × overflow)`
+   — and the sticky `100svh` stage sits *inside* the wrapper, so it eats exactly one viewport of it
+   and the track travels over the remainder. The wrapper's height is therefore `100svh + travel`,
+   floored at the content box (`100svh − both paddings`) so a short travel still fills the section
+   instead of leaving a gap under it. Either way
    `wrapperHeight = sectionHeight − --pad-section-top − --pad-section-bottom`, so the sticky stage
    un-sticks exactly one bottom padding before the handoff window opens. If the wrapper were shorter
    than that content box, the stage would still be stuck while the shell is scaled and translated by
    the handoff, and the cards would read as sliding out from under the heading. Never express this as
    `wrapper + stage = content − bottom`: the stage's box is `100svh` and it is sticky *inside* this
-   wrapper, so adding the stage double-counts the viewport. */
+   wrapper, so adding the stage double-counts the viewport. Never write the bare travel as the
+   wrapper height either — that is what made the shipped scroll 1.33 viewports instead of 2.4. */
 [data-experience-mode='pinned'].experience-travel {
   height: max(
-    var(--experience-travel-height),
+    calc(100svh + var(--experience-travel-height)),
     calc(100svh - var(--pad-section-top) - var(--pad-section-bottom))
   );
 }
