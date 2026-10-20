@@ -189,7 +189,11 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
   const capsuleRef = useRef<HTMLSpanElement | null>(null)
   const contentsRef = useRef<HTMLDivElement | null>(null)
   const linkRefs = useRef<Array<HTMLAnchorElement | null>>([])
-  const restRef = useRef({ width: 0, height: 0 })
+  // The resting box remembers **which** anchor it was measured on. Without the index it was a bare
+  // pair of numbers refreshed only when the pointer was away from the active item and no magnify was
+  // running, so scrolling with the pointer resting on the dock kept the *previous* active anchor's
+  // box and the marker fell back to it.
+  const restRef = useRef({ index: -1, width: 0, height: 0 })
   // Two sources, one label (D-10). The pointer and the keyboard each own their index: a single
   // shared state let `onMouseLeave` erase the tooltip an anchor still held by focus, and let a hover
   // point it at an icon that was not the focused one.
@@ -207,7 +211,9 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
    * The capsule's **position** always comes from the active anchor's live rectangle, because a
    * widened left neighbour really does move the item it marks. Its **size** comes from that
    * rectangle only while the item is itself under the pointer, and otherwise from the resting box
-   * captured at rest — so hovering a neighbour can never resize the marker (D-06, v12).
+   * captured at rest **on that same anchor** — so hovering a neighbour can never resize the marker,
+   * and a section change while the pointer is on the row cannot leave the previous anchor's box in
+   * place (D-06, v12).
    */
   const sync = useCallback(() => {
     const capsule = capsuleRef.current
@@ -216,13 +222,21 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
     const active = linkRefs.current[activeIndex]
     if (active) {
       const underPointer = active.matches(':hover')
-      if (!underPointer && !contents.hasAttribute(MAGNIFY_ATTR)) {
-        restRef.current = { width: active.offsetWidth, height: active.offsetHeight }
+      const atRest = !underPointer && !contents.hasAttribute(MAGNIFY_ATTR)
+      if (atRest) {
+        restRef.current = {
+          index: activeIndex,
+          width: active.offsetWidth,
+          height: active.offsetHeight,
+        }
       }
-      const width = underPointer ? active.offsetWidth : restRef.current.width || active.offsetWidth
-      const height = underPointer
-        ? active.offsetHeight
-        : restRef.current.height || active.offsetHeight
+      // A resting box measured on a different anchor is refused rather than reused.
+      const resting =
+        restRef.current.index === activeIndex
+          ? restRef.current
+          : { width: active.offsetWidth, height: active.offsetHeight }
+      const width = underPointer ? active.offsetWidth : resting.width || active.offsetWidth
+      const height = underPointer ? active.offsetHeight : resting.height || active.offsetHeight
       capsule.style.left = `${active.offsetLeft}px`
       capsule.style.top = `${active.offsetTop}px`
       capsule.style.width = `${width}px`
