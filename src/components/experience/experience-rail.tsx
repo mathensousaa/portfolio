@@ -22,6 +22,11 @@ import type { Locale } from '@/i18n/locales'
  * ── All of it is decorative ─────────────────────────────────────────────────────────────────────
  * The rail, its fill, the dots, the chips and the labels carry `aria-hidden`; the `<ol>` is the
  * accessible content and carries the same seven roles in the same order (A12, D-09).
+ *
+ * ── This file carries no heading, and exactly one rail root ─────────────────────────────────────
+ * The rail is mounted as a slot *below* the section's `<h2 id="experiencia-heading">`, so a heading
+ * can never share an ancestor with it — the surviving substance of A15. One `data-timeline-rail`
+ * root is the whole surface the stage's `rail` prop fills.
  */
 export function ExperienceRail({
   roles,

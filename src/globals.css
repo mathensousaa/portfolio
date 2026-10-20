@@ -535,12 +535,23 @@
    hand the nav an unfocusable target (D-08, D-09), and hiding the list mount would delete the
    fallback entirely.
 
+   The resting state is the server's, and the server writes **no** mode attribute at all, so the
+   first rule below is the one a no-JS visitor gets. The declared `list` mode states the same fact
+   against the attribute, for the runtimes that write it: every rule keyed on the list mode hides
+   `[data-experience-pinned]` and nothing else. That pairing is what a probe gates — a list-mode
+   rule that hid `.experience-stage` would delete the heading slot, and one that hid
+   `.experience-list-slot` would delete the fallback itself.
+
    Under the pinned mode the wrapper takes the **measured** travel height (written by the stage as
    a custom property, never as a tween), the stage sticks to the viewport top with a
    viewport-tall box, the clipping viewport owns the horizontal clip so the page itself never
    scrolls sideways, and the list is clipped to a one-pixel box so it stays in the reading order
    without painting twice. */
 [data-experience-pinned] {
+  display: none;
+}
+
+[data-experience-mode='list'] [data-experience-pinned] {
   display: none;
 }
 

@@ -18,6 +18,14 @@ import type { Locale } from '@/i18n/locales'
  * ── The list and the track share one order source ───────────────────────────────────────────────
  * Both receive `flattenExperienceRoles`' own array; neither sorts, and no date, duration or
  * location literal is typed here — every time line is derived from the role's ISO dates (D-04).
+ *
+ * ── One item template, six facts, no seventh line ───────────────────────────────────────────────
+ * Each `<li>` states the mark, the company, the role's title, the role's period, the role's
+ * duration when it has one, the role's description and the role's tags — the same six facts the
+ * card shows, from the same two date helpers. It adds no company total, no location, no spine and
+ * no connector (proposal rows 21 and 32), and it carries no state attribute and no dim opacity,
+ * so the fallback reads at full contrast in flow and is never a second copy of the track's
+ * decoration (D-08).
  */
 export function ExperienceList({
   roles,
@@ -38,7 +46,11 @@ export function ExperienceList({
         const duration = formatRoleDuration(entry.role, locale)
 
         return (
-          <li key={entry.role.id} className="flex flex-col gap-[var(--experience-list-line-gap)]">
+          <li
+            key={entry.role.id}
+            data-experience-item=""
+            className="flex flex-col gap-[var(--experience-list-line-gap)]"
+          >
             <ExperienceMark
               companyName={entry.company.companyName}
               companyLogoUrl={entry.company.companyLogoUrl}

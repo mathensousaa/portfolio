@@ -22,21 +22,38 @@
  *      the four section files; the single permitted composition is `font-serif` + `italic` on an
  *      accent span, which is none of those four (UI-SPEC §Typography).
  *
- * The five plan 06-05 appended, over the tree the whole phase ships:
+ * The five plan 06-05 appended, over the tree the whole phase ships — re-expressed by plan 03-03
+ * as positive statements about the horizontal shape:
  *
- *   6. **The ordered list's shape.** `experience.tsx` maps the payload into one `<TimelineEntry>`
- *      per row and `timeline-entry.tsx` renders exactly one `<li data-timeline-entry>`, with the
- *      company's earlier roles **conditional** (a guard over `previousRoles.length`) and their
- *      nested `<ul>` inside that same `<li>` — never flattened to a seventh top-level entry
- *      (A4, EXP-02).
- *   7. **The rail's ancestor chain excludes the `<h2>`.** The `<h2 id="experiencia-heading">`
- *      precedes and is a **sibling** of `<Timeline>`, and `timeline.tsx` — which owns the rail —
- *      contains no `<h2` at all, so no heading can meet the rail at any width (A15, criterion 7).
- *   8. **The decorative layer set.** `aria-hidden` on the rail, the fill, the node, the image-slot
- *      placeholder and the arrow's icon; and no HTML-injection API in the image slot (A12, T-6-05).
- *   9. **No `tabIndex` on the node and no `ring-tertiary` anywhere.** The node's `focus` is a scroll
- *      trigger, never keyboard focus, and `--tertiary` is never a ring (A11).
- *  10. **The colour-token prohibitions, each with its positive control.** Zero
+ *   6. **The ordered list's shape.** `experience.tsx` flattens the payload **once** and mounts
+ *      `<ExperienceList>` **once**, passing the section's own `timelineLabel` as the list's label;
+ *      `experience-list.tsx` renders exactly one `<ol>`, exactly one `<li>` template and exactly one
+ *      per-role item attribute, and types no year — the payload is read, never typed (A4, EXP-02,
+ *      D-04).
+ *   7. **Seven siblings in one list.** The list file carries no second list and none of the retired
+ *      nested machinery (`previousRoles` / `subRoles`), so all seven roles are siblings of one
+ *      `<ol>` rather than a parent row with nested children. The list itself is never `aria-hidden`:
+ *      it is the accessible content, and a hidden list would delete the fallback (D-09).
+ *   8. **The rail's file carries no heading, and one rail root.** `experience-rail.tsx` contains no
+ *      `<h2` and exactly one `data-timeline-rail` root, and the section's `rail` slot follows its
+ *      `<h2 id="experiencia-heading">` in source order — so no heading can meet the rail at any
+ *      width (A15).
+ *   9. **The decoration is hidden; the card is inert.** The pinned layer, the track, the rail root,
+ *      the fill, the dots, the chips and the counter all carry `aria-hidden`; the card carries no
+ *      `tabIndex` and no interactive child, so the keyboard reaches every role through the list
+ *      alone (A12, A11, D-09, T-03-08).
+ *  10. **The clip belongs to the viewport.** `overflow-hidden` sits on the clipping viewport and
+ *      nowhere on the travel wrapper, the pinned layer, the section root or the shell root, so no
+ *      ancestor of the sticky stage clips its containing block.
+ *
+ * The two plan 03-03 appended:
+ *
+ *  11. **List mode hides the pinned layer and nothing else.** Every rule keyed on the list mode that
+ *      hides anything names `[data-experience-pinned]`; no such rule names `.experience-stage`, the
+ *      heading slot or `.experience-list-slot`. A rule that hid the stage would delete the heading
+ *      from the reduced-motion read, and one that hid the list slot would delete the fallback
+ *      (D-08, D-09). This is a failure, not a warning.
+ *  12. **The colour-token prohibitions, each with its positive control.** Zero
  *      `text-muted-foreground` across the cream and green trees, zero `text-muted-on-cream` on the
  *      green panel, with the permitted pairs asserted alongside so no negative clause is vacuous
  *      (A14, CONVENTIONS (b)).
@@ -81,6 +98,10 @@ const EXPERIENCE_MARK_FILE = 'src/components/experience/experience-mark.tsx'
 const STAGE_FILE = 'src/components/experience/experience-stage.tsx'
 /** The card's arrow: the icon inside it is a decorative layer. */
 const CARD_ARROW_FILE = 'src/components/projects/card-arrow.tsx'
+/** The sheet the list-mode and clip clauses read as text. */
+const GLOBALS_FILE = 'src/globals.css'
+/** The shell primitive — the positive control for the "no ancestor clips" clause. */
+const SHELL_FILE = 'src/components/sections/section.tsx'
 /** The card's image slot: its tinted placeholder is a decorative layer. */
 const IMAGE_SLOT_FILE = 'src/components/projects/project-image-slot.tsx'
 /** The Contato section's bespoke CV action — the green panel's second leaf. */
@@ -225,6 +246,40 @@ function openingTagAround(source: string, anchor: string): string {
   const end = source.indexOf('>', at)
   if (start < 0 || end < 0) fail(`the ${anchor} anchor is not inside an opening tag`)
   return source.slice(start, end + 1)
+}
+
+/**
+ * Drops the stylesheet's block comments.
+ *
+ * `stripComments` is line-oriented and would leave a CSS comment's continuation lines in the text,
+ * where the words "list" and "mode" could be read as a selector. A block strip is the shape the
+ * selector clauses need, and the `phase-03-experience.ts` precedent.
+ */
+function stripCssComments(text: string): string {
+  return text.replace(/\/\*[\s\S]*?\*\//g, ' ')
+}
+
+/**
+ * Every declaration block that follows an occurrence of a selector fragment, in source order.
+ *
+ * A flat read, not a cascade simulation: the clauses assert the presence and the declared values of
+ * the rules they name, which is what "the stylesheet carries this rule" means.
+ */
+function cssBlocks(css: string, selector: string): string[] {
+  const blocks: string[] = []
+  let from = 0
+
+  for (;;) {
+    const at = css.indexOf(selector, from)
+    if (at === -1) return blocks
+
+    const open = css.indexOf('{', at)
+    const close = open === -1 ? -1 : css.indexOf('}', open)
+    if (open === -1 || close === -1) return blocks
+
+    blocks.push(css.slice(open + 1, close))
+    from = close + 1
+  }
 }
 
 export async function run(): Promise<void> {
@@ -377,18 +432,22 @@ export async function run(): Promise<void> {
   const slot = stripComments(read(IMAGE_SLOT_FILE))
   const arrow = stripComments(read(CARD_ARROW_FILE))
 
-  // ── 6. The ordered list's shape ──────────────────────────────────────────────────────────
+  // ── 6. The ordered list's shape — one flatten, one mount, one <ol>, one item template ────
   const listShape = {
-    mapsPayload: count(entry, 'roles.map('),
+    flatten: count(experience, 'flattenExperienceRoles('),
     mountsList: count(experience, '<ExperienceList'),
+    listLabel: count(experience, "label={t('timelineLabel')}"),
+    orderedLists: count(entry, '<ol'),
     listItems: count(entry, '<li'),
+    itemAttribute: count(entry, 'data-experience-item'),
     listMarker: count(entry, 'data-experience-list'),
     companyMaps: count(experience, 'experiences.map('),
+    typedDates: (entry.match(/\b(?:19|20)\d{2}\b/g) ?? []).length,
   }
 
-  if (listShape.mapsPayload !== 1) {
+  if (listShape.flatten !== 1) {
     fail(
-      `${TIMELINE_ENTRY_FILE} maps the flattened roles ${listShape.mapsPayload} time(s) — one <li> per role comes from one \`roles.map(\` call (A4, EXP-02)`,
+      `${EXPERIENCE_FILE} calls flattenExperienceRoles( ${listShape.flatten} time(s) — the payload is flattened once and both layouts read that one array (D-02)`,
     )
   }
   if (listShape.mountsList !== 1) {
@@ -396,9 +455,24 @@ export async function run(): Promise<void> {
       `${EXPERIENCE_FILE} mounts <ExperienceList> ${listShape.mountsList} time(s) — the list is mounted exactly once (A4)`,
     )
   }
+  if (listShape.listLabel !== 1) {
+    fail(
+      `${EXPERIENCE_FILE} does not pass its own timelineLabel to the list — the reading path is labelled from the section's copy (A4)`,
+    )
+  }
+  if (listShape.orderedLists !== 1) {
+    fail(
+      `${TIMELINE_ENTRY_FILE} renders ${listShape.orderedLists} <ol> element(s) — the reading path is exactly one ordered list (A4)`,
+    )
+  }
   if (listShape.listItems !== 1) {
     fail(
       `${TIMELINE_ENTRY_FILE} carries ${listShape.listItems} <li> openings, expected exactly 1 — the seven rows come from one template (A4)`,
+    )
+  }
+  if (listShape.itemAttribute !== 1) {
+    fail(
+      `${TIMELINE_ENTRY_FILE} carries ${listShape.itemAttribute} per-role item attribute(s), expected exactly 1 — the one template is what every row is (A4)`,
     )
   }
   if (listShape.listMarker !== 1) {
@@ -407,6 +481,11 @@ export async function run(): Promise<void> {
   if (listShape.companyMaps !== 0) {
     fail(
       `${EXPERIENCE_FILE} maps companies ${listShape.companyMaps} time(s) — the list and the track read the flattened roles, never the company rows (D-02)`,
+    )
+  }
+  if (listShape.typedDates !== 0) {
+    fail(
+      `${TIMELINE_ENTRY_FILE} types a year — every date is derived from the role's ISO dates (D-04)`,
     )
   }
 
@@ -425,6 +504,41 @@ export async function run(): Promise<void> {
     if (count(listRegion, '</li>') < count(listRegion, '<li')) {
       fail(`${TIMELINE_ENTRY_FILE}'s <li> elements are not closed inside the <ol> (A4)`)
     }
+  }
+
+  // ── 6b. Seven siblings in one list, and the list is never hidden ─────────────────────────
+  const siblings = {
+    nestedLists: count(entry, '<ul') + count(entry, 'role="list"'),
+    retiredMachinery: count(entry, 'previousRoles') + count(entry, 'subRoles'),
+    listHidden: count(entry, 'aria-hidden'),
+    labelProp: count(entry, 'aria-label={label}'),
+    rowsMapped: count(entry, 'roles.map('),
+  }
+
+  if (siblings.nestedLists !== 0) {
+    fail(
+      `${TIMELINE_ENTRY_FILE} renders a nested list — all seven roles are siblings in one <ol> (A4, EXP-02)`,
+    )
+  }
+  if (siblings.retiredMachinery !== 0) {
+    fail(
+      `${TIMELINE_ENTRY_FILE} still carries the retired nested-role machinery — the payload is one flat array (A4)`,
+    )
+  }
+  if (siblings.rowsMapped !== 1) {
+    fail(
+      `${TIMELINE_ENTRY_FILE} maps the flattened roles ${siblings.rowsMapped} time(s) — one <li> per role comes from one \`roles.map(\` call (A4, EXP-02)`,
+    )
+  }
+  if (siblings.labelProp !== 1) {
+    fail(
+      `${TIMELINE_ENTRY_FILE} does not label the <ol> from the section's copy — the accessible name comes from the prop (A4)`,
+    )
+  }
+  if (siblings.listHidden !== 0) {
+    fail(
+      `${TIMELINE_ENTRY_FILE} hides the ordered list — the list IS the accessible content and the fallback (D-08, D-09)`,
+    )
   }
 
   // ── 7. The rail's file carries no heading, and the heading stays outside the pinned layer ──
@@ -483,7 +597,21 @@ export async function run(): Promise<void> {
   }
 
   // ── 8. The decorative layer set is aria-hidden, and the slot writes no HTML ───────────────
+  const pinnedTag = openingTagAround(stage, 'data-experience-pinned')
+  const trackTag = openingTagAround(stage, 'ref={trackRef}')
+  const railRootTag = openingTagAround(timeline, 'data-timeline-rail')
+  const fillTag = openingTagAround(timeline, 'data-timeline-fill')
+  const dotTag = openingTagAround(timeline, 'data-experience-dot')
+  const chipTag = openingTagAround(timeline, 'data-experience-chip')
+  const counterTag = openingTagAround(experience, 'data-experience-counter')
   const decorative = {
+    pinnedLayer: count(pinnedTag, 'aria-hidden'),
+    track: count(trackTag, 'aria-hidden'),
+    railRoot: count(railRootTag, 'aria-hidden'),
+    railFill: count(fillTag, 'aria-hidden'),
+    dots: count(dotTag, 'aria-hidden'),
+    chips: count(chipTag, 'aria-hidden'),
+    counter: count(counterTag, 'aria-hidden'),
     railAndFill: count(timeline, 'aria-hidden'),
     mark: count(mark, 'aria-hidden'),
     imageSlot: count(slot, 'aria-hidden'),
@@ -491,6 +619,21 @@ export async function run(): Promise<void> {
     injectionApis: count(slot, 'innerHTML') + count(slot, 'dangerouslySetInnerHTML'),
   }
 
+  for (const [label, observed, where] of [
+    ['the pinned layer', decorative.pinnedLayer, STAGE_FILE],
+    ['the track', decorative.track, STAGE_FILE],
+    ['the rail root', decorative.railRoot, TIMELINE_FILE],
+    ['the fill', decorative.railFill, TIMELINE_FILE],
+    ['the dots', decorative.dots, TIMELINE_FILE],
+    ['the chips', decorative.chips, TIMELINE_FILE],
+    ['the counter', decorative.counter, EXPERIENCE_FILE],
+  ] as const) {
+    if (observed !== 1) {
+      fail(
+        `${where} does not mark ${label} aria-hidden exactly once — every decorative layer is hidden so the list is the only reading (A12, D-09, T-03-08)`,
+      )
+    }
+  }
   if (decorative.railAndFill < 2) {
     fail(
       `${TIMELINE_FILE} marks ${decorative.railAndFill} layer(s) aria-hidden — the rail and the fill are both decorative (A12)`,
@@ -514,6 +657,7 @@ export async function run(): Promise<void> {
   // ── 9. No card, list or rail element is focusable, and no file names a tertiary ring ──────
   const focus = {
     cardTabIndex: count(node, 'tabIndex'),
+    cardInteractive: count(node, '<button') + count(node, '<a '),
     listTabIndex: count(entry, 'tabIndex'),
     railTabIndex: count(timeline, 'tabIndex'),
     ringTertiary: 0,
@@ -523,6 +667,11 @@ export async function run(): Promise<void> {
   if (focus.cardTabIndex !== 0) {
     fail(
       `${TIMELINE_NODE_FILE} carries ${focus.cardTabIndex} tabIndex — a card is never focusable (A11)`,
+    )
+  }
+  if (focus.cardInteractive !== 0) {
+    fail(
+      `${TIMELINE_NODE_FILE} carries ${focus.cardInteractive} interactive child(ren) — the card is inert and the keyboard path is the list (A11, D-09)`,
     )
   }
   if (focus.listTabIndex !== 0 || focus.railTabIndex !== 0) {
@@ -545,7 +694,74 @@ export async function run(): Promise<void> {
     }
   }
 
-  // ── 10. The colour prohibitions, each with its positive control ───────────────────────────
+  // ── 10. The clip belongs to the viewport, and to no ancestor of the sticky stage ─────────
+  const globals = stripCssComments(read(GLOBALS_FILE))
+  const OVERFLOW_CLIP = /(?:^|[;\s])overflow(?:-x|-y)?\s*:\s*(?:hidden|clip)/
+  const viewportTag = openingTagAround(stage, 'ref={viewportRef}')
+  const clip = {
+    viewportTag: count(viewportTag, 'overflow-hidden'),
+    stage: count(stage, 'overflow-hidden'),
+    travel: OVERFLOW_CLIP.test(cssBlocks(globals, '.experience-travel').join('\n')) ? 1 : 0,
+    pinned: OVERFLOW_CLIP.test(cssBlocks(globals, '[data-experience-pinned]').join('\n')) ? 1 : 0,
+    section: count(experience, 'overflow-hidden') + count(experience, 'overflow: hidden'),
+    shell: OVERFLOW_CLIP.test(stripComments(read(SHELL_FILE))) ? 1 : 0,
+  }
+
+  if (clip.viewportTag !== 1) {
+    fail(
+      `${STAGE_FILE}'s clipping viewport does not own the horizontal clip — the track would widen the page (V2-EXP-05)`,
+    )
+  }
+  if (clip.stage !== 1) {
+    fail(
+      `${STAGE_FILE} carries ${clip.stage} overflow-hidden use(s), expected exactly the viewport's one`,
+    )
+  }
+  for (const [label, observed] of [
+    ['the travel wrapper', clip.travel],
+    ['the pinned layer', clip.pinned],
+    ['the section root', clip.section],
+    ['the shell root', clip.shell],
+  ] as const) {
+    if (observed !== 0) {
+      fail(
+        `${label} clips its overflow — a clipping ancestor of the sticky stage destroys its containing block (D-01)`,
+      )
+    }
+  }
+
+  // ── 11. List mode hides the pinned layer and nothing else ────────────────────────────────
+  const HIDING = /(?:display\s*:\s*none|visibility\s*:\s*hidden)/
+  const cssRules = [...globals.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({
+    selector: match[1].trim(),
+    body: match[2],
+  }))
+  const listModeHiding = cssRules.filter(
+    (rule) =>
+      /data-experience-mode/.test(rule.selector) && /list/.test(rule.selector) && HIDING.test(rule.body),
+  )
+
+  if (listModeHiding.length === 0) {
+    fail(
+      `${GLOBALS_FILE} carries no list-mode rule that hides the pinned layer — the fallback has no declared layout (D-08)`,
+    )
+  }
+  for (const rule of listModeHiding) {
+    if (!/data-experience-pinned/.test(rule.selector)) {
+      fail(
+        `a list-mode rule hides more than the pinned layer: ${rule.selector} — hiding the stage would delete the heading and hiding the list slot would delete the fallback (D-08, D-09)`,
+      )
+    }
+    for (const forbidden of ['.experience-stage', 'experience-list-slot', 'heading', 'data-experience-list']) {
+      if (rule.selector.includes(forbidden)) {
+        fail(
+          `a list-mode rule names ${forbidden}: ${rule.selector} — only [data-experience-pinned] is hidden in list mode (D-08, D-09)`,
+        )
+      }
+    }
+  }
+
+  // ── 12. The colour prohibitions, each with its positive control ───────────────────────────
   const creamTree = [EXPERIENCE_FILE, ...sourceFiles(EXPERIENCE_DIR)]
   const colours = {
     mutedForegroundCream: 0,
@@ -609,6 +825,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-06-a11y headings ${JSON.stringify(headingCounts)} separators ${JSON.stringify(separatorCounts)} page ${JSON.stringify(pageCounts)} list ${JSON.stringify(listShape)} rail ${JSON.stringify(railParentage)} decorative ${JSON.stringify(decorative)} focus ${JSON.stringify(focus)} colours ${JSON.stringify(colours)}`,
+    `phase-06-a11y headings ${JSON.stringify(headingCounts)} separators ${JSON.stringify(separatorCounts)} page ${JSON.stringify(pageCounts)} list ${JSON.stringify(listShape)} siblings ${JSON.stringify(siblings)} rail ${JSON.stringify(railParentage)} decorative ${JSON.stringify(decorative)} focus ${JSON.stringify(focus)} clip ${JSON.stringify(clip)} listModeHiding ${listModeHiding.length} colours ${JSON.stringify(colours)}`,
   )
 }

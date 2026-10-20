@@ -37,6 +37,12 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * ancestor of the heading would hand the nav an unfocusable target and delete the section's only
  * heading from the reduced-motion and below-`md` read.
  *
+ * ── The decoration is hidden from assistive technology, the list is not ─────────────────────────
+ * The pinned layer and the track carry `aria-hidden`, so in the pinned mode the clipped `<ol>` is
+ * the only reading of the seven roles (T-03-08): the cards repeat the same text, and two readings
+ * of one fact is a comprehension defect. Hiding the layer is safe in list mode too — it is already
+ * `display: none` there — and it never reaches the heading slot or the list mount.
+ *
  * ── The scroll math cannot produce a non-finite translate (T-03-02) ────────────────────────────
  * The effect returns before anything is created when the reduced-motion preference is set, when
  * the viewport matches `max-width: 767px`, when the measured overflow is zero, or when the
@@ -216,13 +222,21 @@ export function ExperienceStage({
       <div className="experience-stage flex flex-col justify-center gap-[var(--experience-stage-gap)]">
         {heading}
 
-        <div data-experience-pinned="" className="experience-pinned relative w-full">
+        <div
+          data-experience-pinned=""
+          aria-hidden="true"
+          className="experience-pinned relative w-full"
+        >
           <div
             ref={viewportRef}
             className="experience-viewport w-full overflow-hidden"
             style={{ containerType: 'inline-size' }}
           >
-            <div ref={trackRef} className="flex w-max gap-[var(--experience-card-gap)]">
+            <div
+              ref={trackRef}
+              aria-hidden="true"
+              className="flex w-max gap-[var(--experience-card-gap)]"
+            >
               {children}
             </div>
           </div>
