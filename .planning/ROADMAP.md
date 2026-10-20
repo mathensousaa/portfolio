@@ -104,7 +104,7 @@ Plans:
   7. The `<ol>` remains the accessible content (the rail, chips and counter are `aria-hidden`), and the page never scrolls horizontally.
   8. The page does not jump from Experiência to Contato before the section has been scrolled through.
 
-**Plans:** 4 plans in 4 waves
+**Plans:** 4/4 plans complete in 4 waves
 
 Plans:
 **Wave 1**
@@ -150,7 +150,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Experience Data Model & Logo Assets | 2/2 | Complete    | 2026-10-20 |
 | 2. Hero Identity & Section Heights | 1/1 | Complete    | 2026-10-20 |
-| 3. Horizontal Experiência | 4/4 | Complete | 2026-10-20 |
+| 3. Horizontal Experiência | 4/4 | Complete    | 2026-10-20 |
 | 4. Glass Chrome | 0/? | Not started | - |
 
 ## Milestone Audit Disposition — v1.0
