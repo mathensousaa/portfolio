@@ -5,26 +5,52 @@ milestone_name: Editorial Refresh
 current_phase: 1
 current_phase_name: Experience Data Model & Logo Assets
 status: Executing
-stopped_at: Completed 01-01-PLAN.md (phase 1, plan 1 of 2)
-last_updated: "2026-10-20T03:40:00.000Z"
+stopped_at: Completed 01-02-PLAN.md (phase 1, plan 2 of 2 — all plans landed)
+last_updated: "2026-10-20T04:02:00.000Z"
 last_activity: 2026-10-20
-last_activity_desc: 01-01 landed the role-based experience contract, derived dates, local logos and the 35th probe
-state_head: 55d52ee295a62dbb1bd37b59d1a2bfdad03a316b
+last_activity_desc: 01-02 shipped the single oldest-first flattening helper, its order/tiebreak/purity evidence and the canonical gate record
+state_head: d7733754a1aaa5d3a0c92f4ecdef85b3b5677ef2
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 2
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 1 (Experience Data Model & Logo Assets) — IN PROGRESS
-Plan: 01-01 complete; 01-02 (the flattening order, its evidence and the canonical gate) is next
-Status: The data layer is role-based and the suite is 35 green; the byte line is unmoved at 61378 / 61440 / 62
-Last activity: 2026-10-20 — 01-01 shipped `roles[]`, the seven roles, the derived dates and the local logos
+Phase: 1 (Experience Data Model & Logo Assets) — PLAN-COMPLETE, awaiting `/gsd-verify-work 1`
+Plan: 01-01 and 01-02 both complete
+Status: Seven roles have one pure oldest-first source, the suite is 35 green and the byte line is unmoved at 61378 / 61440 / 62
+Last activity: 2026-10-20 — 01-02 added `flattenExperienceRoles`, its order/tiebreak/purity evidence and `01-GATE-EVIDENCE.md`
+
+## Next Action — 01-02 (current)
+
+**Phase 1 is plan-complete: both plans landed, the seven-role order has one pure source, and the
+canonical chain is green at 35 probes with the byte line unmoved.** `01-GATE-EVIDENCE.md` records
+the six-command chain from a removed `.next` (`Exit status: 0`), the `✓ all 35 probes passed` line
+and `phase-03-budget total 61378 ceiling 61440 headroom 62 (own files 8)` — the same 61378 / 62 that
+01-01 left, because this phase touches no charged motion path.
+
+**The order is computed once and proven four ways (D-07).** `src/lib/experience/roles.ts` exports
+`FlatExperienceRole` and `flattenExperienceRoles`: one `flatMap` over the six companies, one `sort`
+by ascending ISO `startDate` then ascending `role.id`, no caller comparator, no `localeCompare`, a
+`readonly` input and a new array out. The probe asserts the exact seven-row sequence (Industrial
+Service → IFSP → ABDOU intern → ABDOU full-stack → Vello → 8 Figure → CI&T), the open final CI&T role
+(`endDate: null`), the adjacent ABDOU pair, a swapped-id same-start fixture where the lower id wins
+whatever the input order, and before/after `JSON.stringify` equality as the purity check. A
+deliberately reversed comparator was observed RED: `EXPERIENCE-FAIL flatten order[0].company:
+expected "Industrial Service", measured "CI&T"` and `✗ 1/35 probe(s) failed: experience`.
+
+**Phase 3 is the production consumer in one direction only — it reads the order and never re-sorts.**
+`src/components/` was untouched by this plan, the vertical `timeline-entry.tsx` still renders
+companies, and the probe's source gate still asserts zero `.sort(` in `experience.tsx` and
+`timeline.tsx`.
+
+**Next:** `/gsd-verify-work 1` (the rendered vertical entry is the one `human_judgment: true` item
+carried from 01-01), then `/gsd-plan-phase 2`.
 
 ## Project Reference
 
@@ -554,14 +580,15 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-20T03:39:47.000Z
-**Stopped at:** Completed 01-01-PLAN.md
+**Last session:** 2026-10-20T04:02:00.000Z
+**Stopped at:** Completed 01-02-PLAN.md (phase 1 plan-complete)
 **Resume file:** None
 
 ## Performance Metrics
 
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
+| Phase 1 v1.1 P02 | ~17 min | 2 tasks | 3 files |
 | Phase 1 v1.1 P01 | ~50 min | 2 tasks | 12 files |
 | Phase 01 P01 | 3 min | 2 tasks | 10 files |
 | Phase 01 P02 | 9min | 3 tasks | 1 files |
@@ -607,6 +634,9 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Decisions
 
+- [Phase 1 v1.1]: 01-02 promoted the flattening helper to the single order source and gave it no comparator parameter: a caller-supplied sort would let a consumer impose a second order while still calling "the helper", which is the exact disagreement D-07 exists to prevent.
+- [Phase 1 v1.1]: 01-02 chose `role.id` as the tiebreak and proved input-order independence with a synthetic company whose two roles share a start date and whose ids are swapped in the input, so the tiebreak is measured rather than assumed.
+- [Phase 1 v1.1]: 01-02 kept `src/components/` untouched: Phase 3 owns the horizontal cards, and the vertical `timeline-entry.tsx` stays a company-per-row placeholder until then.
 - [Phase 1 v1.1]: 01-01 kept every recorded employment type rather than reclassifying: Vello stays `contract` (the spec's `Contrato` line) and Industrial Service `freelance` (its `Freelance` line), while only ABDOU's new intern row takes `intern` — the union's existing member for the owner's LinkedIn export's `internship`.
 - [Phase 1 v1.1]: 01-01 made `ExperienceRoles` a non-empty tuple (`[ExperienceRole, ...ExperienceRole[]]`) instead of `ExperienceRole[]`, so a zero-role company is a compile error; `phase-01-experience.ts` carries a `@ts-expect-error` above a zero-role assignment, which fails with TS2578 if the tuple is ever widened.
 - [Phase 1 v1.1]: 01-01 gates the `Date.UTC` month construction in source, because the `jul 2023` / `Jul 2023` output pins pass on this UTC−3 host with a local-time construct and would only diverge on a UTC+X machine.
