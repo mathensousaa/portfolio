@@ -724,8 +724,20 @@ export async function run(): Promise<void> {
   if (count(stageSource, 'gsap.from(') !== 1) {
     fail(`${STAGE_FILE} creates ${count(stageSource, 'gsap.from(')} entrance tween(s), expected exactly one`)
   }
-  if (count(stageSource, 'onEnter') !== 1) {
-    fail(`${STAGE_FILE} does not start the entrance from the existing trigger's onEnter callback`)
+  // The entrance must resolve on the **resting** state, not only on the downward crossing:
+  // `onEnter` alone leaves an up-scroller (`onEnterBack`) and a mid-section load (neither) with the
+  // `gsap.from` start value applied and never animated, which is a permanent sixteen-pixel drop.
+  for (const callback of ['onEnter: playEntrance', 'onEnterBack: playEntrance']) {
+    if (count(stageSource, callback) !== 1) {
+      fail(
+        `${STAGE_FILE} does not start the entrance from the existing trigger's ${callback.split(':')[0]} callback`,
+      )
+    }
+  }
+  if (!/onRefresh:\s*\(self\)\s*=>\s*\{\s*if \(self\.progress > 0\) playEntrance\(\)/.test(stageSource)) {
+    fail(
+      `${STAGE_FILE} does not resolve the entrance on the trigger's settled state — a page loaded inside or past the window would leave the cards at the start value`,
+    )
   }
   if (count(stageSource, 'entrancePlayed') < 2) {
     fail(`${STAGE_FILE} carries no played flag — the entrance could replay on a scroll back up`)

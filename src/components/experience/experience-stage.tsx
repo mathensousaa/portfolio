@@ -184,8 +184,17 @@ export function ExperienceStage({
         ease: EASES[CARD_ENTRANCE.ease].gsap,
       }
 
-      // The entrance creates **no second trigger**: it starts from the existing trigger's `onEnter`
-      // callback, and the played flag is what stops a scroll down and back up from replaying it.
+      // The entrance creates **no second trigger**: it starts from the existing trigger's own
+      // lifecycle callbacks, and the played flag is what stops a scroll down and back up from
+      // replaying it.
+      //
+      // It resolves on the **resting** state as well as on the downward crossing. `onEnter` fires
+      // only on the transition from before-start to in-range; a visitor arriving from below fires
+      // `onEnterBack`, and a page loaded already inside (or past) the window fires neither. In both
+      // cases `gsap.from` has already applied its start value at creation (`immediateRender`), so
+      // the seven cards would keep a permanent sixteen-pixel drop with no animation. The refresh
+      // half closes that hole and is guarded on `progress > 0`, so a load above the section still
+      // waits for the real entrance instead of playing it off-screen.
       let entrancePlayed = false
       const playEntrance = () => {
         if (entrancePlayed) return
@@ -201,6 +210,10 @@ export function ExperienceStage({
           scrub: RAIL_FILL.scrub,
           invalidateOnRefresh: true,
           onEnter: playEntrance,
+          onEnterBack: playEntrance,
+          onRefresh: (self) => {
+            if (self.progress > 0) playEntrance()
+          },
         },
         onUpdate: () => {
           deriveStates(tl.progress())
