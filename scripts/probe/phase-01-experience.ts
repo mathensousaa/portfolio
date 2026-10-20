@@ -1,7 +1,8 @@
 /**
  * Phase 1's committed evidence: the role-based experience contract (D-01, V2-DATA-01), the derived
- * span and inclusive duration (D-02, D-03, V2-DATA-02), the local logo assets (D-06, V2-DATA-03) and
- * the spec parity that keeps `docs/mockup-spec.json` honest (D-08).
+ * span and inclusive duration (D-02, D-03, V2-DATA-02), the local logo assets (D-06, V2-DATA-03),
+ * the spec parity that keeps `docs/mockup-spec.json` honest (D-08) and the seven-role order with its
+ * tiebreak and input purity (D-07).
  *
  * It reaches the payload through `@/lib/api/accessors` and the helpers through
  * `@/lib/experience/dates`, never through a `@/lib/mock/*` module, so it proves what a section
@@ -42,6 +43,7 @@ import {
   inclusiveMonthCount,
   roleDurationMonths,
 } from '@/lib/experience/dates'
+import { flattenExperienceRoles, type FlatExperienceRole } from '@/lib/experience/roles'
 import type { Experience, ExperienceRoles } from '@/types/entities'
 import type { Localized } from '@/types/localized'
 
@@ -72,6 +74,53 @@ const ABDOU_SPAN_END = '2025-09-01'
 const ABDOU_DURATION_MONTHS = 27
 const ABDOU_INTERN_MONTHS = 15
 const ABDOU_FULLSTACK_MONTHS = 13
+
+/**
+ * The seven roles in the one order the horizontal timeline renders them — oldest first (D-07).
+ *
+ * This list is the probe's independent statement of the order: it is written here, not read back
+ * from `flattenExperienceRoles`, so a helper that returned newest first, or sorted by company name,
+ * would disagree with it by index, field and value.
+ */
+const EXPECTED_FLAT_ORDER = [
+  { company: 'Industrial Service', title: 'Web Developer', startDate: '2023-02-01' },
+  {
+    company: 'IFSP · Instituto Federal de São Paulo',
+    title: 'Bolsista de Projeto de Ensino',
+    startDate: '2023-04-01',
+  },
+  {
+    company: 'ABDOU | Retail Design',
+    title: 'Front-end Software Development Intern',
+    startDate: '2023-07-01',
+  },
+  {
+    company: 'ABDOU | Retail Design',
+    title: 'Full-stack Software Engineer',
+    startDate: '2024-09-01',
+  },
+  {
+    company: 'Vello Aceleradora de E-commerces',
+    title: 'Full-stack Software Engineer',
+    startDate: '2025-09-01',
+  },
+  { company: '8 Figure Agency', title: 'AI Engineer', startDate: '2025-10-01' },
+  { company: 'CI&T', title: 'Senior AI Engineer', startDate: '2026-06-01' },
+] as const
+
+/** The index of the open, newest role — the last row of `EXPECTED_FLAT_ORDER`. */
+const OPEN_ROLE_INDEX = EXPECTED_FLAT_ORDER.length - 1
+
+/** Two adjacent rows differ by one position; the ABDOU pair must sit at that distance. */
+const ADJACENT_DISTANCE = 1
+
+/**
+ * The tiebreak fixture's offsets. The synthetic company's id leaves the aggregate's id range, and
+ * the higher role id is pushed above every recorded role id, so the pair can only be ordered by
+ * the helper's own comparison and never by an accidental collision with the real rows.
+ */
+const SYNTHETIC_COMPANY_ID_OFFSET = 1000
+const SYNTHETIC_ROLE_ID_STEP = 100
 
 /** The local asset every company carries, by company name (D-06). */
 const EXPECTED_LOGOS: Record<string, string> = {
@@ -390,6 +439,119 @@ function assertAbdou(experiences: Experience[]): void {
   )
 }
 
+function assertFlatOrder(experiences: Experience[]): void {
+  const before = JSON.stringify(experiences)
+  const flat = flattenExperienceRoles(experiences)
+  const after = JSON.stringify(experiences)
+
+  if (before !== after) {
+    fail(
+      'flattenExperienceRoles mutates its input: the serialised payload changed across the call (D-07)',
+    )
+  }
+
+  assertEqual('flattenExperienceRoles(...).length', flat.length, ROLE_COUNT)
+  assertEqual('flattenExperienceRoles(...).length', flat.length, EXPECTED_FLAT_ORDER.length)
+
+  for (const [index, expected] of EXPECTED_FLAT_ORDER.entries()) {
+    const measured: FlatExperienceRole | undefined = flat[index]
+
+    if (measured === undefined) {
+      fail(`flatten order[${index}]: expected company "${expected.company}", measured no row`)
+    }
+
+    const fields = [
+      ['company', measured.company.companyName, expected.company],
+      ['title', measured.role.title, expected.title],
+      ['startDate', measured.role.startDate, expected.startDate],
+    ] as const
+
+    for (const [field, actual, wanted] of fields) {
+      if (actual !== wanted) {
+        fail(
+          `flatten order[${index}].${field}: expected ${JSON.stringify(wanted)}, measured ${JSON.stringify(actual)}`,
+        )
+      }
+    }
+  }
+
+  const openRole = flat[OPEN_ROLE_INDEX]
+
+  if (openRole === undefined) {
+    fail(`flatten order[${OPEN_ROLE_INDEX}]: expected the open CI&T role, measured no row`)
+  }
+
+  assertEqual(`flatten order[${OPEN_ROLE_INDEX}].role.endDate`, openRole.role.endDate, null)
+
+  const abdouFirstIndex = EXPECTED_FLAT_ORDER.findIndex((row) => row.company === ABDOU_COMPANY)
+
+  if (abdouFirstIndex < 0) {
+    fail(`flatten order: expected two rows for "${ABDOU_COMPANY}", measured none`)
+  }
+
+  assertEqual(
+    `${ABDOU_COMPANY} flattened rows`,
+    flat.filter((row) => row.company.companyName === ABDOU_COMPANY).length,
+    ABDOU_ROLE_COUNT,
+  )
+
+  const abdouIndexes = [abdouFirstIndex, abdouFirstIndex + ADJACENT_DISTANCE]
+
+  for (const index of abdouIndexes) {
+    const row: FlatExperienceRole | undefined = flat[index]
+
+    if (row === undefined) {
+      fail(`flatten order[${index}]: expected "${ABDOU_COMPANY}", measured no row`)
+    }
+
+    if (row.company.companyName !== ABDOU_COMPANY) {
+      fail(
+        `flatten order[${index}].company: expected ${JSON.stringify(ABDOU_COMPANY)}, measured ${JSON.stringify(row.company.companyName)} — the two ABDOU roles must be adjacent`,
+      )
+    }
+  }
+
+  assertEqual(
+    `flatten order[${abdouFirstIndex}].role.title`,
+    flat[abdouFirstIndex].role.title,
+    ABDOU_INTERN_TITLE,
+  )
+  assertEqual(
+    `flatten order[${abdouFirstIndex + ADJACENT_DISTANCE}].role.title`,
+    flat[abdouFirstIndex + ADJACENT_DISTANCE].role.title,
+    ABDOU_FULLSTACK_TITLE,
+  )
+}
+
+function assertFlatTiebreak(experiences: Experience[]): void {
+  const abdou = companyRole(experiences, ABDOU_COMPANY)
+  const [intern, fullstack] = abdou.roles
+  const tieStartDate = intern.startDate
+  const higherRoleId = fullstack.id + SYNTHETIC_ROLE_ID_STEP
+  const lowerRoleId = intern.id
+
+  const synthetic: Experience = {
+    ...abdou,
+    id: abdou.id + SYNTHETIC_COMPANY_ID_OFFSET,
+    roles: [
+      { ...fullstack, id: higherRoleId, startDate: tieStartDate },
+      { ...intern, id: lowerRoleId, startDate: tieStartDate },
+    ],
+  }
+
+  const flat = flattenExperienceRoles([synthetic])
+
+  assertEqual('tiebreak fixture rows', flat.length, ABDOU_ROLE_COUNT)
+  assertEqual(`tiebreak order[0].role.startDate`, flat[0].role.startDate, tieStartDate)
+  assertEqual(`tiebreak order[1].role.startDate`, flat[1].role.startDate, tieStartDate)
+  assertEqual(
+    'tiebreak order[0].role.id: the lower id wins on an equal start date, whatever the input order',
+    flat[0].role.id,
+    lowerRoleId,
+  )
+  assertEqual('tiebreak order[1].role.id', flat[1].role.id, higherRoleId)
+}
+
 function assertHelpers(): void {
   for (const [startDate, endDate, expected] of MONTH_COUNT_PINS) {
     assertEqual(
@@ -542,6 +704,8 @@ export async function run(): Promise<void> {
 
   assertCompanies(experiences)
   assertAbdou(experiences)
+  assertFlatOrder(experiences)
+  assertFlatTiebreak(experiences)
   assertHelpers()
   assertSpecParity(experiences)
   assertSourceContracts()
@@ -552,6 +716,6 @@ export async function run(): Promise<void> {
   const logos = experiences.filter((company) => typeof company.companyLogoUrl === 'string').length
 
   console.log(
-    `phase-01-experience companies ${experiences.length} roles ${roles} abdou ${span.startDate}..${String(span.endDate)} months ${String(companyDurationMonths(abdou))} logos ${logos}`,
+    `phase-01-experience companies ${experiences.length} roles ${roles} abdou ${span.startDate}..${String(span.endDate)} months ${String(companyDurationMonths(abdou))} logos ${logos} order ${EXPECTED_FLAT_ORDER.length} oldest-first`,
   )
 }
