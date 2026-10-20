@@ -28,10 +28,13 @@
  *      stylesheet — the bar is deleted, not hidden (D-04).
  *   6. **`--p` has neither a writer nor a reader.** The custom property appears in none of those
  *      files, so the retired bar's write path cannot come back with no consumer to notice.
- *   7. **The expanded pill's one surface rule.** A single `[data-dock-nav]` rule declares the
- *      surface, the content token, the recipe through `--glass-filter` (with its `-webkit-` alias)
- *      and the composed `--glass-edge`/`--glass-lift` shadow. Both header states read it, which is
- *      what makes the 80px crossing a size change rather than a recolour (D-01, D-02).
+ *   7. **The pill's one surface rule, worn by the state and not the breakpoint.** Exactly one
+ *      `[data-dock-nav]` rule paints `--pill-surface` with the content token, the recipe through
+ *      `--glass-filter` (with its `-webkit-` alias) and the composed `--glass-edge`/`--glass-lift`
+ *      shadow; exactly one rule removes it, and that rule is the below-md top state — the spec's
+ *      unfilled wrapping link row. Both header states read the surface, which is what makes the 80px
+ *      crossing a size change rather than a recolour (D-01, D-02), and an `@media (min-width: 768px)`
+ *      wrapper around the surface fails the clause, because the docked state exists at every width.
  *   8. **No border, and no colour on a docked rule.** No `[data-dock-nav]` span declares a `border`,
  *      and no `[data-dock-state='docked']` rule declares a colour or re-declares a pill token — the
  *      morph must not re-composite a second surface over the first (D-01, D-02, T-04-08).
@@ -452,12 +455,37 @@ export async function run(): Promise<void> {
     }
   }
 
-  // ── 7. The expanded pill's one surface rule and its three recipe values (D-01, D-02) ─────
+  // ── 7. The pill's one surface rule, and the one state that wears none (D-01, D-02) ───────
+  // The surface is unconditional, because the docked state is not: gating it on `min-width` left
+  // the six icons with no glass at 375px. The pill's *one* surface rule therefore has to be found
+  // by the token it paints, and the single state that wears no glass — the below-md top state, the
+  // spec's unfilled wrapping link row — is pinned separately so the carve-out cannot grow into a
+  // second material.
   const navBlocks = declarationBlocks(css, '[data-dock-nav]')
-  const surfaceBlocks = navBlocks.filter((body) => body.includes('background-color:'))
+  const surfaceBlocks = navBlocks.filter((body) =>
+    body.includes('background-color: var(--pill-surface)'),
+  )
   if (surfaceBlocks.length !== 1) {
     fail(
       `${GLOBALS_FILE} declares ${surfaceBlocks.length} [data-dock-nav] surface rules, expected exactly one — the expanded pill and the dock read one surface, so a second rule would be a second material`,
+    )
+  }
+  const carvedOut = navBlocks.filter((body) => body.includes('background-color: transparent'))
+  if (carvedOut.length !== 1) {
+    fail(
+      `${GLOBALS_FILE} carries ${carvedOut.length} [data-dock-nav] rules that remove the surface, expected exactly one — the below-md top state is the spec's unfilled link row and it is the only state that wears no glass`,
+    )
+  }
+  for (const removed of ['-webkit-backdrop-filter: none', 'backdrop-filter: none', 'box-shadow: none']) {
+    if (carvedOut[0].indexOf(removed) === -1) {
+      fail(
+        `${GLOBALS_FILE}'s unfilled link row does not declare ${removed} — the surface rule above is unconditional, so the exception has to remove every part of the recipe`,
+      )
+    }
+  }
+  if (!/@media \(max-width: 767px\) \{\s*\[data-dock-state='top'\] \[data-dock-nav\]/.test(css)) {
+    fail(
+      `${GLOBALS_FILE}'s surface exception is not scoped to the top state below md — the docked state wears the glass at every width, so an exception that can match it is the defect this clause exists to catch`,
     )
   }
   const surfaceBlock = surfaceBlocks[0]
@@ -471,6 +499,32 @@ export async function run(): Promise<void> {
     if (surfaceBlock.indexOf(declaration) === -1) {
       fail(`${GLOBALS_FILE}'s one surface rule does not declare ${declaration}`)
     }
+  }
+  if (/@media \(min-width: 768px\) \{\s*\[data-dock-nav\]/.test(css)) {
+    fail(
+      `${GLOBALS_FILE} still wraps the pill's surface in @media (min-width: 768px) — the breakpoint may govern the morph, never the surface (the docked state exists at every width)`,
+    )
+  }
+  const dockedNav = declarationBlocks(css, "[data-dock-state='docked'] [data-dock-nav]")[0] ?? ''
+  if (dockedNav.indexOf('max-width: 100%') === -1) {
+    fail(
+      `${GLOBALS_FILE}'s docked pill does not cap its width at the space it sits in — a fixed clamp overflows the header's content box below ~360px`,
+    )
+  }
+  if (!/(^|[^-])width: var\(--dock-width\)/.test(dockedNav)) {
+    fail(
+      `${GLOBALS_FILE}'s docked pill declares no measured width at all — --dock-width is the pre-hydration ceiling fitPill refines`,
+    )
+  }
+  if (dock.indexOf('clientWidth') === -1 || dock.indexOf('Math.min(') === -1) {
+    fail(
+      `${DOCK_FILE}'s fitPill does not cap its measured width to the space the header gives the pill — a fixed clamp overflows the header's content box below ~360px`,
+    )
+  }
+  if (count(css, 'gap: clamp(') !== 1) {
+    fail(
+      `${GLOBALS_FILE} carries ${count(css, 'gap: clamp(')} clamped row gaps, expected exactly one — the dock's gaps are what give way before a 44px target does`,
+    )
   }
 
   // ── 8. No border on any pill rule span, and no colour on a docked rule (D-01, D-02) ───────

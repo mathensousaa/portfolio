@@ -449,6 +449,11 @@
   --dock-divider-width: 1px;
   --dock-divider-height: 20px;
   --dock-divider-color: color-mix(in oklab, currentColor 24%, transparent);
+  /* The header's own horizontal padding, both sides — `px-3` on the chrome root. Named because the
+   * row's gap clamp has to know the space the pill is actually given; without it the clamp would
+   * spend gaps the header's padding has already taken and push the outer targets off a 320px
+   * screen. */
+  --dock-row-gutter: 24px;
   --dock-theme-duration: 300ms;
   --dock-theme-ease: cubic-bezier(0.33, 1, 0.68, 1);
   --glass-surface-alpha: 52%;
@@ -1072,12 +1077,18 @@ html[data-entrance='play'] [data-curtain] {
  * 150ms tint is the move from this value to the full content token. On the two light surfaces it is
  * `--nav-idle-text`, because a muted cream on a cream pane would be invisible.
  *
- * Why `min-width: 768px`: below `md` the same `<nav>` is the wrapping link row, which the spec
- * leaves unfilled and unsized. The surface is therefore a `md+` concern, and this rule is the pill's
- * **only** surface — `navbar.tsx` carries no `bg-*` class for it, so there is exactly one place a
- * declared surface can come from. The unlayered rule also wins over any utility candidate, because
- * Tailwind's utilities sit in a cascade layer (CONVENTIONS (f): this source assertion is what the
- * built-output check pairs with). */
+ * Why the surface is NOT inside the breakpoint: the glass belongs to the pill, and a pill is a
+ * **state**, not a width. Above `md` the top state is the pill, so it wears the glass; below `md`
+ * the top state is the spec's unfilled wrapping link row, and the docked state is the pill — which
+ * `useScrollProgress` writes at *every* width. Gating this rule on `min-width: 768px` therefore left
+ * the docked pill with `background-color: rgba(0, 0, 0, 0)`, `backdrop-filter: none` and
+ * `box-shadow: none` under 768px: six bare icons and a CV over the page with nothing behind them
+ * (measured at 375 x 812). The recipe is declared once, unconditionally, and the one state that must
+ * not wear it is carved out below — which is why this rule is the pill's **only** surface:
+ * `navbar.tsx` carries no `bg-*` class for it, so there is exactly one place a declared surface can
+ * come from. The unlayered rule also wins over any utility candidate, because Tailwind's utilities
+ * sit in a cascade layer (CONVENTIONS (f): this source assertion is what the built-output check
+ * pairs with). */
 [data-dock-theme='dark'] {
   --pill-surface: color-mix(in oklab, var(--primary-foreground) var(--glass-surface-alpha), transparent);
   --pill-content: var(--primary);
@@ -1102,13 +1113,26 @@ html[data-entrance='play'] [data-curtain] {
   --dock-capsule-glyph: var(--primary);
 }
 
-@media (min-width: 768px) {
-  [data-dock-nav] {
-    background-color: var(--pill-surface);
-    color: var(--pill-content);
-    -webkit-backdrop-filter: var(--glass-filter);
-    backdrop-filter: var(--glass-filter);
-    box-shadow: var(--glass-edge), var(--glass-lift);
+[data-dock-nav] {
+  background-color: var(--pill-surface);
+  color: var(--pill-content);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-edge), var(--glass-lift);
+}
+
+/* The one state that is not a pill: below `md` the top state is the spec's wrapping link row, which
+ * is unfilled and unsized, and above `md` the same row *is* the pill. So the exception is stated as
+ * the top state below `md` rather than as a `min-width` gate around the surface, and the docked
+ * state can never inherit it — which is what keeps the glass on the six icons at 375px. `color`
+ * returns to the page's own ink because the link row's labels declare their own `text-*` roles. */
+@media (max-width: 767px) {
+  [data-dock-state='top'] [data-dock-nav] {
+    background-color: transparent;
+    color: inherit;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
   }
 }
 
@@ -1132,10 +1156,35 @@ html[data-entrance='play'] [data-curtain] {
   opacity: 0;
 }
 
+/* The docked width is a **ceiling**, not a clamp: `--dock-width` is the pill's natural fit and
+ * `fitPill` writes the live measurement from the row's own boxes, capped to the space the header
+ * actually has rather than to that fixed 349px. The cap lives where the measurement is taken (and
+ * `max-width: 100%` is the pre-hydration belt): a percentage here would resolve against a
+ * shrink-to-fit parent and come back out at the row's own width, which is what let a fixed clamp
+ * overflow the header's content box below ~360px. */
 [data-dock-state='docked'] [data-dock-nav] {
   width: var(--dock-width);
   max-width: 100%;
   transform: translateY(var(--dock-offset-y));
+}
+
+/* The row's gaps give way before a 44px target does. The eight in-flow children need
+ * `7 x --dock-icon-size` plus the hairline — 309px, the physical floor of a six-icon dock — and this
+ * clamp spends only what the viewport leaves over, so the gaps are 4px each from ~375px up and
+ * collapse toward zero at 320px. Without it the pill's capped box would push the outer targets off
+ * the screen; with it, the row stays whole and the glass is what is slightly narrower. */
+[data-dock-contents] {
+  gap: clamp(
+    0px,
+    calc(
+      (
+          100vw - var(--dock-row-gutter) - 7 * var(--dock-icon-size) - var(--dock-divider-width) -
+            2 * var(--nav-pill-padding)
+        ) /
+        7
+    ),
+    var(--dock-icon-gap)
+  );
 }
 
 /* The items' collapse (D-01 step 1). `visibility` is transitioned with a delay so the wrapper stays

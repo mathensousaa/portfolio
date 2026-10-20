@@ -132,13 +132,25 @@ function naturalWidth(contents: HTMLElement): number {
   return total + gap * Math.max(count - 1, 0)
 }
 
+/** The space an element actually gives its contents: its own box minus its horizontal padding. */
+function contentWidth(element: HTMLElement): number {
+  const styles = window.getComputedStyle(element)
+  const padding =
+    (Number.parseFloat(styles.paddingLeft) || 0) + (Number.parseFloat(styles.paddingRight) || 0)
+  return element.clientWidth - padding
+}
+
 /**
  * Write the docked pill's width from its contents (D-02).
  *
  * In the docked state the width is a declared value; once the boxes move that value has to move with
- * them or the row is clipped. The top state needs nothing written, because its width already comes
- * from its items — so the inline width is **cleared** there, which is also what lets the 380ms morph
- * own the state change instead of a stale number pinning it.
+ * them or the row is clipped. The number is the row's own natural width **capped to the space the
+ * header gives the pill** — its content box — so the glass can never be wider than the page it sits
+ * in: a fixed 349px overflowed the header below ~360px, and a percentage `max-width` in the
+ * stylesheet resolves against a shrink-to-fit parent (and so comes back out at the row's own width).
+ * The top state needs nothing written, because its width already comes from its items — so the
+ * inline width is **cleared** there, which is also what lets the 380ms morph own the state change
+ * instead of a stale number pinning it.
  */
 function fitPill(contents: HTMLElement): void {
   const nav = contents.closest('[data-dock-nav]')
@@ -148,7 +160,9 @@ function fitPill(contents: HTMLElement): void {
     nav.style.width = ''
     return
   }
-  nav.style.width = `${naturalWidth(contents)}px`
+  const available = contentWidth(root)
+  const natural = naturalWidth(contents)
+  nav.style.width = `${available > 0 ? Math.min(natural, available) : natural}px`
 }
 
 /**

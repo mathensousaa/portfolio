@@ -27,10 +27,19 @@
  *   2. The **expanded** state at the top of the document: the same eight reads, the two label
  *      colours, the wordmark's and the toggle's rectangles while the nav magnifies, and — stepping
  *      the scroll through the six anchors — which label the capsule covers for each section.
+ *   2b. The same six sections on the **wheel** path: a real wheel turn every 400px, sampled at each
+ *      settled position, with the index the app marked read against an oracle this reader computes
+ *      from live rectangles. The jump path above reads correctly even with an entry-time snapshot,
+ *      so the wheel is what proves the continuous path.
  *   3. The **reduced-motion** context: the largest box delta and the gap delta with the pointer over
  *      an icon (both must be zero), whether the capsule still marks the section, and how many icons
  *      resolve to a shipped section.
  *   4. The page surface, the six carriers, and the tooltip's two triggers.
+ *   5. The **docked pill at 375 x 812 and 320 x 568** — the same three surface properties the
+ *      desktop read takes, plus whether the pill's box and its seven targets stay inside the
+ *      viewport. Criterion 1 was only ever proved at 1440, which is exactly where "the dock has no
+ *      surface below `md`" cannot appear; the docked state is width-independent, so these are the
+ *      reads that can catch it.
  *
  * The capsule's `x` is measured **against the active icon** (`capsule.left - active.left`), because
  * that is the claim D-03 makes: the marker sits on the section's icon. The absolute lefts are
@@ -48,10 +57,27 @@ const { chromium } = require('playwright')
 const BASE = process.env.READ_BASE || 'http://localhost:4005'
 const OUT = resolve(process.cwd(), '.planning/phases/04-glass-chrome/04-RENDERED-READS.json')
 const VIEWPORT = { width: 1440, height: 900 }
+/**
+ * The two sizes criterion 1 has to be proved at. The phase's evidence was taken at 1440 only, which
+ * is exactly where the "no surface below `md`" regression cannot appear — the docked state is
+ * width-independent, so 375 is the device the bug was reported on and 320 is the narrowest width the
+ * docked pill has to stay inside.
+ */
+const NARROW_VIEWPORTS = [
+  { width: 375, height: 812 },
+  { width: 320, height: 568 },
+]
+const NARROW_SCROLL_Y = 400
 const DEVICE_SCALE_FACTOR = 1
 const DOCKED_SCROLL_Y = 240
 const SETTLE_ATTEMPTS = 50
 const SETTLE_INTERVAL_MS = 100
+/** One wheel notch: far enough to be a real turn, small enough to land inside every section. */
+const WHEEL_DELTA_PX = 400
+/** A wheel pass reads at most this many settled positions before it gives up. */
+const WHEEL_MAX_STEPS = 80
+/** How long one wheel notch is allowed to keep scrolling before it is called settled. */
+const WHEEL_SETTLE_MS = 80
 
 /** The one shared node, in both states. */
 const NAV = '[data-dock-nav]'
@@ -289,6 +315,63 @@ async function dock(page) {
   await restPointer(page)
 }
 
+/**
+ * The docked pill at one narrow viewport — the read criterion 1 was never taken at.
+ *
+ * The docked state is not gated on width, so this is the state a phone actually shows; the read
+ * records the same three surface properties the desktop read takes, plus whether the pill's box and
+ * its seven targets stay inside the viewport. Nothing here touches the page: it opens its own
+ * document, docks it, and closes it.
+ */
+async function readNarrow(browser, errors, viewport) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: DEVICE_SCALE_FACTOR })
+  const page = await context.newPage()
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' })
+  await page.waitForSelector(DOCK_LINK, { state: 'attached', timeout: 30_000 })
+  await page.waitForTimeout(700)
+  await page.evaluate((y) => window.scrollTo(0, y), NARROW_SCROLL_Y)
+  await page.waitForFunction(
+    () => document.querySelector('[data-dock-state="docked"]') !== null,
+    undefined,
+    { timeout: 15_000 },
+  )
+  await page.waitForTimeout(700)
+  const read = await settle(page, () =>
+    page.evaluate(
+      ({ navSelector, linkSelector }) => {
+        const nav = document.querySelector(navSelector)
+        if (nav === null) return null
+        const styles = window.getComputedStyle(nav)
+        const rect = nav.getBoundingClientRect()
+        const icons = Array.from(document.querySelectorAll(linkSelector))
+        const boxes = icons.map((icon) => icon.getBoundingClientRect())
+        const round = (value) => Math.round(value * 100) / 100
+        return {
+          width: round(rect.width),
+          left: round(rect.left),
+          right: round(rect.right),
+          backdropFilter: styles.backdropFilter || styles.webkitBackdropFilter || 'none',
+          backgroundColor: styles.backgroundColor,
+          boxShadow: styles.boxShadow,
+          borderWidth: styles.borderTopWidth,
+          icons: icons.length,
+          iconLeft: boxes.length === 0 ? null : round(Math.min(...boxes.map((box) => box.left))),
+          iconRight: boxes.length === 0 ? null : round(Math.max(...boxes.map((box) => box.right))),
+          iconsInsideViewport: boxes.every(
+            (box) => box.left >= 0 && box.right <= window.innerWidth,
+          ),
+          innerWidth: window.innerWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+        }
+      },
+      { navSelector: NAV, linkSelector: DOCK_LINK },
+    ),
+  )
+  await context.close()
+  return { viewport: `${viewport.width}x${viewport.height}`, ...read }
+}
+
 /** The rendered focus ring on one of the two item sets. */
 function readRing(page, selector, index) {
   return page.evaluate(
@@ -308,6 +391,89 @@ function readRing(page, selector, index) {
     },
     { selector, index },
   )
+}
+
+/**
+ * One **wheel pass** down the whole page, sampled at every settled position.
+ *
+ * This is the path the verifier's second blocker lives on. A hash jump produces an
+ * `IntersectionObserver` entry at full coverage, so the old entry-time snapshot read correctly at
+ * every jump; continuous scrolling never re-fires, so the map stayed frozen at whatever share a
+ * section held when it first entered the band. The wheel is therefore the instrument: the reader
+ * turns the wheel, waits for the smooth scroll to settle, and records three things at each stop —
+ * the section the band's centre is actually inside (**the oracle**, computed from live rectangles
+ * by this reader and by nothing in the app), the index the app marked (`aria-current`), and the
+ * capsule's offset from that icon.
+ */
+async function wheelPass(page) {
+  const samples = []
+  let previous = null
+  for (let step = 0; step < WHEEL_MAX_STEPS; step += 1) {
+    await page.mouse.move(VIEWPORT.width / 2, VIEWPORT.height / 2)
+    await page.mouse.wheel(0, WHEEL_DELTA_PX)
+    let lastY = -1
+    let sample = null
+    for (let attempt = 0; attempt < SETTLE_ATTEMPTS; attempt += 1) {
+      await page.waitForTimeout(WHEEL_SETTLE_MS)
+      sample = await page.evaluate(
+        ({ ids, linkSelector }) => {
+          const round = (value) => Math.round(value * 100) / 100
+          const bandTop = window.innerHeight * 0.45
+          const bandBottom = window.innerHeight * 0.55
+          const centre = (bandTop + bandBottom) / 2
+          let expectedIndex = 0
+          ids.forEach((id, index) => {
+            const node = document.getElementById(id)
+            if (node === null) return
+            const rect = node.getBoundingClientRect()
+            if (rect.top <= centre && rect.bottom > centre) expectedIndex = index
+          })
+          const icons = Array.from(document.querySelectorAll(linkSelector))
+          const activeIndex = icons.findIndex(
+            (icon) => icon.getAttribute('aria-current') === 'true',
+          )
+          const capsule = document.querySelector('[data-dock-capsule]')
+          const active = icons[activeIndex]
+          return {
+            scrollY: Math.round(window.scrollY),
+            expectedIndex,
+            activeIndex,
+            capsuleDelta:
+              capsule === null || active === undefined
+                ? null
+                : round(
+                    capsule.getBoundingClientRect().left - active.getBoundingClientRect().left,
+                  ),
+            atBottom:
+              Math.abs(
+                window.scrollY + window.innerHeight - document.documentElement.scrollHeight,
+              ) <= 2,
+          }
+        },
+        { ids: SECTIONS.map((section) => section.name), linkSelector: DOCK_LINK },
+      )
+      if (sample.scrollY === lastY) break
+      lastY = sample.scrollY
+    }
+    if (sample === null) break
+    if (previous !== null && sample.scrollY === previous.scrollY) {
+      samples.push(sample)
+      if (sample.atBottom) break
+      break
+    }
+    previous = sample
+    samples.push(sample)
+    if (sample.atBottom) break
+  }
+  const mismatches = samples.filter((sample) => sample.expectedIndex !== sample.activeIndex)
+  return {
+    samples,
+    mismatches,
+    settledPositions: samples.length,
+    passes: mismatches.length === 0,
+    endActive: samples.length === 0 ? null : samples[samples.length - 1].activeIndex,
+    endExpected: samples.length === 0 ? null : samples[samples.length - 1].expectedIndex,
+  }
 }
 
 async function main() {
@@ -464,6 +630,13 @@ async function main() {
     }, DOCK_LINK)
     await sweepRun.context.close()
 
+    // ── 3b. The same six sections on the wheel path — the one a visitor uses ─────────────────────
+    const wheelRun = await openPage(browser, pageErrors)
+    const wheelPage = wheelRun.page
+    await restPointer(wheelPage)
+    reads.wheel = await wheelPass(wheelPage)
+    await wheelRun.context.close()
+
     // ── 4. The reduced-motion context ───────────────────────────────────────────────────────────
     const reduceRun = await openPage(browser, pageErrors, { reducedMotion: 'reduce' })
     const reducePage = reduceRun.page
@@ -592,6 +765,12 @@ async function main() {
     reads.focusRing = { dock: dockRing, expanded: expandedRing }
     reads.surface = surface
 
+    // ── 5. The docked pill below `md` — where criterion 1's regression lives ─────────────────────
+    reads.narrow = []
+    for (const viewport of NARROW_VIEWPORTS) {
+      reads.narrow.push(await readNarrow(browser, pageErrors, viewport))
+    }
+
     reads.reduce = {
       magnifyDelta: Math.max(...boxDeltas.filter((value) => value !== null)),
       gapDelta: round(Math.abs(reduceGapHover - reduceGapRest)),
@@ -617,7 +796,12 @@ async function main() {
   writeFileSync(OUT, `${JSON.stringify(reads, null, 2)}\n`, 'utf-8')
   console.log(`render-reads-04 wrote ${OUT}`)
   console.log(
-    `render-reads-04 dock ${reads.dock.widthRest}->${reads.dock.widthHover} gap ${reads.dock.gapRest}->${reads.dock.gapHover} expanded ${reads.expanded.widthRest}->${reads.expanded.widthHover} gap ${reads.expanded.gapRest}->${reads.expanded.gapHover} anchors ${reads.anchors.logoDx}/${reads.anchors.toggleDx} reduce ${reads.reduce.magnifyDelta}/${reads.reduce.gapDelta} carriers ${reads.surface.carriers}/${reads.surface.carriersTotal}`,
+    `render-reads-04 dock ${reads.dock.widthRest}->${reads.dock.widthHover} gap ${reads.dock.gapRest}->${reads.dock.gapHover} expanded ${reads.expanded.widthRest}->${reads.expanded.widthHover} gap ${reads.expanded.gapRest}->${reads.expanded.gapHover} anchors ${reads.anchors.logoDx}/${reads.anchors.toggleDx} reduce ${reads.reduce.magnifyDelta}/${reads.reduce.gapDelta} carriers ${reads.surface.carriers}/${reads.surface.carriersTotal} narrow ${reads.narrow
+      .map(
+        (read) =>
+          `${read.viewport} ${read.width}w ${read.backdropFilter}/${read.backgroundColor}/${read.boxShadow === 'none' ? 'none' : 'shadow'} inside ${read.iconsInsideViewport}`,
+      )
+      .join(' · ')} wheel ${reads.wheel.settledPositions} settled ${reads.wheel.mismatches.length} mismatched end ${reads.wheel.endActive}/${reads.wheel.endExpected}`,
   )
 }
 
