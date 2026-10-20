@@ -104,7 +104,20 @@ Plans:
   7. The `<ol>` remains the accessible content (the rail, chips and counter are `aria-hidden`), and the page never scrolls horizontally.
   8. The page does not jump from Experiência to Contato before the section has been scrolled through.
 
-**Plans:** TBD
+**Plans:** 4 plans in 4 waves
+
+Plans:
+**Wave 1**
+- [ ] 03-01-PLAN.md — the tracer: the sticky stage, the translating seven-card track, the rail, the reading list, the phase probe and the spec rows the change makes true
+
+**Wave 2** *(blocked on Wave 1)*
+- [ ] 03-02-PLAN.md — the borderless marks, the typographic card, the period-and-duration line and the two-per-viewport geometry
+
+**Wave 3** *(blocked on Wave 2)*
+- [ ] 03-03-PLAN.md — the accessible ordered list, the completed reduced-motion and below-`md` fallback, and the handoff that must not fire early
+
+**Wave 4** *(blocked on Wave 3)*
+- [ ] 03-04-PLAN.md — the canonical six-command gate and the rendered evidence for all eight criteria
 
 ---
 
@@ -137,7 +150,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Experience Data Model & Logo Assets | 2/2 | Complete    | 2026-10-20 |
 | 2. Hero Identity & Section Heights | 1/1 | Complete    | 2026-10-20 |
-| 3. Horizontal Experiência | 0/? | Not started | - |
+| 3. Horizontal Experiência | 0/4 | Planned | - |
 | 4. Glass Chrome | 0/? | Not started | - |
 
 ## Milestone Audit Disposition — v1.0
