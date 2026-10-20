@@ -1,7 +1,55 @@
 {
   "viewport": "1440x900",
   "deviceScaleFactor": 1,
-  "base": "http://localhost:4007",
+  "base": "http://localhost:4023",
+  "dockCycle": {
+    "state": "top",
+    "inlineWidth": {
+      "top": "",
+      "docked": "349px",
+      "after": ""
+    },
+    "width": {
+      "top": 438,
+      "docked": 349,
+      "after": 438,
+      "delta": 0
+    },
+    "labels": [
+      {
+        "text": "Início",
+        "left": 445.17,
+        "right": 537.17,
+        "width": 92
+      },
+      {
+        "text": "Skills",
+        "left": 537.17,
+        "right": 625.17,
+        "width": 88
+      },
+      {
+        "text": "Projetos",
+        "left": 625.17,
+        "right": 733.17,
+        "width": 108
+      },
+      {
+        "text": "Experiência",
+        "left": 733.17,
+        "right": 871.17,
+        "width": 138
+      }
+    ],
+    "cv": {
+      "left": 885.17,
+      "right": 1000.83,
+      "width": 115.66
+    },
+    "crossing": [],
+    "reachingCv": [],
+    "passes": true
+  },
   "wheel": {
     "samples": [
       {
@@ -26,14 +74,14 @@
         "atBottom": false
       },
       {
-        "scrollY": 1599,
+        "scrollY": 1598,
         "expectedIndex": 2,
         "activeIndex": 2,
         "capsuleDelta": 0,
         "atBottom": false
       },
       {
-        "scrollY": 1998,
+        "scrollY": 1999,
         "expectedIndex": 2,
         "activeIndex": 2,
         "capsuleDelta": 0,
@@ -145,14 +193,14 @@
         "atBottom": false
       },
       {
-        "scrollY": 8398,
+        "scrollY": 8399,
         "expectedIndex": 4,
         "activeIndex": 4,
         "capsuleDelta": 0,
         "atBottom": false
       },
       {
-        "scrollY": 8798,
+        "scrollY": 8799,
         "expectedIndex": 5,
         "activeIndex": 5,
         "capsuleDelta": 0,
@@ -222,7 +270,7 @@
   "expanded": {
     "icons": 6,
     "widthRest": 438,
-    "widthHover": 487.98,
+    "widthHover": 487.97,
     "gapRest": 36.11,
     "gapHover": 43.86,
     "backdropFilter": "blur(24px) saturate(1.8) brightness(1.06)",

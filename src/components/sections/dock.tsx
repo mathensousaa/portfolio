@@ -152,7 +152,9 @@ function contentWidth(element: HTMLElement): number {
  * stylesheet resolves against a shrink-to-fit parent (and so comes back out at the row's own width).
  * The top state needs nothing written, because its width already comes from its items — so the
  * inline width is **cleared** there, which is also what lets the 380ms morph own the state change
- * instead of a stale number pinning it.
+ * instead of a stale number pinning it. That clear needs the state observer below to be reached at
+ * all: the inline width freezes the contents, so the undock produces no resize, and a dock cycle
+ * with an unchanged active section re-runs nothing else.
  */
 function fitPill(contents: HTMLElement): void {
   const nav = contents.closest('[data-dock-nav]')
@@ -261,14 +263,31 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
   // nav, and the top state centres the row in a wider pill, so a single measurement at mount would
   // leave the capsule on the wrong icon's box after the first scroll. It never reads the pointer's
   // position, so hovering cannot move the marker (D-03).
+  //
+  // ── Why the state attribute gets its own observer ───────────────────────────────────────────
+  // A resize is the wrong signal for one of the two crossings, and it is the crossing that matters
+  // most: leaving `docked` changes nothing the resize observer can see. `fitPill`'s inline width
+  // pins the pill to the row it measured, so the contents keep their box, no resize is reported,
+  // and the measurement that belonged to the docked state would survive into the top state — where
+  // the four labels then render inside the dock's 349px and the pill clips them. So the state
+  // attribute is observed directly: the one write `useScrollProgress` makes is the one signal that
+  // the inline width has changed hands, and `sync` is what hands it back.
   useEffect(() => {
     const contents = contentsRef.current
     if (!contents) return
 
     sync()
-    const observer = new ResizeObserver(sync)
-    observer.observe(contents)
-    return () => observer.disconnect()
+    const resize = new ResizeObserver(sync)
+    resize.observe(contents)
+    const root = contents.closest(`[${DOCK_STATE_ATTR}]`)
+    const state = new MutationObserver(sync)
+    if (root !== null) {
+      state.observe(root, { attributes: true, attributeFilter: [DOCK_STATE_ATTR] })
+    }
+    return () => {
+      resize.disconnect()
+      state.disconnect()
+    }
   }, [sync])
 
   return (

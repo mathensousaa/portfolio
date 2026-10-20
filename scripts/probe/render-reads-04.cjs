@@ -31,6 +31,11 @@
  *      settled position, with the index the app marked read against an oracle this reader computes
  *      from live rectangles. The jump path above reads correctly even with an entry-time snapshot,
  *      so the wheel is what proves the continuous path.
+ *   2c. The **dock cycle**, in one document: top → docked → top. Every other block opens a fresh
+ *      document per state, so a width measured while docked and never cleared is invisible to all of
+ *      them; only a document that was docked and then is not can see it. The recovered top width,
+ *      the inline value left behind, and whether any labelled item crosses the pill's edge or
+ *      reaches the CV affordance are what this read records.
  *   3. The **reduced-motion** context: the largest box delta and the gap delta with the pointer over
  *      an icon (both must be zero), whether the capsule still marks the section, and how many icons
  *      resolve to a shipped section.
@@ -96,6 +101,13 @@ const NAV_LABEL = '[data-nav-label]'
 const LOGO = 'header [data-nav-item]:not([data-dock-nav]):not(li):not([role]):not(a)'
 /** The language group. */
 const TOGGLE = '[role="group"][aria-label]'
+/** The labelled CV affordance — the sibling the four expanded labels must not reach when undocked. */
+const CV_BUTTON = 'a[data-magnet-target="cv-button"]'
+/**
+ * The largest rounding one `getBoundingClientRect` takes — half a CSS pixel. Two boxes are "equal"
+ * and "not crossing" within this, so the read is not decided by sub-pixel layout noise.
+ */
+const GEOMETRY_EPSILON_PX = 0.5
 
 /**
  * The six carriers D-12 names, one selector per file in `phase-04-entrance.ts`'s list, so `carriers`
@@ -315,6 +327,101 @@ async function dock(page) {
   )
   await page.waitForTimeout(700)
   await restPointer(page)
+}
+
+/**
+ * The expanded pill's geometry as one snapshot: the pill's box, the width written on it inline, the
+ * four labelled items and the labelled CV affordance beside it.
+ *
+ * The inline width is read from `style.width` rather than from the computed box on purpose — an
+ * inline value and a box of the same number are indistinguishable in `getBoundingClientRect`, and
+ * the difference between "the stylesheet sized this pill" and "a measurement left over from the
+ * other state is still pinning it" is exactly what the dock cycle below has to tell apart.
+ */
+function readExpandedGeometry(page) {
+  return page.evaluate(
+    ({ navSelector, labelSelector, cvSelector }) => {
+      const nav = document.querySelector(navSelector)
+      if (nav === null) return null
+      const round = (value) => Math.round(value * 100) / 100
+      const box = (node) => {
+        const rect = node.getBoundingClientRect()
+        return { left: round(rect.left), right: round(rect.right), width: round(rect.width) }
+      }
+      const cv = document.querySelector(cvSelector)
+      return {
+        state: document.querySelector('[data-dock-state]').getAttribute('data-dock-state'),
+        inlineWidth: nav.style.width,
+        pill: box(nav),
+        cv: cv === null ? null : box(cv),
+        labels: Array.from(document.querySelectorAll(labelSelector)).map((node) => {
+          return { text: node.textContent.trim(), ...box(node) }
+        }),
+      }
+    },
+    { navSelector: NAV, labelSelector: NAV_LINK, cvSelector: CV_BUTTON },
+  )
+}
+
+/**
+ * The **dock cycle**, in one document: top → docked → top.
+ *
+ * Every other block in this reader opens a fresh document per state, which is why the phase missed
+ * this failure for two revisions: a measurement written while docked is indistinguishable from a
+ * laid-out width in a document that was *born* in the top state. Only a document that was docked
+ * and then is not can see it. The claim is D-02's and D-07's together — the morph resizes the glass,
+ * and the expanded state keeps its own labelled geometry — so the cycle reads the pre-dock top
+ * state, the docked state, and the top state again in the same page, then asserts three things:
+ * the recovered width equals the width the top state had before the dock, nothing survives inline,
+ * and no labelled item crosses the pill's edges or reaches the CV affordance beside it.
+ */
+async function dockCycle(page) {
+  await restPointer(page)
+  const before = await settle(page, () => readExpandedGeometry(page))
+  await dock(page)
+  const docked = await settle(page, () => readExpandedGeometry(page))
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.waitForFunction(
+    () => document.querySelector('[data-dock-state="top"]') !== null,
+    undefined,
+    { timeout: 15_000 },
+  )
+  await page.waitForTimeout(700)
+  await restPointer(page)
+  const after = await settle(page, () => readExpandedGeometry(page))
+  const widthDelta = round(Math.abs(after.pill.width - before.pill.width))
+  const crossing = after.labels.filter((label) => {
+    return (
+      label.left < after.pill.left - GEOMETRY_EPSILON_PX ||
+      label.right > after.pill.right + GEOMETRY_EPSILON_PX
+    )
+  })
+  const reachingCv =
+    after.cv === null
+      ? []
+      : after.labels.filter((label) => {
+          return label.right > after.cv.left + GEOMETRY_EPSILON_PX
+        })
+  return {
+    state: after.state,
+    inlineWidth: { top: before.inlineWidth, docked: docked.inlineWidth, after: after.inlineWidth },
+    width: {
+      top: before.pill.width,
+      docked: docked.pill.width,
+      after: after.pill.width,
+      delta: widthDelta,
+    },
+    labels: after.labels,
+    cv: after.cv,
+    crossing,
+    reachingCv,
+    passes:
+      after.state === 'top' &&
+      after.inlineWidth === '' &&
+      widthDelta <= GEOMETRY_EPSILON_PX &&
+      crossing.length === 0 &&
+      reachingCv.length === 0,
+  }
 }
 
 /**
@@ -609,6 +716,11 @@ async function main() {
     )
     await expandedRun.context.close()
 
+    // ── 2c. The dock cycle, in ONE document: load → dock → undock ───────────────────────────────
+    const cycleRun = await openPage(browser, pageErrors)
+    reads.dockCycle = await dockCycle(cycleRun.page)
+    await cycleRun.context.close()
+
     // ── 3. The capsule's index per section, stepped through the six anchors ─────────────────────
     const sweepRun = await openPage(browser, pageErrors)
     const sweepPage = sweepRun.page
@@ -828,7 +940,7 @@ async function main() {
         (read) =>
           `${read.viewport} ${read.width}w ${read.backdropFilter}/${read.backgroundColor}/${read.boxShadow === 'none' ? 'none' : 'shadow'} inside ${read.iconsInsideViewport}`,
       )
-      .join(' · ')} wheel ${reads.wheel.settledPositions} settled ${reads.wheel.mismatches.length} mismatched end ${reads.wheel.endActive}/${reads.wheel.endExpected}`,
+      .join(' · ')} wheel ${reads.wheel.settledPositions} settled ${reads.wheel.mismatches.length} mismatched end ${reads.wheel.endActive}/${reads.wheel.endExpected} cycle ${reads.dockCycle.width.top}->${reads.dockCycle.width.docked}->${reads.dockCycle.width.after} inline "${reads.dockCycle.inlineWidth.after}" crossing ${reads.dockCycle.crossing.length} cv ${reads.dockCycle.reachingCv.length} ${reads.dockCycle.passes ? 'PASS' : 'FAIL'}`,
   )
 }
 
