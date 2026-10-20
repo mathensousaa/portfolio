@@ -979,6 +979,18 @@ export async function run(): Promise<void> {
     }
   }
 
+  // The `list` mode is a real second value with a real writer (IN-02): the two paths that have
+  // nothing to travel write it, so `[data-experience-mode='list']` is never a rule for a state no
+  // code path produces.
+  if (EXPERIENCE_CONSTANTS.EXPERIENCE_MODE_LIST !== 'list') {
+    fail(`${CONSTANTS_FILE}'s EXPERIENCE_MODE_LIST is not "list"`)
+  }
+  if (count(stageSource, 'setAttribute(EXPERIENCE_MODE_ATTR, EXPERIENCE_MODE_LIST)') < 2) {
+    fail(
+      `${STAGE_FILE} does not write the list mode on the zero-overflow and cleanup paths — the stylesheet's list rule would have no writer (IN-02)`,
+    )
+  }
+
   // The stylesheet must carry the *same* breakpoint, so the list is the layout in the frame before
   // the subscription reaches React. The number is read from the stage's own query rather than
   // retyped here, and the block's four rules are asserted individually: a counterpart that left

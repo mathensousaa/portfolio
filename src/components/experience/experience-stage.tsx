@@ -13,6 +13,7 @@ import {
   EXPERIENCE_DOT_ATTR,
   EXPERIENCE_INDEX_PAD,
   EXPERIENCE_MODE_ATTR,
+  EXPERIENCE_MODE_LIST,
   EXPERIENCE_MODE_PINNED,
   EXPERIENCE_TRAVEL_MIN_VIEWPORTS,
   EXPERIENCE_TRAVEL_OVERFLOW_RATIO,
@@ -170,7 +171,7 @@ export function ExperienceStage({
 
       const initialOverflow = readOverflow()
       if (initialOverflow === 0 || viewport.clientHeight === 0) {
-        root.removeAttribute(EXPERIENCE_MODE_ATTR)
+        root.setAttribute(EXPERIENCE_MODE_ATTR, EXPERIENCE_MODE_LIST)
         return
       }
 
@@ -262,7 +263,7 @@ export function ExperienceStage({
       const onRefresh = () => {
         const overflow = readOverflow()
         if (overflow === 0 || viewport.clientHeight === 0) {
-          root.removeAttribute(EXPERIENCE_MODE_ATTR)
+          root.setAttribute(EXPERIENCE_MODE_ATTR, EXPERIENCE_MODE_LIST)
           root.style.removeProperty(EXPERIENCE_TRAVEL_PROPERTY)
           return
         }
@@ -278,7 +279,7 @@ export function ExperienceStage({
         ScrollTrigger.removeEventListener('refresh', onRefresh)
         tl.scrollTrigger?.kill()
         tl.kill()
-        root.removeAttribute(EXPERIENCE_MODE_ATTR)
+        root.setAttribute(EXPERIENCE_MODE_ATTR, EXPERIENCE_MODE_LIST)
         root.style.removeProperty(EXPERIENCE_TRAVEL_PROPERTY)
       }
     },

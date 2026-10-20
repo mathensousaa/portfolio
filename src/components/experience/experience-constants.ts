@@ -197,12 +197,15 @@ export const TIMELINE_STATE_ATTR = 'data-state'
  * The mode attribute and its two values.
  *
  * The server renders **no** mode attribute, so the list is the resting reading path; the stage
- * adds `pinned` once it has measured a real overflow, and removes it again on cleanup. The
- * pinned-mode rules in `src/globals.css` are scoped under this attribute, so a reduced-motion or
- * below-`md` visitor keeps the server's unhidden list.
+ * writes `pinned` once it has measured a real overflow, and writes `list` again on the two paths
+ * that have nothing to travel (a zero-overflow measurement, and cleanup). Both values therefore
+ * have a writer: `pinned` is the track's mode and `list` is the explicit fallback the stylesheet's
+ * `[data-experience-mode='list']` rule selects, so a selector can never be declared for a value no
+ * code path produces (IN-02).
  */
 export const EXPERIENCE_MODE_ATTR = 'data-experience-mode'
 export const EXPERIENCE_MODE_PINNED = 'pinned'
+export const EXPERIENCE_MODE_LIST = 'list'
 
 /**
  * The card, dot, chip, list and counter markers the stage queries.

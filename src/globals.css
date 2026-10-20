@@ -542,10 +542,11 @@
 
    The resting state is the server's, and the server writes **no** mode attribute at all, so the
    first rule below is the one a no-JS visitor gets. The declared `list` mode states the same fact
-   against the attribute, for the runtimes that write it: every rule keyed on the list mode hides
-   `[data-experience-pinned]` and nothing else. That pairing is what a probe gates — a list-mode
-   rule that hid `.experience-stage` would delete the heading slot, and one that hid
-   `.experience-list-slot` would delete the fallback itself.
+   against the attribute, and the stage writes that value explicitly on the two paths that have
+   nothing to travel (a zero-overflow measurement, and cleanup) — so the selector has a writer and
+   every rule keyed on the list mode hides `[data-experience-pinned]` and nothing else. That pairing
+   is what a probe gates — a list-mode rule that hid `.experience-stage` would delete the heading
+   slot, and one that hid `.experience-list-slot` would delete the fallback itself.
 
    Under the pinned mode the wrapper takes the **measured** travel height (written by the stage as
    a custom property, never as a tween), the stage sticks to the viewport top with a
