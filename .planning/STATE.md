@@ -5,11 +5,11 @@ milestone_name: Editorial Refresh
 current_phase: 3
 current_phase_name: Horizontal Experiencia
 status: executing
-stopped_at: Phase 2 complete, ready to plan Phase 3
-last_updated: "2026-10-20T11:35:41.127Z"
+stopped_at: Phase 3 plan 03-01 complete (tracer), 36 probes green
+last_updated: "2026-10-20T11:50:34.000Z"
 last_activity: 2026-10-20
-last_activity_desc: Phase 2 complete, transitioned to Phase 3
-state_head: df37ea5c01900800249f98f4db4f4861dcb0e748
+last_activity_desc: Phase 3 tracer landed — the horizontal track, the rail, the list and the phase probe
+state_head: 2de0dd44802d5506dd40115461a74645b7eb115c
 progress:
   total_phases: 4
   completed_phases: 2
@@ -21,12 +21,57 @@ progress:
 
 ## Current Position
 
-Phase: 3 (Horizontal Experiencia) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-10-20 — Phase 2 complete, transitioned to Phase 3
+Phase: 3 (Horizontal Experiencia) — EXECUTING
+Plan: 03-01 complete (`ec49150`, `1aa1f91`, `2de0dd4`); 03-02 next
+Status: 1/4 plans
+Last activity: 2026-10-20 — the horizontal track, the rail, the list and the phase probe landed
 
-## Next Action — 01-02 (current)
+## Next Action — 03-02 (next)
+
+**The tracer is in: seven role cards travel sideways under one scrubbed trigger, and the section
+reads as a real list everywhere the track does not run.** `experience-stage.tsx` owns the travel
+wrapper, the sticky stage, the three slots (heading, pinned layer, list mount), the clipping
+viewport, the track and the section's **one** `scrollTrigger:`. The travel height is
+`max(2 viewports, 0.72 × the measured overflow)` written to the wrapper as a CSS custom property —
+never as a tween — and the two tweens at position 0 are the track's `x` and the rail fill's
+`scaleX`, both destinations hoisted above their call.
+
+**Only the pinned layer is hidden in list mode**, and that is the phase's hard constraint rather
+than a preference: `data-experience-pinned` covers the clipping viewport and the rail slot, so
+`#experiencia-heading` keeps its `tabIndex` and the `<ol>` stays a real reading path. The server
+renders **no** mode attribute; the stage adds `pinned` only after it has measured a non-zero
+overflow and removes it on cleanup, and the effect returns before creating anything under reduce,
+below `md`, on a zero overflow or on a zero-height viewport — so no division and no sign flip can
+reach the translate.
+
+**The eight probe reads of the deleted paths are all re-expressed** (`timeline.tsx`,
+`timeline-entry.tsx`, `timeline-node.tsx` are gone): the zero-sort gate covers the stage, the
+geometry/fill/trigger clauses cover the stage, the node-key clause compares the constants tuple to
+`Experience.node`, the list-shape clauses cover `experience-list.tsx`, the rail parentage and the
+decorative set cover `experience-rail.tsx` / `experience-mark.tsx`, and the unfocusable check covers
+`experience-card.tsx`. The suite is at **36** probes with no `ENOENT`.
+
+**The canonical chain is green and the byte line has not moved.**
+`rm -rf .next && npx tsc --noEmit && npm run lint && npm run build && npx tsc -p tsconfig.probe.json
+&& npm run probe` exits 0 with `✓ all 36 probes passed`,
+`phase-03-experience roles 7 first 1 last 7 triggers 1`,
+`phase-06-timeline … rail 2px inset 8px node 16px border 2px … triggers 1` and
+`phase-03-budget total 61378 ceiling 61440 headroom 62 (own files 8)` — **62 B of headroom, exactly
+as before**, because every new value lives in `src/components/experience/` or `src/globals.css`.
+
+**Ten deviations are recorded in `03-01-SUMMARY.md`.** The load-bearing ones: `CARD_ENTRANCE` is read
+by the **stage**, not the card (a server leaf cannot run a tween); `phase-06-a11y`'s clause 7 was
+re-expressed because the heading is now a slot the section passes in; the decorative-layer check
+moved to the mark (the card is content); `NODE_FOCUS` and its three CSS mirrors were retired with
+their assertions; and two probe needles were red on correct code (`0.7` matching `0.72`, and
+`width:` matching `max-width:` in the stage's own media query).
+
+**Next:** `/gsd-execute-phase 3` continues with **03-02** (the borderless marks, the typographic
+card, the period-and-duration line and the two-per-viewport geometry). The one behaviour without an
+automated verification — the painted travel at 1440 and 1280 — is plan **03-04**'s
+`03-RENDERED-EVIDENCE.md`, and it is the SUMMARY's single `human_judgment: true` deliverable.
+
+## Next Action (01-02, kept for continuity)
 
 **Phase 1 is plan-complete: both plans landed, the seven-role order has one pure source, and the
 canonical chain is green at 35 probes with the byte line unmoved.** `01-GATE-EVIDENCE.md` records
@@ -47,7 +92,8 @@ expected "Industrial Service", measured "CI&T"` and `✗ 1/35 probe(s) failed: e
 **Phase 3 is the production consumer in one direction only — it reads the order and never re-sorts.**
 `src/components/` was untouched by this plan, the vertical `timeline-entry.tsx` still renders
 companies, and the probe's source gate still asserts zero `.sort(` in `experience.tsx` and
-`timeline.tsx`.
+`timeline.tsx`. *(That was the state at 01-02; 03-01 deleted the three vertical leaves and re-pointed
+the gate at `experience-stage.tsx` — the order source is unchanged.)*
 
 **Next:** `/gsd-verify-work 1` (the rendered vertical entry is the one `human_judgment: true` item
 carried from 01-01), then `/gsd-plan-phase 2`.
@@ -580,14 +626,15 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-20T04:02:00.000Z
-**Stopped at:** Phase 2 complete, ready to plan Phase 3
+**Last session:** 2026-10-20T11:50:34.000Z
+**Stopped at:** Phase 3 plan 03-01 complete (tracer), 36 probes green
 **Resume file:** None
 
 ## Performance Metrics
 
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
+| Phase 3 v1.1 P01 | ~55 min | 3 tasks | 20 files |
 | Phase 1 v1.1 P02 | ~17 min | 2 tasks | 3 files |
 | Phase 1 v1.1 P01 | ~50 min | 2 tasks | 12 files |
 | Phase 01 P01 | 3 min | 2 tasks | 10 files |
@@ -634,6 +681,12 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Decisions
 
+- [Phase 3 v1.1]: 03-01 hid only the pinned layer (`data-experience-pinned` — the clipping viewport plus the rail slot) in list mode, never the stage and never an ancestor of `#experiencia-heading`: the heading is the nav's anchor target, so hiding an ancestor would hand the nav an unfocusable element and delete the section's only heading from the reduced-motion and below-`md` read.
+- [Phase 3 v1.1]: 03-01 wrote the measured travel height to the wrapper as a CSS custom property instead of tweening it, so CSS owns layout, the script owns exactly one trigger, and a resize cannot leave the track translated by a stale number.
+- [Phase 3 v1.1]: 03-01 gave the card and the dot two different `data-state` semantics in one write loop — the card dims by identity (`i === index`), the dot and chip fill as a trail (`i <= index`) — both derived from `tl.progress()` so a state never flips ahead of the paint.
+- [Phase 3 v1.1]: 03-01 retired `NODE_FOCUS`, `NODE_FOCUS_COMPANY_SHIFT_PX` and their three CSS mirrors together with their assertions, because a static rail has no in-view scale to consume them.
+- [Phase 3 v1.1]: 03-01 re-expressed `phase-06-a11y`'s clause 7 rather than deleting it: a heading passed into the stage as a slot necessarily follows the stage's opening tag, so the clause now asserts zero `<h2>` in the stage and the rail, exactly one pinned layer, and the heading slot rendered before it.
+- [Phase 3 v1.1]: 03-01 read `CARD_ENTRANCE` in the stage, not the card, because the card is a directive-free server leaf and cannot run a tween; the constants module still owns the three spec-row-22 numbers.
 - [Phase 1 v1.1]: 01-02 promoted the flattening helper to the single order source and gave it no comparator parameter: a caller-supplied sort would let a consumer impose a second order while still calling "the helper", which is the exact disagreement D-07 exists to prevent.
 - [Phase 1 v1.1]: 01-02 chose `role.id` as the tiebreak and proved input-order independence with a synthetic company whose two roles share a start date and whose ids are swapped in the input, so the tiebreak is measured rather than assumed.
 - [Phase 1 v1.1]: 01-02 kept `src/components/` untouched: Phase 3 owns the horizontal cards, and the vertical `timeline-entry.tsx` stays a company-per-row placeholder until then.
