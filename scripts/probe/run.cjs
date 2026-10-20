@@ -207,6 +207,15 @@ const PROBES = [
   // `@/lib/experience/dates` in process, both of which load under `react-server`. Appended, never
   // replacing an entry.
   { file: 'phase-01-experience.ts', label: 'experience', conditions: ['react-server'] },
+  // Phase 3's horizontal track: the seven-role order compared field by field, the two ABDOU rows'
+  // adjacency and shared mark, the one date grammar in both locales (pattern built from the message
+  // tree's own `presentLabel`), the derived durations, the six local logos and the one-scrubbed-
+  // trigger budget. It requires `@/lib/api/accessors`, `@/lib/experience/dates` and
+  // `@/lib/experience/roles` in process, all of which load under `react-server`. The label is
+  // `experience-03`, not the bare `experience`: `phase-01-experience.ts` owns that label and a
+  // second bare one would make a failure print an ambiguous name (the `pile-fallback` precedent).
+  // Appended, never replacing an entry.
+  { file: 'phase-03-experience.ts', label: 'experience-03', conditions: ['react-server'] },
 ]
 
 /**
