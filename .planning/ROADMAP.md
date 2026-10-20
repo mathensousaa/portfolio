@@ -140,7 +140,20 @@ Plans:
   7. Under reduced motion there is no magnification, no gap growth and no morph animation, while the capsule still tracks the active section and every icon still navigates.
   8. The page surface probe tuple stays `0/0/0/0` and the six `[data-nav-item]` carriers survive.
 
-**Plans:** TBD
+**Plans:** 4 plans in 4 waves
+
+Plans:
+**Wave 1**
+- [ ] 04-01-PLAN.md — the tracer: the six-icon glass dock end to end, the retired progress bar, and the dock's pins
+
+**Wave 2** *(blocked on Wave 1)*
+- [ ] 04-02-PLAN.md — the expanded pill's glass, the capsule that marks the section, and the label tint
+
+**Wave 3** *(blocked on Wave 2)*
+- [ ] 04-03-PLAN.md — one proximity model in both states, the box writes, and the row that opens its gaps
+
+**Wave 4** *(blocked on Wave 3)*
+- [ ] 04-04-PLAN.md — the accessible contract, the reduced-motion fallback, the two owed pins, the rendered evidence and the gate
 
 ---
 
@@ -151,7 +164,7 @@ Plans:
 | 1. Experience Data Model & Logo Assets | 2/2 | Complete    | 2026-10-20 |
 | 2. Hero Identity & Section Heights | 1/1 | Complete    | 2026-10-20 |
 | 3. Horizontal Experiência | 4/4 | Complete    | 2026-10-20 |
-| 4. Glass Chrome | 0/? | Not started | - |
+| 4. Glass Chrome | 0/4 | Planned | - |
 
 ## Milestone Audit Disposition — v1.0
 
