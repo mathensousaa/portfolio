@@ -16,15 +16,25 @@ import {
  * ── What this hook owns ─────────────────────────────────────────────────────────────────────
  * One `IntersectionObserver` per `DOCK_SECTIONS` entry — **six**, not seven: the footer row in
  * `section.tsx` carries `anchor: undefined`, so the shell primitive emits no `id` for it and there
- * is nothing to observe. Each observer writes its own section's ratio into a per-index map; the
- * map is then resolved to a single active index, and one write task lands `data-active` on the
- * sections plus `data-bg` and `data-dock-theme` on the header root.
+ * is nothing to observe. Each observer writes its own section's share of the reading band into a
+ * per-index map; the map is then resolved to a single active index, and one write task lands
+ * `data-active` on the sections plus `data-bg` and `data-dock-theme` on the header root.
  *
- * ── Why a ratio map rather than `isIntersecting` ────────────────────────────────────────────
+ * ── Why a coverage map rather than `isIntersecting` ────────────────────────────────────────
  * The six observers fire independently, so a single callback cannot see the whole picture. The
- * 45%/45% margins leave a 10% band at the viewport's centre, and two sections can sit in it at
- * once. The tie rule is therefore explicit: the greatest **non-zero** ratio wins, and on a tie the
- * **later** section wins, because that is the one being scrolled into.
+ * 45%/45% margins leave a 10% band at the viewport's centre, and several sections can sit in it at
+ * once — the pinned ones in particular stack, so a short pinned stage stays in the band while the
+ * tall stages after it scroll up over it. The tie rule is therefore explicit: the greatest
+ * **non-zero** coverage wins, and on a tie the **later** section wins, because the later one is the
+ * stage painted on top of the earlier ones — it is the one being read.
+ *
+ * ── Why the coverage is normalised by the BAND and not by the section ───────────────────────
+ * `intersectionRatio` divides by the section's own height, which made a 2869px pinned stage score
+ * 0.031 against a 846px stage's 0.106 even when both covered the whole band. Two of the six
+ * sections (`projetos` and `experiencia`) could therefore never be marked: the capsule and the pill
+ * stayed on `Skills` until `contato` arrived. Dividing the intersection by `rootBounds.height` —
+ * the band the margins define — makes "covers the band" the unit, so the tie rule picks the stage
+ * on top, which is the section the visitor is reading.
  *
  * ── `disconnect()` in both places ───────────────────────────────────────────────────────────
  * A root that has left the document can never report again, so its observer is disconnected inside
@@ -130,7 +140,12 @@ export function useActiveSection(): ActiveSection {
       const observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            ratios.current[index] = entry.intersectionRatio
+            // The section's share of the reading band. `rootBounds` is the band the margins define,
+            // and `intersectionRect` is already clipped to it, so a fully covered band reads 1 for
+            // every stage in it and the tie rule picks the later (topmost) one.
+            const band = entry.rootBounds?.height ?? 0
+            ratios.current[index] =
+              band > 0 ? entry.intersectionRect.height / band : entry.intersectionRatio
           }
           if (!root.isConnected) {
             observer.disconnect()

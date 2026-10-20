@@ -115,6 +115,12 @@ export const NavBar = ({
     const active = items.children[capsuleIndex]
     if (!(active instanceof HTMLElement)) return
     const underPointer = active.matches(':hover')
+    // The marker's containing block is the pill's padding box, so the row's own offset — not the
+    // padding — is its left edge. While docked the row is wider than the pill and overflows it
+    // symmetrically, and a marker pinned to the padding would paint one item to the right of the
+    // label it marks. Written from `items.offsetLeft` so the marker travels with the row; at the top
+    // state that value *is* the padding, so the painted position there is unchanged.
+    indicator.style.left = `${items.offsetLeft}px`
     indicator.style.transform = `translateX(${active.offsetLeft}px)`
     indicator.style.width = `${underPointer ? active.offsetWidth : NAV_ITEM_WIDTHS[capsuleIndex]}px`
     if (underPointer) {

@@ -1,0 +1,282 @@
+{
+  "viewport": "1440x900",
+  "deviceScaleFactor": 1,
+  "base": "http://localhost:4005",
+  "dock": {
+    "icons": 6,
+    "iconBox": {
+      "width": 44,
+      "height": 44
+    },
+    "widthRest": 349,
+    "widthHover": 395,
+    "gapRest": 28,
+    "gapHover": 35.09,
+    "gapSettled": 28,
+    "widthsRest": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+    ],
+    "widthsHovered": [
+      47.91,
+      54.55,
+      59.38,
+      54.67,
+      48,
+      44.95
+    ],
+    "backdropFilter": "blur(24px) saturate(1.8) brightness(1.06)",
+    "backgroundColor": "oklab(0.11492 2.01050e-7 -0.00000999798 / 0.52)",
+    "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.18) 0px 10px 40px 0px",
+    "borderWidth": "0px",
+    "capsuleRest": {
+      "x": 0,
+      "width": 44,
+      "capsuleLeft": 551.5,
+      "activeLeft": 551.5
+    },
+    "capsuleWhileHoveringOther": {
+      "x": -0.33,
+      "width": 44,
+      "capsuleLeft": 535,
+      "activeLeft": 535.33
+    },
+    "hoveredIndex": 2,
+    "activeIndexAtRest": 0,
+    "otherIndex": 5
+  },
+  "expanded": {
+    "icons": 6,
+    "widthRest": 438,
+    "widthHover": 487.98,
+    "gapRest": 36.11,
+    "gapHover": 43.86,
+    "backdropFilter": "blur(24px) saturate(1.8) brightness(1.06)",
+    "backgroundColor": "oklab(0.11492 2.01050e-7 -0.00000999798 / 0.52)",
+    "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.18) 0px 10px 40px 0px",
+    "borderWidth": "0px",
+    "idleLabelColor": "oklch(0.709 0.01 56.259)",
+    "hoveredLabelColor": "oklch(0.98611 0.03648 102.074)",
+    "labelsRest": [
+      {
+        "text": "Início",
+        "color": "oklch(0.11492 0.00001 271.152)"
+      },
+      {
+        "text": "Skills",
+        "color": "oklch(0.709 0.01 56.259)"
+      },
+      {
+        "text": "Projetos",
+        "color": "oklch(0.709 0.01 56.259)"
+      },
+      {
+        "text": "Experiência",
+        "color": "oklch(0.709 0.01 56.259)"
+      }
+    ],
+    "labelsHovered": [
+      {
+        "text": "Início",
+        "color": "oklch(0.11492 0.00001 271.152)"
+      },
+      {
+        "text": "Skills",
+        "color": "oklch(0.98611 0.03648 102.074)"
+      },
+      {
+        "text": "Projetos",
+        "color": "oklch(0.709 0.01 56.259)"
+      },
+      {
+        "text": "Experiência",
+        "color": "oklch(0.709 0.01 56.259)"
+      }
+    ],
+    "capsuleRest": {
+      "x": 0,
+      "width": 92,
+      "indicatorLeft": 445.17,
+      "markedItemLeft": 445.17,
+      "index": 0
+    },
+    "capsuleWhileHoveringOther": {
+      "x": 0,
+      "width": 92,
+      "indicatorLeft": 420.17,
+      "markedItemLeft": 420.17,
+      "index": 0
+    },
+    "capsuleIndexPerSection": [
+      {
+        "section": "hero",
+        "scrollY": 0,
+        "index": 0,
+        "currentIndex": 0,
+        "indicatorLeft": 445.17,
+        "indicatorWidth": 92,
+        "itemLefts": [
+          445.17,
+          537.17,
+          625.17,
+          733.17
+        ]
+      },
+      {
+        "section": "sobre",
+        "scrollY": 1384,
+        "index": 0,
+        "currentIndex": 0,
+        "indicatorLeft": 551.5,
+        "indicatorWidth": 92,
+        "itemLefts": [
+          507,
+          599,
+          687,
+          795
+        ]
+      },
+      {
+        "section": "skills",
+        "scrollY": 2145,
+        "index": 1,
+        "currentIndex": 1,
+        "indicatorLeft": 599.5,
+        "indicatorWidth": 88,
+        "itemLefts": [
+          507,
+          599,
+          687,
+          795
+        ]
+      },
+      {
+        "section": "projetos",
+        "scrollY": 3003,
+        "index": 2,
+        "currentIndex": 2,
+        "indicatorLeft": 687.5,
+        "indicatorWidth": 108,
+        "itemLefts": [
+          507,
+          599,
+          687,
+          795
+        ]
+      },
+      {
+        "section": "experiencia",
+        "scrollY": 5483,
+        "index": 3,
+        "currentIndex": 3,
+        "indicatorLeft": 795.5,
+        "indicatorWidth": 138,
+        "itemLefts": [
+          507,
+          599,
+          687,
+          795
+        ]
+      },
+      {
+        "section": "contato",
+        "scrollY": 9010,
+        "index": 3,
+        "currentIndex": 3,
+        "indicatorLeft": 795.5,
+        "indicatorWidth": 138,
+        "itemLefts": [
+          507,
+          599,
+          687,
+          795
+        ]
+      }
+    ],
+    "dockCapsuleTrack": {
+      "capsuleLeft": 791.5,
+      "activeLeft": 791.5,
+      "delta": 0
+    }
+  },
+  "anchors": {
+    "logoDx": 0,
+    "toggleDx": 0,
+    "logoRestX": 16,
+    "logoMagnifiedX": 16,
+    "toggleRestX": 1302.8,
+    "toggleMagnifiedX": 1302.8,
+    "toggleRestRight": 1424,
+    "toggleMagnifiedRight": 1424
+  },
+  "tooltip": {
+    "visibleOnHover": true,
+    "visibleOnFocus": true,
+    "text": "Skills",
+    "hoverOpacity": 1,
+    "hoverText": "Skills",
+    "focusText": "Skills"
+  },
+  "focusRing": {
+    "dock": {
+      "style": "solid",
+      "width": "2px",
+      "offset": "-2px",
+      "color": "oklch(0.98611 0.03648 102.074)",
+      "textColor": "oklch(0.98611 0.03648 102.074)",
+      "colorMatchesText": true
+    },
+    "expanded": {
+      "style": "solid",
+      "width": "2px",
+      "offset": "-2px",
+      "color": "oklch(0.98611 0.03648 102.074)",
+      "textColor": "oklch(0.98611 0.03648 102.074)",
+      "colorMatchesText": true
+    }
+  },
+  "surface": {
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "carriers": 6,
+    "carriersMissing": [],
+    "carriersTotal": 9,
+    "dockAnchors": 6
+  },
+  "reduce": {
+    "magnifyDelta": 0,
+    "gapDelta": 0,
+    "capsuleTracks": true,
+    "iconsNavigate": 6,
+    "iconsTotal": 6,
+    "widthsRest": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+    ],
+    "widthsHovered": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+    ],
+    "gapRest": 28,
+    "gapHover": 28,
+    "capsule": {
+      "x": 0,
+      "width": 44,
+      "capsuleLeft": 647.5,
+      "activeLeft": 647.5
+    }
+  },
+  "pageErrors": []
+}
