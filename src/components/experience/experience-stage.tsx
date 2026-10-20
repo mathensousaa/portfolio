@@ -3,7 +3,7 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import {
   CARD_ENTRANCE,
@@ -46,7 +46,10 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * ── The scroll math cannot produce a non-finite translate (T-03-02) ────────────────────────────
  * The effect returns before anything is created when the reduced-motion preference is set, when
  * the viewport matches `max-width: 767px`, when the measured overflow is zero, or when the
- * viewport has no height. The two guards come first because they are cheaper than a layout; the
+ * viewport has no height. Both preferences are reactive state — the reduced-motion one from the
+ * provider, the breakpoint from `useListOnlyViewport` — so crossing either boundary tears the
+ * effect down and re-runs it instead of leaving a half-pinned stage behind. The two guards come
+ * first because they are cheaper than a layout; the
  * mode attribute is written **before** the overflow measurement, because the pinned layer is
  * `display: none` in the resting state and its boxes measure zero until the attribute exists, and
  * it is removed again when the measurement finds nothing to travel. A zero-height stage never
@@ -76,6 +79,33 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  */
 const LIST_ONLY_QUERY = '(max-width: 767px)'
 
+/**
+ * The below-`md` preference as reactive state, so crossing the breakpoint re-enters list mode
+ * **without a reload** (D-08).
+ *
+ * A mount-only read is not enough: a desktop visitor who narrows the window past 768px, or a tablet
+ * that crosses the boundary on rotation, would keep the pinned attribute, the `100svh` sticky stage
+ * and the sr-only `<ol>`. The initial value is read synchronously on the client (the server has no
+ * viewport) so the effect never creates a trigger it is about to tear down, and the subscription is
+ * removed on unmount. The stylesheet carries the same breakpoint, so the correct layout holds even
+ * in the frame before this state reaches React.
+ */
+function useListOnlyViewport(): boolean {
+  const [listOnly, setListOnly] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(LIST_ONLY_QUERY).matches,
+  )
+
+  useEffect(() => {
+    const query = window.matchMedia(LIST_ONLY_QUERY)
+    const onChange = () => setListOnly(query.matches)
+    onChange()
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+
+  return listOnly
+}
+
 export function ExperienceStage({
   heading,
   rail,
@@ -91,6 +121,7 @@ export function ExperienceStage({
   const viewportRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const reducedMotion = usePrefersReducedMotion()
+  const listOnly = useListOnlyViewport()
 
   useGSAP(
     () => {
@@ -102,7 +133,7 @@ export function ExperienceStage({
       if (!root || !viewport || !track) return
 
       // Below `md` the stage is a list section and must create no trigger at all.
-      if (window.matchMedia(LIST_ONLY_QUERY).matches) return
+      if (listOnly) return
 
       const fill = root.querySelector<HTMLElement>(`[${TIMELINE_FILL_ATTR}]`)
       const counter = root.querySelector<HTMLElement>(`[${EXPERIENCE_COUNTER_ATTR}]`)
@@ -246,7 +277,7 @@ export function ExperienceStage({
         root.style.removeProperty(EXPERIENCE_TRAVEL_PROPERTY)
       }
     },
-    { scope: rootRef, dependencies: [reducedMotion], revertOnUpdate: true },
+    { scope: rootRef, dependencies: [reducedMotion, listOnly], revertOnUpdate: true },
   )
 
   return (

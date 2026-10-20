@@ -596,6 +596,37 @@
   white-space: nowrap;
 }
 
+/* ── The below-`md` counterpart, in CSS (D-08) ──
+   The stage's `<768` guard is reactive state, but CSS must be able to win without waiting for a
+   React render: a desktop visitor who narrows the window past 768px, or a tablet that crosses the
+   boundary on rotation, keeps `data-experience-mode="pinned"` until the subscription re-runs. These
+   four rules neutralise the pinned layout at the same breakpoint the script reads — the wrapper
+   returns to its natural height, the stage stops sticking, the pinned layer is hidden and the list
+   takes its place in flow — so the list is the layout the moment the viewport crosses, not one
+   render later. Nothing here hides the heading or the list slot (D-08, D-09). */
+@media (max-width: 767px) {
+  [data-experience-mode='pinned'].experience-travel {
+    height: auto;
+  }
+
+  [data-experience-mode='pinned'] .experience-stage {
+    position: static;
+    height: auto;
+  }
+
+  [data-experience-mode='pinned'] [data-experience-pinned] {
+    display: none;
+  }
+
+  [data-experience-mode='pinned'] .experience-list-slot {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    white-space: normal;
+  }
+}
+
 [data-experience-mode='pinned'] [data-experience-card][data-state='active'] {
   opacity: 1;
 }

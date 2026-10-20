@@ -914,8 +914,13 @@ export async function run(): Promise<void> {
   // The two early returns are the fallback's whole guarantee: under reduced motion the effect
   // leaves before any DOM read, and below `md` it leaves before any creation, so neither path can
   // write the mode attribute or build a trigger (T-03-10).
+  // The two early returns are the fallback's whole guarantee: under reduced motion the effect
+  // leaves before any DOM read, and below `md` it leaves before any creation, so neither path can
+  // write the mode attribute or build a trigger (T-03-10). Both are reactive state, so crossing
+  // either boundary tears the effect down and re-runs it — a mount-only read would leave a
+  // narrowed desktop viewport pinned (D-08).
   const reducedGuardAt = stageSource.indexOf('if (reducedMotion) return')
-  const listGuardAt = stageSource.indexOf('matchMedia(LIST_ONLY_QUERY)')
+  const listGuardAt = stageSource.indexOf('if (listOnly) return')
   const modeWriteAt = stageSource.indexOf('setAttribute(EXPERIENCE_MODE_ATTR')
   if (reducedGuardAt < 0 || listGuardAt < 0 || modeWriteAt < 0) {
     fail(
@@ -926,6 +931,48 @@ export async function run(): Promise<void> {
     fail(
       `${STAGE_FILE} writes the pinned mode before both early returns — reduced motion or a narrow viewport could still get a trigger (T-03-10)`,
     )
+  }
+  for (const needle of [
+    "addEventListener('change'",
+    "removeEventListener('change'",
+    'dependencies: [reducedMotion, listOnly]',
+  ]) {
+    if (stageSource.indexOf(needle) === -1) {
+      fail(
+        `${STAGE_FILE} does not carry "${needle}" — a mount-only breakpoint read keeps the track pinned when the window narrows past md (D-08)`,
+      )
+    }
+  }
+
+  // The stylesheet must carry the *same* breakpoint, so the list is the layout in the frame before
+  // the subscription reaches React. The number is read from the stage's own query rather than
+  // retyped here, and the block's four rules are asserted individually: a counterpart that left
+  // the wrapper height or the sticky stage in place would be worse than none.
+  const listQuery = /LIST_ONLY_QUERY\s*=\s*'\(max-width:\s*(\d+)px\)'/.exec(stageSource)
+  if (listQuery === null) {
+    fail(`${STAGE_FILE} states no readable LIST_ONLY_QUERY — the stylesheet's breakpoint has no source`)
+  }
+  const listQueryPx = Number(listQuery[1])
+  const mediaBlock = new RegExp(
+    `@media \\(max-width: ${listQueryPx}px\\)[\\s\\S]*?\\n\\}`,
+  ).exec(globalsSource)
+  if (mediaBlock === null) {
+    fail(
+      `${GLOBALS_FILE} carries no @media (max-width: ${listQueryPx}px) counterpart — CSS cannot win without JS when the viewport crosses md (D-08)`,
+    )
+  }
+  const compact = (text: string) => text.replace(/\s+/g, ' ').trim()
+  for (const needle of [
+    "[data-experience-mode='pinned'].experience-travel { height: auto; }",
+    "[data-experience-mode='pinned'] .experience-stage { position: static; height: auto; }",
+    "[data-experience-mode='pinned'] [data-experience-pinned] { display: none; }",
+    "[data-experience-mode='pinned'] .experience-list-slot {",
+  ]) {
+    if (!compact(mediaBlock[0]).includes(compact(needle))) {
+      fail(
+        `${GLOBALS_FILE}'s below-md block is missing "${needle}" — the pinned layout would survive the breakpoint (D-08)`,
+      )
+    }
   }
 
   const first = roles[0]
