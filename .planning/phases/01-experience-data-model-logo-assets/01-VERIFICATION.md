@@ -24,6 +24,7 @@ deferred:
   - item: "Production consumption of flattenExperienceRoles (one card per role) and per-role card durations"
     addressed_in: "Phase 3"
     evidence: "ROADMAP Phase 3 deliverable: 'seven role cards ... chronological (oldest → newest)'; D-07 names Phase 3 as the helper's first consumer"
+covered_digest: "v3:sha256:f2de1f0d2eb319790776420d265aea3a754af1514eb16a3cd8d7948ef66f3d4f"
 ---
 
 # Phase 1: Experience Data Model & Logo Assets Verification Report
