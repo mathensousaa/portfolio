@@ -25,7 +25,7 @@ const ORDER_BEFORE = -1
 /** The comparison result when the right row sorts first. */
 const ORDER_AFTER = 1
 
-/** The comparison result when both rows sort equally — only an identical id can produce it. */
+/** The comparison result when both the start date and the id are equal. */
 const ORDER_EQUAL = 0
 
 /**
