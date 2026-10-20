@@ -56,6 +56,14 @@ import { useLenis } from '@/providers/motion-provider'
  * spec's 150ms. Below `md` there is no pill and the page surface is cream, so the idle token stays
  * `--muted-foreground`.
  *
+ * ── The ring is drawn inside the target (D-10) ──────────────────────────────────────────────
+ * The item owns its `:focus-visible` ring — two pixels of `currentColor` at a negative offset, both
+ * read from `--dock-focus-ring-width`. It is inset so it sits **inside** the 44px box rather than
+ * bleeding into the neighbouring label, and `currentColor` makes it read whichever of the three
+ * colour states the item is in, so the ring inverts with the capsule and coins no token. The
+ * reduced-motion belt removes the label's transition without touching the ring, so a keyboard
+ * visitor always sees where they are (D-11).
+ *
  * ── Why the hover is a capability-gated tint and nothing else ───────────────────────────────
  * `NAV_HOVER_QUERY` is the spec's `fallbackMatrix[microInteractions].mobile` verbatim: "no hover
  * states (tap = active)". Under it the tint utility is attached; without it the label simply has
@@ -141,6 +149,7 @@ export const NavBarLink = ({ item, index, isActive }: NavBarLinkProps) => {
         aria-current={isActive ? 'true' : undefined}
         className={cn(
           'flex min-h-[var(--touch-target)] w-auto items-center justify-center px-[var(--nav-item-padding-x)] text-eyebrow text-muted-foreground md:h-full md:min-h-0 md:w-full md:px-0',
+          'focus-visible:[outline:var(--dock-focus-ring-width)_solid_currentColor] focus-visible:[outline-offset:calc(-1*var(--dock-focus-ring-width))]',
           isActive
             ? 'md:text-[color:var(--dock-capsule-glyph)]'
             : 'md:text-[color:var(--pill-content-muted)]',

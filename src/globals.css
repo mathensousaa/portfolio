@@ -1185,7 +1185,7 @@ html[data-entrance='play'] [data-curtain] {
   transition-delay: calc(var(--dock-stagger-ms) * 2);
 }
 
-/* ── the capsule, the tooltip and the focus ring (Phase 4, D-04 / D-06 / D-10) ──
+/* ── the capsule and the tooltip (Phase 4, D-04 / D-06 / D-10) ──
  * The capsule is one decorative span whose four edges `dock.tsx` writes from the active anchor's
  * measured box, so its only declared properties are how it looks and how it travels: a fill from
  * the theme's capsule pair and a transition on those four edges at the spec's 420ms overshoot.
@@ -1193,8 +1193,9 @@ html[data-entrance='play'] [data-curtain] {
  * only while an anchor is hovered or focused — that is the `data-active` attribute's one job.
  * The two `[data-active]` rules sit *after* the `> *` rules above on purpose: they tie on
  * specificity with the docked reveal, so source order is what makes the tooltip's own state win.
- * The focus ring is drawn **inside** the 44px target with a negative offset, so it never changes
- * the row's geometry, and it is `currentColor` — no new token. */
+ * The focus ring is **not** here: each anchor declares its own `:focus-visible` ring in
+ * `dock.tsx` / `navbar-link.tsx`, drawn inside the 44px target with a negative offset so it never
+ * changes the row's geometry, in `currentColor` so it needs no token (D-10). */
 [data-dock-capsule] {
   transition:
     left var(--dock-capsule-duration) var(--dock-capsule-ease),
@@ -1236,11 +1237,6 @@ html[data-entrance='play'] [data-curtain] {
 
 [data-dock-state='docked'] [data-dock-tooltip][data-active='true'] {
   opacity: 1;
-}
-
-[data-dock-link]:focus-visible {
-  outline: var(--dock-focus-ring-width) solid currentColor;
-  outline-offset: calc(-1 * var(--dock-focus-ring-width));
 }
 
 /* The labelled CV affordance leaves the flow when docked (D-01). It is a **sibling** of the morphing

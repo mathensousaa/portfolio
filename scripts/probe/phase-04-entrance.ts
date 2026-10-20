@@ -63,6 +63,8 @@ const GLOBALS_FILE = 'src/globals.css'
 const LAYOUT_FILE = 'src/app/[locale]/layout.tsx'
 const SPEC_JSON = 'docs/mockup-spec.json'
 const BUILT_CSS_DIR = '.next/static/css'
+/** The docked state's contents — its six icon anchors are real anchors and must stay outside the stagger set. */
+const DOCK_FILE = 'src/components/sections/dock.tsx'
 
 /** The six header files that carry the additive `data-nav-item` attribute (D-11). */
 const CARRIER_FILES: readonly string[] = [
@@ -501,7 +503,36 @@ export async function run(): Promise<void> {
     (total, file) => total + count(read(file), 'data-nav-item'),
     0,
   )
+
+  // 9. The entrance's target set stays at six even though the header now holds ten anchors (D-13).
+  //    Before this clause the carrier total was only logged, so a dock anchor joining the stagger set
+  //    would have shipped silently. The dock's six icons are real anchors with their own attribute and
+  //    must carry **none** of the stagger marker, and the carrier list must still name six files.
+  if (CARRIER_FILES.length !== 6) {
+    fail(
+      `phase-04-entrance's CARRIER_FILES names ${CARRIER_FILES.length} files, expected exactly 6 — the stagger target set must stay at six (D-13)`,
+    )
+  }
+  for (const file of CARRIER_FILES) {
+    if (count(read(file), 'data-nav-item') === 0) {
+      fail(`${file} is listed as a carrier but names no data-nav-item — the carrier list must describe six shipped carriers (D-13)`)
+    }
+  }
+  const dockSource = stripComments(read(DOCK_FILE))
+  const dockLinks = count(dockSource, 'data-dock-link')
+  if (dockLinks !== 1) {
+    fail(
+      `${DOCK_FILE} carries ${dockLinks} data-dock-link site(s), expected exactly one mapped site for the six icons`,
+    )
+  }
+  const dockCarriers = count(dockSource, 'data-nav-item')
+  if (dockCarriers !== 0) {
+    fail(
+      `${DOCK_FILE} carries ${dockCarriers} data-nav-item occurrence(s) — the dock's six anchors must stay outside the entrance's stagger set (D-13)`,
+    )
+  }
+
   console.log(
-    `phase-04-entrance positions ${JSON.stringify(atValues)} carriers ${carrierCount} layer z-85 built-css ${builtCssState}`,
+    `phase-04-entrance positions ${JSON.stringify(atValues)} carriers ${carrierCount} dockCarriers ${dockCarriers} layer z-85 built-css ${builtCssState}`,
   )
 }

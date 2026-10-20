@@ -75,6 +75,13 @@ import { cn } from '@/lib/utils'
  * No string is built from a `data-` attribute and no `dangerouslySetInnerHTML` is introduced, so a
  * section id can never become markup (T-04-01). The tooltip is `aria-hidden` — it repeats the
  * anchor's own accessible name — and the anchors are the only announced elements (D-10).
+ *
+ * ── The ring is drawn inside the target ────────────────────────────────────────────────────
+ * Each anchor carries its own `:focus-visible` ring: two pixels of `currentColor` at a negative
+ * offset (`--dock-focus-ring-width`), so the ring sits **inside** the 44px box rather than bleeding
+ * into its neighbour and never changes the row's geometry. `currentColor` reads the item's own
+ * colour, so it inverts with the capsule and coins no token, and the reduced-motion belt removes the
+ * dock's transitions without touching it — the ring survives the preference (D-10, D-11).
  */
 
 /** The closed glyph map the six spec names are looked up through — never a conditional render. */
@@ -264,6 +271,7 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
             onBlur={() => setHovered(null)}
             className={cn(
               'group relative flex size-[var(--dock-icon-size)] flex-none items-center justify-center rounded-[var(--radius-pill)] text-[var(--pill-content)]',
+              'focus-visible:[outline:var(--dock-focus-ring-width)_solid_currentColor] focus-visible:[outline-offset:calc(-1*var(--dock-focus-ring-width))]',
               isActive && 'text-[var(--dock-capsule-glyph)]',
             )}
           >

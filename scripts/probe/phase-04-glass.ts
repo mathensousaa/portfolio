@@ -48,6 +48,11 @@
  *      motion-layer paths; both callers read `MAGNIFY` and re-read a live rectangle; and the
  *      stylesheet's `[data-magnify]` override sits after the morph rule it must win against, with no
  *      important flag and without transitioning the width it drops (D-05, D-06, D-08, D-09).
+ *  12. **The accessible contract.** Both item files ship a two-pixel `currentColor` ring inset by the
+ *      same two pixels, both anchored to `--dock-focus-ring-width`; the dock's tooltip is driven by
+ *      hover **and** focus; the capsule and the tooltip are asserted `aria-hidden` by their opening
+ *      tag; every icon anchor points at the section the detector observes; and the reduced-motion
+ *      belt is still exactly one bare head covering both decorative nodes and the icons (D-10, D-13).
  *
  * It reads files as **text** with `node:fs` and requires only `dock-constants.ts` in process —
  * directive-free and runtime-import-free — never a React leaf (Pitfall 10). Every expectation about
@@ -218,6 +223,19 @@ function declarationBlocks(css: string, selector: string): string[] {
     from = css.indexOf(selector, end)
   }
   return bodies
+}
+
+/**
+ * The opening tag that encloses `anchor`, so a decorative node's own element is what carries the
+ * attribute — the `phase-08-a11y.ts` helper, re-implemented here.
+ */
+function openingTagAround(source: string, anchor: string): string {
+  const at = source.indexOf(anchor)
+  if (at < 0) fail(`${DOCK_FILE} carries no ${anchor} to scope an assertion to`)
+  const start = source.lastIndexOf('<', at)
+  const end = source.indexOf('>', at)
+  if (start < 0 || end < 0) fail(`the ${anchor} anchor is not inside an opening tag`)
+  return source.slice(start, end + 1)
 }
 
 export async function run(): Promise<void> {
@@ -591,6 +609,71 @@ export async function run(): Promise<void> {
     fail(`${GLOBALS_FILE}'s magnify override still transitions the width it must drop`)
   }
 
+  // ── 12. The accessible contract: the ring, the tooltip, the two decorative nodes (D-10, D-13) ──
+  const ringWidth = cssValue(css, '--dock-focus-ring-width')
+  if (ringWidth !== '2px') {
+    fail(`${GLOBALS_FILE}'s --dock-focus-ring-width is "${ringWidth}", not the 2px ring D-10 asks for`)
+  }
+  const ringUtilities = {
+    width: 'focus-visible:[outline:var(--dock-focus-ring-width)_solid_currentColor]',
+    inset: 'focus-visible:[outline-offset:calc(-1*var(--dock-focus-ring-width))]',
+  }
+  for (const [label, source] of [
+    ['the dock icon', dock],
+    ['the nav item', linkSource],
+  ] as const) {
+    for (const [property, utility] of Object.entries(ringUtilities)) {
+      if (source.indexOf(utility) === -1) {
+        fail(
+          `${label} ships no ${property} of the focus ring (${utility}) — every interactive target keeps a two-pixel inset ring in its own current colour (D-10)`,
+        )
+      }
+    }
+  }
+  for (const trigger of ['onMouseEnter', 'onFocus']) {
+    if (dock.indexOf(`${trigger}=`) === -1) {
+      fail(
+        `${DOCK_FILE} carries no ${trigger} on its anchors — the tooltip must open on hover and on keyboard focus alike (D-10)`,
+      )
+    }
+  }
+  if (dock.indexOf("data-active={hovered === null ? 'false' : 'true'}") === -1) {
+    fail(`${DOCK_FILE}'s tooltip is not driven by the one hover/focus state — pointing and tabbing must paint the same name`)
+  }
+  const decorations: Record<string, boolean> = {
+    'the capsule': openingTagAround(dock, 'data-dock-capsule').includes('aria-hidden'),
+    'the tooltip': openingTagAround(dock, 'data-dock-tooltip').includes('aria-hidden'),
+  }
+  for (const [label, decorative] of Object.entries(decorations)) {
+    if (!decorative) {
+      fail(`${DOCK_FILE}'s ${label} is not aria-hidden — it repeats an announcement the anchor already makes (D-10)`)
+    }
+  }
+  const anchorTargets: Record<string, string> = {}
+  for (const entry of dockSections) {
+    if (entry.anchor !== `#${entry.id}` && entry.anchor !== '#top') {
+      fail(
+        `${DOCK_CONSTANTS_FILE}'s ${entry.id} icon points at "${entry.anchor}", which is not the id the detector observes — every icon must resolve to a shipped section (D-10)`,
+      )
+    }
+    if (anchorTargets[entry.anchor]) {
+      fail(`${DOCK_CONSTANTS_FILE} points two icons at ${entry.anchor} — each icon names its own section`)
+    }
+    anchorTargets[entry.anchor] = entry.id
+  }
+  const beltHeads = (css.match(/^@media \(prefers-reduced-motion: reduce\)/gm) || []).length
+  if (beltHeads !== 1) {
+    fail(
+      `${GLOBALS_FILE} carries ${beltHeads} bare reduced-motion heads, expected exactly one — a second head is the defect the belt's clauses exist to catch (D-11)`,
+    )
+  }
+  const belt = css.slice(css.search(/^@media \(prefers-reduced-motion: reduce\)/m))
+  for (const covered of ['[data-dock-capsule]', '[data-dock-tooltip]', '[data-dock-link]']) {
+    if (belt.indexOf(covered) === -1) {
+      fail(`${GLOBALS_FILE}'s belt does not cover ${covered} — the preference must remove those transitions, not the ring or the href (D-11)`)
+    }
+  }
+
   // ── The runner carries exactly one glass entry, appended ──────────────────────────────────
   const runner = read(RUNNER_FILE)
   if (count(runner, 'phase-04-glass.ts') !== 1) {
@@ -598,6 +681,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-04-glass glass icons ${dockSections.length} capsule ${contents.capsule} progress ${progressSites} tooltip ${contents.tooltip} divider ${contents.divider} cv ${contents.cv} surfaces ${surfaceRules} recipe "${GLASS_FILTER}" pillSurfaceRules ${surfaceBlocks.length} navBlocks ${navBlocks.length} dockedRules ${dockedBodies.length} capsuleSections ${Object.keys(capsuleTable).length} currentSites ${currentSites.dock + currentSites.nav} magnify ${JSON.stringify({ ...navModule.MAGNIFY })} magnifyTicker 1 magnifyCallers ${Object.keys(magnifyCallers).length} magnifyOverride ${overrideAt > morphAt ? 'after-morph' : 'before-morph'}`,
+    `phase-04-glass glass icons ${dockSections.length} capsule ${contents.capsule} progress ${progressSites} tooltip ${contents.tooltip} divider ${contents.divider} cv ${contents.cv} surfaces ${surfaceRules} recipe "${GLASS_FILTER}" pillSurfaceRules ${surfaceBlocks.length} navBlocks ${navBlocks.length} dockedRules ${dockedBodies.length} capsuleSections ${Object.keys(capsuleTable).length} currentSites ${currentSites.dock + currentSites.nav} magnify ${JSON.stringify({ ...navModule.MAGNIFY })} magnifyTicker 1 magnifyCallers ${Object.keys(magnifyCallers).length} magnifyOverride ${overrideAt > morphAt ? 'after-morph' : 'before-morph'} ring "${ringWidth}" inset 2 tooltipTriggers 2 decorative ${Object.keys(decorations).length} anchorTargets ${Object.keys(anchorTargets).length} beltHeads ${beltHeads}`,
   )
 }

@@ -12,7 +12,7 @@
  *       least the UI-SPEC's five named decorative layers as `aria-hidden` (the root, the dot, the
  *       ring, the label and the glow), and `src/components/cursor/**` carries **zero** `tabIndex`,
  *       `<button`, `<a ` and `href` — the cursor adds no tab stop and no control (A1, D-13).
- *    2. **The decorative set.** Each of the nine layer kinds is asserted `aria-hidden` **by file**:
+ *    2. **The decorative set.** Each of the eleven layer kinds is asserted `aria-hidden` **by file**:
  *       the cursor root and its dot/ring/label in `custom-cursor.tsx`, the glow in
  *       `cursor-glow.tsx`, the handoff scrim through the hook's own `setAttribute('aria-hidden')`,
  *       the project image slot's placeholder, the skills box's world layer, and the hero
@@ -74,6 +74,8 @@ const IMAGE_SLOT_FILE = 'src/components/projects/project-image-slot.tsx'
 const GRAVITY_BOX_FILE = 'src/components/skills/gravity-box.tsx'
 /** The hero — the flashlight leaf's two layer copies are rendered here, `aria-hidden`. */
 const HERO_FILE = 'src/components/sections/hero.tsx'
+/** The docked state's contents — its capsule and its tooltip are this phase's two new decorative nodes. */
+const DOCK_FILE = 'src/components/sections/dock.tsx'
 /** The shell primitive — its class string must carry no `min-width` and no `overflow-hidden`. */
 const SECTION_FILE = 'src/components/sections/section.tsx'
 /** The `?debug=1` overlay — its three readouts are held at three. */
@@ -318,6 +320,12 @@ export async function run(): Promise<void> {
     heroLayerCore: openingTagAround(stripComments(read(HERO_FILE)), 'data-hero-layer="core"').includes(
       'aria-hidden',
     ),
+    dockCapsule: openingTagAround(stripComments(read(DOCK_FILE)), 'data-dock-capsule').includes(
+      'aria-hidden',
+    ),
+    dockTooltip: openingTagAround(stripComments(read(DOCK_FILE)), 'data-dock-tooltip').includes(
+      'aria-hidden',
+    ),
   }
 
   if (decorative.glow < 1) fail(`${CURSOR_GLOW_FILE} is not aria-hidden — the glow is a decorative layer (A6)`)
@@ -338,6 +346,16 @@ export async function run(): Promise<void> {
   if (!decorative.heroLayerMid || !decorative.heroLayerCore) {
     fail(
       `${HERO_FILE}'s hero flashlight layer copies (data-hero-layer mid/core) are not both aria-hidden — the two stacked copies are decorative (A6)`,
+    )
+  }
+  if (!decorative.dockCapsule) {
+    fail(
+      `${DOCK_FILE}'s capsule (data-dock-capsule) is not aria-hidden — it repeats the active anchor's own aria-current, so a second announcement would duplicate it (D-10)`,
+    )
+  }
+  if (!decorative.dockTooltip) {
+    fail(
+      `${DOCK_FILE}'s tooltip (data-dock-tooltip) is not aria-hidden — it repeats the anchor's accessible name, so it must stay decorative (D-10)`,
     )
   }
 
