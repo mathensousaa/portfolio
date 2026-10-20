@@ -4,8 +4,13 @@
 **Plan:** 03-04
 **Captured:** 2026-10-20 (the chain ran to completion in one shell group; the log is at
 `%TEMP%/opencode/gate-03-04.log`)
-**Tree:** `main` at `3029e61` plus this plan's Task 1 edits to `scripts/probe/phase-03-budget.ts`
+**Tree:** `main` at `a2a9c13` (this plan's Task 1) plus this plan's two Rule-1 fixes from the
+rendered read, in `src/components/experience/experience-stage.tsx`
 **Host:** win32 (Git Bash), the project root as cwd
+
+The chain was run three times: once on the tree Task 1 committed, and again after each of the two
+fixes the rendered read forced (see `03-RENDERED-EVIDENCE.md`, falsified expectations 3 and 4). The
+lines below are the **final** run, on the tree the phase ships.
 
 ## The chain
 
@@ -103,7 +108,7 @@ fallback-ledger-ok
 phase-01-experience companies 6 roles 7 abdou 2023-07-01..2025-09-01 months 27 logos 6 order 7 oldest-first
 experience-ok
 phase-03-experience roles 7 first 1 last 7 triggers 1
-phase-03-experience-fallback list {"orderedLists":1,"itemTemplate":1,"itemAttribute":1,"label":1,"nested":0,"hidden":0,"state":0,"dim":0,"rowGap":1} facts 7 guards {reduce:1134,list:1341,modeWrite:2491}
+phase-03-experience-fallback list {"orderedLists":1,"itemTemplate":1,"itemAttribute":1,"label":1,"nested":0,"hidden":0,"state":0,"dim":0,"rowGap":1} facts 7 guards {reduce:1134,list:1341,modeWrite:2333}
 experience-03-ok
 ✓ all 36 probes passed
 ```

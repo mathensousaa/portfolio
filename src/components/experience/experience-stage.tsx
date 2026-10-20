@@ -46,7 +46,11 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * ── The scroll math cannot produce a non-finite translate (T-03-02) ────────────────────────────
  * The effect returns before anything is created when the reduced-motion preference is set, when
  * the viewport matches `max-width: 767px`, when the measured overflow is zero, or when the
- * viewport has no height. A zero-height stage never reaches the scroll math, so no division and
+ * viewport has no height. The two guards come first because they are cheaper than a layout; the
+ * mode attribute is written **before** the overflow measurement, because the pinned layer is
+ * `display: none` in the resting state and its boxes measure zero until the attribute exists, and
+ * it is removed again when the measurement finds nothing to travel. A zero-height stage never
+ * reaches the scroll math, so no division and
  * no sign flip can reach the tween. The travel height is written to the wrapper as a CSS custom
  * property — never as a tween — so CSS owns layout and the script owns exactly one trigger.
  *
@@ -120,11 +124,21 @@ export function ExperienceStage({
         root.style.setProperty(EXPERIENCE_TRAVEL_PROPERTY, `${travel}px`)
       }
 
+      // The pinned layer is `display: none` in the resting state, so its boxes measure zero until
+      // the mode attribute is written — the track's width and the viewport's height are both 0
+      // before it. The attribute therefore goes on **before** the first measurement and comes off
+      // again if the measurement says there is nothing to travel. The write, the read and the
+      // travel property all run inside this one synchronous block, so the browser never paints the
+      // intermediate state: layout is only recomputed when `offsetWidth` below is read.
+      root.setAttribute(EXPERIENCE_MODE_ATTR, EXPERIENCE_MODE_PINNED)
+
       const initialOverflow = readOverflow()
-      if (initialOverflow === 0 || viewport.clientHeight === 0) return
+      if (initialOverflow === 0 || viewport.clientHeight === 0) {
+        root.removeAttribute(EXPERIENCE_MODE_ATTR)
+        return
+      }
 
       writeTravelHeight(initialOverflow)
-      root.setAttribute(EXPERIENCE_MODE_ATTR, EXPERIENCE_MODE_PINNED)
 
       const padIndex = (value: number) => String(value).padStart(EXPERIENCE_INDEX_PAD, '0')
       const total = padIndex(cards.length)
@@ -155,7 +169,12 @@ export function ExperienceStage({
       // fight that derivation for the same property. So this tween writes `y` and nothing else, and
       // the card's opacity has exactly one owner.
       const trackFrom = { x: 0 }
-      const trackTo = { x: () => -readOverflow() }
+      // Both tweens must span the timeline's **whole** span. A tween with no `duration` takes the
+      // timeline's 0.5-unit default, while the fill below declares 1, so the track would reach its
+      // full travel at the midpoint and spend the second half of the scroll standing still — the
+      // rendered read at 1440 measured exactly that (`x` saturated at −2916 by the halfway scroll).
+      // The durations are therefore stated on both tweens rather than inferred.
+      const trackTo = { x: () => -readOverflow(), duration: 1 }
       const fillFrom = { scaleX: 0 }
       const fillTo = { scaleX: 1, ease: 'none', duration: 1 }
       const cardFrom = {
