@@ -4,27 +4,27 @@ milestone: v1.1
 milestone_name: Editorial Refresh
 current_phase: 1
 current_phase_name: Experience Data Model & Logo Assets
-status: Ready to execute
-stopped_at: Milestone v1.1 opened with four phases
-last_updated: "2026-10-20T03:23:16.943Z"
-last_activity: 2026-10-19
-last_activity_desc: Milestone v1.1 opened — v2 design implementation
-state_head: 7f0cf31d4bc6ea8848b24170ce0c5c5836386521
+status: Executing
+stopped_at: Completed 01-01-PLAN.md (phase 1, plan 1 of 2)
+last_updated: "2026-10-20T03:40:00.000Z"
+last_activity: 2026-10-20
+last_activity_desc: 01-01 landed the role-based experience contract, derived dates, local logos and the 35th probe
+state_head: 55d52ee295a62dbb1bd37b59d1a2bfdad03a316b
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 2
-  completed_plans: 0
+  completed_plans: 1
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 1 (Experience Data Model & Logo Assets) — READY TO EXECUTE
-Plan: —
-Status: Milestone v1.1 open; ready to execute autonomously
-Last activity: 2026-10-19 — Milestone v1.1 opened with four phases from the v2 design proposal
+Phase: 1 (Experience Data Model & Logo Assets) — IN PROGRESS
+Plan: 01-01 complete; 01-02 (the flattening order, its evidence and the canonical gate) is next
+Status: The data layer is role-based and the suite is 35 green; the byte line is unmoved at 61378 / 61440 / 62
+Last activity: 2026-10-20 — 01-01 shipped `roles[]`, the seven roles, the derived dates and the local logos
 
 ## Project Reference
 
@@ -554,14 +554,15 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-19T09:43:00.000Z
-**Stopped at:** Completed 08-06-PLAN.md
+**Last session:** 2026-10-20T03:39:47.000Z
+**Stopped at:** Completed 01-01-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
 
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
+| Phase 1 v1.1 P01 | ~50 min | 2 tasks | 12 files |
 | Phase 01 P01 | 3 min | 2 tasks | 10 files |
 | Phase 01 P02 | 9min | 3 tasks | 1 files |
 | Phase 01 P03 | 3 min | 2 tasks | 2 files |
@@ -606,6 +607,9 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Decisions
 
+- [Phase 1 v1.1]: 01-01 kept every recorded employment type rather than reclassifying: Vello stays `contract` (the spec's `Contrato` line) and Industrial Service `freelance` (its `Freelance` line), while only ABDOU's new intern row takes `intern` — the union's existing member for the owner's LinkedIn export's `internship`.
+- [Phase 1 v1.1]: 01-01 made `ExperienceRoles` a non-empty tuple (`[ExperienceRole, ...ExperienceRole[]]`) instead of `ExperienceRole[]`, so a zero-role company is a compile error; `phase-01-experience.ts` carries a `@ts-expect-error` above a zero-role assignment, which fails with TS2578 if the tuple is ever widened.
+- [Phase 1 v1.1]: 01-01 gates the `Date.UTC` month construction in source, because the `jul 2023` / `Jul 2023` output pins pass on this UTC−3 host with a local-time construct and would only diverge on a UTC+X machine.
 - [Phase 01]: Plan 01-05 resolved the UI-SPEC copy-table vs locked-contrast conflict in favour of the measured locked rule — the two green shells render text-tertiary-foreground (5.03:1) and the conflict is recorded in 01-05-RECONCILIATION.md, not silently chosen.
 - [Phase 01]: Plan 01-05 scoped the locale-aware Link fix to the nav only, keeping hero.tsx's raw Next.js Link for absolute external URLs; the assertion that exactly one raw next/link import remains in src/ proves the surgical scope.
 - [Phase 01]: Plan 01-05 used a bare-number z-70 Tailwind utility (same mechanism as the grain's z-60) for the chrome, asserting the emitted z-index:70 declaration in the built stylesheet rather than assuming it (CONVENTIONS (f)).

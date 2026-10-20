@@ -47,3 +47,22 @@ The v1.0 requirements and their outcomes are archived at
 
 Each requirement is verified by its phase's success criteria in `.planning/ROADMAP.md` and by the
 probe suite plus the rendered reads recorded in that phase's `0N-VERIFICATION.md`.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| V2-DATA-01 | Phase 1 | Complete (01-01) |
+| V2-DATA-02 | Phase 1 | Complete (01-01) |
+| V2-DATA-03 | Phase 1 | Complete (01-01) |
+| V2-HERO-01 | Phase 2 | Pending |
+| V2-HERO-02 | Phase 2 | Pending |
+| V2-LAYOUT-01 | Phase 2 | Pending |
+| V2-LAYOUT-02 | Phase 2 | Pending |
+| V2-EXP-01 | Phase 3 | Pending |
+| V2-EXP-02 | Phase 3 | Pending |
+| V2-EXP-03 | Phase 3 | Pending |
+| V2-EXP-04 | Phase 3 | Pending |
+| V2-EXP-05 | Phase 3 | Pending |
+| V2-NAV-01 | Phase 4 | Pending |
+| V2-NAV-02 | Phase 4 | Pending |
+| V2-NAV-03 | Phase 4 | Pending |
+| V2-NAV-04 | Phase 4 | Pending |

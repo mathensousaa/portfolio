@@ -58,7 +58,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 Plans:
 **Wave 1**
-- [ ] 01-01-PLAN.md — New role-based contract, the seven roles, the spec sync, derived dates and the phase probe
+- [x] 01-01-PLAN.md — New role-based contract, the seven roles, the spec sync, derived dates and the phase probe — `01-01-SUMMARY.md`
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 01-02-PLAN.md — The seven-role flattening order, its evidence and the canonical gate
@@ -135,7 +135,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Experience Data Model & Logo Assets | 0/? | Not started | - |
+| 1. Experience Data Model & Logo Assets | 1/2 | In Progress | - |
 | 2. Hero Identity & Section Heights | 0/? | Not started | - |
 | 3. Horizontal Experiência | 0/? | Not started | - |
 | 4. Glass Chrome | 0/? | Not started | - |
