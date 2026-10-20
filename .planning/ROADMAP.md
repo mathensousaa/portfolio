@@ -81,7 +81,10 @@ Plans:
   4. `#top` measures exactly `100svh`; Sobre begins at the fold.
   5. Contato and the footer each render at their content height, with no `min-h-svh`, and the footer's line row stays intact.
 
-**Plans:** TBD
+**Plans:** 1/1 plan complete
+
+Plans:
+- [x] 02-01-PLAN.md — The editorial hero scale with its three colour layers, the one-viewport hero shell, and Contato + footer released from `min-h-svh` — `02-01-SUMMARY.md`
 
 ---
 

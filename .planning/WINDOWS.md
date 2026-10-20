@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 5
+open_count: 7
 waived_count: 1
 fixed_count: 20
-total_count: 26
-last_updated: 2026-10-19T09:20:57.000Z
+total_count: 28
+last_updated: 2026-10-20T17:23:14.000Z
 ---
 
 # Broken Windows Ledger
@@ -21,6 +21,16 @@ last_updated: 2026-10-19T09:20:57.000Z
 > representations were edited in one pass: the frontmatter counts, the table row 18 and the JSON mirror
 > entry 18. The counts reconcile: `open_count` 6 → 5, `fixed_count` 19 → 20, `total_count` 26 and
 > `waived_count` 1 unchanged. Entries 4, 15 and 19 stay `open`; no other entry changed.
+>
+> **v1.1 close (2026-10-20): entries 27 and 28 are NEW, and `open_count` is 7.** They are the two debts
+> `.planning/v1.1-MILESTONE-AUDIT.md` found "unrecorded" (Open Items 5 and 6), entered by the
+> autonomous orchestrator at the v1.1 milestone close because no v1.1 phase wrote to this ledger at all.
+> Both are `open`, not `waived`: the audit classifies them as **accepted debt** and the acceptance is
+> recorded in `ROADMAP.md` → `## Milestone Audit Disposition — v1.1`, but a waiver is an owner decision
+> and the owner was unavailable. Consequence, stated plainly: **`/gsd-ship` still blocks** at
+> `open_count > 0` — entries 2, 3, 4, 15, 19 (all carried from v1.0, none a v1.1 regression) plus 27
+> and 28. Counts reconcile across all three representations: frontmatter `open_count` 5 → 7,
+> `total_count` 26 → 28, `fixed_count` 20 and `waived_count` 1 unchanged.
 
 | id | phase | kind | file | line | description | status | reason | recorded_at | resolved_at |
 |----|-------|------|------|------|-------------|--------|--------|-------------|-------------|
@@ -50,6 +60,8 @@ last_updated: 2026-10-19T09:20:57.000Z
 | 24 | 08 | deviation |  |  | Plan 08-03 Task 2's label-attribute clause was a bare presence check that the module's own import line satisfies, so dropping the spread from **both** label branches left it green (verified against the mutant). Corrected to count the two `{...LABEL_ATTR}` spreads, and re-shown RED for both the "both branches" and the "label-only branch" mutants. Command form only; no source file changed for it. Commit f3edff4. | fixed |  | 2026-10-19T12:10:00.000Z | 2026-10-19T12:10:00.000Z |
 | 25 | 08 | deviation | scripts/probe/phase-08-micro.ts |  | Plan 08-03 Task 3: the probe strips a `.css` file's block comments with a regex rather than the whole-line filter, because a CSS block comment's continuation lines carry no code — the whole-line filter would have counted the explanatory comment's `background-size` mention as a **use** of the property and turned the preserved-absence clause RED on a correct tree. The same mechanism `phase-06-contact.ts`'s own `--ease-ui` clause uses. Commit 287a537. | fixed |  | 2026-10-19T12:10:00.000Z | 2026-10-19T12:10:00.000Z |
 | 26 | 08 | deviation | src/components/projects/project-image-slot.tsx |  | Plan 08-03 Task 1/2 (Rule 2): the spec gives `image.unmask` a wrapper `clip-path` **and** an inner `scale 1.15 -> 1`, and conflict #24 requires both targets to survive a loaded image. A single marker cannot address two nodes, and the placeholder (the only inner node that existed) unmounts on `onLoad`, so the always-mounted inner node carries a new marker (`data-card-image-content`, `IMAGE_UNMASK_INNER_ATTR`) while `data-card-image-inner` stays on the wrapper. Commits b0813aa, f3edff4. | fixed |  | 2026-10-19T12:10:00.000Z | 2026-10-19T12:10:00.000Z |
+| 27 | 02 | deviation | src/globals.css | 192 | The hero display floor shipped `clamp(44px, 8.8vw, 168px)` where the v2 delta proposed `clamp(48px, 8.8vw, 168px)` ("floor raised so mobile never clips"). **No phase records this**: 02-01 applied neither the delta nor a deviation, so the gap sat unnamed until the v1.1 milestone audit (Open Item 6). Impact is confined below ~545px, and 390 and 360 were measured wrapping to two lines with no clipping, so nothing breaks. Disposition at the v1.1 close: **accepted by the autonomous orchestrator, not fixed** — whether the 4px is applied is the owner's call, because the shipped value is the one four phases were verified against. Action if applied: raise the floor to 48px in `--type-hero-display-size`, re-run `phase-04-hero` and the 390/360 reads. | open |  | 2026-10-20T17:23:14.000Z |  |
+| 28 | 01 | stub | src/lib/experience/dates.ts | 186 | Three company-level formatters have no `src/` consumer: `companySpan` (186), `formatCompanyPeriod` (331) and `formatCompanyDuration` (343). Only `scripts/probe/phase-01-experience.ts` calls them. This is by design — v2 proposal row 29 says no company total is printed anywhere — but `formatCompanyPeriod` has **no caller at all**, and the Phase-1 Key Link that claimed a rendered company span is stale since 03-01 deleted `timeline-entry.tsx`. Disposition at the v1.1 close: **accepted as the reserved metadata derivation** (the derived company span stays the contract's truth for a future company-level surface). Dead export is not a broken flow: no requirement depends on it. Action if deletion is preferred: remove `formatCompanyPeriod` and its probe assertions, and keep the other two as the reserved derivation. | open |  | 2026-10-20T17:23:14.000Z |  |
 
 ````json
 [
@@ -364,6 +376,30 @@ last_updated: 2026-10-19T09:20:57.000Z
     "reason": "",
     "recorded_at": "2026-10-19T12:10:00.000Z",
     "resolved_at": "2026-10-19T12:10:00.000Z"
+  },
+  {
+    "id": 27,
+    "kind": "deviation",
+    "phase": "02",
+    "file": "src/globals.css",
+    "line": 192,
+    "description": "The hero display floor shipped clamp(44px, 8.8vw, 168px) where the v2 delta proposed clamp(48px, 8.8vw, 168px) (floor raised so mobile never clips). No phase records this: 02-01 applied neither the delta nor a deviation, so the gap sat unnamed until the v1.1 milestone audit (Open Item 6). Impact is confined below ~545px, and 390 and 360 were measured wrapping to two lines with no clipping, so nothing breaks. Disposition at the v1.1 close: accepted by the autonomous orchestrator, not fixed - whether the 4px is applied is the owner call, because the shipped value is the one four phases were verified against. Action if applied: raise the floor to 48px in --type-hero-display-size, re-run phase-04-hero and the 390/360 reads.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-10-20T17:23:14.000Z",
+    "resolved_at": null
+  },
+  {
+    "id": 28,
+    "kind": "stub",
+    "phase": "01",
+    "file": "src/lib/experience/dates.ts",
+    "line": 186,
+    "description": "Three company-level formatters have no src/ consumer: companySpan (186), formatCompanyPeriod (331) and formatCompanyDuration (343). Only scripts/probe/phase-01-experience.ts calls them. This is by design - v2 proposal row 29 says no company total is printed anywhere - but formatCompanyPeriod has no caller at all, and the Phase-1 Key Link that claimed a rendered company span is stale since 03-01 deleted timeline-entry.tsx. Disposition at the v1.1 close: accepted as the reserved metadata derivation (the derived company span stays the contract truth for a future company-level surface). Dead export is not a broken flow: no requirement depends on it. Action if deletion is preferred: remove formatCompanyPeriod and its probe assertions, and keep the other two as the reserved derivation.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-10-20T17:23:14.000Z",
+    "resolved_at": null
   }
 ]
 ````

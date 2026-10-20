@@ -25,7 +25,7 @@ re_verification:
   previous_status: gaps_found
   previous_score: 8/8 criteria (1 blocker regression outside the 8)
   gaps_closed:
-    - "The expanded pill kept the docked inline width after returning to the top: `fitPill` now clears `nav.style.width` whenever the state is not `docked`, and `dock.tsx` observes `[data-dock-state]` with a `MutationObserver` that re-runs `sync`. Measured in one document at 1440x900: fresh top 438 -> docked 349 (inline `349px`) -> back to top 438 (inline `""`), labels 445.17..871.17 inside a 439.17..877.17 pill, CV at 885.17 — no clipping, no overlap."
+    - "The expanded pill kept the docked inline width after returning to the top: `fitPill` now clears `nav.style.width` whenever the state is not `docked`, and `dock.tsx` observes `[data-dock-state]` with a `MutationObserver` that re-runs `sync`. Measured in one document at 1440x900: fresh top 438 -> docked 349 (inline `349px`) -> back to top 438 (inline style empty), labels 445.17..871.17 inside a 439.17..877.17 pill, CV at 885.17 — no clipping, no overlap."
   gaps_remaining: []
   regressions: []
 gaps: []
