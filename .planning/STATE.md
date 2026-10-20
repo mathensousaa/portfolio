@@ -2,29 +2,30 @@
 gsd_state_version: "1.0"
 milestone: v1.1
 milestone_name: Editorial Refresh
-current_phase: 1
-current_phase_name: Experience Data Model & Logo Assets
-status: Executing
-stopped_at: Completed 01-02-PLAN.md (phase 1, plan 2 of 2 — all plans landed)
-last_updated: "2026-10-20T04:02:00.000Z"
+current_phase: 2
+current_phase_name: Hero Identity & Section Heights
+status: planning
+stopped_at: Phase 1 complete, ready to plan Phase 2
+last_updated: "2026-10-20T04:23:11.173Z"
 last_activity: 2026-10-20
-last_activity_desc: 01-02 shipped the single oldest-first flattening helper, its order/tiebreak/purity evidence and the canonical gate record
-state_head: d7733754a1aaa5d3a0c92f4ecdef85b3b5677ef2
+last_activity_desc: Phase 1 complete, transitioned to Phase 2
+state_head: 54a0c0e40e4ddc03d854b60b1722aa439136a643
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 2
   completed_plans: 2
+  percent: 25
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 1 (Experience Data Model & Logo Assets) — PLAN-COMPLETE, awaiting `/gsd-verify-work 1`
-Plan: 01-01 and 01-02 both complete
-Status: Seven roles have one pure oldest-first source, the suite is 35 green and the byte line is unmoved at 61378 / 61440 / 62
-Last activity: 2026-10-20 — 01-02 added `flattenExperienceRoles`, its order/tiebreak/purity evidence and `01-GATE-EVIDENCE.md`
+Phase: 2 — Hero Identity & Section Heights
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-10-20 — Phase 1 complete, transitioned to Phase 2
 
 ## Next Action — 01-02 (current)
 
@@ -581,7 +582,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 ## Session
 
 **Last session:** 2026-10-20T04:02:00.000Z
-**Stopped at:** Completed 01-02-PLAN.md (phase 1 plan-complete)
+**Stopped at:** Phase 1 complete, ready to plan Phase 2
 **Resume file:** None
 
 ## Performance Metrics

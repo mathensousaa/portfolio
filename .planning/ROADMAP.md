@@ -43,7 +43,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Goal**: The data layer can express any number of roles inside one company, derives every company's span and duration from those roles, and every company carries a local logo path.
 **Why**: The horizontal timeline renders one card per **role**, and ABDOU alone has two. The current `Experience` shape hardcodes exactly one role plus a single optional `sub`, so it cannot represent the LinkedIn truth (an intern role Jul 2023 – Sep 2024, then a full-stack role Sep 2024 – Sep 2025, company total 2 yrs 3 mos) without lying about the periods. Every rendering decision downstream depends on this being right first.
 **Depends on**: Nothing (first phase)
-**Requirements**: [V2-DATA-01, V2-DATA-02, V2-DATA-03]
+**Requirements**: V2-DATA-01, V2-DATA-02, V2-DATA-03
 **Deliverable**: `Experience.roles[]` replaces `role` + `sub`; company `startDate` / `endDate` / duration become **derived** (earliest role start, latest role end, inclusive-month duration) rather than stored prose; `companyLogoUrl` points at `public/logos/{ciandt,8figure,vello,ifsp,industrial-service,abdou}.jpg`; the mock data, the type contract and the accessors move together.
 **Spec keys**: `data.experiences.items[]`, `data.experiences.items[3].sub`, `meta.role`, the v2 proposal's data-model delta row
 **Success Criteria** (what must be TRUE):
@@ -54,14 +54,14 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. Every company's `companyLogoUrl` resolves to an existing file under `public/logos/`.
   5. `tsc --noEmit`, `next lint`, `next build` and `npm run probe` all pass.
 
-**Plans:** 2 plans
+**Plans:** 2/2 plans complete
 
 Plans:
 **Wave 1**
 - [x] 01-01-PLAN.md — New role-based contract, the seven roles, the spec sync, derived dates and the phase probe — `01-01-SUMMARY.md`
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 01-02-PLAN.md — The seven-role flattening order, its evidence and the canonical gate
+- [x] 01-02-PLAN.md — The seven-role flattening order, its evidence and the canonical gate
 
 ---
 
@@ -70,7 +70,7 @@ Plans:
 **Goal**: The hero reads as the same editorial family as the six sections below it, and the closing sections stop occupying a full viewport.
 **Why**: The hero was built before the identity crystallised. Every other section opens with an eyebrow and a display heading; the hero's name is comparatively small and its colour layering is barely visible at rest. Separately, Contato and the footer are forced to `min-h-svh`, so the page ends with two near-empty screens.
 **Depends on**: Phase 1
-**Requirements**: [V2-HERO-01, V2-HERO-02, V2-LAYOUT-01, V2-LAYOUT-02]
+**Requirements**: V2-HERO-01, V2-HERO-02, V2-LAYOUT-01, V2-LAYOUT-02
 **Deliverable**: The hero title enlarged to the editorial display scale with a clearly separated three-layer colour treatment and **no eyebrow**; the hero shell held to exactly one viewport; Contato and the footer released from `min-h-svh` and sized to their content plus padding.
 **Spec keys**: `sections[hero]`, `sections[contato]`, `sections[footer]`, `meta.role`
 **Success Criteria** (what must be TRUE):
@@ -90,7 +90,7 @@ Plans:
 **Goal**: The experience timeline becomes a pinned horizontal track — seven role cards travelling sideways under normal vertical scroll, with the dates living on the timeline itself.
 **Why**: Experiência is currently the least interactive section on the page: it reads, it doesn't perform. A pinned horizontal track turns a list into a scene, which is the language the rest of the site already speaks. It also fixes the crowded vertical timeline and gives the company marks somewhere to belong.
 **Depends on**: Phase 1
-**Requirements**: [V2-EXP-01, V2-EXP-02, V2-EXP-03, V2-EXP-04, V2-EXP-05]
+**Requirements**: V2-EXP-01, V2-EXP-02, V2-EXP-03, V2-EXP-04, V2-EXP-05
 **Deliverable**: A sticky wrapper whose scroll progress translates the track; seven role cards, two visible per viewport, **chronological (oldest → newest)**; no card chrome; a static rail carrying the seven dates in one `MMM YYYY – MMM YYYY` grammar; per-role durations; the six official logos as borderless marks on both the cards and the rail chips; the two adjacent ABDOU cards distinguishable only by their repeated logo; and a real vertical-list fallback under reduced motion and below `md`.
 **Spec keys**: `sections[experiencia]`, `animations[experience.timelineFill]`, `components.timelineNode`, `interactionArchitecture.sectionHandoff.transitions[4]`
 **Success Criteria** (what must be TRUE):
@@ -113,7 +113,7 @@ Plans:
 **Goal**: The header's two states share one glass language — an expanded labelled nav and a compact Dynamic-Island-style icon dock, both with proximity magnify and gap growth.
 **Why**: The compact state was rebuilt as glass with six icons while the expanded one stayed a solid cream pill, so the same shape meant two different things and the 80px threshold flipped the pill's colour over an unchanged background. The dock also magnified without opening its gaps, which is the half of the macOS/Magic-UI behaviour that makes it feel alive.
 **Depends on**: Phase 2
-**Requirements**: [V2-NAV-01, V2-NAV-02, V2-NAV-03, V2-NAV-04]
+**Requirements**: V2-NAV-01, V2-NAV-02, V2-NAV-03, V2-NAV-04
 **Deliverable**: A shared glass recipe on both pills (blur, saturate, inset highlight, lift shadow, no border); the expanded pill dark glass with cream labels and an active capsule that never moves on hover (hover is a label tint); the compact pill as a six-icon dock with a sliding active capsule, a below-pill tooltip, the CV target inside, and the progress bar retired; one proximity-magnify model in both states that grows each item's box so the row widens and the gaps open.
 **Spec keys**: `components.header.top`, `components.header.docked`, `interactionArchitecture.stateTransitions.dockMorph`, `components.header.top.navPill.behaviour`
 **Success Criteria** (what must be TRUE):
@@ -135,7 +135,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Experience Data Model & Logo Assets | 2/2 | Complete | 2026-10-20 |
+| 1. Experience Data Model & Logo Assets | 2/2 | Complete    | 2026-10-20 |
 | 2. Hero Identity & Section Heights | 0/? | Not started | - |
 | 3. Horizontal Experiência | 0/? | Not started | - |
 | 4. Glass Chrome | 0/? | Not started | - |
