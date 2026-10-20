@@ -34,7 +34,7 @@ export function ExperienceRail({
 
   return (
     <div data-timeline-rail="" aria-hidden="true" className="relative w-full">
-      <div className="absolute inset-x-0 top-[calc(var(--timeline-node-size)/2)] h-[var(--timeline-rail-width)] bg-[var(--timeline-track)]">
+      <div className="absolute inset-x-[var(--timeline-rail-inset)] top-[calc(var(--timeline-node-size)/2)] h-[var(--timeline-rail-width)] bg-[var(--timeline-track)]">
         <div
           data-timeline-fill=""
           aria-hidden="true"

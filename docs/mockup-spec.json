@@ -567,7 +567,14 @@
         "accent": "tertiary"
       },
       "hint": "a linha se preenche conforme você rola",
-      "timeline": "see data.experiences (6 entries, most recent first)",
+      "layout": "horizontal",
+      "order": "oldest-first",
+      "entriesPerView": 2,
+      "travel": "max(2 viewports, 0.72 x the measured overflow) of vertical scroll drives the track from the first card to the last, bidirectionally",
+      "headingRow": "one line at md and up; the span line, the 01 / 07 counter (decorative) and the hint sit right-aligned beside the heading",
+      "rail": "seven dots, seven 18px chips and seven labels, static while the cards move; each label is MMM YYYY - MMM YYYY with the locale's present label on an open end, uppercased by CSS, never year-only or month-only",
+      "duration": "each card states its own role period and derived duration; the open role states the period alone",
+      "timeline": "see data.experiences (seven roles over six company rows, oldest first)",
       "animations": [
         "experience.timelineFill"
       ]
@@ -825,7 +832,8 @@
       "border": "2px solid tertiary",
       "fillActive": "tertiary",
       "fillPast": "primary (cream)",
-      "rail": "2px wide at left 19px, track dark @18%, fill tertiary"
+      "rail": "2px horizontal rule inset 8px inside the gutter, track dark @18%, fill tertiary",
+      "dotFill": "the dot at and before the rounded current index fills tertiary, the rest keep the cream fill"
     },
     "buttons": {
       "outline": "border 1.5px currentColor, radius 999px, min-height 44px, padding 0 22px",
@@ -1003,16 +1011,16 @@
     },
     {
       "id": "experience.timelineFill",
-      "description": "The timeline rail fills as the user scrolls through the section.",
+      "description": "The rail fills horizontally as the seven-card track travels sideways.",
       "params": {
-        "rail": "2px at left 19px, top 10px",
-        "fill": "tertiary, height animated 0% → 100%",
+        "rail": "2px horizontal rule inset 8px inside the gutter",
+        "fill": "tertiary, scaleX 0 -> 1 from a left origin",
         "mockupSample": "62%",
-        "nodes": "fill when passed"
+        "nodes": "fill at the rounded current index over six steps"
       },
-      "implementation": "GSAP ScrollTrigger scrub, animate height",
+      "implementation": "sticky stage + scroll progress: one scrubbed ScrollTrigger translates the track and scales the fill, no pin",
       "fallback": {
-        "reducedMotion": "rail fully filled"
+        "reducedMotion": "the vertical ordered list: no trigger, no travel"
       }
     },
     {
@@ -2426,7 +2434,7 @@
       }
     ],
     "experiences": {
-      "$comment": "Real LinkedIn content: six company rows (most recent first) whose roles[] carry the ISO dates. A company’s span and duration are derived from its roles — earliest start, latest end, inclusive month count — and never stored. companyLogoUrl is a local asset under public/logos/. node is the retained pre-Phase-3 vertical-list state (\"active\" = tertiary fill, \"past\" = cream fill) until Phase 3 derives it per role.",
+      "$comment": "Real LinkedIn content: six company rows (payload order) whose seven roles[] carry the ISO dates. A company’s span and duration are derived from its roles — earliest start, latest end, inclusive month count — and never stored. companyLogoUrl is a local asset under public/logos/. node is the retained pre-Phase-3 vertical-list state (\"active\" = tertiary fill, \"past\" = cream fill) until Phase 3 derives it per role.",
       "items": [
         {
           "company": "CI&T",

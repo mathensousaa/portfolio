@@ -317,26 +317,32 @@ export async function run(): Promise<void> {
   // horizontal rewrite; the retired `left` / `top` placement of the vertical rail is gone with the
   // rail that consumed it (Phase 3 retired the variables and their comparisons together).
   const railNumbers = railParam.match(/-?[0-9.]+px/g) ?? []
-  const [specRailWidth] = railNumbers
-  if (railNumbers.length < 1) {
-    fail(`${SPEC_JSON}'s ${FILL_ROW_ID}.params.rail ("${railParam}") states no pixel value`)
+  const [specRailWidth, specRailInset] = railNumbers
+  if (railNumbers.length < 2) {
+    fail(`${SPEC_JSON}'s ${FILL_ROW_ID}.params.rail ("${railParam}") states no thickness or inset`)
   }
-  {
-    const declared = cssValue(css, '--timeline-rail-width')
-    if (declared !== specRailWidth) {
-      fail(`${GLOBALS_FILE}'s --timeline-rail-width is "${declared}", not the spec's ${FILL_ROW_ID}.params.rail value "${specRailWidth}"`)
+  for (const [name, want] of [
+    ['--timeline-rail-width', specRailWidth],
+    ['--timeline-rail-inset', specRailInset],
+  ] as const) {
+    const declared = cssValue(css, name)
+    if (declared !== want) {
+      fail(`${GLOBALS_FILE}'s ${name} is "${declared}", not the spec's ${FILL_ROW_ID}.params.rail value "${want}"`)
     }
   }
 
   // `components` is an object addressed by key — a `find(...)` over it would throw on correct code.
   const nodeRailNumbers = (nodeRow.rail ?? '').match(/-?[0-9.]+px/g) ?? []
-  if (nodeRailNumbers.length < 1) {
-    fail(`${SPEC_JSON}'s components.timelineNode.rail ("${nodeRow.rail}") states no pixel value`)
+  if (nodeRailNumbers.length < 2) {
+    fail(`${SPEC_JSON}'s components.timelineNode.rail ("${nodeRow.rail}") states no thickness or inset`)
   }
-  {
-    const declared = cssValue(css, '--timeline-rail-width')
-    if (declared !== nodeRailNumbers[0]) {
-      fail(`${GLOBALS_FILE}'s --timeline-rail-width is "${declared}", not components.timelineNode.rail's "${nodeRailNumbers[0]}"`)
+  for (const [name, want] of [
+    ['--timeline-rail-width', nodeRailNumbers[0]],
+    ['--timeline-rail-inset', nodeRailNumbers[1]],
+  ] as const) {
+    const declared = cssValue(css, name)
+    if (declared !== want) {
+      fail(`${GLOBALS_FILE}'s ${name} is "${declared}", not components.timelineNode.rail's "${want}"`)
     }
   }
 
@@ -572,6 +578,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-06-timeline nodes ${constants.TIMELINE_NODE_COUNT} roles ${roleCount} split ${constants.TIMELINE_ACTIVE_FALLBACK_COUNT}/${constants.TIMELINE_PAST_FALLBACK_COUNT} rail ${specRailWidth} node ${declaredNodeSize} border ${declaredNodeBorder} scrub ${constants.RAIL_FILL.scrub} sample ${constants.RAIL_FILL_SAMPLE_PERCENT} triggers ${triggers} tertiary ${tertiaryAcrossLeaves} nodeKeys ${JSON.stringify([...constants.EXPERIENCE_NODE_STATES])}`,
+    `phase-06-timeline nodes ${constants.TIMELINE_NODE_COUNT} roles ${roleCount} split ${constants.TIMELINE_ACTIVE_FALLBACK_COUNT}/${constants.TIMELINE_PAST_FALLBACK_COUNT} rail ${specRailWidth} inset ${specRailInset} node ${declaredNodeSize} border ${declaredNodeBorder} scrub ${constants.RAIL_FILL.scrub} sample ${constants.RAIL_FILL_SAMPLE_PERCENT} triggers ${triggers} tertiary ${tertiaryAcrossLeaves} nodeKeys ${JSON.stringify([...constants.EXPERIENCE_NODE_STATES])}`,
   )
 }
