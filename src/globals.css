@@ -361,15 +361,18 @@
   --timeline-node-border: 2px;
 
   /* ── the horizontal track (Phase 3, §3a) ──
-     `--experience-card-width` is D-02's formula — `(viewport − 3 × gutter) / 2` — so exactly two
-     cards are fully visible at rest and the third peeks. It is a **container** query (`100cqw`)
-     over the clipping viewport, which is the element that owns the clip, so the page itself never
-     scrolls horizontally and no ancestor of the sticky stage clips. The dim opacities are D-05's
-     and D-06's (`0.65` for an inactive card, `0.5` for a dimmed chip), both above the 3:1 floor.
-     `--experience-travel-height` is **not** declared here: the stage writes it, because it is a
-     measured value, and it is read only under the pinned mode attribute. */
-  --experience-card-width: calc((100cqw - 3 * var(--gutter)) / 2);
-  --experience-card-gap: 48px;
+     `--experience-card-width` is D-02's formula — `(viewport − 3 × gutter) / 2` — written from the
+     declared per-view count and the gutter rather than from literals, so exactly two cards are fully
+     visible at rest and the third begins at the viewport's edge. The track's gap is **one gutter**,
+     which is what makes the formula's arithmetic land: `n·w + (n + 1)·g` fills the container exactly.
+     It is a **container** query (`100cqw`) over the clipping viewport, which is the element that owns
+     the clip, so the page itself never scrolls horizontally and no ancestor of the sticky stage
+     clips. The dim opacities are D-05's and D-06's (`0.65` for an inactive card, `0.5` for a dimmed
+     chip), both above the 3:1 floor. `--experience-travel-height` is **not** declared here: the stage
+     writes it, because it is a measured value, and it is read only under the pinned mode attribute. */
+  --experience-entries-per-view: 2;
+  --experience-card-width: calc((100cqw - (var(--experience-entries-per-view) + 1) * var(--gutter)) / var(--experience-entries-per-view));
+  --experience-card-gap: var(--gutter);
   --experience-card-line-gap: 10px;
   --experience-mark-size: 46px;
   --experience-mark-radius: 12px;
@@ -566,6 +569,10 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+[data-experience-mode='pinned'] [data-experience-card][data-state='active'] {
+  opacity: 1;
 }
 
 [data-experience-mode='pinned'] [data-experience-card][data-state='past'] {

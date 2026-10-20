@@ -48,12 +48,18 @@ const LIST_FILE = 'src/components/experience/experience-list.tsx'
 const MARK_FILE = 'src/components/experience/experience-mark.tsx'
 const SECTION_FILE = 'src/components/sections/experience.tsx'
 
+/** The shell primitive — the probe's positive control for the chrome clause. */
+const SECTION_SHELL_FILE = 'src/components/sections/section.tsx'
+
 /** The public directory the six logos live under. */
 const LOGOS_DIR = 'public/logos'
 const LOGOS_PREFIX = '/logos/'
 
 /** The token surface the mark's geometry is mirrored into. */
 const GLOBALS_FILE = 'src/globals.css'
+
+/** The approved spec, read as data at run time (never transcribed). */
+const SPEC_JSON = 'docs/mockup-spec.json'
 
 /**
  * The approved proposal, read as text at run time.
@@ -137,6 +143,42 @@ function stripComments(text: string): string {
       )
     })
     .join('\n')
+}
+
+/**
+ * Drops **every** comment, including a JSX `{/* … *\/}` block that sits inside markup.
+ *
+ * The chrome clause needs this rather than `stripComments`: a doc comment that names a removed
+ * utility must not be able to turn the clause red, so the block is removed before the match.
+ */
+function stripAllComments(text: string): string {
+  return text
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ')
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .split('\n')
+    .map((line) => line.replace(/\/\/.*$/, ''))
+    .join('\n')
+}
+
+/**
+ * The four utilities that draw a box, matched as **tokens** at a boundary.
+ *
+ * A raw substring search would red `text-card-title-md` on the `card` fragment and every `border`
+ * inside a word; the boundary pair (`(?:^|[\s"'])` before, `[\s"']|$` after) is what makes this a
+ * class-name read rather than a text search, and `stripAllComments` is what keeps a mandated doc
+ * comment out of it.
+ */
+const DRAWING_UTILITY = /(?:^|[\s"'])(?:border|shadow|rounded|bg)(?:-[^\s"'<>{}()\]]*)?(?=[\s"']|$)/g
+
+/** Every drawing utility token in a source text, deduplicated. */
+function drawingUtilities(text: string): string[] {
+  return Array.from(
+    new Set(
+      Array.from(text.matchAll(DRAWING_UTILITY)).map((match) =>
+        match[0].replace(/^[\s"']/, '').trim(),
+      ),
+    ),
+  )
 }
 
 /** Every `.ts`/`.tsx` file under a directory, with forward-slash paths, in sorted order. */
@@ -529,6 +571,229 @@ export async function run(): Promise<void> {
   }
   if (count(cardSource, '<ExperienceMark') !== 1) {
     fail(`${CARD_FILE} does not render the shared mark component exactly once`)
+  }
+
+  // ── 8. One time line, composed from three named parts (spec row 31) ─────────────────────
+  const constantsSource = stripComments(read(CONSTANTS_FILE))
+  if (EXPERIENCE_CONSTANTS.CARD_TIME_SEPARATOR !== ' · ') {
+    fail(
+      `${CONSTANTS_FILE}'s CARD_TIME_SEPARATOR is ${JSON.stringify(EXPERIENCE_CONSTANTS.CARD_TIME_SEPARATOR)}, not the spec row 31 separator " · "`,
+    )
+  }
+  if (count(constantsSource, 'CARD_TIME_SEPARATOR') !== 1) {
+    fail(`${CONSTANTS_FILE} does not declare the card's time-line separator exactly once`)
+  }
+  if (cardSource.indexOf('CARD_TIME_SEPARATOR') === -1) {
+    fail(`${CARD_FILE} does not compose its time line from the declared separator`)
+  }
+  if (cardSource.indexOf('formatRolePeriod(') === -1) {
+    fail(`${CARD_FILE} does not derive its period from the role's own ISO dates`)
+  }
+  if (count(cardSource, 'formatRoleDuration(') !== 1) {
+    fail(`${CARD_FILE} states the role's duration ${count(cardSource, 'formatRoleDuration(')} time(s), expected one`)
+  }
+  if (!/duration\s*===\s*null\s*\?/.test(cardSource)) {
+    fail(`${CARD_FILE} does not drop the duration half when the role is open (spec row 31)`)
+  }
+  if (count(cardSource, '{timeLine}') !== 1) {
+    fail(`${CARD_FILE} renders ${count(cardSource, '{timeLine}')} time-line element(s) — the period and the duration share one line`)
+  }
+  if (/(?:19|20)\d{2}/.test(cardSource) || /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/i.test(cardSource)) {
+    fail(`${CARD_FILE} types a year or a month — every time value comes from the date helpers (D-04)`)
+  }
+
+  for (const locale of LOCALES) {
+    for (const entry of roles) {
+      const period = formatRolePeriod(entry.role, locale)
+      const duration = formatRoleDuration(entry.role, locale)
+      const line =
+        duration === null ? period : `${period}${EXPERIENCE_CONSTANTS.CARD_TIME_SEPARATOR}${duration}`
+
+      if (duration === null) {
+        if (line.includes(EXPERIENCE_CONSTANTS.CARD_TIME_SEPARATOR.trim())) {
+          fail(`role ${entry.role.id} (${locale}): the open role's line "${line}" trails a separator`)
+        }
+        if (line !== period) {
+          fail(`role ${entry.role.id} (${locale}): the open role states more than its period — "${line}"`)
+        }
+        continue
+      }
+      if (!line.startsWith(period) || !line.endsWith(duration)) {
+        fail(
+          `role ${entry.role.id} (${locale}): "${line}" is not the period "${period}", the separator and the duration "${duration}"`,
+        )
+      }
+    }
+  }
+
+  // ── 9. The card draws no box (D-03) ──────────────────────────────────────────────────────
+  const cardStripped = stripAllComments(read(CARD_FILE))
+  const cardDrawingUtilities = drawingUtilities(cardStripped)
+  if (cardDrawingUtilities.length > 0) {
+    fail(
+      `${CARD_FILE} draws a box: ${cardDrawingUtilities.join(', ')} — the card is a typographic block on cream (D-03)`,
+    )
+  }
+  if (/\btransition/.test(cardStripped)) {
+    fail(`${CARD_FILE} declares a transition — the state is written by the scroll and would trail it`)
+  }
+  const controlUtilities = drawingUtilities(stripAllComments(read(SECTION_SHELL_FILE)))
+  if (controlUtilities.length === 0) {
+    fail(
+      `the chrome clause reads no drawing utility from ${SECTION_SHELL_FILE} — the negative clause would be vacuous`,
+    )
+  }
+
+  // ── 10. The dim contract: one owner for opacity (D-05, spec rows 22 and 34) ──────────────
+  if (cssValue(globalsSource, '--experience-dim-opacity') !== '0.65') {
+    fail(`${GLOBALS_FILE}'s --experience-dim-opacity is not D-05's 0.65`)
+  }
+  if (cssValue(globalsSource, '--experience-chip-dim-opacity') !== '0.5') {
+    fail(`${GLOBALS_FILE}'s --experience-chip-dim-opacity is not D-06's 0.5`)
+  }
+
+  const stateRules: readonly { label: string; selector: string; expected: RegExp }[] = [
+    {
+      label: 'the card in view',
+      selector: "[data-experience-card][data-state='active']",
+      expected: /opacity:\s*1(?:[;\s]|$)/,
+    },
+    {
+      label: 'a past card',
+      selector: "[data-experience-card][data-state='past']",
+      expected: /opacity:\s*var\(--experience-dim-opacity\)/,
+    },
+    {
+      label: 'the chip in view',
+      selector: "[data-experience-chip][data-state='active']",
+      expected: /opacity:\s*1(?:[;\s]|$)/,
+    },
+    {
+      label: 'a past chip',
+      selector: "[data-experience-chip][data-state='past']",
+      expected: /opacity:\s*var\(--experience-chip-dim-opacity\)/,
+    },
+  ]
+  for (const { label, selector, expected } of stateRules) {
+    const rules = cssBlocks(globalsSource, selector).join('\n')
+    if (rules.length === 0) {
+      fail(`${GLOBALS_FILE} carries no ${selector} rule — ${label} has no state-driven opacity`)
+    }
+    if (!expected.test(rules)) {
+      fail(`${GLOBALS_FILE}'s ${selector} rule does not declare the state's opacity — ${label} would not dim`)
+    }
+  }
+  if (/\bopacity\b/.test(cardStripped)) {
+    fail(`${CARD_FILE} writes an opacity — the state attribute is the only writer (D-05)`)
+  }
+  if (count(stageSource, 'opacity') !== 0) {
+    fail(`${STAGE_FILE} writes an opacity — the entrance owns the translate and the state owns opacity`)
+  }
+
+  // ── 11. No badge, bracket or promotion word, in either locale (D-07) ─────────────────────
+  for (const [file, source] of [
+    [CARD_FILE, cardStripped],
+    [RAIL_FILE, stripAllComments(read(RAIL_FILE))],
+    [LIST_FILE, stripAllComments(read(LIST_FILE))],
+  ] as const) {
+    for (const word of FORBIDDEN_CARD_WORDS) {
+      if (source.toLowerCase().includes(word)) {
+        fail(`${file} carries "${word}" — the two ABDOU roles have no promotion chrome (D-07)`)
+      }
+    }
+  }
+  for (const locale of LOCALES) {
+    const tree = JSON.parse(read(MESSAGES[locale])) as { experience?: unknown }
+    const copy = JSON.stringify(tree.experience ?? {}).toLowerCase()
+    for (const word of FORBIDDEN_CARD_WORDS) {
+      if (copy.includes(word)) {
+        fail(`${MESSAGES[locale]} carries "${word}" in the experience copy (D-07)`)
+      }
+    }
+  }
+  if (count(cardStripped, 'role.tags.map(') !== 1 || count(cardStripped, '<CardPill') !== 1) {
+    fail(`${CARD_FILE} does not render the role's own tags through the shared pill component`)
+  }
+  for (const entry of roles) {
+    if (new Set(entry.role.tags).size !== entry.role.tags.length) {
+      fail(`role ${entry.role.id} repeats a tag — the card would render one of them twice`)
+    }
+  }
+
+  // ── 12. The entrance: one translate, one owner, no second trigger ───────────────────────
+  if (count(stageSource, 'gsap.from(') !== 1) {
+    fail(`${STAGE_FILE} creates ${count(stageSource, 'gsap.from(')} entrance tween(s), expected exactly one`)
+  }
+  if (count(stageSource, 'onEnter') !== 1) {
+    fail(`${STAGE_FILE} does not start the entrance from the existing trigger's onEnter callback`)
+  }
+  if (count(stageSource, 'entrancePlayed') < 2) {
+    fail(`${STAGE_FILE} carries no played flag — the entrance could replay on a scroll back up`)
+  }
+  if (count(stageSource, 'tl.from(cards') !== 0) {
+    fail(`${STAGE_FILE} scrubs the card entrance — the entrance is a one-shot, not a scrubbed tween`)
+  }
+  if (stageSource.indexOf('CARD_ENTRANCE.yPx') === -1) {
+    fail(`${STAGE_FILE} retypes the entrance's sixteen pixels instead of reading CARD_ENTRANCE`)
+  }
+  if (stageSource.indexOf('EASES[CARD_ENTRANCE.ease].gsap') === -1) {
+    fail(`${STAGE_FILE} does not read the entrance's ease from the registry by key`)
+  }
+  if (count(stageSource, 'if (reducedMotion) return') !== 1) {
+    fail(`${STAGE_FILE} creates the entrance under reduced motion — the effect must return first`)
+  }
+  if (count(stageSource, 'scrollTrigger:') !== 1) {
+    fail(`${STAGE_FILE} carries ${count(stageSource, 'scrollTrigger:')} trigger configs, expected exactly one`)
+  }
+
+  // ── 13. The two-per-viewport geometry, from the declared tokens (D-02, spec row 7) ──────
+  const spec = JSON.parse(read(SPEC_JSON)) as {
+    sections?: readonly { id?: string; entriesPerView?: unknown }[]
+  }
+  const experienceRow = spec.sections?.find((row) => row.id === 'experiencia')
+  const entriesPerView = experienceRow?.entriesPerView
+  if (typeof entriesPerView !== 'number') {
+    fail(`${SPEC_JSON}'s sections[experiencia] states no entriesPerView`)
+  }
+  if (EXPERIENCE_CONSTANTS.EXPERIENCE_ENTRIES_PER_VIEW !== entriesPerView) {
+    fail(
+      `${CONSTANTS_FILE}'s EXPERIENCE_ENTRIES_PER_VIEW is ${EXPERIENCE_CONSTANTS.EXPERIENCE_ENTRIES_PER_VIEW}, not the spec's ${entriesPerView}`,
+    )
+  }
+  if (cssValue(globalsSource, '--experience-entries-per-view') !== String(entriesPerView)) {
+    fail(
+      `${GLOBALS_FILE}'s --experience-entries-per-view is not the spec's entriesPerView (${entriesPerView})`,
+    )
+  }
+
+  const widthExpression = cssValue(globalsSource, '--experience-card-width')
+  for (const needle of ['100cqw', 'var(--gutter)', 'var(--experience-entries-per-view)']) {
+    if (!widthExpression.includes(needle)) {
+      fail(`${GLOBALS_FILE}'s --experience-card-width ("${widthExpression}") does not read ${needle}`)
+    }
+  }
+  const gapExpression = cssValue(globalsSource, '--experience-card-gap')
+  if (gapExpression !== 'var(--gutter)') {
+    fail(`${GLOBALS_FILE}'s --experience-card-gap is "${gapExpression}" — the track's gap is one gutter`)
+  }
+
+  // The formula's arithmetic, evaluated on the spec's own 1440 × 900 reference: `n` cards, their
+  // `n − 1` inner gaps and the two outer gutters fill the container exactly, so two cards are fully
+  // visible at rest and the third begins at the viewport's edge.
+  const referenceViewportPx = 1440
+  const referenceGutterPx = 72
+  const cardWidthPx = (referenceViewportPx - (entriesPerView + 1) * referenceGutterPx) / entriesPerView
+  const filledPx = entriesPerView * cardWidthPx + (entriesPerView + 1) * referenceGutterPx
+  if (filledPx !== referenceViewportPx) {
+    fail(
+      `the width formula fills ${filledPx}px of a ${referenceViewportPx}px viewport — the two-per-view geometry does not close`,
+    )
+  }
+  const twoCardsPx = entriesPerView * cardWidthPx + (entriesPerView - 1) * referenceGutterPx
+  if (twoCardsPx > referenceViewportPx) {
+    fail(
+      `two ${cardWidthPx}px cards and their gap measure ${twoCardsPx}px — wider than the ${referenceViewportPx}px viewport`,
+    )
   }
 
   const first = roles[0]

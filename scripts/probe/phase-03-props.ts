@@ -106,6 +106,12 @@ const ANIMATED_PROPERTY_ALLOWLIST: readonly string[] = [
  * The non-property tween-config keys: timing, easing, repetition, playback, invalidation, the
  * lifecycle callbacks (with their parameter companions), the will-change hint, and the scroll-trigger
  * and timeline-nesting keys. These are configuration, not animated properties.
+ *
+ * The ScrollTrigger callback family (`onEnter`, `onEnterBack`, `onLeave`, `onLeaveBack`,
+ * `onToggle`, `onRefresh`, `onRefreshInit`, `onScrubComplete`, `onSnapComplete`, `onAfterInit`,
+ * `onKill`) is listed beside the GSAP tween callbacks because a nested `scrollTrigger` config is
+ * read by this probe as a config object, and a trigger's own lifecycle callbacks are exactly as
+ * non-property as a tween's. `experience-stage.tsx` starts the card entrance from `onEnter`.
  */
 const NON_PROPERTY_CONFIG_KEYS: readonly string[] = [
   'duration',
@@ -126,6 +132,17 @@ const NON_PROPERTY_CONFIG_KEYS: readonly string[] = [
   'once',
   'onStart',
   'onUpdate',
+  'onEnter',
+  'onEnterBack',
+  'onLeave',
+  'onLeaveBack',
+  'onToggle',
+  'onRefresh',
+  'onRefreshInit',
+  'onScrubComplete',
+  'onSnapComplete',
+  'onAfterInit',
+  'onKill',
   'onComplete',
   'onRepeat',
   'onReverseComplete',

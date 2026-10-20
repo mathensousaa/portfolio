@@ -141,16 +141,31 @@ export function ExperienceStage({
       // Every tween destination is hoisted above its call, so no animated-property key sits in a
       // literal inside a `gsap.*(` argument (D-13). The `scrollTrigger` config block is a config
       // object, not a tween destination, and its keys are the probe's declared config keys.
+      //
+      // The entrance is deliberately **not** part of the scrubbed timeline. Row 22's two halves have
+      // two owners: the sixteen-pixel rise, its duration and its ease are a one-shot entrance, and the
+      // `0.65 → 1` half belongs to the card's state attribute and the two stylesheet rules, because a
+      // scrubbed track re-derives the current card on every frame and an opacity tween here would
+      // fight that derivation for the same property. So this tween writes `y` and nothing else, and
+      // the card's opacity has exactly one owner.
       const trackFrom = { x: 0 }
       const trackTo = { x: () => -readOverflow() }
       const fillFrom = { scaleX: 0 }
       const fillTo = { scaleX: 1, ease: 'none', duration: 1 }
       const cardFrom = {
         y: CARD_ENTRANCE.yPx,
-        opacity: 0,
         duration: CARD_ENTRANCE.duration,
         stagger: CARD_ENTRANCE.stagger,
         ease: EASES[CARD_ENTRANCE.ease].gsap,
+      }
+
+      // The entrance creates **no second trigger**: it starts from the existing trigger's `onEnter`
+      // callback, and the played flag is what stops a scroll down and back up from replaying it.
+      let entrancePlayed = false
+      const playEntrance = () => {
+        if (entrancePlayed) return
+        entrancePlayed = true
+        gsap.from(cards, cardFrom)
       }
 
       const tl = gsap.timeline({
@@ -160,6 +175,7 @@ export function ExperienceStage({
           end: RAIL_FILL.end,
           scrub: RAIL_FILL.scrub,
           invalidateOnRefresh: true,
+          onEnter: playEntrance,
         },
         onUpdate: () => {
           deriveStates(tl.progress())
@@ -168,7 +184,6 @@ export function ExperienceStage({
 
       tl.fromTo(track, trackFrom, trackTo, 0)
       tl.fromTo(fill, fillFrom, fillTo, 0)
-      tl.from(cards, cardFrom, 0)
 
       const onRefresh = () => {
         const overflow = readOverflow()
