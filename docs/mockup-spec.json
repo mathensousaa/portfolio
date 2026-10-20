@@ -669,15 +669,23 @@
           ],
           "indicator": {
             "height": "44px",
-            "background": "primaryForeground (ink)",
+            "background": "primary (cream) — the dock's capsule fill",
             "borderRadius": "999px",
             "transition": "transform + width 350ms cubic-bezier(0.2,0.8,0.2,1)"
           },
           "itemStates": {
-            "active": "primary (cream)",
-            "idle": "navIdleText oklch(0.3 0.01 56)"
+            "active": "primaryForeground (ink) on the cream capsule",
+            "idle": "mutedForeground oklch(0.709 0.01 56.259)"
           },
-          "behaviour": "hover sets the indicator to the hovered item; mouseleave returns the indicator to item 0"
+          "hover": {
+            "from": "mutedForeground",
+            "to": "primary",
+            "timing": {
+              "duration": 0.15,
+              "ease": "ui"
+            }
+          },
+          "behaviour": "the capsule marks the active section in both header states; hovering a label tints it from the muted content token to full cream over 150ms; the capsule never follows the pointer"
         },
         "cvButton": {
           "label": "Baixar CV",
@@ -1631,7 +1639,8 @@
         "timing": {
           "duration": 0.22,
           "ease": "ui"
-        }
+        },
+        "supersededBy": "components.header.top.navPill.hover"
       },
       {
         "id": "nav.indicator.slide",

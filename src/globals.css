@@ -468,20 +468,23 @@
   --lang-divider-height: 14px;
   --lang-divider-color: color-mix(in oklab, var(--foreground) 25%, transparent);
 
-  /* ── the top nav's indicator, its item hover and the CV affordance (Phase 7, §3a) ──
+  /* ── the top nav's capsule and its label tint (Phase 7, §3a; Phase 4 D-03) ──
    * `--nav-indicator-ease` is the spec's **own** bezier, carried verbatim from both rows that give
    * it (`components.header.top.navPill.indicator.transition` and
    * `microInteractions[nav.indicator.slide].timing.css`). It is **not** `--ease-ui`: the two strings
    * differ and the spec gives this one, so the mirror cannot be collapsed into the registry member.
+   * `--nav-label-tint-duration` is `components.header.top.navPill.hover.timing.duration` (150ms) and
+   * its constant is `NAV_LABEL_TINT.durationMs`. The retired hover's three values —
+   * `--nav-item-hover-duration`, `--nav-underline-height` and `--nav-label-lift` — are deleted with
+   * the underline and the lift they served, so no dead value is left for the next reader to trust
+   * (D-03).
    * `--cv-button-padding-x` reuses the Phase 4 `--pad-btn-x` token rather than introducing a value.
    * `--magnet-ease` is the registry's `ui` member because `magnetic.button.timing.ease` is
    * `magnetic` and D-07 gives that name no `css` member — the release is a GSAP tween, so only the
    * pointer-out reset needs a CSS form (conflict #6). */
   --nav-indicator-duration: 350ms;
   --nav-indicator-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --nav-item-hover-duration: 220ms;
-  --nav-underline-height: 1px;
-  --nav-label-lift: -1px;
+  --nav-label-tint-duration: 150ms;
   --cv-button-height: 56px;
   --cv-button-padding-x: var(--pad-btn-x);
   --magnet-strength: 0.35;
@@ -883,16 +886,13 @@ html[data-entrance='play'] [data-curtain] {
   }
 
   /* The nav item hover's reduced-motion override (Phase 7, §Reduced-Motion Behaviour Per Surface):
-   * the `scaleX` reveal and the −1px label lift are dropped, so the underline is painted at its
-   * natural full width with no reveal to run and the label never moves. The two properties are named
-   * rather than `transform` because the utilities the installed Tailwind v4 emits for
-   * `translate-y-*`/`scale-x-*` write `translate` and `scale` — a `transform: none` belt nulls
-   * nothing and leaves both motions live (CR-01). The reduced duration still caps whatever change
-   * remains on these elements, and the underline follows the item's own colour through
-   * `currentColor`. Written inside this belt because its media-query head is asserted exactly once
-   * by `phase-03-raf.ts`, so no second head may be added (the same reason the dock's and the
-   * toggle's overrides above sit here). */
-  [data-nav-underline],
+   * the retired underline's reveal and its −1px label lift are gone with the hover they belonged to
+   * (Phase 4, D-03), so the one property left to neutralise is the label's own motion. It is named
+   * rather than `transform` because the utilities the installed Tailwind v4 emits for `translate-y-*`
+   * write `translate` — a `transform: none` belt nulls nothing and leaves the motion live (CR-01).
+   * The reduced duration still caps whatever change remains on the label. Written inside this belt
+   * because its media-query head is asserted exactly once by `phase-03-raf.ts`, so no second head
+   * may be added (the same reason the dock's and the toggle's overrides above sit here). */
   [data-nav-label] {
     transition-duration: var(--micro-hover-duration-reduced) !important;
     translate: none !important;
@@ -1059,22 +1059,29 @@ html[data-entrance='play'] [data-curtain] {
  * `box-shadow` list. There is **no `border` property** anywhere on the pill — the edge *is* the
  * inset highlight, which is what keeps the 999px radius free of a second stroke.
  *
- * The surface and its content invert per background, and the four values live where the attribute
- * that selects them lives: this root carries `data-dock-theme`, written by the detector from the
- * active section's own `data-bg`. The dark theme mixes the ink token at the glass alpha with cream
- * content and a cream capsule carrying an ink glyph; the green and cream themes mix the light
+ * The surface and its content invert per background, and the values live where the attribute that
+ * selects them lives: this root carries `data-dock-theme`, written by the detector from the active
+ * section's own `data-bg`. The dark theme mixes the ink token at the glass alpha with cream content
+ * and a cream capsule carrying an ink glyph; the green and cream themes mix the light
  * `--nav-pill-surface` at the same alpha with ink content and an ink capsule carrying a cream
- * glyph. That is the spec's own inversion, and it is the *same* pair the expanded pill will wear
- * in Plan 02 — so the 80px crossing resizes the glass rather than recolouring it (D-02).
+ * glyph. That is the spec's own inversion, and it is the *same* pair the expanded pill wears — the
+ * 80px crossing resizes the glass rather than recolouring it (D-02).
+ *
+ * `--pill-content-muted` is the idle label's own token, one step down from `--pill-content`: the
+ * spec's v10 content-inversion table measures the idle label at 7.44:1 on the ink glass, and the
+ * 150ms tint is the move from this value to the full content token. On the two light surfaces it is
+ * `--nav-idle-text`, because a muted cream on a cream pane would be invisible.
  *
  * Why `min-width: 768px`: below `md` the same `<nav>` is the wrapping link row, which the spec
- * leaves unfilled and unsized. The surface is therefore a `md+` concern here exactly as
- * `md:bg-[var(--nav-pill-surface)]` is in `navbar.tsx`, and the unlayered rule wins over that
- * utility because Tailwind's utilities sit in a cascade layer (CONVENTIONS (f): this source
- * assertion is what the built-output check pairs with). */
+ * leaves unfilled and unsized. The surface is therefore a `md+` concern, and this rule is the pill's
+ * **only** surface — `navbar.tsx` carries no `bg-*` class for it, so there is exactly one place a
+ * declared surface can come from. The unlayered rule also wins over any utility candidate, because
+ * Tailwind's utilities sit in a cascade layer (CONVENTIONS (f): this source assertion is what the
+ * built-output check pairs with). */
 [data-dock-theme='dark'] {
   --pill-surface: color-mix(in oklab, var(--primary-foreground) var(--glass-surface-alpha), transparent);
   --pill-content: var(--primary);
+  --pill-content-muted: var(--muted-foreground);
   --dock-capsule-fill: var(--primary);
   --dock-capsule-glyph: var(--primary-foreground);
 }
@@ -1082,6 +1089,7 @@ html[data-entrance='play'] [data-curtain] {
 [data-dock-theme='green'] {
   --pill-surface: color-mix(in oklab, var(--nav-pill-surface) var(--glass-surface-alpha), transparent);
   --pill-content: var(--primary-foreground);
+  --pill-content-muted: var(--nav-idle-text);
   --dock-capsule-fill: var(--primary-foreground);
   --dock-capsule-glyph: var(--primary);
 }
@@ -1089,6 +1097,7 @@ html[data-entrance='play'] [data-curtain] {
 [data-dock-theme='cream'] {
   --pill-surface: color-mix(in oklab, var(--nav-pill-surface) var(--glass-surface-alpha), transparent);
   --pill-content: var(--primary-foreground);
+  --pill-content-muted: var(--nav-idle-text);
   --dock-capsule-fill: var(--primary-foreground);
   --dock-capsule-glyph: var(--primary);
 }
@@ -1101,6 +1110,26 @@ html[data-entrance='play'] [data-curtain] {
     backdrop-filter: var(--glass-filter);
     box-shadow: var(--glass-edge), var(--glass-lift);
   }
+}
+
+/* ── the label tint, and the one marker each state owes the other (Phase 4, D-03) ──
+ * Hover is a tint and nothing else: the label's colour travels between two theme values over
+ * `--nav-label-tint-duration` (150ms) on the `ui` bezier. It is declared here rather than as a
+ * `transition-[color …]` utility so the duration has one named home and the reduced-motion belt can
+ * cap it. No `translate`, no `scale`, no underline — a pointer cannot reach the capsule's position.
+ *
+ * The two markers: while docked, the dock's own capsule is the marker the visitor reads, so the
+ * expanded indicator is hidden here rather than left painted behind the dock's contents. The other
+ * direction needs no rule — the expanded capsule lives inside `[data-dock-items]`' sibling and the
+ * docked contents already fade to zero — so exactly one marker is visible at any scroll position and
+ * neither can be mistaken for the other. The rule declares no surface and no content colour: the
+ * morph resizes the glass and must not recolour it (D-02). */
+[data-nav-link] {
+  transition: color var(--nav-label-tint-duration) var(--ease-ui);
+}
+
+[data-dock-state='docked'] [data-nav-indicator] {
+  opacity: 0;
 }
 
 [data-dock-state='docked'] [data-dock-nav] {

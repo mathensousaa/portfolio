@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react'
 import type { ComponentProps } from 'react'
 
+import { DOCK_SECTIONS } from '@/components/sections/dock-constants'
 import { Dock, type DockProps } from '@/components/sections/dock'
 import {
-  NAV_INDICATOR_REST_INDEX,
+  NAV_CAPSULE_SECTION_INDEX,
   NAV_ITEMS,
   NAV_ITEM_WIDTHS,
 } from '@/components/sections/header-constants'
@@ -21,11 +22,12 @@ import { useTranslations } from 'next-intl'
  * The `<ul>` maps `NAV_ITEMS` once. There is no length conditional and no invented empty-state
  * copy: a short list renders fewer items, which is not an error state.
  *
- * ── The pill's surface is `md+` only ────────────────────────────────────────────────────────
- * Above `md` the node is the spec's pill — `--nav-pill-surface`, `--radius-pill` and the 6px inner
- * padding — and each item is `flex-none` at its own spec width. Below `md` the same node is a
- * wrapping link row with no fill and no fixed widths, which is what keeps the 320px contract
- * satisfiable without a single 320px-specific number.
+ * ── The pill's surface is `md+` only, and it is not painted here ────────────────────────────
+ * Above `md` the node is the spec's pill — `--radius-pill` and the 6px inner padding — and each
+ * item is `flex-none` at its own spec width. Below `md` the same node is a wrapping link row with
+ * no fill and no fixed widths. The surface itself comes from the stylesheet's one `[data-dock-nav]`
+ * rule, so the top state and the docked state wear the same glass and the 80px crossing resizes it
+ * rather than recolouring it (D-01, D-02).
  *
  * ── Why `md:flex-nowrap` is load-bearing ────────────────────────────────────────────────────
  * In the docked state the stylesheet pins this node's width to `--dock-width`, which is narrower
@@ -35,10 +37,18 @@ import { useTranslations } from 'next-intl'
  * their `[data-nav-item]` carriers and their `visibility: hidden` docked state, they simply stop
  * contributing a second row. Below `md` the wrapping link row is unchanged.
  *
+ * ── The capsule is a function of the SECTION, not of the pointer (D-03) ─────────────────────
+ * `activeIndex` is the six-observer detector's section index. One declared table
+ * (`NAV_CAPSULE_SECTION_INDEX`) resolves it to a nav index, and the indicator's `translateX` and
+ * `width` are derived from `NAV_ITEM_WIDTHS` alone. There is no React state for the pointer and no
+ * pointer callback anywhere in this file, which is what makes "the capsule never moves on hover"
+ * structural rather than a rule someone has to remember: a hover cannot reach the expression that
+ * positions it.
+ *
  * ── The morph ───────────────────────────────────────────────────────────────────────────────
- * `data-dock-nav` is the attribute the stylesheet's `transition` hangs off. The node is `relative`
- * because the dock's contents are its absolutely-positioned overlay, so the morph never leaves the
- * one node and nothing is unmounted.
+ * `data-dock-nav` is the attribute the stylesheet's `transition` and its one glass rule hang off.
+ * The node is `relative` because the dock's contents are its absolutely-positioned overlay, so the
+ * morph never leaves the one node and nothing is unmounted.
  *
  * ── Why the indicator's EXISTENCE is conditional, and why the gate has two halves ───────────
  * A2 and R-2 assert the indicator **does not exist** below `md`, and a `display: none` element is
@@ -59,8 +69,8 @@ import { useTranslations } from 'next-intl'
  * this node — one affordance in two states, never two affordances (D-01).
  */
 
-/** The offset the indicator travels to reach item `index`: the sum of the preceding items' widths. */
-function indicatorOffset(index: number): number {
+/** The offset the capsule travels to reach item `index`: the sum of the preceding items' widths. */
+function capsuleOffset(index: number): number {
   return NAV_ITEM_WIDTHS.slice(0, index).reduce((total, width) => total + width, 0)
 }
 
@@ -73,7 +83,6 @@ export const NavBar = ({
   const t = useTranslations('navbar')
   const isMobile = useIsMobile()
   const [mounted, setMounted] = useState(false)
-  const [indicatorIndex, setIndicatorIndex] = useState(NAV_INDICATOR_REST_INDEX)
 
   useEffect(() => {
     setMounted(true)
@@ -81,9 +90,10 @@ export const NavBar = ({
 
   const showIndicator = mounted && !isMobile
 
-  // `mouseleave` returns the indicator to item 0 — the spec's `navPill.behaviour` verbatim. A plain
-  // state write, never a queued or throttled update.
-  const onLeave = () => setIndicatorIndex(NAV_INDICATOR_REST_INDEX)
+  // One number — the active section — through one table, to one moving part. The section id is read
+  // from the same ordered list the detector observes, so the index and the id cannot disagree.
+  const activeSectionId = DOCK_SECTIONS[activeIndex ?? 0]?.id ?? DOCK_SECTIONS[0].id
+  const capsuleIndex = NAV_CAPSULE_SECTION_INDEX[activeSectionId] ?? 0
 
   return (
     <nav
@@ -92,7 +102,7 @@ export const NavBar = ({
       aria-label={t('ariaLabel')}
       className={cn(
         'relative flex flex-wrap items-center justify-center gap-[var(--dock-gap)] md:flex-nowrap',
-        'md:gap-0 md:rounded-[var(--radius-pill)] md:bg-[var(--nav-pill-surface)] md:p-[var(--nav-pill-padding)]',
+        'md:gap-0 md:rounded-[var(--radius-pill)] md:p-[var(--nav-pill-padding)]',
         className,
       )}
       {...props}
@@ -102,27 +112,18 @@ export const NavBar = ({
           data-nav-indicator
           aria-hidden="true"
           style={{
-            width: `${NAV_ITEM_WIDTHS[indicatorIndex]}px`,
-            transform: `translateX(${indicatorOffset(indicatorIndex)}px)`,
+            width: `${NAV_ITEM_WIDTHS[capsuleIndex]}px`,
+            transform: `translateX(${capsuleOffset(capsuleIndex)}px)`,
           }}
-          className="pointer-events-none absolute top-[var(--nav-pill-padding)] left-[var(--nav-pill-padding)] h-[var(--nav-item-height)] rounded-[var(--radius-pill)] bg-[var(--primary-foreground)] transition-[transform,width] duration-[var(--nav-indicator-duration)] ease-[var(--nav-indicator-ease)]"
+          className="pointer-events-none absolute top-[var(--nav-pill-padding)] left-[var(--nav-pill-padding)] h-[var(--nav-item-height)] rounded-[var(--radius-pill)] bg-[var(--dock-capsule-fill)] transition-[transform,width] duration-[var(--nav-indicator-duration)] ease-[var(--nav-indicator-ease)]"
         />
       ) : null}
       <ul
         data-dock-items
-        onMouseLeave={onLeave}
         className="relative flex flex-wrap items-center gap-[var(--dock-gap)] md:flex-nowrap md:gap-0"
       >
         {NAV_ITEMS.map((item, index) => (
-          <NavBarLink
-            key={item.id}
-            item={item}
-            index={index}
-            isActive={index === activeIndex}
-            isIndicatorTarget={showIndicator && index === indicatorIndex}
-            onHover={setIndicatorIndex}
-            onLeave={onLeave}
-          />
+          <NavBarLink key={item.id} item={item} index={index} isActive={index === capsuleIndex} />
         ))}
       </ul>
       <Dock {...dockProps} />

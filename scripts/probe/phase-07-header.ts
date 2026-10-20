@@ -181,6 +181,7 @@ type MicroRow = {
   timing?: { duration?: number; ease?: string; css?: string }
   properties?: { scale?: string; underline?: string; label?: string }
   targets?: readonly string[]
+  supersededBy?: string
 }
 
 /** The slice of `docs/mockup-spec.json` this probe reads, as data. */
@@ -190,7 +191,10 @@ type SpecShape = {
   components?: {
     header?: {
       top?: {
-        navPill?: { indicator?: { transition?: string } }
+        navPill?: {
+          indicator?: { transition?: string }
+          hover?: { from?: string; to?: string; timing?: { duration?: number; ease?: string } }
+        }
         cvButton?: { height?: string; font?: string; magnet?: { strength?: number } }
       }
     }
@@ -560,13 +564,30 @@ export async function run(): Promise<void> {
     }
   }
 
-  // ── 9. The indicator, its four-way ease mirror and its conditional existence (A2, R-2) ────
-  const slide = micro(spec, 'nav.indicator.slide')
-  if (Number(headerConstants.NAV_INDICATOR_REST_INDEX) !== 0) {
-    fail(
-      `${HEADER_CONSTANTS_FILE}'s NAV_INDICATOR_REST_INDEX is ${headerConstants.NAV_INDICATOR_REST_INDEX} — navPill.behaviour returns the indicator to item 0`,
-    )
+  // ── 9. The capsule's table, its ease mirror and its conditional existence (A2, R-2, D-03) ──
+  const capsuleTable = headerConstants.NAV_CAPSULE_SECTION_INDEX
+  assertDeepEqual(
+    `${HEADER_CONSTANTS_FILE}'s NAV_CAPSULE_SECTION_INDEX keys vs ${DOCK_CONSTANTS_FILE}'s DOCK_SECTIONS ids`,
+    Object.keys(capsuleTable).sort(),
+    dockConstants.DOCK_SECTIONS.map((entry) => entry.id).sort(),
+  )
+  for (const [sectionId, navIndex] of Object.entries(capsuleTable)) {
+    if (
+      !Number.isInteger(navIndex) ||
+      navIndex < 0 ||
+      navIndex >= headerConstants.NAV_ITEMS.length
+    ) {
+      fail(
+        `${HEADER_CONSTANTS_FILE}'s NAV_CAPSULE_SECTION_INDEX maps ${sectionId} to ${navIndex}, which is not a valid NAV_ITEMS index — the capsule would travel off the row`,
+      )
+    }
   }
+  assertDeepEqual(
+    `${HEADER_CONSTANTS_FILE}'s section-to-capsule table vs the spec's v12 mappings (Sobre keeps Início; experiencia and contato share Experiência)`,
+    { ...capsuleTable },
+    { hero: 0, sobre: 0, skills: 1, projetos: 2, experiencia: 3, contato: 3 },
+  )
+  const slide = micro(spec, 'nav.indicator.slide')
   if (headerConstants.NAV_INDICATOR_DURATION_S !== slide.timing?.duration) {
     fail(
       `${HEADER_CONSTANTS_FILE}'s NAV_INDICATOR_DURATION_S is ${headerConstants.NAV_INDICATOR_DURATION_S}, not the spec row's ${slide.timing?.duration}`,
@@ -655,20 +676,32 @@ export async function run(): Promise<void> {
     }
   }
 
-  // ── 10. The item hover, the pointer gate and the registry-key rule (verbatim spec row) ────
-  const hover = micro(spec, 'nav.item.hover')
-  const hoverDurationMs = Math.round((hover.timing?.duration ?? 0) * 1000)
-  const underlineHeightPx = Number(
-    capture('nav.item.hover underline', /(\d+)px/, String(hover.properties?.underline ?? '')),
-  )
-  const labelLiftPx = Number(
-    capture('nav.item.hover label', /(-?\d+)px/, String(hover.properties?.label ?? '')),
-  )
+  // ── 10. The label tint, the pointer gate and the retired hover's marker (D-03) ─────────────
+  const tintRow = spec.components?.header?.top?.navPill?.hover
+  if (!tintRow) {
+    fail(
+      `${SPEC_JSON}'s components.header.top.navPill carries no hover row — the tint has no declared home`,
+    )
+  }
+  const tintDurationMs = Math.round((tintRow.timing?.duration ?? 0) * 1000)
   assertDeepEqual(
-    `${HEADER_CONSTANTS_FILE}'s NAV_ITEM_HOVER vs microInteractions[nav.item.hover] read at run time`,
-    { ...headerConstants.NAV_ITEM_HOVER },
-    { durationMs: hoverDurationMs, underlineHeightPx, labelLiftPx },
+    `${HEADER_CONSTANTS_FILE}'s NAV_LABEL_TINT vs components.header.top.navPill.hover read at run time`,
+    { ...headerConstants.NAV_LABEL_TINT },
+    { durationMs: tintDurationMs, from: tintRow.from, to: tintRow.to },
   )
+  if (
+    cssValue(css, '--nav-label-tint-duration') !== `${headerConstants.NAV_LABEL_TINT.durationMs}ms`
+  ) {
+    fail(
+      `${GLOBALS_FILE}'s --nav-label-tint-duration is not ${headerConstants.NAV_LABEL_TINT.durationMs}ms — the tint's one duration can drift from its constant`,
+    )
+  }
+  const superseded = micro(spec, 'nav.item.hover')
+  if (superseded.supersededBy !== 'components.header.top.navPill.hover') {
+    fail(
+      `microInteractions[nav.item.hover] is not marked as superseded by components.header.top.navPill.hover (measured ${JSON.stringify(superseded.supersededBy)}) — its values stay legible, so the marker is what stops a later edit restoring hover-driven movement (T-04-07)`,
+    )
+  }
   if (headerConstants.NAV_HOVER_QUERY !== '(hover: hover) and (pointer: fine)') {
     fail(
       `${HEADER_CONSTANTS_FILE}'s NAV_HOVER_QUERY is ${JSON.stringify(headerConstants.NAV_HOVER_QUERY)}, not the literal (hover: hover) and (pointer: fine)`,
@@ -676,19 +709,29 @@ export async function run(): Promise<void> {
   }
   if (linkSource.indexOf('matchMedia(NAV_HOVER_QUERY)') === -1) {
     fail(
-      `${NAVBAR_LINK_FILE} does not read NAV_HOVER_QUERY through a matchMedia gate — below md and on touch the underline and the lift must be absent`,
+      `${NAVBAR_LINK_FILE} does not read NAV_HOVER_QUERY through a matchMedia gate — below md and on touch the tint must be absent`,
     )
   }
   for (const needle of [
-    'origin-left',
-    'scale-x-0',
-    'bg-[currentColor]',
-    '--nav-underline-height',
-    'var(--nav-label-lift)',
+    'md:text-[color:var(--pill-content-muted)]',
+    'md:text-[color:var(--dock-capsule-glyph)]',
+    'md:group-hover:text-[color:var(--pill-content)]',
   ]) {
     if (linkSource.indexOf(needle) === -1) {
       fail(
-        `${NAVBAR_LINK_FILE} does not carry ${needle} — the hover is a 1px currentColor underline scaling from the left plus a −1px label lift, both through tokens`,
+        `${NAVBAR_LINK_FILE} does not carry ${needle} — the tint starts at the theme's muted content token, ends at the full one, and the current item reads the capsule's own foreground`,
+      )
+    }
+  }
+  for (const retired of [
+    '--nav-underline-height',
+    '--nav-label-lift',
+    'data-nav-underline',
+    'underlineHeightPx',
+  ]) {
+    if (linkSource.indexOf(retired) !== -1) {
+      fail(
+        `${NAVBAR_LINK_FILE} still names ${retired} — the underline and the label lift are retired with their two variables, so a pointer cannot move anything but colour (D-03)`,
       )
     }
   }
@@ -866,9 +909,14 @@ export async function run(): Promise<void> {
       `${NAVBAR_LINK_FILE} carries ${count(linkSource, 'text-muted-foreground')} text-muted-foreground uses, expected exactly one — the below-md idle token`,
     )
   }
-  if (count(linkSource, 'md:text-nav-idle-text') !== 1) {
+  if (count(linkSource, 'md:text-[color:var(--pill-content-muted)]') !== 1) {
     fail(
-      `${NAVBAR_LINK_FILE} does not pair the below-md --muted-foreground token with the pill's own --nav-idle-text at md+`,
+      `${NAVBAR_LINK_FILE} does not pair the below-md --muted-foreground token with the pill's own muted content token at md+ — one token below md, one theme pair at md+ (A12, A13)`,
+    )
+  }
+  if (count(linkSource, 'md:text-[color:var(--dock-capsule-glyph)]') !== 1) {
+    fail(
+      `${NAVBAR_LINK_FILE} does not give the current item the capsule's own foreground token — the glyph must invert against the cream capsule the way the dock's does`,
     )
   }
   const conventionsText = read(CONVENTIONS_FILE)
@@ -899,6 +947,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-07-header carriers ${CARRIER_FILES.length} chrome z-70 widths ${JSON.stringify([...headerConstants.NAV_ITEM_WIDTHS])} count ${headerConstants.NAV_ITEM_COUNT} anchor offset ${headerConstants.ANCHOR_NAV.offset} duration ${headerConstants.ANCHOR_NAV.durationS} ease ${headerConstants.ANCHOR_NAV.ease} tabindex ${focusTargetCount} anchorsObjectForm true engines 1 indicator rest ${headerConstants.NAV_INDICATOR_REST_INDEX} durationS ${headerConstants.NAV_INDICATOR_DURATION_S} ease ${headerConstants.NAV_INDICATOR_EASE_CSS} hover ${JSON.stringify({ ...headerConstants.NAV_ITEM_HOVER })} query ${JSON.stringify(headerConstants.NAV_HOVER_QUERY)} magnetStrength ${headerConstants.MAGNET_STRENGTH} magnetScale ${headerConstants.MAGNET_SCALE} magnetRelease ${headerConstants.MAGNET_RELEASE_EASE} magnetTargets ${JSON.stringify([...headerConstants.MAGNET_TARGETS])} specTargets ${specTargets.length} tertiaryVariantSites ${tertiaryVariantSites} dockTertiarySites ${dockTertiarySites} indicatorInPrerender false`,
+    `phase-07-header carriers ${CARRIER_FILES.length} chrome z-70 widths ${JSON.stringify([...headerConstants.NAV_ITEM_WIDTHS])} count ${headerConstants.NAV_ITEM_COUNT} anchor offset ${headerConstants.ANCHOR_NAV.offset} duration ${headerConstants.ANCHOR_NAV.durationS} ease ${headerConstants.ANCHOR_NAV.ease} tabindex ${focusTargetCount} anchorsObjectForm true engines 1 capsuleSections ${Object.keys(capsuleTable).length} durationS ${headerConstants.NAV_INDICATOR_DURATION_S} ease ${headerConstants.NAV_INDICATOR_EASE_CSS} tint ${JSON.stringify({ ...headerConstants.NAV_LABEL_TINT })} superseded ${superseded.supersededBy} query ${JSON.stringify(headerConstants.NAV_HOVER_QUERY)} magnetStrength ${headerConstants.MAGNET_STRENGTH} magnetScale ${headerConstants.MAGNET_SCALE} magnetRelease ${headerConstants.MAGNET_RELEASE_EASE} magnetTargets ${JSON.stringify([...headerConstants.MAGNET_TARGETS])} specTargets ${specTargets.length} tertiaryVariantSites ${tertiaryVariantSites} dockTertiarySites ${dockTertiarySites} indicatorInPrerender false`,
   )
 }

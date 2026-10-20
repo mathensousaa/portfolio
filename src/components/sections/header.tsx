@@ -62,6 +62,15 @@ import { cn } from '@/lib/utils'
  * one flex cluster so they read as a single unit and the language toggle owns the right edge. The
  * cluster carries no `data-nav-item` of its own: it is a layout wrapper, not a stagger carrier, so
  * the six carriers and the entrance's non-ancestor leaf filter are untouched.
+ *
+ * ── Why the centre is a three-column grid at md+ (D-12) ─────────────────────────────────────
+ * A `space-between` flex row distributes free space between its children, so a nav that grows — the
+ * shared magnify widens it on every hover — pushes the wordmark and the toggle outward by half the
+ * growth each. The rule the owner set is the opposite: the `ms` mark and the `PT-BR | EN` toggle do
+ * not move while the nav magnifies. At `md+` the root is therefore a grid of
+ * `1fr auto 1fr`: the two outer columns are equal, the middle one is as wide as its contents, and
+ * each group is justified to its own edge. Growth in the middle is absorbed by the two equal outer
+ * columns, so neither edge can move. Below `md` the wrapping flex row is unchanged.
  */
 
 export const Header = ({ className, ref, style, ...props }: ComponentProps<'header'>) => {
@@ -90,17 +99,20 @@ export const Header = ({ className, ref, style, ...props }: ComponentProps<'head
       data-dock-theme={SECTION_BG_VALUES[0]}
       style={style}
       className={cn(
-        'fixed inset-x-0 z-70 mx-auto flex w-full flex-wrap items-center justify-between gap-[var(--dock-gap)] px-3 py-3 md:px-4',
+        'fixed inset-x-0 z-70 mx-auto flex w-full flex-wrap items-center justify-between gap-[var(--dock-gap)] px-3 py-3 md:grid md:grid-cols-[1fr_auto_1fr] md:px-4',
         className,
       )}
       {...props}
     >
-      <Logo />
-      <div data-header-cluster className="flex items-center gap-[var(--dock-gap)]">
+      <Logo className="md:justify-self-start" />
+      <div
+        data-header-cluster
+        className="flex items-center gap-[var(--dock-gap)] md:justify-self-center"
+      >
         <NavBar activeIndex={activeIndex} dockProps={{ activeIndex }} />
         <DownloadCvButton />
       </div>
-      <LanguageSwitcher />
+      <LanguageSwitcher className="md:justify-self-end" />
     </header>
   )
 }

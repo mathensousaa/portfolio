@@ -19,6 +19,7 @@ import {
 import { resolveLocalized } from '@/lib/i18n/localized'
 import { EASES } from '@/lib/motion/eases'
 import { DEFAULT_LOCALE, isValidLocale, type Locale } from '@/i18n/locales'
+import { cn } from '@/lib/utils'
 import { useLenis } from '@/providers/motion-provider'
 
 /**
@@ -42,39 +43,34 @@ import { useLenis } from '@/providers/motion-provider'
  * A bare `focus()` scrolls the heading into view, which would destroy the −56px landing the same
  * click just produced.
  *
- * ── The item's states, and why the hover is capability-gated ────────────────────────────────
+ * ── Three colour states, and one meaning (D-03) ─────────────────────────────────────────────
  * The item takes the `text-eyebrow` role (conflict #2: the spec asks 15px / 700 and the role is the
  * locked 13px / 500 with the role's own uppercase — the spec's `width` values are the item's **box**
- * measurement, so the resolution changes the glyph size and not the geometry). Idle is
- * `--nav-idle-text` on the pill and `--muted-foreground` below `md`, where the pill does not exist
- * and `--nav-idle-text` measures 1.45:1 on `--background`. The hover — a `1px` underline scaling
- * from the left plus a −1px label lift — is attached **only** when `NAV_HOVER_QUERY` matches, which
- * is the spec's `fallbackMatrix[microInteractions].mobile` verbatim: "no hover states
- * (tap = active)".
+ * measurement, so the resolution changes the glyph size and not the geometry).
  *
- * ── The indicator report ────────────────────────────────────────────────────────────────────
- * `onHover(index)` lets the pill move its sliding indicator to the hovered item; `onLeave()` is what
- * returns it to `NAV_INDICATOR_REST_INDEX` when the pointer leaves the row. Both are plain state
- * writes — never a queued or throttled update, and never a write inside the scroll path.
+ * In the dark glass pill the idle label is the theme's muted content token (`--pill-content-muted`,
+ * the measured 7.44:1 pair from the spec's v10 table), the current item is the capsule's own glyph
+ * colour (`--dock-capsule-glyph`, ink on the cream capsule — the same pair the dock uses), and hover
+ * moves the label from the muted token to the full content token (`--pill-content`, cream) over the
+ * spec's 150ms. Below `md` there is no pill and the page surface is cream, so the idle token stays
+ * `--muted-foreground`.
+ *
+ * ── Why the hover is a capability-gated tint and nothing else ───────────────────────────────
+ * `NAV_HOVER_QUERY` is the spec's `fallbackMatrix[microInteractions].mobile` verbatim: "no hover
+ * states (tap = active)". Under it the tint utility is attached; without it the label simply has
+ * the idle colour. The retired hover — a `1px` underline scaling from the left plus a `-1px` label
+ * lift — is gone with its two variables, because hover no longer reports a position to the pill: the
+ * capsule is fed by the active section, so a pointer cannot move the marker that says where the
+ * reader is.
  */
 
 interface NavBarLinkProps {
   item: (typeof NAV_ITEMS)[number]
   index: number
   isActive: boolean
-  isIndicatorTarget: boolean
-  onHover: (index: number) => void
-  onLeave: () => void
 }
 
-export const NavBarLink = ({
-  item,
-  index,
-  isActive,
-  isIndicatorTarget,
-  onHover,
-  onLeave,
-}: NavBarLinkProps) => {
+export const NavBarLink = ({ item, index, isActive }: NavBarLinkProps) => {
   const rawLocale = useLocale()
   // `useLocale()` is typed as a plain string, so it is narrowed through the project's own type guard
   // before it reaches `resolveLocalized`, exactly as the Skills and Experiência sections do.
@@ -84,7 +80,7 @@ export const NavBarLink = ({
   const [hoverCapable, setHoverCapable] = useState(false)
 
   // The one pointer-capability read, paired with its `change` listener (the `hero-pointer-overlay`
-  // shape). Only this read decides whether the hover utilities exist at all.
+  // shape). Only this read decides whether the tint utility exists at all.
   useEffect(() => {
     const query = window.matchMedia(NAV_HOVER_QUERY)
     const onChange = () => setHoverCapable(query.matches)
@@ -127,7 +123,7 @@ export const NavBarLink = ({
   )
 
   // The item's `md+` box width is the spec's own measurement, read through `NAV_ITEM_WIDTHS` so the
-  // pill's sliding indicator and the item it lands on derive from one list.
+  // pill's capsule and the item it lands on derive from one list.
   const width = NAV_ITEM_WIDTHS[index]
 
   return (
@@ -141,30 +137,16 @@ export const NavBarLink = ({
         data-nav-link
         href={item.href}
         onClick={onClick}
-        onMouseEnter={() => onHover(index)}
-        onMouseLeave={onLeave}
-        aria-current={isActive ? 'page' : undefined}
-        className={`group relative flex min-h-[var(--touch-target)] w-auto items-center justify-center px-[var(--nav-item-padding-x)] text-eyebrow text-muted-foreground md:h-[var(--nav-item-height)] md:min-h-0 md:w-[var(--nav-item-w)] md:px-0 ${
-          isIndicatorTarget ? 'md:text-primary' : 'md:text-nav-idle-text'
-        }`}
+        aria-current={isActive ? 'true' : undefined}
+        className={cn(
+          'group flex min-h-[var(--touch-target)] w-auto items-center justify-center px-[var(--nav-item-padding-x)] text-eyebrow text-muted-foreground md:h-[var(--nav-item-height)] md:min-h-0 md:w-[var(--nav-item-w)] md:px-0',
+          isActive
+            ? 'md:text-[color:var(--dock-capsule-glyph)]'
+            : 'md:text-[color:var(--pill-content-muted)]',
+          hoverCapable && !isActive && 'md:group-hover:text-[color:var(--pill-content)]',
+        )}
       >
-        <span
-          data-nav-label
-          className={
-            hoverCapable
-              ? 'relative [transition:translate_var(--nav-item-hover-duration)_var(--ease-ui)] md:group-hover:translate-y-[var(--nav-label-lift)]'
-              : 'relative'
-          }
-        >
-          {resolveLocalized(item.label, locale)}
-        </span>
-        {hoverCapable ? (
-          <span
-            data-nav-underline
-            aria-hidden="true"
-            className="absolute bottom-0 left-0 h-[var(--nav-underline-height)] w-full origin-left scale-x-0 bg-[currentColor] [transition:scale_var(--nav-item-hover-duration)_var(--ease-ui)] md:group-hover:scale-x-100"
-          />
-        ) : null}
+        <span data-nav-label>{resolveLocalized(item.label, locale)}</span>
       </a>
     </li>
   )

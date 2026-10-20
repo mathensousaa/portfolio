@@ -95,33 +95,51 @@ export const ANCHOR_FOCUS_OPTIONS = { preventScroll: true } as const
 export const ANCHOR_SETTLE_FALLBACK_MS = 1300
 
 /**
- * The top nav's indicator, its item hover and the CV affordance (HEADER-01, §3b).
+ * The expanded capsule's one input: the six tracked section ids, mapped to a nav item index.
  *
- * ── The indicator's rest position and its two motion values ─────────────────────────────────
- * `navPill.behaviour` is "hover sets the indicator to the hovered item; mouseleave returns the
- * indicator to item 0", so the rest index is 0 and is named rather than written as a literal.
+ * ── One table, one meaning (D-03) ──────────────────────────────────────────────────────────
+ * The capsule marks the section being read, never the item being pointed at, so the detector's
+ * section index is resolved to a nav index through this table and through nothing else. The key set
+ * is `DOCK_SECTIONS`' six ids in full: `hero` and `sobre` have no expanded label of their own, so
+ * both keep Início, exactly as the spec's v12 revision states. There is **no rest index** any more —
+ * the capsule never returns to item 0, because it never leaves the active section.
+ */
+export const NAV_CAPSULE_SECTION_INDEX: Readonly<Record<string, number>> = {
+  hero: 0,
+  sobre: 0,
+  skills: 1,
+  projetos: 2,
+  experiencia: 3,
+  contato: 3,
+}
+
+/**
+ * The indicator's motion values, unchanged by this phase.
+ *
  * `NAV_INDICATOR_EASE_CSS` is the spec's **own** bezier, carried verbatim from **both** rows that
  * give it — `components.header.top.navPill.indicator.transition` and
  * `microInteractions[nav.indicator.slide].timing.css`. Its CSS twin is `--nav-indicator-ease`, and
  * the two strings must stay equal; that mirror is **not** `--ease-ui`, because the two strings
  * differ and the spec gives this one (C12's sibling mechanism).
  */
-export const NAV_INDICATOR_REST_INDEX = 0
-
-/** The indicator's duration in seconds — the spec's `0.35` (`nav.indicator.slide.timing`). */
 export const NAV_INDICATOR_DURATION_S = 0.35
 
 /** The indicator's bezier, verbatim from both spec rows. CSS twin: `--nav-indicator-ease`. */
 export const NAV_INDICATOR_EASE_CSS = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
 
 /**
- * `microInteractions[nav.item.hover]` verbatim: a `1px` underline, a `y 0 -> -1px` label lift, over
- * `0.22` seconds. The three values are named here so the probe can deep-equal them against the row.
+ * The label tint — `components.header.top.navPill.hover` read at run time (D-03).
+ *
+ * Idle labels sit at the theme's muted content token and the hovered one rises to full cream over
+ * the spec's `150ms`, and **nothing else moves**. The superseded `microInteractions[nav.item.hover]`
+ * row carried a `1px` underline and a `y 0 -> -1px` lift over `220ms`; both values are retired with
+ * it, so a descriptor here cannot be read back as an underline height or a lift. The duration's CSS
+ * twin is `--nav-label-tint-duration`.
  */
-export const NAV_ITEM_HOVER = {
-  durationMs: 220,
-  underlineHeightPx: 1,
-  labelLiftPx: -1,
+export const NAV_LABEL_TINT = {
+  durationMs: 150,
+  from: 'mutedForeground',
+  to: 'primary',
 } as const
 
 /**

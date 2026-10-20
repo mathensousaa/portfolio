@@ -30,8 +30,14 @@ import { Fragment, useEffect, useRef, useState, useTransition } from 'react'
 import { routing } from '@/i18n/routing'
 import { LOCALE_DISPLAY_NAMES } from '@/i18n/locales'
 import { LANG_TOGGLE_RESET_MS } from '@/components/sections/header-constants'
+import { cn } from '@/lib/utils'
 
-export function LanguageSwitcher() {
+/**
+ * The toggle's root takes the caller's `className` merged **last** through `cn` (CONVENTIONS (a)),
+ * so the header owns the three-column placement — `md:justify-self-end` — rather than the component
+ * carrying a second copy of the layout decision (D-12).
+ */
+export function LanguageSwitcher({ className }: { className?: string }) {
   const locale = useLocale()
   const router = useRouter()
   const pathname = usePathname()
@@ -77,7 +83,7 @@ export function LanguageSwitcher() {
       role="group"
       aria-label={t('languageGroup')}
       aria-busy={isPending || isChanging}
-      className="flex items-center gap-[var(--lang-toggle-gap)]"
+      className={cn('flex items-center gap-[var(--lang-toggle-gap)]', className)}
     >
       {routing.locales.map((loc, index) => (
         <Fragment key={loc}>
