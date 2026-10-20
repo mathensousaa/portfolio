@@ -45,12 +45,15 @@
  *      carry exactly one `aria-current={isActive ? 'true' : undefined}` — the section anchor is not
  *      a page, and the two states must announce the same thing the same way (V2-NAV-01).
  *  11. **One proximity model, one ticker entry, one override.** `MAGNIFY`'s four numbers are
- *      deep-equal to the spec's `components.header.hover.magnify` row; the hook carries exactly one
- *      `gsap.ticker.add(` and one `gsap.ticker.remove(`, the model's `Math.exp(` and no hand-rolled
- *      frame source or promotion hint; it lives under `src/hooks/` — outside the three charged
- *      motion-layer paths; both callers read `MAGNIFY` and re-read a live rectangle; and the
- *      stylesheet's `[data-magnify]` override sits after the morph rule it must win against, with no
- *      important flag and without transitioning the width it drops (D-05, D-06, D-08, D-09).
+ *      deep-equal to the v11 model in `docs/v2-proposal-hero-experience.md` — the authority the
+ *      spec row transcribes, and a document older than this phase, so the comparison can fail —
+ *      and the spec's `components.header.hover.magnify` row is in turn checked against that model;
+ *      the hook carries exactly one `gsap.ticker.add(` and one `gsap.ticker.remove(`, the model's
+ *      `Math.exp(` and no hand-rolled frame source or promotion hint; it lives under `src/hooks/` —
+ *      outside the three charged motion-layer paths; both callers read `MAGNIFY` and re-read a live
+ *      rectangle; and the stylesheet's `[data-magnify]` override sits after the morph rule it must
+ *      win against, with no important flag and without transitioning the width it drops
+ *      (D-05, D-06, D-08, D-09).
  *  12. **The accessible contract.** Both item files ship a two-pixel `currentColor` ring inset by the
  *      same two pixels, both anchored to `--dock-focus-ring-width`; the dock's tooltip is driven by
  *      hover **and** focus; the capsule and the tooltip are asserted `aria-hidden` by their opening
@@ -58,8 +61,28 @@
  *      belt is still exactly one bare head covering both decorative nodes and the icons (D-10, D-13).
  *
  * It reads files as **text** with `node:fs` and requires only `dock-constants.ts` in process —
- * directive-free and runtime-import-free — never a React leaf (Pitfall 10). Every expectation about
- * copy and geometry is read out of `docs/mockup-spec.json` at run time.
+ * directive-free and runtime-import-free — never a React leaf (Pitfall 10).
+ *
+ * ── Where each expectation comes from, stated rather than implied ──────────────────────────
+ * Copy and geometry are read out of `docs/mockup-spec.json` at run time **where the spec carries
+ * the row**: the theme pairs, the six anchors and glyphs, the capsule pair, the nav items' hrefs,
+ * the section order and the magnify row. Two clauses read a different authority, and both are named
+ * in place instead of being re-typed:
+ *
+ *   - The **glass recipe** has no spec row at all. Its source is
+ *     `docs/v2-proposal-hero-experience.md` — the owner's design record, written **before** this
+ *     phase — whose D-01 paragraph gives the filter, the inset edge and the lift verbatim; the
+ *     clause parses them from it and normalises `180%`/`.28` to the CSS spelling.
+ *   - The **magnify constants** *do* have a spec row, but that row was authored in this phase, so
+ *     asserting the constants against it alone would prove only that two files written in the same
+ *     change agree (a deep-equal that cannot fail). The proposal's v11 model — amplitude, influence
+ *     radius, lift, lerp — is the authority the constants are checked against; the spec row is then
+ *     checked **against the proposal**, so a later transcription cannot drift unnoticed.
+ *
+ * The capsule's section→nav mapping was a literal repeated in this file while the docblock claimed
+ * the spec was its source. It is now **derived** from the spec's own rows — the nav items' hrefs and
+ * the sections' document order — by the rule the table encodes: a tracked section maps to the last
+ * nav item at or before it. No mapping is retyped here.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -112,10 +135,26 @@ const CAPSULE_PAIR: Record<string, { fill: string; glyph: string }> = {
   cream: { fill: 'ink', glyph: 'primary' },
 }
 
-/** The spec's three literal recipe values — re-typed here only to assert them verbatim. */
-const GLASS_FILTER = 'blur(24px) saturate(1.8) brightness(1.06)'
-const GLASS_EDGE = 'inset 0 1px 0 rgb(255 255 255 / 0.28)'
-const GLASS_LIFT = '0 10px 40px rgb(0 0 0 / 0.18)'
+/** The owner's design record — the glass recipe's only written authority (the spec carries no row). */
+const PROPOSAL_FILE = 'docs/v2-proposal-hero-experience.md'
+
+/** The recipe's three shapes, as the proposal writes them (backticked, verbatim). */
+const GLASS_RECIPE = {
+  filter: /`(blur\(\d+px\) saturate\(\d+%\) brightness\([\d.]+\))`/,
+  edge: /`(inset 0 1px 0 rgb\([^`]+\))`/,
+  lift: /`(0 10px 40px rgb\([^`]+\))`/,
+} as const
+
+/** The magnify model's four declared values, as the proposal's v11 revision writes them. */
+const MAGNIFY_RECIPE = {
+  amplitude: /amplitude `([\d.]+)`/,
+  radiusPx: /influence radius `(\d+)px`/,
+  liftPx: /lift `(\d+)px`/,
+  smoothing: /approach the target at `([\d.]+)` per frame/,
+} as const
+
+/** The percentage scale a spec/proposal percentage is divided by. */
+const PERCENT = 100
 
 /** Files the retired progress surface and the retired `--p` property must not appear in. */
 const RETIREMENT_SCOPE: readonly string[] = [
@@ -129,6 +168,21 @@ const RETIREMENT_SCOPE: readonly string[] = [
 
 /** `--p` as a whole custom-property name — never `--pad-btn-x` or `--project-*`. */
 const PROGRESS_VAR = /--p\b/
+
+/** One declared value from the proposal, normalised to the CSS spelling the stylesheet uses. */
+function declaredValue(text: string, pattern: RegExp, label: string): string {
+  const match = pattern.exec(text)
+  if (!match) {
+    fail(
+      `${PROPOSAL_FILE} does not declare the ${label} in the shape this clause reads — the recipe's authority moved, and the clause has to follow it rather than fall back to a literal`,
+    )
+  }
+  return match[1]
+    .replace(/saturate\((\d+)%\)/, (_whole, percent: string) => {
+      return `saturate(${Number(percent) / PERCENT})`
+    })
+    .replace(/\/\s*\.(\d+)/g, (_whole, digits: string) => `/ 0.${digits}`)
+}
 
 /** @throws always — a named assertion failure, so the RED output reads as evidence. */
 function fail(message: string): never {
@@ -243,8 +297,10 @@ function openingTagAround(source: string, anchor: string): string {
 
 export async function run(): Promise<void> {
   const spec = JSON.parse(read(SPEC_JSON)) as {
+    sections?: readonly { id?: string; anchor?: string }[]
     components?: {
       header?: {
+        top?: { navPill?: { items?: readonly { href?: string; label?: string }[] } }
         hover?: { magnify?: Record<string, unknown> }
         docked?: {
           pillContents?: readonly Record<string, unknown>[]
@@ -266,20 +322,24 @@ export async function run(): Promise<void> {
 
   const css = stripComments(read(GLOBALS_FILE))
   const dock = stripComments(read(DOCK_FILE))
+  const proposal = read(PROPOSAL_FILE)
+  const glassFilter = declaredValue(proposal, GLASS_RECIPE.filter, 'glass filter')
+  const glassEdge = declaredValue(proposal, GLASS_RECIPE.edge, 'inset edge')
+  const glassLift = declaredValue(proposal, GLASS_RECIPE.lift, 'lift')
 
   // ── 1. One glass recipe, declared once and read by the pill (D-01) ─────────────────────────
-  if (cssValue(css, '--glass-filter') !== GLASS_FILTER) {
+  if (cssValue(css, '--glass-filter') !== glassFilter) {
     fail(
-      `${GLOBALS_FILE}'s --glass-filter is "${cssValue(css, '--glass-filter')}", not the spec's "${GLASS_FILTER}"`,
+      `${GLOBALS_FILE}'s --glass-filter is "${cssValue(css, '--glass-filter')}", not the spec's "${glassFilter}"`,
     )
   }
-  if (cssValue(css, '--glass-edge') !== GLASS_EDGE) {
-    fail(`${GLOBALS_FILE}'s --glass-edge is "${cssValue(css, '--glass-edge')}", not "${GLASS_EDGE}"`)
+  if (cssValue(css, '--glass-edge') !== glassEdge) {
+    fail(`${GLOBALS_FILE}'s --glass-edge is "${cssValue(css, '--glass-edge')}", not "${glassEdge}"`)
   }
-  if (cssValue(css, '--glass-lift') !== GLASS_LIFT) {
-    fail(`${GLOBALS_FILE}'s --glass-lift is "${cssValue(css, '--glass-lift')}", not "${GLASS_LIFT}"`)
+  if (cssValue(css, '--glass-lift') !== glassLift) {
+    fail(`${GLOBALS_FILE}'s --glass-lift is "${cssValue(css, '--glass-lift')}", not "${glassLift}"`)
   }
-  if (count(css, GLASS_FILTER) !== 1) {
+  if (count(css, glassFilter) !== 1) {
     fail(`${GLOBALS_FILE} writes the glass filter more than once — the recipe has one home`)
   }
   if (css.indexOf('backdrop-filter: var(--glass-filter)') === -1) {
@@ -566,10 +626,39 @@ export async function run(): Promise<void> {
       )
     }
   }
+  /**
+   * The expected mapping, **derived** from the spec rather than retyped.
+   *
+   * The rule the table encodes: a tracked section maps to the **last nav item at or before it** in
+   * document order — the same rule that gives `hero` and `sobre` Início (both sit at or before
+   * `#skills`), `skills`/`projetos`/`experiencia` their own labels, and `contato` Experiência (the
+   * last item before it). Deriving it means a change to the spec's nav items or section order moves
+   * the expectation with it, instead of leaving a literal that can only agree with itself.
+   */
+  const sectionOrder = (spec.sections ?? []).map((row) => row.anchor ?? '')
+  const navHrefs = (spec.components?.header?.top?.navPill?.items ?? []).map((row) => row.href ?? '')
+  if (sectionOrder.length === 0 || navHrefs.length === 0) {
+    fail(
+      `${SPEC_JSON} carries no sections[] anchors or no top.navPill.items[] hrefs — the capsule's mapping cannot be derived from it`,
+    )
+  }
+  const derivedCapsule: Record<string, number> = {}
+  for (const entry of dockSections) {
+    const position = sectionOrder.indexOf(entry.anchor)
+    if (position < 0) {
+      fail(`${DOCK_CONSTANTS_FILE}'s ${entry.id} anchor is not a row in ${SPEC_JSON}'s sections[]`)
+    }
+    let resolved = 0
+    for (let index = 0; index < navHrefs.length; index += 1) {
+      const navPosition = sectionOrder.indexOf(navHrefs[index])
+      if (navPosition >= 0 && navPosition <= position) resolved = index
+    }
+    derivedCapsule[entry.id] = resolved
+  }
   assertDeepEqual(
-    `${HEADER_CONSTANTS_FILE}'s capsule table vs the spec's v12 mappings`,
+    `${HEADER_CONSTANTS_FILE}'s capsule table vs the mapping derived from ${SPEC_JSON}'s nav items and section order`,
     { ...capsuleTable },
-    { hero: 0, sobre: 0, skills: 1, projetos: 2, experiencia: 3, contato: 3 },
+    derivedCapsule,
   )
 
   // ── 10. Both current-marking sites write the same string (D-03, V2-NAV-01) ────────────────
@@ -592,15 +681,29 @@ export async function run(): Promise<void> {
   if (!magnifyRow) {
     fail(`${SPEC_JSON}'s components.header.hover carries no magnify row — the constants are asserted against nothing`)
   }
+  const declaredMagnify = {
+    amplitude: Number(declaredValue(proposal, MAGNIFY_RECIPE.amplitude, 'amplitude')),
+    radiusPx: Number(declaredValue(proposal, MAGNIFY_RECIPE.radiusPx, 'influence radius')),
+    liftPx: Number(declaredValue(proposal, MAGNIFY_RECIPE.liftPx, 'peak lift')),
+    smoothing: Number(declaredValue(proposal, MAGNIFY_RECIPE.smoothing, 'lerp')),
+  }
+  if (Object.values(declaredMagnify).some((value) => !Number.isFinite(value))) {
+    fail(`${PROPOSAL_FILE}'s magnify constants do not parse as numbers — the v11 model's shape moved`)
+  }
   assertDeepEqual(
-    `${HEADER_CONSTANTS_FILE}'s MAGNIFY vs ${SPEC_JSON}'s components.header.hover.magnify`,
+    `${HEADER_CONSTANTS_FILE}'s MAGNIFY vs ${PROPOSAL_FILE}'s v11 model, the authority the spec row transcribes`,
     { ...navModule.MAGNIFY },
+    declaredMagnify,
+  )
+  assertDeepEqual(
+    `${SPEC_JSON}'s hover.magnify row vs ${PROPOSAL_FILE}'s constants`,
     {
       amplitude: magnifyRow.amplitude,
       radiusPx: magnifyRow.radiusPx,
       liftPx: magnifyRow.liftPx,
       smoothing: magnifyRow.smoothing,
     },
+    declaredMagnify,
   )
   const hookSource = stripComments(read(MAGNIFY_HOOK_FILE))
   for (const needle of ['gsap.ticker.add(', 'gsap.ticker.remove(', 'Math.exp(', 'offsetWidth']) {
@@ -759,6 +862,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-04-glass glass icons ${dockSections.length} capsule ${contents.capsule} progress ${progressSites} tooltip ${contents.tooltip} divider ${contents.divider} cv ${contents.cv} surfaces ${surfaceRules} recipe "${GLASS_FILTER}" pillSurfaceRules ${surfaceBlocks.length} navBlocks ${navBlocks.length} dockedRules ${dockedBodies.length} capsuleSections ${Object.keys(capsuleTable).length} currentSites ${currentSites.dock + currentSites.nav} magnify ${JSON.stringify({ ...navModule.MAGNIFY })} magnifyTicker 1 magnifyCallers ${Object.keys(magnifyCallers).length} magnifyOverride ${overrideAt > morphAt ? 'after-morph' : 'before-morph'} ring "${ringWidth}" inset 2 tooltipTriggers 2 decorative ${Object.keys(decorations).length} anchorTargets ${Object.keys(anchorTargets).length} beltHeads ${beltHeads}`,
+    `phase-04-glass glass icons ${dockSections.length} capsule ${contents.capsule} progress ${progressSites} tooltip ${contents.tooltip} divider ${contents.divider} cv ${contents.cv} surfaces ${surfaceRules} recipe "${glassFilter}" pillSurfaceRules ${surfaceBlocks.length} navBlocks ${navBlocks.length} dockedRules ${dockedBodies.length} capsuleSections ${Object.keys(capsuleTable).length} currentSites ${currentSites.dock + currentSites.nav} magnify ${JSON.stringify({ ...navModule.MAGNIFY })} magnifyTicker 1 magnifyCallers ${Object.keys(magnifyCallers).length} magnifyOverride ${overrideAt > morphAt ? 'after-morph' : 'before-morph'} ring "${ringWidth}" inset 2 tooltipTriggers 2 decorative ${Object.keys(decorations).length} anchorTargets ${Object.keys(anchorTargets).length} beltHeads ${beltHeads}`,
   )
 }
