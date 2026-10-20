@@ -81,7 +81,19 @@ below are still the suppression record).
 **Nothing was waived.** All seven open `WINDOWS.md` entries are genuine open items, so `/gsd-ship`
 still blocks at `open_count > 0`; waiver is an owner decision and the owner was unavailable.
 
-## Next Action — the milestone is closed; resume in order
+## Next Action
+
+**The milestone is closed; there is no phase work outstanding.** In order:
+
+1. `/gsd-verify-work 4` — the one deferred verification (the *perceived* blur over moving content).
+2. Decide the seven open `WINDOWS.md` entries (2, 3, 4, 15, 19, 27, 28) — `/gsd-ship` blocks until then,
+   and a waiver is the owner's call, not the orchestrator's.
+3. `/gsd-new-milestone` — the next milestone defines its own requirements; the candidates are under
+   `PROJECT.md` → `## Current State` → **Next Milestone Goals**.
+
+The tag is `v1.1`, created and **not pushed** (the user was unavailable to authorize a remote push).
+
+## Superseded — 04-04 (done)
 
 **The accessible contract is closed in both states, and it is measured rather than described.** Each
 of `dock.tsx` and `navbar-link.tsx` declares its own `:focus-visible` ring as a Tailwind arbitrary
