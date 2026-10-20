@@ -713,6 +713,21 @@
           "routing": "next-intl locale switch (existing LanguageSwitcher)"
         }
       },
+      "hover": {
+        "magnify": {
+          "amplitude": 0.35,
+          "radiusPx": 100,
+          "liftPx": 3,
+          "smoothing": 0.18,
+          "model": "s = 1 + amplitude * exp(-(d / radiusPx)^2), targetW = baseW * s, targetH = baseH * s",
+          "appliesTo": [
+            "top",
+            "docked"
+          ],
+          "box": "the item's real width and height are written, so the row widens and the gaps open; the glyph scales with the box and the item lifts at the peak",
+          "reducedMotion": "no magnification, no gap growth and no lift; the capsule still tracks the active section and every control still navigates"
+        }
+      },
       "docked": {
         "trigger": "scrollY > 80px",
         "transition": "300ms",

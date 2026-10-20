@@ -18,8 +18,13 @@ import {
   type DockGlyph,
   type DockSection,
 } from '@/components/sections/dock-constants'
-import { NAV_ITEMS } from '@/components/sections/header-constants'
+import {
+  MAGNIFY_DOCK_GLYPH_SELECTOR,
+  MAGNIFY_DOCK_ITEM_SELECTOR,
+  NAV_ITEMS,
+} from '@/components/sections/header-constants'
 import { useCvDownload } from '@/hooks/use-cv-download'
+import { useProximityMagnify } from '@/hooks/use-proximity-magnify'
 import { DEFAULT_LOCALE, isValidLocale, type Locale } from '@/i18n/locales'
 import { resolveLocalized } from '@/lib/i18n/localized'
 import { SECTION_LABELS } from '@/lib/presentation/sections'
@@ -110,11 +115,21 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
   const cv = cvConfig[locale as keyof typeof cvConfig] || cvConfig.en
 
   const capsuleRef = useRef<HTMLSpanElement | null>(null)
+  const contentsRef = useRef<HTMLDivElement | null>(null)
   const linkRefs = useRef<Array<HTMLAnchorElement | null>>([])
   const [hovered, setHovered] = useState<number | null>(null)
 
   const labels = DOCK_SECTIONS.map((entry) => sectionLabel(entry, locale))
   const tooltipLabel = hovered === null ? '' : labels[hovered]
+
+  // The compact state's half of the shared model (D-05). The six anchors are the boxes that grow and
+  // each anchor's own glyph is the mark that scales with its box; the numbers come from `MAGNIFY`,
+  // never from a copy here, so the dock and the expanded nav cannot drift into two models.
+  useProximityMagnify({
+    containerRef: contentsRef,
+    selector: MAGNIFY_DOCK_ITEM_SELECTOR,
+    glyphSelector: MAGNIFY_DOCK_GLYPH_SELECTOR,
+  })
 
   // The capsule's four edges come from the active anchor's live box. `ResizeObserver` re-measures
   // whenever the contents root changes size — the docked morph is a 380ms `width` transition on the
@@ -144,6 +159,7 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
     <div
       data-slot="dock"
       data-dock-contents
+      ref={contentsRef}
       className={cn(
         'absolute inset-0 flex items-center justify-center gap-[var(--dock-icon-gap)] px-[var(--nav-pill-padding)]',
         className,

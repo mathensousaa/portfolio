@@ -153,6 +153,63 @@ export const NAV_LABEL_TINT = {
 export const NAV_HOVER_QUERY = '(hover: hover) and (pointer: fine)'
 
 /**
+ * The one proximity-magnify model, applied to both header states (D-05).
+ *
+ * ── One model, two containers ──────────────────────────────────────────────────────────────
+ * `s = 1 + amplitude · exp(-(d / radiusPx)²)` from the pointer to each item's **centre**, smoothed
+ * toward that target at `smoothing` per frame. `liftPx` is the rise at the peak. The compact dock
+ * and the expanded nav both read these four numbers through `useProximityMagnify`; neither keeps a
+ * copy, so the two states cannot drift into two models. The spec row this is asserted against is
+ * `components.header.hover.magnify` — the same four values, deep-equal.
+ *
+ * ── Why the radius is 100px and not the retired 72px ───────────────────────────────────────
+ * `microInteractions[nav.item.hover]`'s `1 + 0.35 · exp(-(d/72)²)` scaled only a 20px glyph inside
+ * a fixed 44px anchor, so the row never widened. The v11 model widens the influence to 100px
+ * precisely because it now displaces real boxes: 44px items reach ~59.4px at the peak.
+ */
+export const MAGNIFY = {
+  amplitude: 0.35,
+  radiusPx: 100,
+  liftPx: 3,
+  smoothing: 0.18,
+} as const
+
+/**
+ * The attribute the hook sets on the row while the pointer is inside it.
+ *
+ * It is the **only** thing the stylesheet needs to know: `src/globals.css` keys one override on it
+ * so the per-frame width writes are not smoothed a second time by the morph's own transition. The
+ * hook owns the single write and the single removal; no component writes it.
+ */
+export const MAGNIFY_ATTR = 'data-magnify'
+
+/** The width at which the pill and its fixed item widths begin — the magnify's third gate (D-11). */
+export const MAGNIFY_MIN_WIDTH_QUERY = '(min-width: 768px)'
+
+/**
+ * Which boxes participate, per state (D-05).
+ *
+ * The item is the element whose real width and height are written, and the glyph is the mark inside
+ * it that scales with the box. Both are declared here rather than typed at the two call sites so the
+ * "which boxes take part" contract has one home, exactly like the model's four numbers.
+ */
+export const MAGNIFY_NAV_ITEM_SELECTOR = '[data-nav-item]'
+
+/**
+ * The mark inside each expanded item, and the attribute it is found by.
+ *
+ * `data-nav-label` is a real DOM contract — `globals.css`'s reduced-motion belt already keys on it —
+ * so the one name is declared here and the selector is **derived** from it. `navbar-link.tsx` reads
+ * the constant for the attribute it writes, which is what makes "the mark that scales with the box"
+ * one declaration rather than a string typed in three files.
+ */
+export const MAGNIFY_NAV_GLYPH_ATTR = 'data-nav-label'
+export const MAGNIFY_NAV_GLYPH_SELECTOR = `[${MAGNIFY_NAV_GLYPH_ATTR}]`
+
+export const MAGNIFY_DOCK_ITEM_SELECTOR = '[data-dock-link]'
+export const MAGNIFY_DOCK_GLYPH_SELECTOR = 'svg'
+
+/**
  * The `ms` logo's own three typographic values (conflict #1).
  *
  * No role provides 36px, and `01-UI-SPEC.md` forbids composing a size/weight/tracking utility with

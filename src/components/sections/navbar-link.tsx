@@ -11,6 +11,7 @@ import {
   ANCHOR_NAV,
   ANCHOR_SETTLE_FALLBACK_MS,
   ANCHOR_TOP_TARGET,
+  MAGNIFY_NAV_GLYPH_ATTR,
   MS_PER_SECOND,
   NAV_HOVER_QUERY,
   NAV_ITEMS,
@@ -130,7 +131,7 @@ export const NavBarLink = ({ item, index, isActive }: NavBarLinkProps) => {
     <li
       data-nav-item
       data-cursor="nav"
-      className="group flex-none"
+      className="group flex-none md:h-[var(--nav-item-height)] md:w-[var(--nav-item-w)]"
       style={{ ['--nav-item-w' as string]: `${width}px` }}
     >
       <a
@@ -139,14 +140,14 @@ export const NavBarLink = ({ item, index, isActive }: NavBarLinkProps) => {
         onClick={onClick}
         aria-current={isActive ? 'true' : undefined}
         className={cn(
-          'flex min-h-[var(--touch-target)] w-auto items-center justify-center px-[var(--nav-item-padding-x)] text-eyebrow text-muted-foreground md:h-[var(--nav-item-height)] md:min-h-0 md:w-[var(--nav-item-w)] md:px-0',
+          'flex min-h-[var(--touch-target)] w-auto items-center justify-center px-[var(--nav-item-padding-x)] text-eyebrow text-muted-foreground md:h-full md:min-h-0 md:w-full md:px-0',
           isActive
             ? 'md:text-[color:var(--dock-capsule-glyph)]'
             : 'md:text-[color:var(--pill-content-muted)]',
           hoverCapable && !isActive && 'md:group-hover:text-[color:var(--pill-content)]',
         )}
       >
-        <span data-nav-label>{resolveLocalized(item.label, locale)}</span>
+        <span {...{ [MAGNIFY_NAV_GLYPH_ATTR]: '' }}>{resolveLocalized(item.label, locale)}</span>
       </a>
     </li>
   )

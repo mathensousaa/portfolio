@@ -1,17 +1,20 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ComponentProps } from 'react'
 
 import { DOCK_SECTIONS } from '@/components/sections/dock-constants'
 import { Dock, type DockProps } from '@/components/sections/dock'
 import {
+  MAGNIFY_NAV_GLYPH_SELECTOR,
+  MAGNIFY_NAV_ITEM_SELECTOR,
   NAV_CAPSULE_SECTION_INDEX,
   NAV_ITEMS,
   NAV_ITEM_WIDTHS,
 } from '@/components/sections/header-constants'
 import { NavBarLink } from '@/components/sections/navbar-link'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { useProximityMagnify } from '@/hooks/use-proximity-magnify'
 import { cn } from '@/lib/utils'
 import { useTranslations } from 'next-intl'
 
@@ -83,10 +86,21 @@ export const NavBar = ({
   const t = useTranslations('navbar')
   const isMobile = useIsMobile()
   const [mounted, setMounted] = useState(false)
+  const itemsRef = useRef<HTMLUListElement | null>(null)
 
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  // The expanded state's half of the shared model (D-05). The `<ul>` is the row the pointer listens
+  // on and the four `<li>`s are the boxes that grow; the label inside each one is the mark that
+  // scales with it. Nothing here reads or writes a geometry value — the hook owns the model, the
+  // ticker entry and the teardown, and the numbers come from `MAGNIFY`.
+  useProximityMagnify({
+    containerRef: itemsRef,
+    selector: MAGNIFY_NAV_ITEM_SELECTOR,
+    glyphSelector: MAGNIFY_NAV_GLYPH_SELECTOR,
+  })
 
   const showIndicator = mounted && !isMobile
 
@@ -120,7 +134,8 @@ export const NavBar = ({
       ) : null}
       <ul
         data-dock-items
-        className="relative flex flex-wrap items-center gap-[var(--dock-gap)] md:flex-nowrap md:gap-0"
+        ref={itemsRef}
+        className="relative flex flex-wrap items-center gap-[var(--dock-gap)] md:h-[var(--nav-item-height)] md:flex-nowrap md:gap-0"
       >
         {NAV_ITEMS.map((item, index) => (
           <NavBarLink key={item.id} item={item} index={index} isActive={index === capsuleIndex} />
