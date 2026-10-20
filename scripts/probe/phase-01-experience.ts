@@ -527,7 +527,12 @@ function assertFlatOrder(experiences: Experience[]): void {
 function assertFlatTiebreak(experiences: Experience[]): void {
   const abdou = companyRole(experiences, ABDOU_COMPANY)
   const [intern, fullstack] = abdou.roles
+  // Both clones share the start date AND the end date, and the higher id is presented first, so
+  // `role.id` is the only field that can produce the expected order: an `endDate`-keyed mutant
+  // sees two equal ends and falls back to the input order, which is [higher, lower] — the
+  // opposite of what this clause asserts (IN-02).
   const tieStartDate = intern.startDate
+  const tieEndDate = intern.endDate
   const higherRoleId = fullstack.id + SYNTHETIC_ROLE_ID_STEP
   const lowerRoleId = intern.id
 
@@ -535,8 +540,8 @@ function assertFlatTiebreak(experiences: Experience[]): void {
     ...abdou,
     id: abdou.id + SYNTHETIC_COMPANY_ID_OFFSET,
     roles: [
-      { ...fullstack, id: higherRoleId, startDate: tieStartDate },
-      { ...intern, id: lowerRoleId, startDate: tieStartDate },
+      { ...fullstack, id: higherRoleId, startDate: tieStartDate, endDate: tieEndDate },
+      { ...intern, id: lowerRoleId, startDate: tieStartDate, endDate: tieEndDate },
     ],
   }
 
@@ -545,6 +550,11 @@ function assertFlatTiebreak(experiences: Experience[]): void {
   assertEqual('tiebreak fixture rows', flat.length, ABDOU_ROLE_COUNT)
   assertEqual(`tiebreak order[0].role.startDate`, flat[0].role.startDate, tieStartDate)
   assertEqual(`tiebreak order[1].role.startDate`, flat[1].role.startDate, tieStartDate)
+  assertEqual(
+    'tiebreak fixture endDate: both clones end together, so an endDate comparator cannot order them',
+    [flat[0].role.endDate, flat[1].role.endDate],
+    [tieEndDate, tieEndDate],
+  )
   assertEqual(
     'tiebreak order[0].role.id: the lower id wins on an equal start date, whatever the input order',
     flat[0].role.id,
