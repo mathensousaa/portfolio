@@ -309,7 +309,6 @@ function assertCompanies(experiences: Experience[]): void {
   )
 
   let roleTotal = 0
-  let logoCount = 0
 
   for (const company of experiences) {
     const companyName = company.companyName
@@ -365,8 +364,6 @@ function assertCompanies(experiences: Experience[]): void {
       fail(`${companyName}.companyLogoUrl: ${LOGO_ROOT}/${fileName} does not exist on disk`)
     }
 
-    logoCount += 1
-
     for (const role of company.roles) {
       if (!hasOwn(EXPECTED_EMPLOYMENT_TYPES, role.id)) {
         fail(`${companyName} "${role.title}": role id ${role.id} has no recorded employment type`)
@@ -397,10 +394,6 @@ function assertCompanies(experiences: Experience[]): void {
 
   if (roleTotal !== ROLE_COUNT) {
     fail(`experiences[].roles: expected ${ROLE_COUNT} roles in total, received ${roleTotal}`)
-  }
-
-  if (logoCount !== COMPANY_COUNT) {
-    fail(`experiences[].companyLogoUrl: expected ${COMPANY_COUNT} local paths, received ${logoCount}`)
   }
 }
 
