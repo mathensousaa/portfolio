@@ -442,6 +442,17 @@ export async function run(): Promise<void> {
   if (stageSource.indexOf('scaleX') === -1 || stageSource.indexOf('scaleY') !== -1) {
     fail(`${STAGE_FILE} does not scale the fill horizontally — the rail's fill is a width-wise scale`)
   }
+  // The track and the fill must share one **linear** map of scroll to progress. A default-eased track
+  // (GSAP's `power1.out`) reaches 43.75% / 75% / 93.75% of its travel at 25% / 50% / 75% of the
+  // scroll while the fill and `deriveStates` are at 25% / 50% / 75%, so the card painted under the
+  // rail's midpoint is not the one the counter names. The rendered read measured exactly that.
+  for (const destination of ['trackTo', 'fillTo']) {
+    if (!new RegExp(`${destination} = \\{[^}]*ease: 'none'`).test(stageSource)) {
+      fail(
+        `${STAGE_FILE}'s ${destination} does not declare the linear ease — the track, the fill and the state derivation would disagree at every partial scroll`,
+      )
+    }
+  }
   if (railSource.indexOf('origin-left') === -1) {
     fail(`${RAIL_FILE} does not pin the fill's transform origin to the left`)
   }

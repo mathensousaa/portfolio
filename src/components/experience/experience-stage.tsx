@@ -211,7 +211,13 @@ export function ExperienceStage({
       // full travel at the midpoint and spend the second half of the scroll standing still — the
       // rendered read at 1440 measured exactly that (`x` saturated at −2916 by the halfway scroll).
       // The durations are therefore stated on both tweens rather than inferred.
-      const trackTo = { x: () => -readOverflow(), duration: 1 }
+      //
+      // Both also take the **linear** ease, for the same reason: GSAP's default (`power1.out`)
+      // decelerates, so the track reached 43.75% / 75% / 93.75% of its travel at 25% / 50% / 75% of
+      // the scroll while the fill and the state derivation were at 25% / 50% / 75%. The highlighted
+      // card and the painted position then disagree — the card under the midpoint of the rail is
+      // not the one the counter names. One linear mapping is what keeps the three in step.
+      const trackTo = { x: () => -readOverflow(), duration: 1, ease: 'none' }
       const fillFrom = { scaleX: 0 }
       const fillTo = { scaleX: 1, ease: 'none', duration: 1 }
       const cardFrom = {
