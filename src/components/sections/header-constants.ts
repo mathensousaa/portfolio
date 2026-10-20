@@ -33,19 +33,17 @@ export const NAV_ITEM_COUNT = NAV_ITEMS.length
 export const NAV_ITEM_WIDTHS = NAV_ITEMS.map((item) => item.width)
 
 /**
- * The dock-state contract, as attribute names and the two closed state values (D-01).
+ * The dock-state contract, as the one attribute name and the two closed state values (D-01).
  *
- * The `<header>` root carries `data-dock-state`; the `<nav>` child carries `data-dock-nav`; the
- * items' wrapper carries `data-dock-items` and the dock's own contents wrapper carries
- * `data-dock-contents`. The morph is a CSS `transition` keyed off these attributes, so the names
- * are a contract between the two components and `src/globals.css`.
+ * The `<header>` root carries `data-dock-state`; its `<nav>` child carries `data-dock-nav`, the
+ * items' wrapper `data-dock-items` and the dock's contents `data-dock-contents`, but those three are
+ * CSS-and-markup strings with no reader in `src/` — a constant nobody reads is not a contract, so
+ * they were deleted rather than left naming themselves (IN-01). The morph is a CSS `transition`
+ * keyed off the state attribute this file does declare.
  */
 export const DOCK_STATE_ATTR = 'data-dock-state'
 export const DOCK_STATE_TOP = 'top'
 export const DOCK_STATE_DOCKED = 'docked'
-export const DOCK_NAV_ATTR = 'data-dock-nav'
-export const DOCK_ITEMS_ATTR = 'data-dock-items'
-export const DOCK_CONTENTS_ATTR = 'data-dock-contents'
 
 /** The spec's `scrollY > 80` morph threshold, in CSS pixels — the one home; no CSS twin is declared. */
 export const DOCK_TRIGGER_PX = 80

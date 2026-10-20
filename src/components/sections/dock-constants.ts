@@ -64,9 +64,6 @@ export const DOCK_SECTIONS: readonly DockSection[] = [
   { id: 'contato', anchor: '#contato', index: '05', navId: null, glyph: 'mail' },
 ]
 
-/** The active section's `data-bg` attribute name — the theme lookup's key, verbatim (D-08). */
-export const DOCK_THEME_INPUT = 'data-bg'
-
 /** The header root's `data-dock-theme` attribute name — the theme lookup's write target, verbatim. */
 export const DOCK_THEME_OUTPUT = 'data-dock-theme'
 
