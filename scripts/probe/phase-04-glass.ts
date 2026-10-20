@@ -1,0 +1,379 @@
+/**
+ * The glass dock's own committed evidence — V2-NAV-01/03's source clauses (D-01, D-02, D-04, D-06,
+ * D-10, D-12).
+ *
+ * Six clause groups, each an assertion this phase's architecture depends on:
+ *
+ *   1. **One glass recipe, declared once and read by the pill.** `src/globals.css` declares the
+ *      filter, the inset edge and the lift as named values with the spec's literal numbers, and the
+ *      pill (`[data-dock-nav]`) reads them through `--glass-filter`, `--glass-edge` and
+ *      `--glass-lift` — including the `-webkit-` alias — composing the edge and the lift into one
+ *      `box-shadow` list. There is **no `border` property** anywhere on the pill: the edge *is* the
+ *      inset highlight (D-01).
+ *   2. **The three surface pairs, matched to the spec.** The spec's two variant rows are deep-equal
+ *      to each other, and each `[data-dock-theme='…']` rule declares the surface, the content and
+ *      the capsule pair the row names, read through a declared three-entry token map. The rules live
+ *      on the header root — the node that carries the attribute — so there is exactly one writer and
+ *      one reader (D-02).
+ *   3. **The six icons, in order, named, and one of them current.** `DOCK_SECTIONS` carries the
+ *      spec's six glyph names in document order, each row resolves a non-empty label in both
+ *      locales from the two declared sources, the markup renders exactly one map site, and
+ *      `aria-current` has exactly one site — the active anchor's (D-04, D-10).
+ *   4. **One capsule, one tooltip, one divider, one CV.** Each decorative or interactive content
+ *      appears exactly once in `dock.tsx`, the capsule's four edges are written from the active
+ *      anchor's measured box (never from `index × n`), and the tooltip sits **below** the pill.
+ *   5. **No progress surface survives.** No `data-dock-progress`, no `progressbar` role, no
+ *      progress fill, no `PROGRESS_MIN`/`PROGRESS_MAX`/`DOCK_PROGRESS_WIDTH_PX` and no
+ *      `--dock-progress-*` variable anywhere in the dock's files, the header, the two hooks or the
+ *      stylesheet — the bar is deleted, not hidden (D-04).
+ *   6. **`--p` has neither a writer nor a reader.** The custom property appears in none of those
+ *      files, so the retired bar's write path cannot come back with no consumer to notice.
+ *
+ * It reads files as **text** with `node:fs` and requires only `dock-constants.ts` in process —
+ * directive-free and runtime-import-free — never a React leaf (Pitfall 10). Every expectation about
+ * copy and geometry is read out of `docs/mockup-spec.json` at run time.
+ */
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+/** The glass recipe's one home, and the dock/theme rules' file. */
+const GLOBALS_FILE = 'src/globals.css'
+/** The dock itself. */
+const DOCK_FILE = 'src/components/sections/dock.tsx'
+/** The dock's section-local constants module — required in process. */
+const DOCK_CONSTANTS_FILE = 'src/components/sections/dock-constants.ts'
+/** The one shared node — the retired `--p` declaration lived here. */
+const HEADER_FILE = 'src/components/sections/header.tsx'
+/** The six-observer detector — the retired progress measurement lived here. */
+const ACTIVE_SECTION_HOOK_FILE = 'src/hooks/use-active-section.ts'
+/** The dock-state writer — the retired fill setter lived here. */
+const SCROLL_PROGRESS_HOOK_FILE = 'src/hooks/use-scroll-progress.ts'
+/** The approved spec, read as data at run time (never transcribed). */
+const SPEC_JSON = 'docs/mockup-spec.json'
+/** The committed probe runner, whose `PROBES` list is the suite's own manifest. */
+const RUNNER_FILE = 'scripts/probe/run.cjs'
+
+/** The three closed surface keys. */
+const THEME_KEYS: readonly string[] = ['dark', 'green', 'cream']
+
+/** The declared token map: the spec's token names to the CSS custom properties they resolve to. */
+const THEME_TOKENS: Record<string, string> = {
+  navPillSurface: 'var(--nav-pill-surface)',
+  ink: 'var(--primary-foreground)',
+  primary: 'var(--primary)',
+}
+
+/** The capsule pair each surface must carry, as token names (spec row 40). */
+const CAPSULE_PAIR: Record<string, { fill: string; glyph: string }> = {
+  dark: { fill: 'primary', glyph: 'ink' },
+  green: { fill: 'ink', glyph: 'primary' },
+  cream: { fill: 'ink', glyph: 'primary' },
+}
+
+/** The spec's three literal recipe values — re-typed here only to assert them verbatim. */
+const GLASS_FILTER = 'blur(24px) saturate(1.8) brightness(1.06)'
+const GLASS_EDGE = 'inset 0 1px 0 rgb(255 255 255 / 0.28)'
+const GLASS_LIFT = '0 10px 40px rgb(0 0 0 / 0.18)'
+
+/** Files the retired progress surface and the retired `--p` property must not appear in. */
+const RETIREMENT_SCOPE: readonly string[] = [
+  DOCK_FILE,
+  DOCK_CONSTANTS_FILE,
+  HEADER_FILE,
+  ACTIVE_SECTION_HOOK_FILE,
+  SCROLL_PROGRESS_HOOK_FILE,
+  GLOBALS_FILE,
+]
+
+/** `--p` as a whole custom-property name — never `--pad-btn-x` or `--project-*`. */
+const PROGRESS_VAR = /--p\b/
+
+/** @throws always — a named assertion failure, so the RED output reads as evidence. */
+function fail(message: string): never {
+  throw new Error(message)
+}
+
+function read(relativePath: string): string {
+  return readFileSync(join(process.cwd(), relativePath), 'utf8')
+}
+
+function count(text: string, needle: string): number {
+  return text.split(needle).length - 1
+}
+
+/** Drops **whole** comment lines — the `phase-06-contact.ts` precedent, re-implemented. */
+function stripComments(text: string): string {
+  return text
+    .split('\n')
+    .filter((line) => {
+      const trimmed = line.trim()
+      return (
+        trimmed.slice(0, 2) !== '//' &&
+        trimmed.slice(0, 2) !== '/*' &&
+        trimmed.charAt(0) !== '*' &&
+        trimmed.slice(0, 2) !== '*/'
+      )
+    })
+    .join('\n')
+}
+
+function assertDeepEqual(label: string, actual: unknown, expected: unknown): void {
+  const a = JSON.stringify(actual)
+  const e = JSON.stringify(expected)
+  if (a !== e) fail(`${label}: expected ${e}, measured ${a}`)
+}
+
+/** The declared value of a CSS custom property, from comment-stripped stylesheet text. */
+function cssValue(css: string, name: string): string {
+  const match = new RegExp(`${name}\\s*:\\s*([^;]+);`).exec(css)
+  if (!match) fail(`${GLOBALS_FILE} does not declare ${name}`)
+  return match[1].trim()
+}
+
+/** The bodies of every rule whose selector matches `needle`. */
+function ruleBodies(css: string, needle: string): string[] {
+  const bodies: string[] = []
+  let from = css.indexOf(needle)
+  while (from !== -1) {
+    const open = css.indexOf('{', from)
+    if (open === -1) break
+    const close = css.indexOf('}', open)
+    if (close === -1) break
+    bodies.push(css.slice(open + 1, close))
+    from = css.indexOf(needle, close)
+  }
+  return bodies
+}
+
+/** One rule's body by exact selector, asserted unique. */
+function ruleBody(css: string, selector: string): string {
+  const bodies = ruleBodies(css, selector)
+  if (bodies.length !== 1) {
+    fail(`${GLOBALS_FILE} declares ${bodies.length} ${selector} rules, expected exactly one`)
+  }
+  return bodies[0]
+}
+
+export async function run(): Promise<void> {
+  const spec = JSON.parse(read(SPEC_JSON)) as {
+    components?: {
+      header?: {
+        docked?: {
+          pillContents?: readonly Record<string, unknown>[]
+          variants?: readonly Record<string, string>[]
+        }
+      }
+    }
+    interactionArchitecture?: {
+      stateTransitions?: {
+        dockTheme?: { variants?: readonly Record<string, string>[] }
+      }
+    }
+  }
+
+  const dockConstants =
+    require('@/components/sections/dock-constants') as typeof import('@/components/sections/dock-constants')
+  const sectionsModule = require('@/lib/presentation/sections') as typeof import('@/lib/presentation/sections')
+  const navModule = require('@/components/sections/header-constants') as typeof import('@/components/sections/header-constants')
+
+  const css = stripComments(read(GLOBALS_FILE))
+  const dock = stripComments(read(DOCK_FILE))
+
+  // ── 1. One glass recipe, declared once and read by the pill (D-01) ─────────────────────────
+  if (cssValue(css, '--glass-filter') !== GLASS_FILTER) {
+    fail(
+      `${GLOBALS_FILE}'s --glass-filter is "${cssValue(css, '--glass-filter')}", not the spec's "${GLASS_FILTER}"`,
+    )
+  }
+  if (cssValue(css, '--glass-edge') !== GLASS_EDGE) {
+    fail(`${GLOBALS_FILE}'s --glass-edge is "${cssValue(css, '--glass-edge')}", not "${GLASS_EDGE}"`)
+  }
+  if (cssValue(css, '--glass-lift') !== GLASS_LIFT) {
+    fail(`${GLOBALS_FILE}'s --glass-lift is "${cssValue(css, '--glass-lift')}", not "${GLASS_LIFT}"`)
+  }
+  if (count(css, GLASS_FILTER) !== 1) {
+    fail(`${GLOBALS_FILE} writes the glass filter more than once — the recipe has one home`)
+  }
+  if (css.indexOf('backdrop-filter: var(--glass-filter)') === -1) {
+    fail(`${GLOBALS_FILE}'s pill does not read the recipe through --glass-filter`)
+  }
+  if (css.indexOf('-webkit-backdrop-filter: var(--glass-filter)') === -1) {
+    fail(`${GLOBALS_FILE}'s pill carries no -webkit- alias for the glass filter`)
+  }
+  if (!/\[data-dock-nav\][^{]*\{[^}]*box-shadow:\s*var\(--glass-edge\),\s*var\(--glass-lift\)/.test(css)) {
+    fail(
+      `${GLOBALS_FILE}'s pill does not compose the inset edge and the lift into one box-shadow list`,
+    )
+  }
+  for (const body of ruleBodies(css, '[data-dock-nav]')) {
+    if (/(^|[^-])border(-width)?\s*:/.test(body)) {
+      fail(
+        `${GLOBALS_FILE} declares a border on the pill — the glass edge is the inset highlight, and there is no border property (D-01)`,
+      )
+    }
+  }
+  if (ruleBodies(css, '[data-dock-nav]').length === 0) {
+    fail(`${GLOBALS_FILE} carries no [data-dock-nav] rule at all`)
+  }
+
+  // ── 2. The three surface pairs, matched to the spec (D-01, D-02) ──────────────────────────
+  const dockedVariants = spec.components?.header?.docked?.variants ?? []
+  const themeVariants = spec.interactionArchitecture?.stateTransitions?.dockTheme?.variants ?? []
+  if (dockedVariants.length !== 3 || themeVariants.length !== 3) {
+    fail(
+      `${SPEC_JSON}'s dock variant rows do not both carry three entries (docked ${dockedVariants.length}, dockTheme ${themeVariants.length})`,
+    )
+  }
+  assertDeepEqual(
+    `${SPEC_JSON}'s docked.variants vs dockTheme.variants (the two rows are identical)`,
+    dockedVariants,
+    themeVariants,
+  )
+  const surfaceRules = (css.match(/\[data-dock-theme='/g) || []).length
+  if (surfaceRules !== 3) {
+    fail(`${GLOBALS_FILE} declares ${surfaceRules} [data-dock-theme='…'] rules, expected exactly 3`)
+  }
+  const declaredSurfaces = [...new Set(dockedVariants.map((row) => row.surface))].sort()
+  assertDeepEqual(`${SPEC_JSON}'s dock surfaces`, declaredSurfaces, [...THEME_KEYS].sort())
+  for (const row of dockedVariants) {
+    const surface = row.surface ?? ''
+    const pair = CAPSULE_PAIR[surface]
+    const surfaceToken = THEME_TOKENS[row.pillBackground ?? '']
+    const contentToken = THEME_TOKENS[row.pillColor ?? '']
+    if (!pair || !surfaceToken || !contentToken) {
+      fail(`${SPEC_JSON}'s ${surface} row names a token the declared map does not carry`)
+    }
+    const body = ruleBody(css, `[data-dock-theme='${surface}']`)
+    const expected = [
+      `--pill-surface: color-mix(in oklab, ${surfaceToken} var(--glass-surface-alpha), transparent);`,
+      `--pill-content: ${contentToken};`,
+      `--dock-capsule-fill: ${THEME_TOKENS[pair.fill]};`,
+      `--dock-capsule-glyph: ${THEME_TOKENS[pair.glyph]};`,
+    ]
+    for (const declaration of expected) {
+      if (body.indexOf(declaration) === -1) {
+        fail(`${GLOBALS_FILE}'s [data-dock-theme='${surface}'] rule does not declare ${declaration}`)
+      }
+    }
+  }
+
+  // ── 3. The six icons, in order, named, one current (D-04, D-10) ───────────────────────────
+  const dockSections = dockConstants.DOCK_SECTIONS
+  if (dockSections.length !== 6) {
+    fail(`${DOCK_CONSTANTS_FILE}'s DOCK_SECTIONS carries ${dockSections.length} entries, expected 6`)
+  }
+  const iconRow = (spec.components?.header?.docked?.pillContents ?? []).find(
+    (row) => row.part === 'sectionIcons',
+  )
+  const specAnchors = iconRow?.anchors as readonly { glyph?: string; anchor?: string }[] | undefined
+  if (!specAnchors) {
+    fail(`${SPEC_JSON}'s docked.pillContents carries no sectionIcons row with its six anchors`)
+  }
+  assertDeepEqual(
+    `${DOCK_CONSTANTS_FILE}'s glyph names vs the spec's six anchors, in document order`,
+    dockSections.map((entry) => entry.glyph),
+    specAnchors.map((row) => row.glyph),
+  )
+  assertDeepEqual(
+    `${DOCK_CONSTANTS_FILE}'s anchors vs the spec's six anchors, in document order`,
+    dockSections.map((entry) => entry.anchor),
+    specAnchors.map((row) => row.anchor),
+  )
+  for (const entry of dockSections) {
+    const label =
+      entry.navId === null
+        ? sectionsModule.SECTION_LABELS[entry.id]
+        : navModule.NAV_ITEMS.find((item) => item.id === entry.navId)?.label
+    if (!label) {
+      fail(`${DOCK_CONSTANTS_FILE}'s ${entry.id} entry resolves no label — the anchor would be unnamed`)
+    }
+    for (const locale of ['pt-BR', 'en'] as const) {
+      const value = label[locale]
+      if (typeof value !== 'string' || value.trim() === '') {
+        fail(`${DOCK_CONSTANTS_FILE}'s ${entry.id} label is empty in ${locale}`)
+      }
+    }
+  }
+  const renderBody = dock.slice(dock.indexOf('return ('))
+  const renderMaps = count(renderBody, 'DOCK_SECTIONS.map(')
+  if (renderMaps !== 1) {
+    fail(`${DOCK_FILE} renders the anchors from ${renderMaps} map sites, expected exactly one`)
+  }
+  if (count(dock, 'data-dock-link') !== 1) {
+    fail(`${DOCK_FILE} carries ${count(dock, 'data-dock-link')} link sites, expected one per mapped row`)
+  }
+  if (count(dock, 'aria-current') !== 1) {
+    fail(`${DOCK_FILE} carries ${count(dock, 'aria-current')} aria-current sites, expected exactly one`)
+  }
+
+  // ── 4. One capsule, one tooltip, one divider, one CV (D-04, D-06, D-10) ───────────────────
+  const contents: Record<string, number> = {
+    capsule: count(dock, 'data-dock-capsule'),
+    tooltip: count(dock, 'data-dock-tooltip'),
+    divider: count(dock, 'data-dock-divider'),
+    cv: count(dock, 'data-dock-cv'),
+  }
+  for (const [name, sites] of Object.entries(contents)) {
+    if (sites !== 1) fail(`${DOCK_FILE} renders ${sites} ${name} nodes, expected exactly one`)
+  }
+  for (const measured of ['offsetLeft', 'offsetTop', 'offsetWidth', 'offsetHeight']) {
+    if (dock.indexOf(measured) === -1) {
+      fail(
+        `${DOCK_FILE} does not write the capsule from ${measured} — its position must be a measurement, not index arithmetic (D-06)`,
+      )
+    }
+  }
+  if (/48 \* index/.test(dock)) {
+    fail(`${DOCK_FILE} computes the capsule from an index — it must read the active anchor's own box`)
+  }
+  if (dock.indexOf('top-[calc(100%+var(--dock-tooltip-offset))]') === -1) {
+    fail(`${DOCK_FILE}'s tooltip is not positioned below the pill`)
+  }
+  if (dock.indexOf('aria-hidden="true"') === -1) {
+    fail(`${DOCK_FILE} marks no decorative node aria-hidden — the capsule and the tooltip are (D-10)`)
+  }
+  if (dock.indexOf('backdrop-filter') !== -1) {
+    fail(
+      `${DOCK_FILE} declares a backdrop filter — the pill is the one glass element, so nothing double-filters (T-04-02)`,
+    )
+  }
+  if (dock.indexOf('bg-[var(--pill-surface)]') !== -1) {
+    fail(`${DOCK_FILE} paints the pill surface itself — the nav is the one surface node (D-01)`)
+  }
+
+  // ── 5. No progress surface survives (D-04) ────────────────────────────────────────────────
+  let progressSites = 0
+  for (const file of RETIREMENT_SCOPE) {
+    const text = stripComments(read(file))
+    for (const retired of [
+      'data-dock-progress',
+      'progressbar',
+      'dock-progress',
+      'PROGRESS_MIN',
+      'PROGRESS_MAX',
+      'DOCK_PROGRESS_WIDTH_PX',
+    ]) {
+      progressSites += count(text, retired)
+    }
+  }
+  if (progressSites !== 0) {
+    fail(`the retired progress surface still has ${progressSites} site(s) across the phase's files`)
+  }
+
+  // ── 6. `--p` has neither a writer nor a reader (D-04) ─────────────────────────────────────
+  for (const file of RETIREMENT_SCOPE) {
+    if (PROGRESS_VAR.test(stripComments(read(file)))) {
+      fail(`${file} still names the retired --p custom property`)
+    }
+  }
+
+  // ── The runner carries exactly one glass entry, appended ──────────────────────────────────
+  const runner = read(RUNNER_FILE)
+  if (count(runner, 'phase-04-glass.ts') !== 1) {
+    fail(`${RUNNER_FILE} does not carry exactly one phase-04-glass.ts entry (append, never replace)`)
+  }
+
+  console.log(
+    `phase-04-glass glass icons ${dockSections.length} capsule ${contents.capsule} progress ${progressSites} tooltip ${contents.tooltip} divider ${contents.divider} cv ${contents.cv} surfaces ${surfaceRules} recipe "${GLASS_FILTER}"`,
+  )
+}

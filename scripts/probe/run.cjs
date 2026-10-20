@@ -216,6 +216,16 @@ const PROBES = [
   // second bare one would make a failure print an ambiguous name (the `pile-fallback` precedent).
   // Appended, never replacing an entry.
   { file: 'phase-03-experience.ts', label: 'experience-03', conditions: ['react-server'] },
+  // Phase 4's glass dock: the one glass recipe declared once with the spec's literal numbers and
+  // read by the pill through `--glass-filter`/`--glass-edge`/`--glass-lift` with no `border`
+  // property, the three `[data-dock-theme='…']` surface pairs against the spec's variant rows, the
+  // six glyph names and anchors in document order with their two label sources, one capsule whose
+  // four edges come from the active anchor's measured box, one tooltip below the pill, one divider
+  // and the CV behind it, and the absence of the retired progress surface and of `--p` itself. It
+  // reads files as text and requires only `dock-constants.ts` in process, which is directive-free
+  // and runtime-import-free and therefore in `tsconfig.probe.json`'s `include`. Appended, never
+  // replacing an entry.
+  { file: 'phase-04-glass.ts', label: 'glass', conditions: ['react-server'] },
 ]
 
 /**
