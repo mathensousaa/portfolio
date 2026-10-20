@@ -17,15 +17,6 @@ import type { Experience, ExperienceRole } from '@/types/entities'
 /** The twelve months a year splits into — the only divisor in this module. */
 const MONTHS_PER_YEAR = 12
 
-/** The month number January carries; the month index is zero-based and the ISO month is not. */
-const FIRST_MONTH = 1
-
-/** The last valid ISO month number. */
-const LAST_MONTH = MONTHS_PER_YEAR
-
-/** The first valid day of any month in the supported ISO shape. */
-const FIRST_DAY = 1
-
 /**
  * How many days each month carries in a common year, January first.
  *
@@ -55,17 +46,8 @@ const LEAP_CENTURY_INTERVAL = 400
  */
 const MINIMUM_PLAUSIBLE_YEAR = 1000
 
-/** How many `-`-separated parts an ISO `YYYY-MM-DD` date carries. */
-const ISO_DATE_PARTS = 3
-
-/** A month range is inclusive at both ends, so the count is the difference plus this offset. */
-const INCLUSIVE_MONTH_OFFSET = 1
-
 /** The smallest duration the formatter accepts: one month. */
 const MINIMUM_DURATION_MONTHS = 1
-
-/** A duration with no month remainder states its years alone. */
-const NO_MONTH_REMAINDER = 0
 
 /** The anchored ISO date shape. Anchored so a trailing or leading junk segment cannot parse. */
 const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
@@ -122,9 +104,7 @@ function isLeapYear(year: number): boolean {
 
 /** The last day the given ISO month actually carries in the given year. */
 function lastDayOfMonth(year: number, month: number): number {
-  return month === FEBRUARY && isLeapYear(year)
-    ? LEAP_FEBRUARY_DAY
-    : MONTH_LENGTHS[month - FIRST_MONTH]
+  return month === FEBRUARY && isLeapYear(year) ? LEAP_FEBRUARY_DAY : MONTH_LENGTHS[month - 1]
 }
 
 /**
@@ -140,7 +120,7 @@ function lastDayOfMonth(year: number, month: number): number {
 export function parseIsoMonth(iso: string): IsoMonthParts {
   const match = ISO_DATE_PATTERN.exec(iso)
 
-  if (match === null || match.length !== ISO_DATE_PARTS + 1) {
+  if (match === null) {
     throw invalidDate(iso)
   }
 
@@ -152,11 +132,11 @@ export function parseIsoMonth(iso: string): IsoMonthParts {
     throw invalidDate(iso)
   }
 
-  if (month < FIRST_MONTH || month > LAST_MONTH) {
+  if (month < 1 || month > MONTHS_PER_YEAR) {
     throw invalidDate(iso)
   }
 
-  if (day < FIRST_DAY || day > lastDayOfMonth(year, month)) {
+  if (day < 1 || day > lastDayOfMonth(year, month)) {
     throw invalidDate(iso)
   }
 
@@ -170,7 +150,7 @@ export function parseIsoMonth(iso: string): IsoMonthParts {
  * never round.
  */
 function monthIndex(parts: IsoMonthParts): number {
-  return parts.year * MONTHS_PER_YEAR + (parts.month - FIRST_MONTH)
+  return parts.year * MONTHS_PER_YEAR + (parts.month - 1)
 }
 
 /**
@@ -189,7 +169,7 @@ export function inclusiveMonthCount(startDate: string, endDate: string): number 
     throw new RangeError(`${endDate} precedes ${startDate}, so it spans no months`)
   }
 
-  return endIndex - startIndex + INCLUSIVE_MONTH_OFFSET
+  return endIndex - startIndex + 1
 }
 
 /**
@@ -290,7 +270,7 @@ export function formatDuration(months: number, locale: Locale): string {
   const remainder = months - years * MONTHS_PER_YEAR
   const yearsPart = durationPart(years, 'year', locale)
 
-  if (remainder === NO_MONTH_REMAINDER) {
+  if (remainder === 0) {
     return yearsPart
   }
 
@@ -310,7 +290,7 @@ export function formatDuration(months: number, locale: Locale): string {
  */
 export function formatMonthYear(iso: string, locale: Locale): string {
   const parts = parseIsoMonth(iso)
-  const instant = Date.UTC(parts.year, parts.month - FIRST_MONTH, parts.day)
+  const instant = Date.UTC(parts.year, parts.month - 1, parts.day)
   const formatted = new Intl.DateTimeFormat(locale, {
     month: 'short',
     year: 'numeric',
