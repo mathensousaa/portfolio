@@ -796,10 +796,133 @@ export async function run(): Promise<void> {
     )
   }
 
+  // ── 14. The fallback is a complete reading path (D-08, D-09, V2-EXP-05) ──────────────────
+  const listStripped = stripAllComments(read(LIST_FILE))
+  const listShape = {
+    orderedLists: count(listStripped, '<ol'),
+    itemTemplate: count(listStripped, '<li'),
+    itemAttribute: count(listStripped, 'data-experience-item'),
+    label: count(listStripped, 'aria-label={label}'),
+    nested: count(listStripped, '<ul') + count(listStripped, 'role="list"'),
+    hidden: count(listStripped, 'aria-hidden'),
+    state: count(listStripped, 'data-state'),
+    dim: count(listStripped, 'opacity'),
+    rowGap: count(listStripped, 'gap-[var(--experience-list-gap)]'),
+  }
+
+  if (listShape.orderedLists !== 1 || listShape.itemTemplate !== 1) {
+    fail(
+      `${LIST_FILE} renders ${listShape.orderedLists} <ol> and ${listShape.itemTemplate} <li> template(s) — one ordered list of seven sibling rows (D-08)`,
+    )
+  }
+  if (listShape.itemAttribute !== 1) {
+    fail(`${LIST_FILE} does not carry exactly one per-role item attribute`)
+  }
+  if (listShape.label !== 1) {
+    fail(`${LIST_FILE} does not label the list from the section's own copy — the accessible name is a prop (D-09)`)
+  }
+  if (listShape.nested !== 0) {
+    fail(`${LIST_FILE} nests a list — the seven roles are siblings in one <ol> (D-08)`)
+  }
+  if (listShape.hidden !== 0 || listShape.state !== 0 || listShape.dim !== 0) {
+    fail(
+      `${LIST_FILE} carries a hidden marker, a state attribute or a dim opacity — the fallback reads at full contrast in flow (D-08)`,
+    )
+  }
+  if (listShape.rowGap !== 1) {
+    fail(`${LIST_FILE} does not take the declared row gap — the list is laid out in flow from the token (D-08)`)
+  }
+
+  const listFacts: readonly (readonly [string, number])[] = [
+    ['the shared mark', count(listStripped, '<ExperienceMark')],
+    ['the company name', count(listStripped, '>{entry.company.companyName}<')],
+    ['the role title', count(listStripped, '>{entry.role.title}<')],
+    ['the period', count(listStripped, 'formatRolePeriod(entry.role, locale)')],
+    ['the duration', count(listStripped, 'formatRoleDuration(entry.role, locale)')],
+    ['the description', count(listStripped, 'entry.role.description[locale]')],
+    ['the tags', count(listStripped, 'entry.role.tags.map(')],
+  ]
+  for (const [label, observed] of listFacts) {
+    if (observed !== 1) {
+      fail(
+        `${LIST_FILE} states ${label} ${observed} time(s), expected exactly one — each item carries the card's six facts and no seventh line (proposal rows 21 and 32)`,
+      )
+    }
+  }
+
+  for (const needle of [
+    'companySpan',
+    'company.startDate',
+    'company.endDate',
+    'companyDescription',
+    'location',
+    'spine',
+    'connector',
+  ]) {
+    if (count(listStripped, needle) !== 0) {
+      fail(
+        `${LIST_FILE} carries "${needle}" — the fallback adds no company total, no location and no connector (proposal rows 21 and 32)`,
+      )
+    }
+  }
+
+  // Both paths derive their dates from the same two helpers and the same role object, so the
+  // fallback's period and duration cannot drift from the card's.
+  for (const [file, source, roleExpression] of [
+    [CARD_FILE, cardStripped, 'role'],
+    [LIST_FILE, listStripped, 'entry.role'],
+  ] as const) {
+    if (!source.includes(`formatRolePeriod(${roleExpression}, locale)`)) {
+      fail(`${file} does not derive its period from ${roleExpression}'s own ISO dates`)
+    }
+    if (!source.includes(`formatRoleDuration(${roleExpression}, locale)`)) {
+      fail(`${file} does not derive its duration from ${roleExpression}'s own ISO dates`)
+    }
+  }
+
+  for (const locale of LOCALES) {
+    const pattern = grammarPattern(presentLabel(locale))
+    for (const entry of roles) {
+      const period = formatRolePeriod(entry.role, locale)
+      const duration = formatRoleDuration(entry.role, locale)
+      if (!pattern.test(period.toLocaleUpperCase(locale))) {
+        fail(
+          `${LIST_FILE}'s period for ${entry.role.id} (${locale}) is "${period}" — not the one grammar the card renders`,
+        )
+      }
+      const isOpen = entry.role.endDate === null
+      if (isOpen !== (duration === null)) {
+        fail(
+          `${LIST_FILE}'s duration for ${entry.role.id} (${locale}) is ${JSON.stringify(duration)} — an open role states its period alone and a closed one states its duration`,
+        )
+      }
+    }
+  }
+
+  // The two early returns are the fallback's whole guarantee: under reduced motion the effect
+  // leaves before any DOM read, and below `md` it leaves before any creation, so neither path can
+  // write the mode attribute or build a trigger (T-03-10).
+  const reducedGuardAt = stageSource.indexOf('if (reducedMotion) return')
+  const listGuardAt = stageSource.indexOf('matchMedia(LIST_ONLY_QUERY)')
+  const modeWriteAt = stageSource.indexOf('setAttribute(EXPERIENCE_MODE_ATTR')
+  if (reducedGuardAt < 0 || listGuardAt < 0 || modeWriteAt < 0) {
+    fail(
+      `${STAGE_FILE} is missing one of the reduce guard, the below-md guard or the mode write — the fallback has no path to prove (T-03-10)`,
+    )
+  }
+  if (!(reducedGuardAt < listGuardAt && listGuardAt < modeWriteAt)) {
+    fail(
+      `${STAGE_FILE} writes the pinned mode before both early returns — reduced motion or a narrow viewport could still get a trigger (T-03-10)`,
+    )
+  }
+
   const first = roles[0]
   const last = roles[roles.length - 1]
 
   console.log(
     `phase-03-experience roles ${roles.length} first ${first.role.id} last ${last.role.id} triggers ${triggers}`,
+  )
+  console.log(
+    `phase-03-experience-fallback list ${JSON.stringify(listShape)} facts ${listFacts.length} guards {reduce:${reducedGuardAt},list:${listGuardAt},modeWrite:${modeWriteAt}}`,
   )
 }

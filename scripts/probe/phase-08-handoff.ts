@@ -86,6 +86,8 @@ const SEAM_FILE = 'src/components/sections/hero-seam.tsx'
 const RUNNER_FILE = 'scripts/probe/run.cjs'
 /** The approved spec, read as data at run time (never transcribed). */
 const SPEC_JSON = 'docs/mockup-spec.json'
+/** The stylesheet — the section paddings and the travel wrapper's height are read out of it. */
+const GLOBALS_FILE = 'src/globals.css'
 
 /** The six section names the spec's `transitions[]` rows use, in row order. */
 const SPEC_SECTION_NAMES: readonly string[] = [
@@ -175,6 +177,18 @@ function stripComments(text: string): string {
 /** Every occurrence count of a regex in a text. */
 function matches(text: string, pattern: RegExp): number {
   return (text.match(pattern) || []).length
+}
+
+/** The declared value of a CSS custom property, read out of comment-stripped stylesheet text. */
+function cssValue(css: string, name: string): string {
+  const match = new RegExp(`${name}\\s*:\\s*([^;]+);`).exec(css)
+  if (match === null) fail(`${GLOBALS_FILE} does not declare ${name}`)
+  return match[1].trim()
+}
+
+/** A text with every run of whitespace removed, so a multi-line CSS value compares by content. */
+function squash(value: string): string {
+  return value.replace(/\s+/g, '')
 }
 
 /**
@@ -912,6 +926,110 @@ export async function run(): Promise<void> {
     fail(
       `${TOKENS_FILE} names a handoff value — the charged module must gain nothing from this plan`,
     )
+  }
+
+  // ── 18. The row-5 window: the stage is un-stuck before the handoff opens (D-11) ───────────
+  // The site owner's rule is that a handoff begins only after the current section has been fully
+  // scrolled. `readHandoffStart` sums the section's own `offsetHeight`, so the added travel moves
+  // the window later by exactly the travel added; what the hook cannot know is where the sticky
+  // stage stops sticking. Both events are keyed to the same edge, and the stylesheet states the
+  // distance between them: the travel wrapper's bottom sits one `--pad-section-bottom` above the
+  // section's bottom, i.e. `wrapperHeight = sectionHeight − --pad-section-top − --pad-section-bottom`.
+  const rowFive = rows[4]
+  if (rowFive.n !== 5 || rowFive.fromId !== bridge.experiencia || rowFive.toId !== bridge.contato) {
+    fail(
+      `HANDOFF_TRANSITIONS[4] is not experiencia → contato (measured ${JSON.stringify({ n: rowFive.n, fromId: rowFive.fromId, toId: rowFive.toId })}) — the window clause measures row 5`,
+    )
+  }
+  if (
+    constants.HANDOFF_TRIGGER.start !== 'bottom bottom' ||
+    constants.HANDOFF_TRIGGER.end !== `+=${constants.HANDOFF_SCROLL_SPAN_VH}%`
+  ) {
+    fail(
+      `HANDOFF_TRIGGER is ${JSON.stringify({ ...constants.HANDOFF_TRIGGER })}, not the row 5 window 'bottom bottom' → '+=${constants.HANDOFF_SCROLL_SPAN_VH}%'`,
+    )
+  }
+
+  const globalsCss = read(GLOBALS_FILE).replace(/\/\*[\s\S]*?\*\//g, ' ')
+  const padTopPx = Number.parseFloat(cssValue(globalsCss, '--pad-section-top'))
+  const padBottomPx = Number.parseFloat(cssValue(globalsCss, '--pad-section-bottom'))
+  if (!Number.isFinite(padTopPx) || !Number.isFinite(padBottomPx)) {
+    fail(
+      `${GLOBALS_FILE}'s section paddings are not readable numbers (top ${JSON.stringify(cssValue(globalsCss, '--pad-section-top'))}, bottom ${JSON.stringify(cssValue(globalsCss, '--pad-section-bottom'))})`,
+    )
+  }
+
+  const travelRule = /\[data-experience-mode='pinned'\]\.experience-travel\s*\{([^}]*)\}/.exec(globalsCss)
+  if (!travelRule) {
+    fail(`${GLOBALS_FILE} carries no pinned travel-wrapper rule — the window's wrapper height has no declared source`)
+  }
+  const heightDeclaration = /height\s*:\s*([^;]+);/.exec(travelRule[1])
+  if (!heightDeclaration) {
+    fail(`${GLOBALS_FILE}'s pinned travel-wrapper rule declares no height`)
+  }
+  const declaredWrapperHeight = heightDeclaration[1]
+  const expectedWrapperHeight =
+    'max(var(--experience-travel-height), calc(100svh - var(--pad-section-top) - var(--pad-section-bottom)))'
+  if (squash(declaredWrapperHeight) !== squash(expectedWrapperHeight)) {
+    fail(
+      `the travel wrapper's height is "${squash(declaredWrapperHeight)}", not the content-box height "${squash(expectedWrapperHeight)}" — the wrapper's bottom must sit one --pad-section-bottom above the section bottom (D-11)`,
+    )
+  }
+
+  const stageRule = /\[data-experience-mode='pinned'\]\s*\.experience-stage\s*\{([^}]*)\}/.exec(globalsCss)
+  if (!stageRule || !/height\s*:\s*100svh/.test(stageRule[1])) {
+    fail(
+      `${GLOBALS_FILE}'s pinned stage is not the viewport-tall sticky box — the un-stick point is derived from it (D-11)`,
+    )
+  }
+
+  // The two edges, evaluated on the phase's 900px reference viewport: the travel wrapper may be the
+  // measured travel or the content box, and the stage's `100svh` box is what it sticks inside. The
+  // handoff window opens exactly one bottom padding after the stage un-sticks.
+  const REFERENCE_VIEWPORT_PX = 900
+  const windowReadings: string[] = []
+  for (const travelPx of [0, REFERENCE_VIEWPORT_PX * 2, 2462]) {
+    const wrapperHeightPx = Math.max(
+      travelPx,
+      REFERENCE_VIEWPORT_PX - padTopPx - padBottomPx,
+    )
+    const sectionHeightPx = Math.max(
+      REFERENCE_VIEWPORT_PX,
+      padTopPx + wrapperHeightPx + padBottomPx,
+    )
+    if (wrapperHeightPx !== sectionHeightPx - padTopPx - padBottomPx) {
+      fail(
+        `travel ${travelPx}px: the wrapper measures ${wrapperHeightPx}px, not sectionHeight ${sectionHeightPx}px − ${padTopPx}px − ${padBottomPx}px`,
+      )
+    }
+    const wrapperBottomPx = padTopPx + wrapperHeightPx
+    if (sectionHeightPx - wrapperBottomPx !== padBottomPx) {
+      fail(
+        `travel ${travelPx}px: the travel wrapper's bottom sits ${sectionHeightPx - wrapperBottomPx}px above the section's bottom, expected one --pad-section-bottom (${padBottomPx}px)`,
+      )
+    }
+    const unstuckAtPx = wrapperBottomPx - REFERENCE_VIEWPORT_PX
+    const handoffAtPx = sectionHeightPx - REFERENCE_VIEWPORT_PX
+    if (unstuckAtPx > handoffAtPx) {
+      fail(
+        `travel ${travelPx}px: the stage is still stuck at scroll ${handoffAtPx}px — the handoff would begin while the stage is pinned (D-11)`,
+      )
+    }
+    if (handoffAtPx - unstuckAtPx !== padBottomPx) {
+      fail(
+        `travel ${travelPx}px: the handoff opens ${handoffAtPx - unstuckAtPx}px after the stage un-sticks, expected one --pad-section-bottom (${padBottomPx}px)`,
+      )
+    }
+    windowReadings.push(
+      `travel ${travelPx} → wrapper ${wrapperHeightPx} section ${sectionHeightPx} unstuck ${unstuckAtPx} handoff ${handoffAtPx}`,
+    )
+  }
+
+  console.log(
+    `phase-08-handoff-window start ${constants.HANDOFF_TRIGGER.start} end ${JSON.stringify(constants.HANDOFF_TRIGGER.end)} padTop ${padTopPx} padBottom ${padBottomPx} wrapper "${squash(declaredWrapperHeight)}"`,
+  )
+  for (const reading of windowReadings) {
+    console.log(`phase-08-handoff-window ${reading}`)
   }
 
   console.log(
