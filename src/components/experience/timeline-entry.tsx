@@ -100,11 +100,9 @@ export function TimelineEntry({ experience, locale }: { experience: Experience; 
           near-white text measures 1.01:1 on the cream panel. The descendant override is scoped to
           this row, so the same primitive keeps its own colour on the dark project cards. */}
       <div className="flex flex-wrap gap-[var(--pill-row-gap)] [&_[data-card-pill]]:text-muted-on-cream">
-        {experience.roles
-          .flatMap((role) => role.tags)
-          .map((tag) => (
-            <CardPill key={tag} label={tag} />
-          ))}
+        {experience.roles.flatMap((role) =>
+          role.tags.map((tag) => <CardPill key={`${role.id}:${tag}`} label={tag} />),
+        )}
       </div>
 
       {previousRoles.length > 0 ? (
