@@ -5,16 +5,16 @@ milestone_name: Editorial Refresh
 current_phase: 4
 current_phase_name: Glass Chrome
 status: executing
-stopped_at: 04-01 complete (the dock tracer); 04-02 next
-last_updated: "2026-10-20T14:13:03.000Z"
+stopped_at: 04-02 complete (the expanded pill); 04-03 next
+last_updated: "2026-10-20T14:32:23.000Z"
 last_activity: 2026-10-20
-last_activity_desc: 04-01 landed the six-icon glass dock end to end and retired the progress bar
-state_head: e0f1724
+last_activity_desc: 04-02 gave the expanded pill the dock's glass, a section-fed capsule and a 150ms label tint
+state_head: d225992
 progress:
-  total_phases: 3
+  total_phases: 4
   completed_phases: 3
-  total_plans: 4
-  completed_plans: 8
+  total_plans: 11
+  completed_plans: 9
 ---
 
 # Project State
@@ -22,11 +22,75 @@ progress:
 ## Current Position
 
 Phase: 4 (Glass Chrome) — EXECUTING
-Plan: 04-01 complete (1 of 4); 04-02 next
+Plan: 04-02 complete (2 of 4); 04-03 next
 Status: Executing
-Last activity: 2026-10-20 — 04-01 landed the six-icon glass dock end to end
+Last activity: 2026-10-20 — 04-02 gave the expanded pill the dock's glass, a section-fed capsule and a 150ms label tint
 
-## Next Action — 04-01 (done)
+## Next Action — 04-02 (done)
+
+**One number moves one capsule, and the pill's material no longer depends on the state.** The
+detector's section index is resolved through `NAV_CAPSULE_SECTION_INDEX` — `hero`/`sobre` → 0,
+`skills` → 1, `projetos` → 2, `experiencia`/`contato` → 3 — and `navbar.tsx` carries no
+`indicatorIndex`, no `onMouseEnter`, no `onMouseLeave` and no `isIndicatorTarget`, so a pointer
+event has no expression to reach. Measured on a production build at 1440×900 (Playwright): the
+capsule sits at `translateX(0)` / `92px` at `scrollY 0`, moves to `translateX(92px)` / `88px` when
+`#skills` is the active section, and stays at `translateX(0)` / `92px` while PROJETOS is hovered.
+
+**The 80px crossing resizes the glass instead of recolouring it.** `navbar.tsx` lost its
+`md:bg-[var(--nav-pill-surface)]`, so the one `[data-dock-nav]` rule inside
+`@media (min-width: 768px)` is the pill's only surface. The background is byte-identical at
+`scrollY 79` and `81` — `oklab(0.11492 2.01050e-7 -0.00000999798 / 0.52)` — with
+`border-width: 0px`, the same `inset 0 1px 0 rgb(255 255 255 / .28)` edge and the same
+`0 10px 40px rgb(0 0 0 / .18)` lift. A new docked-state rule sets `opacity: 0` on the expanded
+indicator, so exactly one marker is visible at any scroll position (measured: expanded `0`, dock
+capsule `1` while docked).
+
+**Hover is a tint and nothing else.** The item has three colour states — `--muted-foreground` below
+`md`, `--pill-content-muted` at `md+` (a fourth theme value: `--muted-foreground` on the dark glass,
+`--nav-idle-text` on the two light surfaces), `--pill-content` full cream while hovered, and
+`--dock-capsule-glyph` when current. Measured: PROJETOS `oklch(0.709 0.01 56.259)` →
+`oklch(0.98611 0.03648 102.074)` over `color 0.15s cubic-bezier(0.33, 1, 0.68, 1)`, while the
+current Início stays `oklch(0.11492 0.00001 271.152)` on its cream capsule. The underline span, the
+label lift and their three variables are deleted with their last consumers.
+
+**The header centre cannot be displaced.** At `md+` the root is `grid grid-cols-[1fr_auto_1fr]`
+with `justify-self-start/center/end` on the three groups, and `LanguageSwitcher` takes a `className`
+merged last through `cn`. Measured across a hover that widens the middle column: logo `left 16 → 16`,
+toggle `right 1424 → 1424`.
+
+**Both supersessions are recorded in the spec, with the marker asserting the marker.**
+`components.header.top.navPill.behaviour` carries the v12 sentence, `navPill.hover` carries the
+tint's two ends and `0.15`, and `microInteractions[nav.item.hover]` keeps its old values plus
+`supersededBy: "components.header.top.navPill.hover"` — so the retired row stays legible and the
+probe asserts that it is marked rather than that it is gone (T-04-07).
+
+**Four deviations are recorded in `04-02-SUMMARY.md`.** The load-bearing one: Tailwind's
+`group-hover` compiles to `:where(.group):hover *`, a descendant selector, so with `group` on the
+anchor the tint silently never applied — `group` moved to the `<li>` and the measured colour now
+changes. The other three: the header probe's three groups had to land with the source because
+`next build` type-checks `scripts/probe/**`; one stylesheet clause was RED on correct code because
+Lightning CSS strips the spaces inside the filter's value; and the on-disk commit ledger held a
+stale base from an earlier session and was re-pinned before measuring (`commits: 2`).
+
+**The canonical chain is green and the byte line has not moved.** `rm -rf .next && npx tsc --noEmit
+&& npm run lint && npm run build && npx tsc -p tsconfig.probe.json && npm run probe` exits 0 with
+**`✓ all 37 probes passed`**, the header line
+`phase-07-header carriers 6 … capsuleSections 6 … tint {"durationMs":150,"from":"mutedForeground","to":"primary"} superseded components.header.top.navPill.hover …`,
+the phase's own line
+`phase-04-glass … pillSurfaceRules 1 navBlocks 4 dockedRules 11 capsuleSections 6 currentSites 2`,
+and `phase-03-budget total 61378 ceiling 61440 headroom 62 (own files 8)` — **unmoved**, because
+`src/lib/motion/tokens.ts` is byte-untouched and no new plugin or module was added.
+
+**Next:** `/gsd-execute-phase 4` continues with **04-03** (one proximity model in both states, the
+box writes, and the row that opens its gaps). It must not re-pin what 04-02 already made true: the
+capsule's single input is `NAV_CAPSULE_SECTION_INDEX`, the pill's only surface is the
+`[data-dock-nav]` media rule, the tint is `[data-nav-link]`'s colour transition, and the header is
+already a three-column grid.
+
+## Superseded — 04-01 (done)
+
+**The compact pill was the six-icon glass dock.** Its own action record follows, kept for
+continuity.
 
 **The compact pill is the six-icon glass dock, proven against the prerendered document rather than
 the source.** `.next/server/app/en.html` carries exactly six `<a data-dock-link>` in document order
