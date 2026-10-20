@@ -507,13 +507,30 @@ export async function run(): Promise<void> {
     fail(`${DOCK_FILE} does not resolve the section name through resolveLocalized(`)
   }
   if (dock.indexOf('SECTION_LABELS') === -1) {
-    fail(`${DOCK_FILE} does not read SECTION_LABELS for the two shells with no nav item`)
+    fail(
+      `${DOCK_FILE} does not read SECTION_LABELS as the fallback for a shell with no nav item — the branch is dead today but it is still the contract's second source`,
+    )
   }
   if (dock.indexOf('NAV_ITEMS') === -1) {
-    fail(`${DOCK_FILE} does not resolve the four nav-backed names from NAV_ITEMS`)
+    fail(`${DOCK_FILE} does not resolve the nav-backed names from NAV_ITEMS`)
   }
   if (dock.indexOf('NAV_ITEMS.find(') === -1) {
     fail(`${DOCK_FILE} does not bypass the two label sources — NAV_ITEMS.find( is the nav-backed read`)
+  }
+  // The wiring is now the identity map: every dock entry names its own shell as its nav item, so
+  // the six anchors and the six expanded items read one label home. A regression to the old
+  // `null` for Sobre/Contato would leave those two names on the fallback map and is caught here.
+  for (const entry of dockSections) {
+    if (entry.navId !== entry.id) {
+      fail(
+        `${DOCK_CONSTANTS_FILE}'s ${entry.id} entry names navId ${JSON.stringify(entry.navId)} — every tracked shell must read its own NAV_ITEMS label (expected ${JSON.stringify(entry.id)})`,
+      )
+    }
+    if (!navModule.NAV_ITEMS.some((item) => item.id === entry.navId)) {
+      fail(
+        `${DOCK_CONSTANTS_FILE}'s ${entry.id} navId ${JSON.stringify(entry.navId)} is not an id in NAV_ITEMS — the anchor would fall back to the wrong name`,
+      )
+    }
   }
   const sectionsSource = stripComments(read(SECTIONS_FILE))
   if (sectionsSource.indexOf('SECTION_LABELS') === -1) {
@@ -529,6 +546,39 @@ export async function run(): Promise<void> {
     fail(
       `${DOCK_FILE}'s tooltip is not positioned below the pill — a chip above would be clipped at the viewport's top edge`,
     )
+  }
+  // The tooltip follows its target (it used to be pinned to the pill's centre). Re-expressed as
+  // three independent facts: the offset is written from the shown anchor, it is the anchor's own
+  // centre, and the class no longer carries the centring `left-1/2` that would double the shift.
+  if (dock.indexOf('tooltip.style.left') === -1 || dock.indexOf('offsetLeft') === -1) {
+    fail(
+      `${DOCK_FILE} does not write the tooltip's left from the shown anchor's offsetLeft — a pinned tooltip names every icon in the same place`,
+    )
+  }
+  if (
+    dock.indexOf('offsetLeft + target.offsetWidth / 2') === -1 &&
+    dock.indexOf('offsetLeft+target.offsetWidth/2') === -1
+  ) {
+    fail(
+      `${DOCK_FILE} does not centre the tooltip on its target (offsetLeft + offsetWidth / 2) — the label must sit under the icon it names`,
+    )
+  }
+  if (dock.indexOf('-translate-x-1/2') === -1) {
+    fail(`${DOCK_FILE}'s tooltip lost -translate-x-1/2 — the written left is the target's centre, not its edge`)
+  }
+  if (dock.indexOf('left-1/2') !== -1) {
+    fail(
+      `${DOCK_FILE} still carries left-1/2 on the tooltip — the static centre would fight the per-target left write`,
+    )
+  }
+  // The CV affordance is the seventh tooltip target: it indexes no section, so it needs its own
+  // marker and its own name, and the placement must look it up rather than reading `linkRefs[shown]`.
+  for (const needle of ["'cv'", 'cvRef.current', "t('downloadCV')"]) {
+    if (dock.indexOf(needle) === -1) {
+      fail(
+        `${DOCK_FILE} carries no ${needle} — the CV anchor must be a tooltip target with its own resolved name`,
+      )
+    }
   }
   if (dock.indexOf('aria-hidden="true"') === -1) {
     fail(`${DOCK_FILE} marks no decorative layer aria-hidden (A11)`)

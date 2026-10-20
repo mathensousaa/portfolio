@@ -106,9 +106,12 @@ export function Experience({ experiences }: { experiences: ExperienceEntity[] })
               </h2>
             </SplitReveal>
 
-            {/* The span, the decorative counter and the hint, right-aligned in the heading row
-                (proposal row 11). The counter is `aria-hidden`: the same information reaches a
-                screen reader through the ordered list, so it is not a second reading (D-10). */}
+            {/* The span and the decorative counter, right-aligned in the heading row (proposal row
+                11). The counter is `aria-hidden`: the same information reaches a screen reader
+                through the ordered list, so it is not a second reading (D-10). The "scroll to
+                navigate" hint that used to sit beside them is gone — the owner read it as an
+                instruction nobody had planned, and the rail above the cards already shows that the
+                section travels. */}
             <div className="flex flex-wrap items-baseline justify-end gap-[var(--experience-heading-row-gap)]">
               <p className="text-mono-tiny text-muted-on-cream">{span}</p>
               <p
@@ -118,7 +121,6 @@ export function Experience({ experiences }: { experiences: ExperienceEntity[] })
               >
                 {`${padIndex(1)} / ${padIndex(roles.length)}`}
               </p>
-              <p className="text-mono-tiny text-muted-on-cream">{t('hint')}</p>
             </div>
           </div>
         </div>

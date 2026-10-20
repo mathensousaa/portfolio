@@ -107,7 +107,7 @@ export const Header = ({ className, ref, style, ...props }: ComponentProps<'head
       <Logo className="md:justify-self-start" />
       <div
         data-header-cluster
-        className="flex items-center gap-[var(--dock-gap)] md:justify-self-center"
+        className="flex max-w-full min-w-0 items-center gap-[var(--dock-gap)] md:[min-width:auto] md:justify-self-center"
       >
         <NavBar activeIndex={activeIndex} dockProps={{ activeIndex }} />
         <DownloadCvButton />

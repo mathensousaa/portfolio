@@ -449,9 +449,9 @@ export async function run(): Promise<void> {
   }
   {
     const span = blockSpan(css, THREE_CONDITION_HEAD, 'three-condition reduced')
-    if (!span.includes('[data-link-underline]::after')) {
-      fail(`${GLOBALS_FILE}'s underline override does not fall inside the three-condition block (C5)`)
-    }
+    // The underline override used to live here too. The owner removed the hover bar outright, so the
+    // rule is gone and the surviving member of the block is the image's scale reset — asserted, so
+    // an empty block cannot pass.
     if (!span.includes('[data-card-image-inner]')) {
       fail(`${GLOBALS_FILE}'s image override does not fall inside the three-condition block (C5)`)
     }

@@ -67,22 +67,27 @@ export function Skills({ skillCategories }: { skillCategories: SkillCategory[] }
 
   return (
     <>
-      {/* The spec's `sections[skills].index` literal, the locked separator, then the localized word.
-          The eyebrow is a `<p>`, never a heading, so Skills carries exactly one heading (SKILLS-07). */}
-      <p className="text-eyebrow text-tertiary-foreground">{`02${EYEBROW_SEPARATOR}${t('eyebrow')}`}</p>
-      <SplitReveal variant="heading">
-        <h2
-          id="skills-heading"
-          tabIndex={ANCHOR_FOCUS_TABINDEX}
-          className="text-section-display-xl"
-        >
-          {t('heading')}{' '}
-          {/* Skills has no `accent` key in the spec, so the serif italic accent takes no colour change. */}
-          <span className="font-serif italic">{t('headingAccent')}</span>
-        </h2>
-      </SplitReveal>
+      {/* The section's visible content is exactly one viewport tall, so the gravity box can fill all
+          the height that the heading and the pills leave over. The extra height the shell buys for the
+          exit runway sits **below** this block, which is why the shell is taller than the block. */}
+      <div className="flex h-[calc(100svh-var(--pad-skills-top))] flex-col">
+        {/* The spec's `sections[skills].index` literal, the locked separator, then the localized word.
+            The eyebrow is a `<p>`, never a heading, so Skills carries exactly one heading (SKILLS-07). */}
+        <p className="text-eyebrow text-tertiary-foreground">{`02${EYEBROW_SEPARATOR}${t('eyebrow')}`}</p>
+        <SplitReveal variant="heading">
+          <h2
+            id="skills-heading"
+            tabIndex={ANCHOR_FOCUS_TABINDEX}
+            className="text-section-display-xl"
+          >
+            {t('heading')}{' '}
+            {/* Skills has no `accent` key in the spec, so the serif italic accent takes no colour change. */}
+            <span className="font-serif italic">{t('headingAccent')}</span>
+          </h2>
+        </SplitReveal>
 
-      <GravityBox tiles={tiles} categories={categoryGroups} />
+        <GravityBox tiles={tiles} categories={categoryGroups} />
+      </div>
 
       {/*
         The accessible content path (D-15, SKILLS-07): the tiles are decorative and `aria-hidden`,

@@ -125,6 +125,7 @@ const MAGNET_HELD_SHAPE: readonly string[] = [
   'usePrefersReducedMotion()',
   'style.transform',
   'MAGNET_STRENGTH',
+  'MAGNET_MAX_SHIFT_PX',
   'EASES[MAGNET_RELEASE_EASE]',
 ]
 
@@ -220,6 +221,9 @@ type SpecMicroRow = {
 /** The slice of `docs/mockup-spec.json` this probe reads, as data. */
 type SpecShape = {
   interactionArchitecture?: { microInteractions?: readonly SpecMicroRow[] }
+  components?: {
+    header?: { top?: { cvButton?: { magnet?: { maxShiftPx?: number } } } }
+  }
 }
 
 /** @throws always — a named assertion failure, so the RED output reads as evidence. */
@@ -849,6 +853,23 @@ export async function run(): Promise<void> {
   if (count(magnetCode, 'matchMedia(') !== 1) {
     fail(
       `${MAGNET_FILE} opens ${count(magnetCode, 'matchMedia(')} media queries — exactly one (the pointer gate) is permitted`,
+    )
+  }
+  // The ceiling is applied per axis and agrees with the spec's numeric row. Two reads, one per
+  // shift, so a single unclamped axis fails; the constant is compared to the spec's own number
+  // rather than to itself.
+  if (count(magnetCode, 'MAGNET_MAX_SHIFT_PX') < 2) {
+    fail(
+      `${MAGNET_FILE} reads MAGNET_MAX_SHIFT_PX ${count(magnetCode, 'MAGNET_MAX_SHIFT_PX')} time(s) — each axis must be clamped`,
+    )
+  }
+  const specMaxShift = spec.components?.header?.top?.cvButton?.magnet?.maxShiftPx
+  if (
+    typeof specMaxShift !== 'number' ||
+    headerConstants.MAGNET_MAX_SHIFT_PX !== specMaxShift
+  ) {
+    fail(
+      `${HEADER_CONSTANTS_FILE}'s MAGNET_MAX_SHIFT_PX is ${headerConstants.MAGNET_MAX_SHIFT_PX}, not components.header.top.cvButton.magnet.maxShiftPx (${JSON.stringify(specMaxShift)})`,
     )
   }
   for (const eventName of ['pointermove', 'pointerleave']) {

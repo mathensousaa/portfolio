@@ -278,12 +278,27 @@
   --pad-section-bottom: 200px;
   --pad-skills-top: 56px;
   --pad-skills-bottom: 48px;
+  /* Contato's own bottom rhythm. It used to reuse `--pad-section-top` (112px), which left the two
+     action buttons almost touching the footer's rounded edge; the owner read that as no air at all
+     between the buttons and the footer. */
+  --pad-contact-bottom: 176px;
+  /* Skills' exit runway: the scroll the section owns before its own handoff may begin. The handoff
+     starts when the shell's bottom reaches the viewport bottom, so a shell exactly one viewport tall
+     starts scaling and blurring the moment it fills the screen. 240px is a bit under a third of a
+     screen — enough that the section is read before it leaves. */
+  --skills-exit-runway: 240px;
+  /* The footer is a three-line landmark, not a screenful: its own rhythm, much tighter than the
+     `--pad-section-*` pair the headed shells use. */
+  --pad-footer-top: 64px;
+  --pad-footer-bottom: 64px;
   --touch-target: 44px;
 
   /* ── hero + Sobre geometry (Phase 4, §3b) — theme values only, no duplicate @utility ── */
-  --hero-title-offset: 90px;
+  --hero-title-offset: 32px;
   --hero-lead-offset: 50px;
   --hero-lead-max-width: 640px;
+  /* The role line under the title: larger than the lead, far smaller than the display. */
+  --type-hero-role-size: clamp(24px, 2.4vw, 38px);
   --pad-social-y: 12px;
   --pad-social-x: 14px;
   --pad-btn-x: 22px;
@@ -302,15 +317,20 @@
      alpha, so the derived-colour set stays at four ("No fifth variable") and no new `--shadow-*`
      token is introduced — the floor shadow is a spec-literal decorative gradient. */
   --box-width: 1280px;
-  --box-aspect: 1280 / 520;
   --box-margin-top: 24px;
   /* The world layer's height in world units. Script-derived from the rendered box so a viewport-
      capped box keeps a uniform scale; the static default is the spec's 520. */
   --box-world-height: 520px;
-  --box-radius: 0 0 32px 32px;
+  --box-radius: 32px;
   --stroke-width-box: 2px;
-  --dash-box: 6 6;
-  --stroke-box: color-mix(in oklab, var(--primary-foreground) 38%, transparent);
+  /* The resting stroke pattern. `none` is a **solid** line: the owner read the 6/6 dash as noise and
+     asked for a plain white frame around the box. The variable keeps its name and its consumer —
+     `stroke-dasharray: none` is the CSS value for "no pattern" — so the reveal's dashoffset still
+     owns the draw-in and only the resting state changed. */
+  --dash-box: none;
+  /* The frame's colour: the green panel's own content token, i.e. the same near-white every line of
+     text on this surface uses. It used to be ink at 38%, which is the *green* section's opposite. */
+  --stroke-box: var(--tertiary-foreground);
   --floor-inset: 2px;
   --floor-shadow-height: 34px;
   --floor-shadow-inset: 40px;
@@ -376,7 +396,7 @@
      `--experience-travel-height` is **not** declared here: the stage writes it, because it is a
      measured value, and it is read only under the pinned mode attribute. */
   --experience-entries-per-view: 2;
-  --experience-card-width: calc((100cqw - (var(--experience-entries-per-view) + 1) * var(--gutter)) / var(--experience-entries-per-view));
+  --experience-card-width: calc((100cqw - (2 * var(--experience-entries-per-view) + 1) * var(--gutter)) / var(--experience-entries-per-view));
   --experience-card-gap: var(--gutter);
   --experience-card-line-gap: 10px;
   --experience-mark-size: 46px;
@@ -752,36 +772,6 @@ html[data-entrance='play'] [data-curtain] {
    **before** the reduced-motion belt so the belt's own overrides win by source order rather than by
    the flag. Every value is a §3a variable, never a literal. */
 @media (hover: hover) and (pointer: fine) {
-  /* The link underline's reveal (row 4). This is a **`scaleX` rule and never a `background-size`
-     transition**: `backgroundSize` is on neither of `scripts/probe/phase-03-props.ts`'s lists, so a
-     tween naming it would add a third violating file to that probe's set-equality clause, and a
-     `background-size` CSS transition is paint-only and breaches `performanceBudget.rules`' "only
-     transform / opacity / filter are animated" — so the spec's `backgroundSize` value is
-     substituted by the spec's own underline idiom (conflict #1). The `1.5px` / `4px` / `300ms` /
-     `entrance` values are the spec's own, honoured verbatim. `pointer-events: none` is what keeps
-     the pseudo-element from ever becoming a second hit target over its own link (T-08-15). */
-  [data-link-underline] {
-    position: relative;
-  }
-
-  [data-link-underline]::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: calc(-1 * var(--link-underline-offset));
-    height: var(--link-underline-thickness);
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--link-underline-duration) var(--link-underline-ease);
-    pointer-events: none;
-  }
-
-  [data-link-underline]:hover::after {
-    transform: scaleX(1);
-  }
-
   /* The tile label's hover opacity (row 10). `TILE_HOVER_LABEL_OPACITY` is the **only new number**
      the row needs: the resting `0.72` stays the shipped `--tile-label-opacity`, so each value has
      one home and never two. The tile stays `aria-hidden` and unfocusable, so no focus path exists
@@ -822,11 +812,6 @@ html[data-entrance='play'] [data-curtain] {
    (`@media (prefers-reduced-motion: reduce)`, asserted exactly once by `phase-03-raf.ts`) is not
    duplicated — the condition order is commutative and the meaning is identical. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
-  [data-link-underline]::after {
-    transform: scaleX(1);
-    transition-duration: var(--micro-hover-duration-reduced);
-  }
-
   [data-project-card]:hover [data-card-image-inner] {
     transform: none;
   }
@@ -1152,6 +1137,13 @@ html[data-entrance='play'] [data-curtain] {
   transition: color var(--nav-label-tint-duration) var(--ease-ui);
 }
 
+/* The capsule's geometry is now a measurement taken in an effect (the spec's per-item widths are
+ * retired — `nav.ts` records why), so it has no box until that measurement lands. Hidden rather than
+ * painted at the origin, and hidden with `visibility` so it cannot fight the state rules' `opacity`. */
+[data-nav-indicator]:not([data-nav-indicator-placed]) {
+  visibility: hidden;
+}
+
 [data-dock-state='docked'] [data-nav-indicator] {
   opacity: 0;
 }
@@ -1420,12 +1412,31 @@ html[data-entrance='play'] [data-curtain] {
   font-style: italic;
 }
 
+/* The split reveal's line mask clips at the line box, which is the text's **advance** width — so
+   an italic glyph's right-side overhang (the serif accent's final "e", the contact "?") fell
+   outside the box and was cut. `overflow-clip-margin` widens the clip region without touching
+   layout, so the reveal keeps its mask and the glyph keeps its tail. */
+[data-slot='split-reveal'] * {
+  overflow-clip-margin: 0.18em;
+}
+
 @utility text-body {
   font-family: var(--font-sans);
   font-size: var(--type-body-size);
   font-weight: var(--type-body-weight);
   letter-spacing: var(--type-body-tracking);
   line-height: var(--type-body-leading);
+}
+
+/* The hero's role line — between the display and the lead, which is where the owner read the
+   missing role. Serif and upright: the owner asked the job title to carry the serif's voice, at a
+   weight that does not compete with the name. */
+@utility text-hero-role {
+  font-family: var(--font-serif);
+  font-size: var(--type-hero-role-size);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
 @utility text-body-compact {

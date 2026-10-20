@@ -25,14 +25,6 @@ export const MS_PER_SECOND = 1000
 export const NAV_ITEM_COUNT = NAV_ITEMS.length
 
 /**
- * The spec's per-item pill measurements, derived from `NAV_ITEMS[].width` — never a second literal.
- *
- * `nav.ts:10-12` records that `width` is layout, not API data; the `md+` item widths and the
- * sliding indicator's `translateX`/`width` targets both read it through this derivation.
- */
-export const NAV_ITEM_WIDTHS = NAV_ITEMS.map((item) => item.width)
-
-/**
  * The dock-state contract, as the one attribute name and the two closed state values (D-01).
  *
  * The `<header>` root carries `data-dock-state`; its `<nav>` child carries `data-dock-nav`, the
@@ -112,17 +104,17 @@ export const ANCHOR_SETTLE_FALLBACK_MS = 1300
  * ── One table, one meaning (D-03) ──────────────────────────────────────────────────────────
  * The capsule marks the section being read, never the item being pointed at, so the detector's
  * section index is resolved to a nav index through this table and through nothing else. The key set
- * is `DOCK_SECTIONS`' six ids in full: `hero` and `sobre` have no expanded label of their own, so
- * both keep Início, exactly as the spec's v12 revision states. There is **no rest index** any more —
- * the capsule never returns to item 0, because it never leaves the active section.
+ * is `DOCK_SECTIONS`' six ids in full, and since the nav now carries all six shells the mapping is
+ * the identity — the table stays a table rather than an arithmetic shortcut, because it is what
+ * makes "one declared resolver" true and what a probe reads.
  */
 export const NAV_CAPSULE_SECTION_INDEX: Readonly<Record<string, number>> = {
   hero: 0,
-  sobre: 0,
-  skills: 1,
-  projetos: 2,
-  experiencia: 3,
-  contato: 3,
+  sobre: 1,
+  skills: 2,
+  projetos: 3,
+  experiencia: 4,
+  contato: 5,
 }
 
 /**
@@ -251,6 +243,16 @@ export const NAV_INDICATOR_ATTR = 'data-nav-indicator'
 export const NAV_LINK_ATTR = 'data-nav-link'
 
 /**
+ * Set on the indicator by its first placement, so the marker is not painted before it has a box.
+ *
+ * The spec's per-item widths are gone (`nav.ts` records why), so the marker's geometry is a
+ * measurement taken in an effect rather than a value the render can compute. Until that
+ * measurement lands the marker is `opacity: 0`; without this attribute the transition would animate
+ * a 350ms sweep out of a zero-width box on every page load.
+ */
+export const NAV_INDICATOR_PLACED_ATTR = 'data-nav-indicator-placed'
+
+/**
  * The magnetic CV affordance (HEADER-01, conflict #6, #7).
  *
  * `MAGNET.ease` is a **registry key** into `eases.ts`, never a raw ease string: D-07 gives `magnetic`
@@ -277,6 +279,24 @@ export const MAGNET_STRENGTH = 0.35
 
 /** The magnet's hover scale target. CSS twin: `--magnet-scale`. */
 export const MAGNET_SCALE = 1.03
+
+/**
+ * The magnet's displacement ceiling, in CSS pixels.
+ *
+ * ── Why a ceiling, and why ten ────────────────────────────────────────────────────────────────
+ * The spec's formula is `(cursor − center) × 0.35` with no cap, which is correct for the three
+ * targets it was designed against: a 44px CV pill, a project's arrow, a back-to-top button. The
+ * fourth target is `contact-actions`, which is not a button but the whole labelled row — 1296px
+ * wide at 1440 — so its centre sits 600px from either end and a pointer on the first button pulls
+ * the wrapper 210px sideways. That is not a magnet, it is a shove: the row leaves the section, the
+ * GitHub anchor goes off-screen and none of the three controls can be clicked, which is exactly
+ * what the owner reported.
+ *
+ * The displacement is therefore clamped to a distance small enough to read as a pull and small
+ * enough that the target never leaves the pointer's reach. Ten pixels is about one glyph height:
+ * visible on a small button, and harmless on a full-width row.
+ */
+export const MAGNET_MAX_SHIFT_PX = 10
 
 /** The release ease, as a **registry key** — never the raw `power3.out` string. */
 export const MAGNET_RELEASE_EASE = 'magnetic'

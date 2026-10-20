@@ -9,8 +9,8 @@ import {
   MAGNIFY_NAV_GLYPH_SELECTOR,
   MAGNIFY_NAV_ITEM_SELECTOR,
   NAV_CAPSULE_SECTION_INDEX,
+  NAV_INDICATOR_PLACED_ATTR,
   NAV_ITEMS,
-  NAV_ITEM_WIDTHS,
 } from '@/components/sections/header-constants'
 import { NavBarLink } from '@/components/sections/navbar-link'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -72,11 +72,6 @@ import { useTranslations } from 'next-intl'
  * this node — one affordance in two states, never two affordances (D-01).
  */
 
-/** The offset the capsule travels to reach item `index`: the sum of the preceding items' widths. */
-function capsuleOffset(index: number): number {
-  return NAV_ITEM_WIDTHS.slice(0, index).reduce((total, width) => total + width, 0)
-}
-
 export const NavBar = ({
   className,
   dockProps,
@@ -101,12 +96,17 @@ export const NavBar = ({
   /**
    * Put the indicator on the box it marks, inside the frame that moved it (D-06).
    *
-   * The position is read from the active item's **live** `offsetLeft`, so a widened left neighbour
-   * really does move the marker with the item it belongs to. The size stays at the item's resting
-   * width — `NAV_ITEM_WIDTHS`, the spec's own measurement — unless that item is itself under the
-   * pointer, in which case the live box is adopted; a neighbour's growth can therefore never resize
-   * the marker (v12's rule, stated as an expression). At rest nothing inline survives, so the
-   * declared `h-[var(--nav-item-height)]` and the padding-anchored top own the resting geometry.
+   * ── Everything comes from the live rectangle ──────────────────────────────────────────────
+   * The item's box is its own label plus the item padding, so there is no per-item constant to
+   * read: `offsetLeft`, `offsetTop`, `offsetWidth` and `offsetHeight` are the whole measurement.
+   * That is also what makes the marker survive the shared magnify — a widened neighbour moves this
+   * item's `offsetLeft`, and the marker follows the item it belongs to instead of a sum of widths
+   * that no longer describes the row. The row's own `offsetLeft` anchors the marker's containing
+   * block, so the marker travels with the row rather than with the pill's padding.
+   *
+   * The first placement runs from the mount effect and is what gives the marker a box at all, so
+   * the marker is hidden until it has one (`data-placed`): without it the transition would paint a
+   * 350ms sweep from a zero-width box on every load.
    */
   const placeIndicator = useCallback(() => {
     const indicator = indicatorRef.current
@@ -114,22 +114,12 @@ export const NavBar = ({
     if (!indicator || !items) return
     const active = items.children[capsuleIndex]
     if (!(active instanceof HTMLElement)) return
-    const underPointer = active.matches(':hover')
-    // The marker's containing block is the pill's padding box, so the row's own offset — not the
-    // padding — is its left edge. While docked the row is wider than the pill and overflows it
-    // symmetrically, and a marker pinned to the padding would paint one item to the right of the
-    // label it marks. Written from `items.offsetLeft` so the marker travels with the row; at the top
-    // state that value *is* the padding, so the painted position there is unchanged.
     indicator.style.left = `${items.offsetLeft}px`
     indicator.style.transform = `translateX(${active.offsetLeft}px)`
-    indicator.style.width = `${underPointer ? active.offsetWidth : NAV_ITEM_WIDTHS[capsuleIndex]}px`
-    if (underPointer) {
-      indicator.style.top = `calc(var(--nav-pill-padding) + ${active.offsetTop}px)`
-      indicator.style.height = `${active.offsetHeight}px`
-    } else {
-      indicator.style.top = ''
-      indicator.style.height = ''
-    }
+    indicator.style.width = `${active.offsetWidth}px`
+    indicator.style.top = `calc(var(--nav-pill-padding) + ${active.offsetTop}px)`
+    indicator.style.height = `${active.offsetHeight}px`
+    indicator.setAttribute(NAV_INDICATOR_PLACED_ATTR, '')
   }, [capsuleIndex])
 
   // The expanded state's half of the shared model (D-05). The `<ul>` is the row the pointer listens
@@ -158,7 +148,7 @@ export const NavBar = ({
       data-dock-nav
       aria-label={t('ariaLabel')}
       className={cn(
-        'relative flex flex-wrap items-center justify-center gap-[var(--dock-gap)] md:flex-nowrap',
+        'relative flex max-w-full min-w-0 flex-wrap items-center justify-center gap-[var(--dock-gap)] md:[min-width:auto] md:flex-nowrap',
         'md:gap-0 md:rounded-[var(--radius-pill)] md:p-[var(--nav-pill-padding)]',
         className,
       )}
@@ -169,20 +159,16 @@ export const NavBar = ({
           data-nav-indicator
           ref={indicatorRef}
           aria-hidden="true"
-          style={{
-            width: `${NAV_ITEM_WIDTHS[capsuleIndex]}px`,
-            transform: `translateX(${capsuleOffset(capsuleIndex)}px)`,
-          }}
           className="pointer-events-none absolute top-[var(--nav-pill-padding)] left-[var(--nav-pill-padding)] h-[var(--nav-item-height)] rounded-[var(--radius-pill)] bg-[var(--dock-capsule-fill)] transition-[transform,width] duration-[var(--nav-indicator-duration)] ease-[var(--nav-indicator-ease)]"
         />
       ) : null}
       <ul
         data-dock-items
         ref={itemsRef}
-        className="relative flex flex-wrap items-center gap-[var(--dock-gap)] md:h-[var(--nav-item-height)] md:flex-nowrap md:gap-0"
+        className="relative flex min-w-0 flex-nowrap items-center gap-[var(--dock-gap)] overflow-x-auto [scrollbar-width:none] md:h-[var(--nav-item-height)] md:gap-0 md:overflow-visible"
       >
         {NAV_ITEMS.map((item, index) => (
-          <NavBarLink key={item.id} item={item} index={index} isActive={index === capsuleIndex} />
+          <NavBarLink key={item.id} item={item} isActive={index === capsuleIndex} />
         ))}
       </ul>
       <Dock {...dockProps} />

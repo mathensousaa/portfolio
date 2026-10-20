@@ -56,6 +56,7 @@ const COVER: readonly string[] = [
   'metadata.keywords',
   'a11y.switchToLocale',
   'a11y.languageGroup',
+  'hero.role',
   'navbar.ariaLabel',
   'navbar.downloadCV',
   'navbar.home',
@@ -89,7 +90,6 @@ const COVER: readonly string[] = [
   'experience.headingAccent',
   'experience.timelineLabel',
   'experience.presentLabel',
-  'experience.hint',
   'contact.eyebrow',
   'contact.heading',
   'contact.headingAccent',
@@ -112,12 +112,13 @@ const COVER: readonly string[] = [
  *
  * `dock.progress` joined this list in Phase 4: the dock's progress bar was the only reader of that
  * accessible name, and the bar is retired (D-04), so the copy is deleted from both trees in the same
- * change and asserted **absent** here. That keeps the coverage clause above exhaustive — a key that
- * is present has no way to be unaccounted for, and a retired key that comes back reds the suite
- * instead of silently escaping the list.
+ * change and asserted **absent** here. `experience.hint` joins it with the deleted "scroll to
+ * navigate" line: `experience.tsx` no longer renders it, so the key is asserted absent rather than
+ * covered — a re-introduced key reds the suite in both trees.
  */
 const EXCLUDED: readonly string[] = [
   'dock.progress',
+  'experience.hint',
   'misc.marquee',
   'contact.copied',
   'footer.motionToggle',

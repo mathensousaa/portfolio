@@ -58,6 +58,15 @@ export const FLOOR_INSET_PX = 2
  */
 export const BOX_STROKE_PX = 2
 
+/**
+ * The frame's corner radius, in viewBox units — the drawn twin of `--box-radius`.
+ *
+ * The container clips with a CSS radius, so a sharp SVG rect had its bottom corners shaved by that
+ * clip and its mitred corners shaved by the viewBox edge. The rect is therefore rounded with the same
+ * radius and inset by a full stroke, which puts the miter joins inside the canvas.
+ */
+export const BOX_RADIUS_PX = 32
+
 /** The draw tween's duration, in seconds (`dragSystem.gsapPresentation[0]`, "1.2s"; ROADMAP criterion 1). */
 export const BOX_DRAW_DURATION_S = 1.2
 

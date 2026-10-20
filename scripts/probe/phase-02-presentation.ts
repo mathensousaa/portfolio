@@ -30,9 +30,10 @@ const SECOND_INDEX = 1
 const UNKNOWN_KEY = 'not-a-real-tile'
 
 const SPEC_NAV = spec.data.nav
-const NAV_COUNT = 4
-const EXPECTED_NAV_IDS = ['home', 'skills', 'projects', 'experience']
+const NAV_COUNT = 6
+const EXPECTED_NAV_IDS = ['hero', 'sobre', 'skills', 'projetos', 'experiencia', 'contato']
 const HOME_INDEX = 0
+const FORBIDDEN_NAV_FIELD = 'width'
 
 /** The map key for one spec tile: its `slug` when it has one, its `label` otherwise. */
 function specKey(tile: (typeof SPEC_TILES)[number]): string {
@@ -270,7 +271,7 @@ function assertResolveLocalized(): void {
   })
 
   // The resolver must be locale-sensitive rather than falling back to one language. The spec's
-  // `home` label carries two different strings (`Início` / `Home`), so reading each locale must
+  // `hero` label carries two different strings (`Início` / `Start`), so reading each locale must
   // return that locale's own text — a fallback would return the same string twice.
   const specHome = SPEC_NAV[HOME_INDEX]
 
@@ -331,9 +332,13 @@ function assertNavItems(): void {
       )
     }
 
-    if (item.width !== specItem.width) {
+    // The per-item `width` hint is retired with the four-item pill: the capsule reads the active
+    // item's live rectangle, so a transcribed width would be a second source of truth. The clause
+    // is rewritten to assert the field's ABSENCE on both sides of the contract, which fails if
+    // either the shipped list or the spec re-introduces one.
+    if (Object.hasOwn(item, FORBIDDEN_NAV_FIELD) || Object.hasOwn(specItem, FORBIDDEN_NAV_FIELD)) {
       throw new Error(
-        `${label}.width: expected the spec's ${specItem.width}, received ${item.width}`,
+        `${label}.${FORBIDDEN_NAV_FIELD}: expected no per-item width on either NAV_ITEMS or the spec row — the capsule is measured from the active item's live rectangle`,
       )
     }
   })

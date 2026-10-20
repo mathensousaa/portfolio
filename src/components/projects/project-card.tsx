@@ -99,7 +99,7 @@ export function ProjectCard({
         <p className={cn('min-w-0 flex-1 text-card-title-lg', tokens.title)}>{project.name}</p>
         <CardArrow url={project.url} label={openProjectLabel} />
       </div>
-      <div className="flex flex-col gap-[var(--project-card-gap)] lg:flex-row">
+      <div className={cn('flex flex-col gap-[var(--project-card-gap)] lg:flex-row', tokens.body)}>
         <div className="flex min-w-0 flex-1 flex-col gap-[var(--pill-row-gap)]">
           {project.description === null ? null : (
             <p className="text-serif-lead">{project.description}</p>

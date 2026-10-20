@@ -6,6 +6,7 @@
   },
   "hero": {
     "title": "Matheus de Sousa",
+    "role": "AI Full Stack Software Engineer",
     "description": "Desenvolvo experiências digitais com foco no usuário, cuidado nos detalhes e alto padrão de qualidade.",
     "github": "Github",
     "linkedin": "Linkedin"
@@ -40,8 +41,7 @@
     "heading": "experi",
     "headingAccent": "ência",
     "timelineLabel": "Experiência profissional, da mais antiga para a mais recente",
-    "presentLabel": "Atual",
-    "hint": "role para navegar →"
+    "presentLabel": "Atual"
   },
   "contact": {
     "eyebrow": "contato",

@@ -26,9 +26,10 @@ export type DockGlyph = 'house' | 'user-round' | 'layers' | 'folder-open' | 'bri
  * One tracked shell, as the dock needs it: its id, its anchor, its spec index, its nav item and the
  * glyph that names it.
  *
- * `navId` names the `NAV_ITEMS` entry whose bilingual label the anchor and the tooltip read; the two
- * shells with no nav item carry `null` and resolve their name from `SECTION_LABELS` instead
- * (D-07/D-13). `index` is the spec's `sections[]` document number, still pinned by
+ * `navId` names the `NAV_ITEMS` entry whose bilingual label the anchor and the tooltip read. Since
+ * the expanded nav carries all six shells, the id is the shell's own id for every entry and the two
+ * names live in exactly one place; `navbar.tsx`'s capsule table is keyed on `id` for the same reason.
+ * `index` is the spec's `sections[]` document number, still pinned by
  * `scripts/probe/phase-07-dock.ts` to the spec's own row.
  */
 export type DockSection = {
@@ -50,18 +51,18 @@ export type DockSection = {
  * spec's order without a second list to drift from (D-04).
  */
 export const DOCK_SECTIONS: readonly DockSection[] = [
-  { id: 'hero', anchor: '#top', index: null, navId: 'home', glyph: 'house' },
-  { id: 'sobre', anchor: '#sobre', index: '01', navId: null, glyph: 'user-round' },
+  { id: 'hero', anchor: '#top', index: null, navId: 'hero', glyph: 'house' },
+  { id: 'sobre', anchor: '#sobre', index: '01', navId: 'sobre', glyph: 'user-round' },
   { id: 'skills', anchor: '#skills', index: '02', navId: 'skills', glyph: 'layers' },
-  { id: 'projetos', anchor: '#projetos', index: '03', navId: 'projects', glyph: 'folder-open' },
+  { id: 'projetos', anchor: '#projetos', index: '03', navId: 'projetos', glyph: 'folder-open' },
   {
     id: 'experiencia',
     anchor: '#experiencia',
     index: '04',
-    navId: 'experience',
+    navId: 'experiencia',
     glyph: 'briefcase',
   },
-  { id: 'contato', anchor: '#contato', index: '05', navId: null, glyph: 'mail' },
+  { id: 'contato', anchor: '#contato', index: '05', navId: 'contato', glyph: 'mail' },
 ]
 
 /** The header root's `data-dock-theme` attribute name — the theme lookup's write target, verbatim. */

@@ -14,9 +14,8 @@ import {
   BOX_DRAW_EASE,
   BOX_DRAW_TRIGGER,
   BOX_HEIGHT,
+  BOX_RADIUS_PX,
   BOX_STROKE_PX,
-  BOX_VIEWPORT_CHROME_PX,
-  BOX_VIEWPORT_GAP_PX,
   BODY_COUNT,
   BODY_SIZE_PX,
   ENGINE_LOAD_MARGIN_PX,
@@ -129,63 +128,13 @@ const readScale = (box: HTMLElement): number => box.getBoundingClientRect().widt
  * The world layer's height in world units — `renderedHeight / k`, with the same uniform `k` the
  * width derives.
  *
- * The box is full-width, so its aspect-ratio height can exceed the viewport on a wide, short
- * desktop; `writeBoxHeightCap` then clamps it. Keeping `k` uniform and shrinking the world height
- * is what keeps every body inside the walls and the floor: a height derived only from the width
- * would make a capped box's world taller than its rendered frame and the pile would overflow the
- * floor. `offsetHeight` is the untransformed layout height, so a handoff scale on the section
- * cannot distort the reading.
+ * The box takes the section's remaining height, so its rendered height changes with the viewport
+ * and with the heading block above it. Keeping `k` uniform and shrinking the world height is what
+ * keeps every body inside the walls and the floor: a height derived only from the width would make
+ * the world taller than its rendered frame and the pile would overflow the floor. `offsetHeight` is
+ * the untransformed layout height, so a handoff scale on the section cannot distort the reading.
  */
 const readWorldHeight = (box: HTMLElement): number => box.offsetHeight / readScale(box)
-
-/**
- * The box's layout offset from its own `<section>` — transform-independent.
- *
- * `offsetTop` is read up the `offsetParent` chain rather than subtracting two
- * `getBoundingClientRect().top` values: the section carries the handoff's own `scale`/`y` transform,
- * and a rect difference measured mid-handoff would move the cap by that transform's factor.
- */
-const readBoxOffsetWithinSection = (box: HTMLElement): number => {
-  const section = box.closest('section')
-  if (section === null) return 0
-
-  let node: HTMLElement | null = box
-  let offset = 0
-  while (node !== null && node !== section) {
-    offset += node.offsetTop
-    node = node.offsetParent instanceof HTMLElement ? node.offsetParent : null
-  }
-  return node === section ? offset : 0
-}
-
-/**
- * The viewport cap on the box's height.
- *
- * The box stays full-width; only its height is bounded by the space the viewport actually has
- * left after the section's top padding, the heading block, the pills and the box's own top
- * margin, minus {@link BOX_VIEWPORT_GAP_PX}. `aspect-ratio` still decides the height whenever the
- * aspect height already fits, so the spec's `1280 / 520` composition is unchanged on a viewport
- * that can hold it.
- */
-/**
- * The fixed chrome strip the box must clear.
- *
- * The `<header>` is `position: fixed` at the top of the viewport, so the space the box can occupy
- * starts **below** it — the section slides *under* the header. Reading the header's own rendered
- * height keeps the cap correct if the header ever changes size; {@link BOX_VIEWPORT_CHROME_PX} is
- * the pre-mount fallback.
- */
-const readChromeOffset = (): number => {
-  const header = document.querySelector('header')
-  const height = header instanceof HTMLElement ? header.getBoundingClientRect().height : 0
-  return height > 0 ? height : BOX_VIEWPORT_CHROME_PX
-}
-
-const writeBoxHeightCap = (box: HTMLElement): void => {
-  const available =
-    window.innerHeight - readChromeOffset() - readBoxOffsetWithinSection(box) - BOX_VIEWPORT_GAP_PX
-  box.style.maxHeight = `${Math.max(0, available)}px`
-}
 
 /**
  * The world layer's **one** scale write (UI-SPEC §The world layer).
@@ -400,7 +349,6 @@ export function GravityBox({
 
     const onViewportResize = () => {
       // The cap first: it changes the box's height, which the world height is derived from.
-      writeBoxHeightCap(box)
       writeScale(box, world)
     }
 
@@ -1024,7 +972,7 @@ export function GravityBox({
   }, [activeCategoryId])
 
   return (
-    <div ref={rootRef} className="relative w-full">
+    <div ref={rootRef} className="relative flex min-h-0 w-full flex-1 flex-col">
       <CategoryPills
         categories={categories}
         activeCategoryId={activeCategoryId}
@@ -1034,14 +982,17 @@ export function GravityBox({
         ref={boxRef}
         data-physics-box
         data-cursor="drag"
-        className="relative mx-0 mt-[var(--box-margin-top)] aspect-[var(--box-aspect)] w-full overflow-hidden [border-radius:var(--box-radius)]"
+        className="relative mx-0 mt-[var(--box-margin-top)] w-full flex-1 overflow-hidden [border-radius:var(--box-radius)] select-none"
       >
         {/*
-          The dashed stroke is an SVG `<rect>` rather than a CSS border, because only SVG can be
-          dashoffset-tweened (D-08). The rects sit one stroke-width above the viewBox top, so their
-          top stroke falls outside and the SVG root's default `overflow: hidden` removes it — this
-          is `border-top: none` expressed in SVG. Two rects, because a single `stroke-dasharray`
-          cannot be both a 6/6 dash pattern and a progressive reveal.
+          The frame is an SVG `<rect>` rather than a CSS border, because only SVG can be
+          dashoffset-tweened for the draw-in (D-08). It is drawn as a **complete** rectangle inset by
+          half the stroke on all four sides — the stroke is centred on the path, so a rect at x=0 put
+          half its width outside the viewBox and the `overflow: hidden` SVG root clipped it: the
+          corners were shaved and the top edge, which used to sit a full stroke above the viewBox on
+          purpose, was missing. `vector-effect="non-scaling-stroke"` keeps the 2px weight even though
+          `preserveAspectRatio="none"` stretches the viewBox onto a box whose aspect the flex layout
+          now owns.
         */}
         <svg
           aria-hidden="true"
@@ -1052,20 +1003,24 @@ export function GravityBox({
         >
           <rect
             data-box-reveal
-            x="0"
-            y={-BOX_STROKE_PX}
-            width={BOX_WIDTH}
-            height={BOX_HEIGHT + BOX_STROKE_PX}
+            x={BOX_STROKE_PX}
+            y={BOX_STROKE_PX}
+            width={BOX_WIDTH - BOX_STROKE_PX * 2}
+            height={BOX_HEIGHT - BOX_STROKE_PX * 2}
             fill="none"
+            rx={BOX_RADIUS_PX}
+            vectorEffect="non-scaling-stroke"
             className="[stroke:var(--stroke-box)] [stroke-width:var(--stroke-width-box)] opacity-0"
           />
           <rect
             data-box-dash
-            x="0"
-            y={-BOX_STROKE_PX}
-            width={BOX_WIDTH}
-            height={BOX_HEIGHT + BOX_STROKE_PX}
+            x={BOX_STROKE_PX}
+            y={BOX_STROKE_PX}
+            width={BOX_WIDTH - BOX_STROKE_PX * 2}
+            height={BOX_HEIGHT - BOX_STROKE_PX * 2}
             fill="none"
+            rx={BOX_RADIUS_PX}
+            vectorEffect="non-scaling-stroke"
             className="[stroke:var(--stroke-box)] [stroke-width:var(--stroke-width-box)] opacity-100 [stroke-dasharray:var(--dash-box)]"
           />
         </svg>

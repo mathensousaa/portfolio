@@ -59,6 +59,13 @@ export default function Hero({
           {profile.name}
         </span>
       </HeroFlashlight>
+      {/* The role line — the one line the hero was missing. It sits under the name and above the
+          lead, at a size between them (`--type-hero-role-size`), so the page says what the person
+          does without repeating the section eyebrows' small uppercase register. The role is
+          *chrome*, like the lead, so it lives in `messages/*` next to it rather than in `Profile`. */}
+      <p data-hero-role className="mt-2 text-hero-role text-primary">
+        {t('role')}
+      </p>
       <p
         data-hero-lead
         className="mt-6 w-full max-w-[var(--hero-lead-max-width)] text-serif-lead text-muted-foreground md:mb-[var(--hero-lead-offset)]"

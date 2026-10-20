@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ComponentProps } from 'react'
 
 import {
+  MAGNET_MAX_SHIFT_PX,
   MAGNET_RELEASE_DURATION_S,
   MAGNET_RELEASE_EASE,
   MAGNET_SCALE,
@@ -98,7 +99,18 @@ export function MagneticButton({ className, children, cvTop, ...props }: Magneti
       const rect = wrapper.getBoundingClientRect()
       const dx = event.clientX - (rect.left + rect.width / 2)
       const dy = event.clientY - (rect.top + rect.height / 2)
-      wrapper.style.transform = `translate3d(${dx * MAGNET_STRENGTH}px, ${dy * MAGNET_STRENGTH}px, 0) scale(${MAGNET_SCALE})`
+      // The displacement is clamped per axis: the spec's formula has no ceiling because it was
+      // written for 44px controls, and `contact-actions` is a full-width row whose centre is
+      // hundreds of pixels from either end (MAGNET_MAX_SHIFT_PX records the measurement).
+      const shiftX = Math.max(
+        -MAGNET_MAX_SHIFT_PX,
+        Math.min(MAGNET_MAX_SHIFT_PX, dx * MAGNET_STRENGTH),
+      )
+      const shiftY = Math.max(
+        -MAGNET_MAX_SHIFT_PX,
+        Math.min(MAGNET_MAX_SHIFT_PX, dy * MAGNET_STRENGTH),
+      )
+      wrapper.style.transform = `translate3d(${shiftX}px, ${shiftY}px, 0) scale(${MAGNET_SCALE})`
     }
 
     const onPointerLeave = () => {

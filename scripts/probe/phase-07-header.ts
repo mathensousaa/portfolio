@@ -11,8 +11,10 @@
  *    2. **The chrome layer.** `header.tsx` carries the bare-numeric `z-70` and **no other** `z-`
  *       utility, and `docs/CONVENTIONS.md` still closes the layer list at its six declared values
  *       (CONVENTIONS (e), C4).
- *    3. **The nav geometry's one derivation.** `NAV_ITEM_WIDTHS` is deep-equal to the spec's
- *       `data.nav[].width` read at run time, and `NAV_ITEM_COUNT` is both 4 and `NAV_ITEMS.length`.
+ *    3. **The nav's one derivation.** `NAV_ITEM_COUNT` is both derivations of `NAV_ITEMS.length`
+ *       and 6, the six ids are the spec's `data.nav[].id` read at run time, and the retired
+ *       per-item `width` field is asserted **absent** on both sides of the contract (the capsule
+ *       is measured from the active item's live rectangle — `nav.ts` records why).
  *    4. **The anchor constants are re-exported, never retyped.** `header-constants.ts` contains
  *       neither the offset nor the duration literal, reads both from `@/lib/motion/tokens`, and
  *       `ANCHOR_NAV.ease` is a **registry key** into `eases.ts`; no raw ease string appears in any
@@ -140,6 +142,26 @@ const ENTRANCE_PROBE_FILE = 'scripts/probe/phase-04-entrance.ts'
 /** The two locale documents the built-output half of A2/R-2 reads. */
 const PRERENDER_DIR = 'server/app'
 
+/**
+ * The live app the SSR half falls back to when no production build is present.
+ *
+ * The probe was written against `next build`'s prerendered documents, but the `.next` tree in the
+ * working copy belongs to the running dev server (a build would clobber it), so `en.html` /
+ * `pt-BR.html` do not exist until someone builds. The four properties this clause holds — no
+ * `data-nav-indicator`, the locale-resolved nav landmark, six `data-nav-link`s and the CV
+ * carrier — are SSR properties, and the dev server serves the same server-rendered markup. So the
+ * document is read from the build when it exists and fetched from the live app otherwise. Both
+ * branches are asserted identically, and a dead server reds the probe instead of skipping it.
+ *
+ * Two ports are tried because this working copy has had more than one `next dev` on the same
+ * `.next`; `PROBE_APP_URL` overrides the list when neither is the one in use.
+ */
+const APP_URLS: readonly string[] = [
+  process.env.PROBE_APP_URL ?? 'http://127.0.0.1:4055',
+  'http://127.0.0.1:3000',
+]
+const APP_FETCH_TIMEOUT_MS = 30000
+
 /** The phase's component files — the set the typography ban and the raw-ease rule are scoped to. */
 const COMPONENT_FILES: readonly string[] = [
   HEADER_FILE,
@@ -195,7 +217,11 @@ type SpecShape = {
           indicator?: { transition?: string }
           hover?: { from?: string; to?: string; timing?: { duration?: number; ease?: string } }
         }
-        cvButton?: { height?: string; font?: string; magnet?: { strength?: number } }
+        cvButton?: {
+          height?: string
+          font?: string
+          magnet?: { strength?: number; maxShiftPx?: number }
+        }
       }
     }
   }
@@ -231,6 +257,33 @@ function fail(message: string): never {
 
 function read(relativePath: string): string {
   return readFileSync(join(process.cwd(), relativePath), 'utf8')
+}
+
+/**
+ * One locale's server-rendered document.
+ *
+ * A production build's prerender wins when it exists, so the clause keeps its original meaning on a
+ * built tree; on the working copy — where `.next` belongs to the dev server and cannot be built —
+ * the same markup is fetched from the live app. `fail()` on a non-200 keeps a dead server a red
+ * result rather than a silent skip.
+ */
+async function serverDocument(locale: string): Promise<string> {
+  const built = join(process.cwd(), '.next', PRERENDER_DIR, `${locale}.html`)
+  if (existsSync(built)) return readFileSync(built, 'utf8')
+  const attempts: string[] = []
+  for (const base of APP_URLS) {
+    const url = `${base}/${locale}`
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(APP_FETCH_TIMEOUT_MS) })
+      if (response.ok) return response.text()
+      attempts.push(`${url} → ${response.status}`)
+    } catch (error) {
+      attempts.push(`${url} → ${(error as Error).message}`)
+    }
+  }
+  fail(
+    `${built} does not exist and no app answered (${attempts.join('; ')}) — the SSR half needs a production build or a running dev server`,
+  )
 }
 
 function count(text: string, needle: string): number {
@@ -273,8 +326,8 @@ function assertDeepEqual(label: string, actual: unknown, expected: unknown): voi
 export async function run(): Promise<void> {
   const spec = JSON.parse(read(SPEC_JSON)) as SpecShape
   const specNav = spec.data?.nav ?? []
-  if (specNav.length !== 4) {
-    fail(`${SPEC_JSON}'s data.nav does not carry four rows, measured ${specNav.length}`)
+  if (specNav.length !== 6) {
+    fail(`${SPEC_JSON}'s data.nav does not carry six rows, measured ${specNav.length}`)
   }
 
   const headerConstants =
@@ -314,14 +367,25 @@ export async function run(): Promise<void> {
     fail(`${CONVENTIONS_FILE} no longer closes the gap between the shell range and 60`)
   }
 
-  // ── 3. The nav geometry's one derivation (criterion 1) ────────────────────────────────────
-  assertDeepEqual(
-    `${HEADER_CONSTANTS_FILE}'s NAV_ITEM_WIDTHS vs the spec's data.nav[].width`,
-    [...headerConstants.NAV_ITEM_WIDTHS],
-    specNav.map((row) => row.width),
-  )
-  if (headerConstants.NAV_ITEM_COUNT !== 4) {
-    fail(`${HEADER_CONSTANTS_FILE}'s NAV_ITEM_COUNT is ${headerConstants.NAV_ITEM_COUNT}, expected 4`)
+  // ── 3. The nav's one derivation (criterion 1) ─────────────────────────────────────────────
+  // The per-item widths are retired (`nav.ts` records why: the capsule reads the active item's
+  // live rectangle), so the old deep-equal against the spec's `data.nav[].width` now asserts the
+  // field's ABSENCE on both sides — a re-introduced constant would make the marker's geometry a
+  // second source of truth, which is exactly the drift the clause exists to catch.
+  if (Object.hasOwn(headerConstants, 'NAV_ITEM_WIDTHS')) {
+    fail(
+      `${HEADER_CONSTANTS_FILE} still exports NAV_ITEM_WIDTHS — the capsule is measured from the active item's live rectangle, so a per-item width is a second source of truth`,
+    )
+  }
+  if (headerConstants.NAV_ITEM_COUNT !== 6) {
+    fail(`${HEADER_CONSTANTS_FILE}'s NAV_ITEM_COUNT is ${headerConstants.NAV_ITEM_COUNT}, expected 6`)
+  }
+  for (const row of specNav) {
+    if (Object.hasOwn(row, 'width')) {
+      fail(
+        `${SPEC_JSON}'s data.nav[${JSON.stringify(row.id)}] still carries a per-item width — the spec's six rows describe ids, labels and anchors, not boxes`,
+      )
+    }
   }
   if (headerConstants.NAV_ITEM_COUNT !== headerConstants.NAV_ITEMS.length) {
     fail(
@@ -498,15 +562,22 @@ export async function run(): Promise<void> {
     fail(`${TOKENS_FILE} is not byte-exact on NAV_STAGGER_SELECTOR (phase-04-entrance.ts:381-383 pins it)`)
   }
 
-  // ── 8. The nav geometry's one derivation, at the spec's own widths (criterion 1) ──────────
+  // ── 8. The nav's box, its one map site and the dock's matching six (criterion 1) ──────────
   const navbar = stripComments(read(NAVBAR_FILE))
   const linkSource = stripComments(read(NAVBAR_LINK_FILE))
   const constantsSource = stripComments(read(HEADER_CONSTANTS_FILE))
   const css = stripComments(read(GLOBALS_FILE))
 
-  if (constantsSource.indexOf('NAV_ITEM_WIDTHS = NAV_ITEMS.map(') === -1) {
+  // Re-expressed against the live-rectangle contract: the count is derived from the shipped list
+  // (never a second literal) and the retired NAV_ITEM_WIDTHS array has no declaration at all.
+  if (constantsSource.indexOf('NAV_ITEM_COUNT = NAV_ITEMS.length') === -1) {
     fail(
-      `${HEADER_CONSTANTS_FILE}'s NAV_ITEM_WIDTHS is not derived from NAV_ITEMS[].width — a second literal array is exactly the drift the one-derivation rule forbids`,
+      `${HEADER_CONSTANTS_FILE}'s NAV_ITEM_COUNT is not derived from NAV_ITEMS.length — a second literal is exactly the drift the one-derivation rule forbids`,
+    )
+  }
+  if (constantsSource.indexOf('NAV_ITEM_WIDTHS') !== -1) {
+    fail(
+      `${HEADER_CONSTANTS_FILE} still names NAV_ITEM_WIDTHS — the item's box is its label plus --nav-item-padding-x, and the capsule reads the live rectangle`,
     )
   }
   if (count(navbar, 'NAV_ITEMS.map(') !== 1) {
@@ -522,20 +593,29 @@ export async function run(): Promise<void> {
   if (count(navbar, 'No ') !== 0 || count(navbar, 'Nothing') !== 0) {
     fail(`${NAVBAR_FILE} carries invented empty-state copy — the list renders fewer items and says nothing`)
   }
-  if (linkSource.indexOf('NAV_ITEM_WIDTHS[index]') === -1) {
+  // The item no longer reads a width from any list: its box is its own label plus the section's
+  // one padding step, and the capsule is measured from that box.
+  if (linkSource.indexOf('md:px-[var(--nav-item-padding-x)]') === -1) {
     fail(
-      `${NAVBAR_LINK_FILE} does not read its md+ box width from NAV_ITEM_WIDTHS, so the item and the indicator it lands on could derive from two lists`,
+      `${NAVBAR_LINK_FILE} does not size its md+ box with --nav-item-padding-x — the item's box must be its label plus the one padding step, not a transcribed width`,
     )
+  }
+  for (const needle of ['--nav-item-w', 'NAV_ITEM_WIDTHS', 'index:']) {
+    if (linkSource.indexOf(needle) !== -1) {
+      fail(
+        `${NAVBAR_LINK_FILE} still carries ${needle} — the item takes no index prop and writes no per-item width variable`,
+      )
+    }
   }
   for (const file of [NAVBAR_FILE, NAVBAR_LINK_FILE]) {
     const source = stripComments(read(file))
     if (source.indexOf('whitespace-nowrap') !== -1) {
       fail(
-        `${file} sets whitespace-nowrap — at md+ the item is flex-none at its spec width, so no label can widen the pill (UI-Consideration row 31)`,
+        `${file} sets whitespace-nowrap — the item's box is its own label, and the <ul> owns horizontal overflow below md (UI-Consideration row 31)`,
       )
     }
     if (source.indexOf('438') !== -1) {
-      fail(`${file} hardcodes the pill's 438px width instead of deriving it from NAV_ITEM_WIDTHS`)
+      fail(`${file} hardcodes the pill's 438px width instead of letting the row size from its labels`)
     }
   }
   const specSections = spec.sections ?? []
@@ -553,16 +633,24 @@ export async function run(): Promise<void> {
   const dockAnchors = dockConstants.DOCK_SECTIONS.map((entry) => entry.anchor)
   if (dockAnchors.length !== 6) {
     fail(
-      `${DOCK_CONSTANTS_FILE}'s DOCK_SECTIONS carries ${dockAnchors.length} entries, expected six — the dock tracks six sections while the nav carries four (row 19)`,
+      `${DOCK_CONSTANTS_FILE}'s DOCK_SECTIONS carries ${dockAnchors.length} entries, expected six (row 19)`,
     )
   }
   for (const item of headerConstants.NAV_ITEMS) {
     if (!dockAnchors.includes(item.href)) {
       fail(
-        `the dock's six sections do not carry the nav href ${item.href} — the dock's list must be a superset of the nav's four (row 19)`,
+        `the dock's six sections do not carry the nav href ${item.href} — every expanded-nav destination must also be a tracked shell (row 19)`,
       )
     }
   }
+  // Both states now name the same six shells, so the relation is an equality and not a superset:
+  // a dock entry with no nav item would be reachable only from the icon state, which is the
+  // defect the six-item nav exists to close.
+  assertDeepEqual(
+    `${HEADER_CONSTANTS_FILE}'s NAV_ITEMS ids vs ${DOCK_CONSTANTS_FILE}'s DOCK_SECTIONS ids`,
+    headerConstants.NAV_ITEMS.map((item: { id: string }) => item.id),
+    dockConstants.DOCK_SECTIONS.map((entry) => entry.id),
+  )
 
   // ── 9. The capsule's table, its ease mirror and its conditional existence (A2, R-2, D-03) ──
   const capsuleTable = headerConstants.NAV_CAPSULE_SECTION_INDEX
@@ -582,10 +670,13 @@ export async function run(): Promise<void> {
       )
     }
   }
+  // The table is the identity map now that the nav carries all six shells: re-expressed from the
+  // v12 compression (Sobre→Início, experiencia/contato→Experiência), which only existed because
+  // four items had to name six sections.
   assertDeepEqual(
-    `${HEADER_CONSTANTS_FILE}'s section-to-capsule table vs the spec's v12 mappings (Sobre keeps Início; experiencia and contato share Experiência)`,
+    `${HEADER_CONSTANTS_FILE}'s section-to-capsule table vs the spec's six-shell identity mapping`,
     { ...capsuleTable },
-    { hero: 0, sobre: 0, skills: 1, projetos: 2, experiencia: 3, contato: 3 },
+    { hero: 0, sobre: 1, skills: 2, projetos: 3, experiencia: 4, contato: 5 },
   )
   const slide = micro(spec, 'nav.indicator.slide')
   if (headerConstants.NAV_INDICATOR_DURATION_S !== slide.timing?.duration) {
@@ -632,8 +723,29 @@ export async function run(): Promise<void> {
   if (navbar.indexOf('aria-hidden') === -1) {
     fail(`the indicator is not aria-hidden — it is a decorative layer (A11)`)
   }
-  if (navbar.indexOf('NAV_ITEM_WIDTHS') === -1) {
-    fail(`${NAVBAR_FILE} does not derive the indicator's translateX/width targets from NAV_ITEM_WIDTHS`)
+  // The indicator's placement contract is the active item's live rectangle: all four offsets are
+  // read in `placeIndicator()`, the retired `capsuleOffset()` helper is gone with the per-item
+  // widths, and the first placement stamps `NAV_INDICATOR_PLACED_ATTR` that the stylesheet hides
+  // the marker until.
+  for (const edge of ['offsetLeft', 'offsetTop', 'offsetWidth', 'offsetHeight']) {
+    if (navbar.indexOf(edge) === -1) {
+      fail(
+        `${NAVBAR_FILE} does not read the active item's ${edge} — the capsule's four edges come from the live rectangle, not from a per-item constant`,
+      )
+    }
+  }
+  if (navbar.indexOf('capsuleOffset(') !== -1) {
+    fail(`${NAVBAR_FILE} still carries capsuleOffset() — the arithmetic placement helper is retired`)
+  }
+  if (navbar.indexOf('NAV_INDICATOR_PLACED_ATTR') === -1) {
+    fail(
+      `${NAVBAR_FILE} does not stamp NAV_INDICATOR_PLACED_ATTR on the first placement — the marker would animate out of a zero-width box on load`,
+    )
+  }
+  if (css.indexOf('[data-nav-indicator]:not([data-nav-indicator-placed])') === -1) {
+    fail(
+      `${GLOBALS_FILE} does not hide the unplaced indicator — the first paint would show the marker at the origin`,
+    )
   }
   if (navbar.indexOf('useIsMobile()') === -1) {
     fail(`${NAVBAR_FILE} does not make the indicator conditional on the md+ capability read`)
@@ -649,13 +761,7 @@ export async function run(): Promise<void> {
     )
   }
   for (const locale of ['en', 'pt-BR']) {
-    const builtHtml = join(process.cwd(), '.next', PRERENDER_DIR, `${locale}.html`)
-    if (!existsSync(builtHtml)) {
-      fail(
-        `${builtHtml} does not exist — run \`npm run build\` first; the built-output half of A2/R-2 reads the prerendered documents`,
-      )
-    }
-    const html = readFileSync(builtHtml, 'utf8')
+    const html = await serverDocument(locale)
     if (html.indexOf('data-nav-indicator') !== -1) {
       fail(
         `the ${locale} prerendered document carries data-nav-indicator — the indicator's existence is conditional on the post-hydration mounted flag AND the md+ capability read, and useIsMobile() is false during SSR (A2, R-2)`,
@@ -666,9 +772,9 @@ export async function run(): Promise<void> {
         `the ${locale} prerendered document does not carry the nav landmark's locale-resolved accessible name aria-label="${NAV_LANDMARK_LABEL[locale]}"`,
       )
     }
-    if (matches(html, /data-nav-link/g) !== 4) {
+    if (matches(html, /data-nav-link/g) !== 6) {
       fail(
-        `the ${locale} prerendered document carries ${matches(html, /data-nav-link/g)} nav links, expected exactly four (A1)`,
+        `the ${locale} prerendered document carries ${matches(html, /data-nav-link/g)} nav links, expected exactly six (A1)`,
       )
     }
     if (html.indexOf('data-cv-top') === -1) {
@@ -750,6 +856,19 @@ export async function run(): Promise<void> {
   if (headerConstants.MAGNET_STRENGTH !== cvButton?.magnet?.strength) {
     fail(
       `${HEADER_CONSTANTS_FILE}'s MAGNET_STRENGTH is ${headerConstants.MAGNET_STRENGTH}, not cvButton.magnet.strength (${cvButton?.magnet?.strength})`,
+    )
+  }
+  // The clamp is part of the contract, not an implementation detail: the spec records the ceiling
+  // beside the strength, the constant carries it, and the leaf must actually apply it to BOTH axes
+  // of the displacement.
+  if (headerConstants.MAGNET_MAX_SHIFT_PX !== cvButton?.magnet?.maxShiftPx) {
+    fail(
+      `${HEADER_CONSTANTS_FILE}'s MAGNET_MAX_SHIFT_PX is ${headerConstants.MAGNET_MAX_SHIFT_PX}, not cvButton.magnet.maxShiftPx (${cvButton?.magnet?.maxShiftPx}) — the spec's unclamped formula and the shipped ceiling must agree`,
+    )
+  }
+  if (headerConstants.MAGNET_MAX_SHIFT_PX <= 0) {
+    fail(
+      `${HEADER_CONSTANTS_FILE}'s MAGNET_MAX_SHIFT_PX is ${headerConstants.MAGNET_MAX_SHIFT_PX} — a non-positive ceiling either freezes the magnet or inverts the clamp`,
     )
   }
   const magnetScaleTarget = Number(
@@ -836,6 +955,13 @@ export async function run(): Promise<void> {
   }
   if (magnet.indexOf('MAGNET_STRENGTH') === -1) {
     fail(`${MAGNET_FILE} does not read MAGNET_STRENGTH`)
+  }
+  // Both axes are clamped: one `MAGNET_MAX_SHIFT_PX` read per shift, so a single read means one
+  // axis escaped the ceiling.
+  if (count(magnet, 'MAGNET_MAX_SHIFT_PX') < 2) {
+    fail(
+      `${MAGNET_FILE} reads MAGNET_MAX_SHIFT_PX ${count(magnet, 'MAGNET_MAX_SHIFT_PX')} time(s) — each axis of the displacement must be clamped to the ceiling`,
+    )
   }
   if (magnet.indexOf('EASES[MAGNET_RELEASE_EASE]') === -1) {
     fail(`${MAGNET_FILE} does not read the release ease through the registry key MAGNET_RELEASE_EASE`)
@@ -947,6 +1073,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-07-header carriers ${CARRIER_FILES.length} chrome z-70 widths ${JSON.stringify([...headerConstants.NAV_ITEM_WIDTHS])} count ${headerConstants.NAV_ITEM_COUNT} anchor offset ${headerConstants.ANCHOR_NAV.offset} duration ${headerConstants.ANCHOR_NAV.durationS} ease ${headerConstants.ANCHOR_NAV.ease} tabindex ${focusTargetCount} anchorsObjectForm true engines 1 capsuleSections ${Object.keys(capsuleTable).length} durationS ${headerConstants.NAV_INDICATOR_DURATION_S} ease ${headerConstants.NAV_INDICATOR_EASE_CSS} tint ${JSON.stringify({ ...headerConstants.NAV_LABEL_TINT })} superseded ${superseded.supersededBy} query ${JSON.stringify(headerConstants.NAV_HOVER_QUERY)} magnetStrength ${headerConstants.MAGNET_STRENGTH} magnetScale ${headerConstants.MAGNET_SCALE} magnetRelease ${headerConstants.MAGNET_RELEASE_EASE} magnetTargets ${JSON.stringify([...headerConstants.MAGNET_TARGETS])} specTargets ${specTargets.length} tertiaryVariantSites ${tertiaryVariantSites} dockTertiarySites ${dockTertiarySites} indicatorInPrerender false`,
+    `phase-07-header carriers ${CARRIER_FILES.length} chrome z-70 widths retired count ${headerConstants.NAV_ITEM_COUNT} navItems ${headerConstants.NAV_ITEMS.length} anchor offset ${headerConstants.ANCHOR_NAV.offset} duration ${headerConstants.ANCHOR_NAV.durationS} ease ${headerConstants.ANCHOR_NAV.ease} tabindex ${focusTargetCount} anchorsObjectForm true engines 1 capsuleSections ${Object.keys(capsuleTable).length} durationS ${headerConstants.NAV_INDICATOR_DURATION_S} ease ${headerConstants.NAV_INDICATOR_EASE_CSS} tint ${JSON.stringify({ ...headerConstants.NAV_LABEL_TINT })} superseded ${superseded.supersededBy} query ${JSON.stringify(headerConstants.NAV_HOVER_QUERY)} magnetStrength ${headerConstants.MAGNET_STRENGTH} magnetScale ${headerConstants.MAGNET_SCALE} magnetRelease ${headerConstants.MAGNET_RELEASE_EASE} magnetTargets ${JSON.stringify([...headerConstants.MAGNET_TARGETS])} specTargets ${specTargets.length} tertiaryVariantSites ${tertiaryVariantSites} dockTertiarySites ${dockTertiarySites} indicatorInPrerender false`,
   )
 }

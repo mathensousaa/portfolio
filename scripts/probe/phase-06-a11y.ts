@@ -542,17 +542,30 @@ export async function run(): Promise<void> {
   }
 
   // ── 7. The rail's file carries no heading, and the heading stays outside the pinned layer ──
+  // The pinned layer's internal order is now part of the contract (owner request): the rail slot
+  // comes first and the clipping viewport second, so the timeline reads above the cards it indexes.
+  // The old proxy ("nothing after the pinned marker names a heading") cannot survive that order,
+  // because the viewport sits after the marker and contains the heading slot's siblings. It is
+  // replaced by three positional assertions that can each fail: the heading slot is BEFORE the
+  // pinned layer, the list mount is AFTER it, and the rail precedes the viewport inside it.
   const stage = stripComments(read(STAGE_FILE))
   const pinnedAt = stage.indexOf('data-experience-pinned')
+  const headingSlotAt = stage.indexOf('{heading}')
+  const listSlotAt = stage.indexOf('{list}')
+  const railSlotAt = stage.indexOf('{rail}')
+  const viewportAt = stage.indexOf('experience-viewport')
   const railParentage = {
     headingOffset: experience.indexOf('<h2'),
     stageOffset: tagOffset(experience, '<ExperienceStage'),
     pinnedOffset: pinnedAt,
+    headingSlotAt,
+    listSlotAt,
+    railSlotAt,
+    viewportAt,
     railHeadings: count(timeline, '<h2'),
     stageHeadings: count(stage, '<h2'),
     railMarker: count(timeline, 'data-timeline-rail'),
     pinnedMarkers: count(stage, 'data-experience-pinned'),
-    headingAfterPinned: pinnedAt >= 0 ? stage.slice(pinnedAt).includes('heading') : true,
   }
 
   if (railParentage.headingOffset < 0) {
@@ -590,9 +603,24 @@ export async function run(): Promise<void> {
       `${STAGE_FILE} carries ${railParentage.pinnedMarkers} data-experience-pinned marker(s) — exactly one pinned layer exists (D-08)`,
     )
   }
-  if (railParentage.headingAfterPinned) {
+  if (headingSlotAt < 0 || headingSlotAt > pinnedAt) {
     fail(
-      `${STAGE_FILE} renders the heading slot after the pinned layer — the heading must never sit inside the layer the list mode hides (D-08, D-09)`,
+      `${STAGE_FILE} renders the heading slot at or after the pinned layer — the heading must never sit inside the layer the list mode hides (D-08, D-09)`,
+    )
+  }
+  if (listSlotAt < 0 || listSlotAt < pinnedAt) {
+    fail(
+      `${STAGE_FILE} renders the list mount at or before the pinned layer — the list is the fallback and never part of the hidden subtree (D-08, D-09)`,
+    )
+  }
+  if (railSlotAt < 0 || viewportAt < 0 || railSlotAt === viewportAt) {
+    fail(
+      `${STAGE_FILE} does not carry both the rail slot and the .experience-viewport inside the pinned layer — the pinned layer's two children cannot be read`,
+    )
+  }
+  if (railSlotAt > viewportAt) {
+    fail(
+      `${STAGE_FILE} renders the clipping viewport before the rail slot — the rail is the pinned layer's first child and reads above the cards`,
     )
   }
 

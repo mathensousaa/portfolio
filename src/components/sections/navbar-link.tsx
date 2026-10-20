@@ -15,7 +15,6 @@ import {
   MS_PER_SECOND,
   NAV_HOVER_QUERY,
   NAV_ITEMS,
-  NAV_ITEM_WIDTHS,
 } from '@/components/sections/header-constants'
 import { resolveLocalized } from '@/lib/i18n/localized'
 import { EASES } from '@/lib/motion/eases'
@@ -25,6 +24,13 @@ import { useLenis } from '@/providers/motion-provider'
 
 /**
  * One nav item — a real anchor that scrolls through the one engine (HEADER-04, D-11, D-12).
+ *
+ * ── The box is the label's own width ────────────────────────────────────────────────────────
+ * The item used to take a fixed per-item width from the spec's four-item measurement. With six
+ * labels in the pill those widths no longer fit beside the wordmark, the CV affordance and the
+ * toggle, and they exist only to size the sliding capsule — which now reads the active item's live
+ * rectangle instead. So the box is `--nav-item-padding-x` on each side of the label plus the
+ * label's own width, with `--nav-item-height` and `--touch-target` still the floor.
  *
  * ── Why the `href` is always present, and `preventDefault()` is not ─────────────────────────
  * `fallbackMatrix.scrollEngine.reducedMotion` destroys Lenis, so under reduced motion — and with
@@ -75,11 +81,10 @@ import { useLenis } from '@/providers/motion-provider'
 
 interface NavBarLinkProps {
   item: (typeof NAV_ITEMS)[number]
-  index: number
   isActive: boolean
 }
 
-export const NavBarLink = ({ item, index, isActive }: NavBarLinkProps) => {
+export const NavBarLink = ({ item, isActive }: NavBarLinkProps) => {
   const rawLocale = useLocale()
   // `useLocale()` is typed as a plain string, so it is narrowed through the project's own type guard
   // before it reaches `resolveLocalized`, exactly as the Skills and Experiência sections do.
@@ -131,24 +136,17 @@ export const NavBarLink = ({ item, index, isActive }: NavBarLinkProps) => {
     [],
   )
 
-  // The item's `md+` box width is the spec's own measurement, read through `NAV_ITEM_WIDTHS` so the
-  // pill's capsule and the item it lands on derive from one list.
-  const width = NAV_ITEM_WIDTHS[index]
-
+  // The item's box is its label plus the item padding, so no per-item width is transcribed: the
+  // capsule reads this item's own live rectangle instead of a measured constant (see the header).
   return (
-    <li
-      data-nav-item
-      data-cursor="nav"
-      className="group flex-none md:h-[var(--nav-item-height)] md:w-[var(--nav-item-w)]"
-      style={{ ['--nav-item-w' as string]: `${width}px` }}
-    >
+    <li data-nav-item data-cursor="nav" className="group flex-none md:h-[var(--nav-item-height)]">
       <a
         data-nav-link
         href={item.href}
         onClick={onClick}
         aria-current={isActive ? 'true' : undefined}
         className={cn(
-          'flex min-h-[var(--touch-target)] w-auto items-center justify-center px-[var(--nav-item-padding-x)] text-eyebrow text-muted-foreground md:h-full md:min-h-0 md:w-full md:px-0',
+          'flex min-h-[var(--touch-target)] w-auto items-center justify-center px-2 text-eyebrow text-muted-foreground md:h-full md:min-h-0 md:px-[var(--nav-item-padding-x)]',
           'focus-visible:[outline:var(--dock-focus-ring-width)_solid_currentColor] focus-visible:[outline-offset:calc(-1*var(--dock-focus-ring-width))]',
           isActive
             ? 'md:text-[color:var(--dock-capsule-glyph)]'

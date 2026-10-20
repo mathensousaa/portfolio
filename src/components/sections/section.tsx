@@ -33,7 +33,7 @@ const SHELLS = [
     surface: 'green',
     anchor: '#skills',
     pad: 'skills',
-    minHeight: 'viewport',
+    minHeight: 'runway',
   },
   {
     index: 4,
@@ -64,7 +64,7 @@ const SHELLS = [
     id: 'footer',
     surface: 'dark',
     anchor: undefined,
-    pad: 'section',
+    pad: 'footer',
     minHeight: 'content',
   },
 ] as const
@@ -81,7 +81,24 @@ const PADDING = {
   hero: 'px-[var(--gutter-hero)]',
   skills: 'px-[var(--gutter)] pt-[var(--pad-skills-top)] pb-[var(--pad-skills-bottom)]',
   section: 'px-[var(--gutter)] pt-[var(--pad-section-top)] pb-[var(--pad-section-bottom)]',
-  contact: 'px-[var(--gutter)] pt-[var(--pad-section-top)] pb-[var(--pad-section-top)]',
+  contact: 'px-[var(--gutter)] pt-[var(--pad-section-top)] pb-[var(--pad-contact-bottom)]',
+  footer: 'px-[var(--gutter)] pt-[var(--pad-footer-top)] pb-[var(--pad-footer-bottom)]',
+} as const
+
+/**
+ * The shells' vertical extent.
+ *
+ * `viewport` is the full-height shell every scroll choreography owns. `runway` is Skills, one
+ * viewport plus `--skills-exit-runway`: the section's own handoff starts when its bottom reaches the
+ * viewport bottom, so a shell exactly one viewport tall begins scaling, blurring and darkening the
+ * instant it fills the screen — the owner read that as the section leaving before it had been read.
+ * The extra height is scroll the section owns, and with `centered` the content sits in the middle of
+ * it rather than leaving a bare band at the bottom. `content` lets a shell take its natural height.
+ */
+const MIN_HEIGHT = {
+  viewport: 'min-h-svh',
+  runway: 'min-h-[calc(100svh+var(--skills-exit-runway))]',
+  content: '',
 } as const
 
 export function Section({
@@ -95,9 +112,6 @@ export function Section({
 }) {
   const shell = SHELLS[index - 1]
   const isFirst = index === 1
-  // The one min-height branch: `'viewport'` shells keep the full-height `min-h-svh` floor, and the
-  // footer's `'content'` shell takes its natural height instead (post-milestone polish, defect 4).
-  const fillsViewport = shell.minHeight === 'viewport'
 
   // The hero is its own anchor focus target — `#top` is this shell's own id and shell 1 has no
   // `-heading` id — so the first shell carries D-11's `tabindex` itself. A `<section>` is not
@@ -114,7 +128,7 @@ export function Section({
       className={cn(
         'relative w-full',
         isFirst && 'flex flex-col',
-        fillsViewport && 'min-h-svh',
+        MIN_HEIGHT[shell.minHeight],
         !isFirst && 'mt-[var(--section-overlap)]',
         !isFirst && 'rounded-t-[var(--radius-section-top)]',
         PADDING[shell.pad],

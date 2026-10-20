@@ -434,7 +434,7 @@
       "anchor": "#top",
       "index": null,
       "background": "dark",
-      "minHeight": "900px",
+      "minHeight": "100svh (min-h-svh)",
       "content": {
         "logo": "ms",
         "displayName": "matheus de sousa",
@@ -509,6 +509,8 @@
       "index": "02",
       "eyebrow": "skills & stack",
       "background": "green",
+      "minHeight": "calc(100svh + var(--skills-exit-runway)/* 240px */) — the section owns its exit runway",
+      "centered": true,
       "heading": {
         "plain": "skills",
         "serifItalic": "& stack"
@@ -526,7 +528,7 @@
       "physicsBox": {
         "height": "520px",
         "margin": "40px clamp(20px, 5vw, 80px) 0",
-        "border": "2px dashed rgb(0 0 0 / 38%), border-top: none",
+        "border": "2px solid var(--tertiary-foreground) (near-white), border-top: none; stroke-dasharray: none — a solid frame",
         "borderRadius": "0 0 32px 32px",
         "floorInset": "2px",
         "floorShadow": "ellipse 34px tall, radial rgb(0 0 0 / 22%) → transparent 70%, left/right inset 40px"
@@ -566,12 +568,12 @@
         "serifItalic": "ência",
         "accent": "tertiary"
       },
-      "hint": "a linha se preenche conforme você rola",
       "layout": "horizontal",
       "order": "oldest-first",
       "entriesPerView": 2,
       "travel": "a wrapper 100svh + max(2.4 viewports, 0.72 x the measured overflow) tall; the sticky stage consumes one viewport of it, so the track travels over the remainder — 2.4 viewports of vertical scroll at 1440, inside the approved 2.4–2.8 band, bidirectionally",
-      "headingRow": "one line at md and up; the span line, the 01 / 07 counter (decorative) and the hint sit right-aligned beside the heading",
+      "headingRow": "one line at md and up; the span line and the 01 / 07 counter (decorative) sit right-aligned beside the heading. The scroll hint is retired, so the meta row is the span plus the counter and nothing else",
+      "pinnedOrder": "the pinned layer renders the rail first and the clipping viewport second, so the timeline reads above the cards it indexes",
       "rail": "seven dots, seven 18px chips and seven labels, static while the cards move; each label is MMM YYYY - MMM YYYY with the locale's present label on an open end, uppercased by CSS, never year-only or month-only",
       "duration": "each card states its own role period and derived duration; the open role states the period alone",
       "timeline": "see data.experiences (seven roles over six company rows, oldest first)",
@@ -585,6 +587,7 @@
       "index": "05",
       "eyebrow": "contato",
       "background": "green",
+      "minHeight": "content — the natural height, not a screenful",
       "heading": {
         "plain": "vamos",
         "serifItalic": "conversar?"
@@ -616,6 +619,8 @@
     {
       "id": "footer",
       "background": "dark",
+      "minHeight": "content — a three-line landmark, never a screenful",
+      "padding": "px-[var(--gutter)] pt-[var(--pad-footer-top)/* 64px */] pb-[var(--pad-footer-bottom)/* 64px */]",
       "content": {
         "copyright": "© 2026 matheus de sousa",
         "domain": "matheusousa.dev",
@@ -648,30 +653,35 @@
           "items": [
             {
               "label": "Início",
-              "href": "#top",
-              "width": 92
+              "href": "#top"
+            },
+            {
+              "label": "Sobre",
+              "href": "#sobre"
             },
             {
               "label": "Skills",
-              "href": "#skills",
-              "width": 88
+              "href": "#skills"
             },
             {
               "label": "Projetos",
-              "href": "#projetos",
-              "width": 108
+              "href": "#projetos"
             },
             {
               "label": "Experiência",
-              "href": "#experiencia",
-              "width": 138
+              "href": "#experiencia"
+            },
+            {
+              "label": "Contato",
+              "href": "#contato"
             }
           ],
           "indicator": {
             "height": "44px",
             "background": "primary (cream) — the dock's capsule fill",
             "borderRadius": "999px",
-            "transition": "transform + width 350ms cubic-bezier(0.2,0.8,0.2,1)"
+            "transition": "transform + width 350ms cubic-bezier(0.2,0.8,0.2,1)",
+            "placement": "left/transform/width/top/height written from the active item's live offsetLeft/offsetTop/offsetWidth/offsetHeight; hidden until data-nav-indicator-placed is set"
           },
           "itemStates": {
             "active": "primaryForeground (ink) on the cream capsule",
@@ -685,7 +695,7 @@
               "ease": "ui"
             }
           },
-          "behaviour": "the capsule marks the active section in both header states; hovering a label tints it from the muted content token to full cream over 150ms; the capsule never follows the pointer"
+          "behaviour": "the capsule marks the active section in both header states; it is placed from the active item's live rectangle (no per-item width, no hover-driven movement); hovering a label tints it from the muted content token to full cream over 150ms"
         },
         "cvButton": {
           "label": "Baixar CV",
@@ -697,6 +707,8 @@
           "magnet": {
             "strength": 0.35,
             "translate": "(cursor - center) * 0.35",
+            "maxShiftPx": 10,
+            "clamp": "each axis of the displacement is clamped to ±maxShiftPx — the unclamped formula pulls the full-width contact-actions row hundreds of pixels",
             "transition": "transform 200ms ease-out",
             "fieldVisual": "dashed 220px circle + 14px cream dot (spec board only)"
           }
@@ -739,7 +751,7 @@
             "glyph": "20px",
             "gap": "4px",
             "order": "document order",
-            "nameSource": "the section own label, resolved from NAV_ITEMS for the four nav-backed shells and SECTION_LABELS for the two the nav does not carry",
+            "nameSource": "the section own label, resolved from NAV_ITEMS — every tracked shell names its own nav item (navId === id); SECTION_LABELS remains the fallback branch for a shell the nav does not carry",
             "current": "aria-current=\"true\" on the active icon only",
             "anchors": [
               {
@@ -811,16 +823,25 @@
           }
         },
         "tooltip": {
-          "position": "absolute, below the pill",
-          "why": "a chip above the pill would be clipped at the viewport top edge",
-          "content": "the hovered or focused section own label",
+          "position": "absolute, below the pill, centred on the target it names — left = target.offsetLeft + target.offsetWidth / 2",
+          "why": "a chip above the pill would be clipped at the viewport top edge; a chip pinned to the pill's centre names every icon in the same place",
+          "content": "the hovered or focused target's own label",
+          "targets": [
+            "hero",
+            "sobre",
+            "skills",
+            "projetos",
+            "experiencia",
+            "contato",
+            "cv (navbar.downloadCV)"
+          ],
           "font": "JetBrains Mono 11px uppercase (text-mono-tiny)",
           "pair": "the same capsule pair, so it never lands cream-on-cream under a light pane",
           "triggers": [
             "hover",
             ":focus-visible"
           ],
-          "layout": "absolutely positioned, so it never shifts the layout"
+          "layout": "absolutely positioned and shifted by -50% on X, so it never shifts the layout"
         },
         "size": {
           "pill": "357px x 52px",
@@ -887,7 +908,7 @@
       "padding": "36px clamp(20px, 3vw, 48px)",
       "gap": "28px",
       "header": "number (mono 14px) + title + 48px circle arrow button (1.5px border)",
-      "body": "serif italic description (22px) + 3 tech pills | image area (flex 2, radius 16px)",
+      "body": "serif italic description (22px) + 3 tech pills; the body row takes the variant's own colour (ink on both cream variants), never the inherited --card-foreground | image area (flex 2, radius 16px)",
       "variants": [
         {
           "background": "primary (cream)",
@@ -2143,13 +2164,20 @@
   "data": {
     "nav": [
       {
-        "id": "home",
+        "id": "hero",
         "label": {
           "pt-BR": "Início",
-          "en": "Home"
+          "en": "Start"
         },
-        "href": "#top",
-        "width": 92
+        "href": "#top"
+      },
+      {
+        "id": "sobre",
+        "label": {
+          "pt-BR": "Sobre",
+          "en": "About"
+        },
+        "href": "#sobre"
       },
       {
         "id": "skills",
@@ -2157,26 +2185,31 @@
           "pt-BR": "Skills",
           "en": "Skills"
         },
-        "href": "#skills",
-        "width": 88
+        "href": "#skills"
       },
       {
-        "id": "projects",
+        "id": "projetos",
         "label": {
           "pt-BR": "Projetos",
           "en": "Projects"
         },
-        "href": "#projetos",
-        "width": 108
+        "href": "#projetos"
       },
       {
-        "id": "experience",
+        "id": "experiencia",
         "label": {
           "pt-BR": "Experiência",
           "en": "Experience"
         },
-        "href": "#experiencia",
-        "width": 138
+        "href": "#experiencia"
+      },
+      {
+        "id": "contato",
+        "label": {
+          "pt-BR": "Contato",
+          "en": "Contact"
+        },
+        "href": "#contato"
       }
     ],
     "skillCategories": [

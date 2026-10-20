@@ -73,7 +73,6 @@ const RUNNER_FILE = 'scripts/probe/run.cjs'
 /** The 19 §3a variables `globals.css` must carry, by name. */
 const CSS_VARIABLES: readonly string[] = [
   '--box-width',
-  '--box-aspect',
   '--box-margin-top',
   '--box-radius',
   '--stroke-width-box',
@@ -93,9 +92,18 @@ const CSS_VARIABLES: readonly string[] = [
   '--tile-dim-opacity',
 ]
 
-/** The arbitrary utilities the leaf must consume the box geometry through. */
+/**
+ * The utilities the leaf must consume the box geometry through.
+ *
+ * `aspect-[var(--box-aspect)]` is **gone with the fixed ratio**: the box now takes the section's
+ * remaining height (`flex-1`) at full width, which is the owner's correction — a fixed 1280/520
+ * aspect left a band of empty green under the frame on any viewport taller than the ratio allowed.
+ * The replacements are asserted instead: `flex-1` is the fill, and `select-none` is the other half
+ * of the owner's report — dragging a tile used to select and copy its label.
+ */
 const BOX_UTILITIES: readonly string[] = [
-  'aspect-[var(--box-aspect)]',
+  'flex-1',
+  'select-none',
   '[border-radius:var(--box-radius)]',
   '[stroke:var(--stroke-box)]',
   '[stroke-width:var(--stroke-width-box)]',
@@ -404,8 +412,9 @@ export async function run(): Promise<void> {
   // engine builds its walls from — the box would clip or float with the suite green.
   for (const derived of [
     'viewBox={`0 0 ${BOX_WIDTH} ${BOX_HEIGHT}`}',
-    'width={BOX_WIDTH}',
-    'height={BOX_HEIGHT + BOX_STROKE_PX}',
+    'width={BOX_WIDTH - BOX_STROKE_PX * 2}',
+    'height={BOX_HEIGHT - BOX_STROKE_PX * 2}',
+    'rx={BOX_RADIUS_PX}',
   ]) {
     if (!leaf.includes(derived)) {
       fail(`${LEAF_FILE}'s drawn box does not derive its geometry from the world constants (missing ${derived})`)

@@ -100,6 +100,12 @@ const DOCK_GLYPHS: Record<DockGlyph, LucideIcon> = {
 /** The hero's index — the initial active entry and the one the capsule starts on. */
 const DOCK_INITIAL_ACTIVE_INDEX = 0
 
+/** The seventh tooltip target: the CV affordance, which indexes no section and so needs its own name. */
+const CV_TARGET = 'cv'
+
+/** What the tooltip can name: one of the six section marks, or the CV affordance. */
+type DockTarget = number | typeof CV_TARGET
+
 /** The resolved name of one shell: `NAV_ITEMS` for the four nav-backed, `SECTION_LABELS` for two. */
 function sectionLabel(entry: DockSection, locale: Locale): string {
   if (entry.navId === null) return resolveLocalized(SECTION_LABELS[entry.id], locale)
@@ -191,6 +197,8 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
   const capsuleRef = useRef<HTMLSpanElement | null>(null)
   const contentsRef = useRef<HTMLDivElement | null>(null)
   const linkRefs = useRef<Array<HTMLAnchorElement | null>>([])
+  const cvRef = useRef<HTMLAnchorElement | null>(null)
+  const tooltipRef = useRef<HTMLSpanElement | null>(null)
   // The resting box remembers **which** anchor it was measured on. Without the index it was a bare
   // pair of numbers refreshed only when the pointer was away from the active item and no magnify was
   // running, so scrolling with the pointer resting on the dock kept the *previous* active anchor's
@@ -198,13 +206,31 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
   const restRef = useRef({ index: -1, width: 0, height: 0 })
   // Two sources, one label (D-10). The pointer and the keyboard each own their index: a single
   // shared state let `onMouseLeave` erase the tooltip an anchor still held by focus, and let a hover
-  // point it at an icon that was not the focused one.
-  const [hovered, setHovered] = useState<number | null>(null)
-  const [focused, setFocused] = useState<number | null>(null)
+  // point it at an icon that was not the focused one. `CV_TARGET` is the seventh target: the CV
+  // affordance sits inside the same pill, and without a tooltip of its own it read as an unexplained
+  // icon between the section marks and the edge of the glass.
+  const [hovered, setHovered] = useState<DockTarget | null>(null)
+  const [focused, setFocused] = useState<DockTarget | null>(null)
   const shown = hovered ?? focused
 
   const labels = DOCK_SECTIONS.map((entry) => sectionLabel(entry, locale))
-  const tooltipLabel = shown === null ? '' : labels[shown]
+  const tooltipLabel = shown === null ? '' : shown === CV_TARGET ? t('downloadCV') : labels[shown]
+
+  /**
+   * Put the tooltip under the target it names.
+   *
+   * It used to be pinned to the pill's centre, so every icon's label appeared in the same place and
+   * the reader had no way to tell which mark the word belonged to. The rule is now the capsule's
+   * rule: the tooltip's centre follows the shown target's own `offsetLeft`, read from the same
+   * offset parent, so it sits under the hovered icon and moves with it while the row magnifies.
+   */
+  const placeTooltip = useCallback(() => {
+    const tooltip = tooltipRef.current
+    if (!tooltip || shown === null) return
+    const target = shown === CV_TARGET ? cvRef.current : linkRefs.current[shown]
+    if (!target) return
+    tooltip.style.left = `${target.offsetLeft + target.offsetWidth / 2}px`
+  }, [shown])
 
   /**
    * One pass over the marker and the pill, run from the mount effect, the resize observer and the
@@ -244,8 +270,9 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
       capsule.style.width = `${width}px`
       capsule.style.height = `${height}px`
     }
+    placeTooltip()
     fitPill(contents)
-  }, [activeIndex])
+  }, [activeIndex, placeTooltip])
 
   // The compact state's half of the shared model (D-05). The six anchors are the boxes that grow and
   // each anchor's own glyph is the mark that scales with its box; the numbers come from `MAGNIFY`,
@@ -289,6 +316,10 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
       state.disconnect()
     }
   }, [sync])
+
+  useEffect(() => {
+    placeTooltip()
+  }, [placeTooltip])
 
   return (
     <div
@@ -346,18 +377,24 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
       />
       <a
         data-dock-cv
+        ref={cvRef}
         href={cv.path}
         download={cv.filename}
         aria-label={t('downloadCV')}
+        onMouseEnter={() => setHovered(CV_TARGET)}
+        onMouseLeave={() => setHovered(null)}
+        onFocus={() => setFocused(CV_TARGET)}
+        onBlur={() => setFocused(null)}
         className="flex size-[var(--dock-icon-size)] flex-none items-center justify-center rounded-[var(--radius-pill)] bg-tertiary text-tertiary-foreground focus-visible:[outline:var(--dock-focus-ring-width)_solid_currentColor] focus-visible:[outline-offset:calc(-1*var(--dock-focus-ring-width))]"
       >
         <Download aria-hidden="true" className="size-[var(--dock-icon-glyph-size)]" />
       </a>
       <span
         data-dock-tooltip
+        ref={tooltipRef}
         data-active={shown === null ? 'false' : 'true'}
         aria-hidden="true"
-        className="pointer-events-none absolute top-[calc(100%+var(--dock-tooltip-offset))] left-1/2 -translate-x-1/2 rounded-[var(--radius-pill)] bg-[var(--dock-capsule-fill)] px-2 py-1 text-mono-tiny whitespace-nowrap text-[var(--dock-capsule-glyph)]"
+        className="pointer-events-none absolute top-[calc(100%+var(--dock-tooltip-offset))] -translate-x-1/2 rounded-[var(--radius-pill)] bg-[var(--dock-capsule-fill)] px-2 py-1 text-mono-tiny whitespace-nowrap text-[var(--dock-capsule-glyph)]"
       >
         {tooltipLabel}
       </span>

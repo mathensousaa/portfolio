@@ -479,6 +479,24 @@ export async function run(): Promise<void> {
   if (dock.indexOf('top-[calc(100%+var(--dock-tooltip-offset))]') === -1) {
     fail(`${DOCK_FILE}'s tooltip is not positioned below the pill`)
   }
+  // The tooltip's horizontal position is derived from the target it names, never from the pill's
+  // centre: the shown anchor's own centre is written to `left`, and the class keeps only the
+  // translate that makes the written value a centre. Both halves are asserted because either one
+  // alone would leave the label misaligned.
+  if (dock.indexOf('tooltip.style.left') === -1) {
+    fail(`${DOCK_FILE} does not write the tooltip's left — it is pinned to the pill's centre`)
+  }
+  if (
+    dock.indexOf('offsetLeft + target.offsetWidth / 2') === -1 &&
+    dock.indexOf('offsetLeft+target.offsetWidth/2') === -1
+  ) {
+    fail(
+      `${DOCK_FILE} does not derive the tooltip's left from the shown target's centre (offsetLeft + offsetWidth / 2)`,
+    )
+  }
+  if (dock.indexOf('left-1/2') !== -1) {
+    fail(`${DOCK_FILE} still pins the tooltip with left-1/2 — the static centre fights the per-target write`)
+  }
   if (dock.indexOf('aria-hidden="true"') === -1) {
     fail(`${DOCK_FILE} marks no decorative node aria-hidden — the capsule and the tooltip are (D-10)`)
   }

@@ -302,21 +302,25 @@ export function ExperienceStage({
           aria-hidden="true"
           className="experience-pinned relative w-full"
         >
+          {/* The rail first, then the cards — the mockup's order, and the one the owner asked for:
+              the track is a map of the timeline and the timeline reads above the entries it indexes.
+              The 32px rhythm that used to sit above the rail now sits below it, between the rail and
+              the cards, so the spacing between the heading and the map is the stage gap alone. */}
+          <div className="relative w-full">{rail}</div>
+
           <div
             ref={viewportRef}
-            className="experience-viewport w-full overflow-hidden"
+            className="experience-viewport -mx-[var(--gutter)] mt-[var(--experience-rail-offset)] w-auto overflow-hidden"
             style={{ containerType: 'inline-size' }}
           >
             <div
               ref={trackRef}
               aria-hidden="true"
-              className="flex w-max gap-[var(--experience-card-gap)]"
+              className="flex w-max gap-[var(--experience-card-gap)] px-[var(--gutter)]"
             >
               {children}
             </div>
           </div>
-
-          <div className="relative mt-[var(--experience-rail-offset)] w-full">{rail}</div>
         </div>
 
         <div className="experience-list-slot w-full">{list}</div>
