@@ -33,6 +33,7 @@ human_verification:
   - test: "Scroll the hero and Experiência and watch the pill's edge and shadow over the content behind it."
     expected: "The content behind the pill is visibly blurred and the inset edge reads as glass, in both header states."
     why_human: "`backdrop-filter: blur(24px) saturate(1.8)` over a 52%-alpha surface is the mechanism; whether the blur is perceived against a moving background is a visual judgement."
+covered_digest: "v3:sha256:85f0b76753b3b606cfe806787b7cb162c620daacc08eea77cdfc348663b15924"
 ---
 
 # Phase 4: Glass Chrome — Verification Report
