@@ -367,9 +367,14 @@
      which is what makes the formula's arithmetic land: `n·w + (n + 1)·g` fills the container exactly.
      It is a **container** query (`100cqw`) over the clipping viewport, which is the element that owns
      the clip, so the page itself never scrolls horizontally and no ancestor of the sticky stage
-     clips. The dim opacities are D-05's and D-06's (`0.65` for an inactive card, `0.5` for a dimmed
-     chip), both above the 3:1 floor. `--experience-travel-height` is **not** declared here: the stage
-     writes it, because it is a measured value, and it is read only under the pinned mode attribute. */
+     clips. The dim opacities are D-05's and D-06's, with one measured correction: the **card** dims to
+     `0.76`, not the proposal's `0.65`. At `0.65` the composed `text-muted-on-cream` reads 3.50:1 and
+     `--green-deep` 3.85:1 over this cream panel — above the 3:1 non-text floor, but below the 4.5:1
+     AA that CONVENTIONS (b) keeps this token at, and six of the seven cards are dimmed at rest. At
+     `0.76` the same gamma-space composite reads 4.61:1 and 5.16:1. The **chip** stays at `0.5`: an
+     18px mark is non-text, `aria-hidden` decoration, and 3:1 is its floor.
+     `--experience-travel-height` is **not** declared here: the stage writes it, because it is a
+     measured value, and it is read only under the pinned mode attribute. */
   --experience-entries-per-view: 2;
   --experience-card-width: calc((100cqw - (var(--experience-entries-per-view) + 1) * var(--gutter)) / var(--experience-entries-per-view));
   --experience-card-gap: var(--gutter);
@@ -382,7 +387,7 @@
   --experience-avatar-inset: 6px;
   --experience-avatar-surface: color-mix(in oklab, #ffffff 70%, var(--primary));
   --experience-chip-dim-opacity: 0.5;
-  --experience-dim-opacity: 0.65;
+  --experience-dim-opacity: 0.76;
   --experience-rail-gap: 8px;
   --experience-rail-offset: 32px;
   --experience-list-gap: 40px;

@@ -664,8 +664,13 @@ export async function run(): Promise<void> {
   }
 
   // ── 10. The dim contract: one owner for opacity (D-05, spec rows 22 and 34) ──────────────
-  if (cssValue(globalsSource, '--experience-dim-opacity') !== '0.65') {
-    fail(`${GLOBALS_FILE}'s --experience-dim-opacity is not D-05's 0.65`)
+  // `0.76`, not the proposal's `0.65`: at `0.65` a dimmed card's body copy composites to 3.50:1 and
+  // its company name to 3.85:1 — above the 3:1 non-text floor, below the 4.5:1 AA that the cream
+  // panel's muted token exists to keep (CONVENTIONS (b)), and six of seven cards are dimmed at rest.
+  // Pinning the AA-clearing value is what stops a later edit from dimming the text back under it.
+  const cardDim = cssValue(globalsSource, '--experience-dim-opacity')
+  if (cardDim !== '0.76') {
+    fail(`${GLOBALS_FILE}'s --experience-dim-opacity is "${cardDim}", not the AA-clearing 0.76`)
   }
   if (cssValue(globalsSource, '--experience-chip-dim-opacity') !== '0.5') {
     fail(`${GLOBALS_FILE}'s --experience-chip-dim-opacity is not D-06's 0.5`)
