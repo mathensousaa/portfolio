@@ -448,7 +448,9 @@ export async function run(): Promise<void> {
     fail(`${DOCK_FILE} renders the anchors from ${renderMaps} map sites, expected exactly one`)
   }
   if (count(dock, 'data-dock-link') !== 1) {
-    fail(`${DOCK_FILE} carries ${count(dock, 'data-dock-link')} link sites, expected one per mapped row`)
+    fail(
+      `${DOCK_FILE} carries ${count(dock, 'data-dock-link')} link sites, expected exactly one mapped site for the six icons`,
+    )
   }
   if (count(dock, 'aria-current') !== 1) {
     fail(`${DOCK_FILE} carries ${count(dock, 'aria-current')} aria-current sites, expected exactly one`)
