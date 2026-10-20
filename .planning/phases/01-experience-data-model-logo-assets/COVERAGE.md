@@ -1,0 +1,1 @@
+No external API integration: this phase changes an internal TypeScript data contract (`Experience.roles[]`), derives dates and durations from it, and points `companyLogoUrl` at local files under `public/logos/`; it adds no API, SDK or service call and keeps the existing single cached `getResume()` fetch unchanged.

@@ -54,7 +54,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. Every company's `companyLogoUrl` resolves to an existing file under `public/logos/`.
   5. `tsc --noEmit`, `next lint`, `next build` and `npm run probe` all pass.
 
-**Plans:** TBD
+**Plans:** 2 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — New role-based contract, the seven roles, the spec sync, derived dates and the phase probe
+- [ ] 01-02-PLAN.md — The seven-role flattening order, its evidence and the canonical gate
 
 ---
 
