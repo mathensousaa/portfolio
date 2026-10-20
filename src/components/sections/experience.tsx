@@ -42,6 +42,16 @@ import type { Experience as ExperienceEntity } from '@/types/entities'
  */
 
 /**
+ * The spec's `sections[4].index` literal, declared once.
+ *
+ * Every other number in this file comes from a constant — the counter padding from
+ * `EXPERIENCE_INDEX_PAD`, the index from the role's position. The eyebrow's section number is the
+ * spec's own property, so it is named here rather than transcribed into the template, which is what
+ * makes a re-indexed section a one-line change (IN-05).
+ */
+export const SECTION_INDEX = '04'
+
+/**
  * The locked eyebrow separator: space, em dash, space.
  *
  * Declared once, never inline — the UI-SPEC §Copywriting Contract fixes the literal, and a second
@@ -78,9 +88,9 @@ export function Experience({ experiences }: { experiences: ExperienceEntity[] })
     <ExperienceStage
       heading={
         <div className="flex flex-col gap-[var(--experience-heading-gap)]">
-          {/* The spec's `sections[4].index` literal, the locked separator, then the localized word. The
+          {/* The spec's `sections[4].index`, the locked separator, then the localized word. The
               eyebrow is a `<p>`, never a heading, so Experiência carries exactly one heading (A2). */}
-          <p className="text-eyebrow text-muted-on-cream">{`04${EYEBROW_SEPARATOR}${t('eyebrow')}`}</p>
+          <p className="text-eyebrow text-muted-on-cream">{`${SECTION_INDEX}${EYEBROW_SEPARATOR}${t('eyebrow')}`}</p>
 
           <div className="flex flex-wrap items-baseline justify-between gap-[var(--experience-heading-row-gap)]">
             <SplitReveal variant="heading">
