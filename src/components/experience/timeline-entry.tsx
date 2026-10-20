@@ -1,11 +1,6 @@
 import { TimelineNode } from '@/components/experience/timeline-node'
 import { CardPill } from '@/components/projects/card-pill'
-import {
-  formatCompanyDuration,
-  formatCompanyPeriod,
-  formatRoleDuration,
-  formatRolePeriod,
-} from '@/lib/experience/dates'
+import { formatRoleDuration, formatRolePeriod } from '@/lib/experience/dates'
 import type { Locale } from '@/i18n/locales'
 import type { Experience } from '@/types/entities'
 
@@ -16,10 +11,16 @@ import type { Experience } from '@/types/entities'
  * server and in the browser, and the section composes it as `children` of the timeline leaf.
  *
  * ── The field set is deliberate ───────────────────────────────────────────────────────────────
- * It renders `companyName` → the latest role's `title` → the derived company period and duration →
+ * It renders `companyName` → the latest role's `title` → that role's **own** period and duration →
  * `location` → `text[locale]` → the company's flattened tag row → the earlier roles nested under
  * the same outer `<li>`. It **never reads `companyDescription` or `scopeLine`**: both are `null` on
  * every shipped row (UI-Consideration row 19, T-6-22).
+ *
+ * **The time lines belong to the role, never to the company.** The primary line states the latest
+ * role's own `startDate`..`endDate` and its own inclusive month count, and each nested earlier role
+ * states its own; the company-level span is deliberately not rendered, because pairing the latest
+ * title with the whole company tenure is the misreading D-05 exists to remove (WR-01). Phase 3's
+ * per-card rail label owns the company-level period.
  *
  * **No date, duration or location literal is typed into this leaf.** Every time line comes from
  * `src/lib/experience/dates.ts` over the roles' ISO `startDate` / `endDate` fields (D-02, D-03), and
@@ -69,7 +70,7 @@ const NODE_LEFT_CLASS =
 export function TimelineEntry({ experience, locale }: { experience: Experience; locale: Locale }) {
   const primaryRole = experience.roles[experience.roles.length - 1]
   const previousRoles = experience.roles.slice(0, -1)
-  const companyDuration = formatCompanyDuration(experience, locale)
+  const primaryRoleDuration = formatRoleDuration(primaryRole, locale)
 
   return (
     <li
@@ -85,11 +86,9 @@ export function TimelineEntry({ experience, locale }: { experience: Experience; 
 
       <p className="text-eyebrow text-green-deep">{experience.companyName}</p>
       <p className="text-card-title-md text-primary-foreground">{primaryRole.title}</p>
-      <p className="text-mono-tiny text-muted-on-cream">
-        {formatCompanyPeriod(experience, locale)}
-      </p>
-      {companyDuration !== null ? (
-        <p className="text-mono-tiny text-muted-on-cream">{companyDuration}</p>
+      <p className="text-mono-tiny text-muted-on-cream">{formatRolePeriod(primaryRole, locale)}</p>
+      {primaryRoleDuration !== null ? (
+        <p className="text-mono-tiny text-muted-on-cream">{primaryRoleDuration}</p>
       ) : null}
       {experience.location !== null ? (
         <p className="text-mono-tiny text-muted-on-cream">{experience.location}</p>
