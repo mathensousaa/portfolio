@@ -1,5 +1,11 @@
 import { TimelineNode } from '@/components/experience/timeline-node'
 import { CardPill } from '@/components/projects/card-pill'
+import {
+  formatCompanyDuration,
+  formatCompanyPeriod,
+  formatRoleDuration,
+  formatRolePeriod,
+} from '@/lib/experience/dates'
 import type { Locale } from '@/i18n/locales'
 import type { Experience } from '@/types/entities'
 
@@ -63,6 +69,7 @@ const NODE_LEFT_CLASS =
 export function TimelineEntry({ experience, locale }: { experience: Experience; locale: Locale }) {
   const primaryRole = experience.roles[experience.roles.length - 1]
   const previousRoles = experience.roles.slice(0, -1)
+  const companyDuration = formatCompanyDuration(experience, locale)
 
   return (
     <li
@@ -78,6 +85,12 @@ export function TimelineEntry({ experience, locale }: { experience: Experience; 
 
       <p className="text-eyebrow text-green-deep">{experience.companyName}</p>
       <p className="text-card-title-md text-primary-foreground">{primaryRole.title}</p>
+      <p className="text-mono-tiny text-muted-on-cream">
+        {formatCompanyPeriod(experience, locale)}
+      </p>
+      {companyDuration !== null ? (
+        <p className="text-mono-tiny text-muted-on-cream">{companyDuration}</p>
+      ) : null}
       {experience.location !== null ? (
         <p className="text-mono-tiny text-muted-on-cream">{experience.location}</p>
       ) : null}
@@ -102,18 +115,28 @@ export function TimelineEntry({ experience, locale }: { experience: Experience; 
             className="block h-[calc(var(--timeline-node-size)*0.75)] w-[calc(var(--timeline-node-size)*0.75)] rounded-[var(--radius-pill)] bg-[var(--timeline-track)]"
           />
           <ul className="flex flex-col" style={{ gap: ENTRY_LINE_GAP_PX }}>
-            {previousRoles.map((previousRole) => (
-              <li
-                key={previousRole.id}
-                className="flex flex-col"
-                style={{ gap: ENTRY_LINE_GAP_PX }}
-              >
-                <p className="text-body-compact text-primary-foreground">{previousRole.title}</p>
-                <p className="text-body-compact text-muted-on-cream">
-                  {previousRole.description[locale]}
-                </p>
-              </li>
-            ))}
+            {previousRoles.map((previousRole) => {
+              const roleDuration = formatRoleDuration(previousRole, locale)
+
+              return (
+                <li
+                  key={previousRole.id}
+                  className="flex flex-col"
+                  style={{ gap: ENTRY_LINE_GAP_PX }}
+                >
+                  <p className="text-body-compact text-primary-foreground">{previousRole.title}</p>
+                  <p className="text-mono-tiny text-muted-on-cream">
+                    {formatRolePeriod(previousRole, locale)}
+                  </p>
+                  {roleDuration !== null ? (
+                    <p className="text-mono-tiny text-muted-on-cream">{roleDuration}</p>
+                  ) : null}
+                  <p className="text-body-compact text-muted-on-cream">
+                    {previousRole.description[locale]}
+                  </p>
+                </li>
+              )
+            })}
           </ul>
         </>
       ) : null}

@@ -199,6 +199,14 @@ const PROBES = [
   // for HANDOFF_NEW_COUNT and HANDOFF_HOOK_ROWS, which is directive-free and runtime-import-free and
   // therefore in `tsconfig.probe.json`'s `include`. Appended, never replacing an entry.
   { file: 'phase-08-fallback.ts', label: 'fallback-ledger', conditions: ['react-server'] },
+  // Phase 1's experience data contract: the six companies and seven roles, every retired company
+  // field absent, each role's recorded employment type, the six local logo paths resolved on disk,
+  // the derived span and inclusive duration with their localized strings, the spec parity by shape
+  // **and** by bilingual value, the UTC-anchored month construction, the one `await getResume()`
+  // and the `ExperienceRoles` non-empty-tuple gate. It requires `@/lib/api/accessors` and
+  // `@/lib/experience/dates` in process, both of which load under `react-server`. Appended, never
+  // replacing an entry.
+  { file: 'phase-01-experience.ts', label: 'experience', conditions: ['react-server'] },
 ]
 
 /**
