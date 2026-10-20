@@ -114,7 +114,7 @@ Plans:
 - [x] 03-02-PLAN.md — the borderless marks, the typographic card, the period-and-duration line and the two-per-viewport geometry
 
 **Wave 3** *(blocked on Wave 2)*
-- [ ] 03-03-PLAN.md — the accessible ordered list, the completed reduced-motion and below-`md` fallback, and the handoff that must not fire early
+- [x] 03-03-PLAN.md — the accessible ordered list, the completed reduced-motion and below-`md` fallback, and the handoff that must not fire early
 
 **Wave 4** *(blocked on Wave 3)*
 - [ ] 03-04-PLAN.md — the canonical six-command gate and the rendered evidence for all eight criteria
@@ -150,7 +150,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Experience Data Model & Logo Assets | 2/2 | Complete    | 2026-10-20 |
 | 2. Hero Identity & Section Heights | 1/1 | Complete    | 2026-10-20 |
-| 3. Horizontal Experiência | 2/4 | In progress | - |
+| 3. Horizontal Experiência | 3/4 | In progress | - |
 | 4. Glass Chrome | 0/? | Not started | - |
 
 ## Milestone Audit Disposition — v1.0

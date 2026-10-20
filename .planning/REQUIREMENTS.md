@@ -57,11 +57,11 @@ probe suite plus the rendered reads recorded in that phase's `0N-VERIFICATION.md
 | V2-HERO-02 | Phase 2 | Pending |
 | V2-LAYOUT-01 | Phase 2 | Pending |
 | V2-LAYOUT-02 | Phase 2 | Pending |
-| V2-EXP-01 | Phase 3 | Pending |
+| V2-EXP-01 | Phase 3 | Complete (03-01, 03-03 window) |
 | V2-EXP-02 | Phase 3 | Complete |
 | V2-EXP-03 | Phase 3 | Complete |
 | V2-EXP-04 | Phase 3 | Complete |
-| V2-EXP-05 | Phase 3 | Pending |
+| V2-EXP-05 | Phase 3 | Complete (03-03) |
 | V2-NAV-01 | Phase 4 | Pending |
 | V2-NAV-02 | Phase 4 | Pending |
 | V2-NAV-03 | Phase 4 | Pending |

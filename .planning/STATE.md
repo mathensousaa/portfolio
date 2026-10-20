@@ -1,20 +1,20 @@
 ---
-gsd_state_version: "1.0"
+gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Editorial Refresh
 current_phase: 3
 current_phase_name: Horizontal Experiencia
 status: executing
-stopped_at: Phase 3 plan 03-02 complete (card anatomy), 36 probes green
-last_updated: "2026-10-20T12:40:00.000Z"
+stopped_at: Phase 3 plan 03-03 complete (the fallback and the handoff window), 36 probes green
+last_updated: "2026-10-20T12:21:00.000Z"
 last_activity: 2026-10-20
-last_activity_desc: Phase 3 card anatomy landed — borderless marks, the typographic card, the two-per-viewport geometry
-state_head: d855648
+last_activity_desc: Phase 3 fallback landed — the list is the accessible content, the decoration is hidden, and the handoff window is held
 progress:
-  total_phases: 4
+  total_phases: 3
   completed_phases: 2
-  total_plans: 4
-  completed_plans: 3
+  total_plans: 7
+  completed_plans: 6
+state_head: e8f0189
 ---
 
 # Project State
@@ -22,11 +22,54 @@ progress:
 ## Current Position
 
 Phase: 3 (Horizontal Experiencia) — EXECUTING
-Plan: 03-02 complete (`a6c4d65`, `d855648`); 03-03 next
-Status: 2/4 plans
-Last activity: 2026-10-20 — the six marks, the typographic card, the one time line and the geometry landed
+Plan: 03-03 complete (`b502970`, `e8f0189`); 03-04 next
+Status: 3/4 plans
+Last activity: 2026-10-20 — the accessible list, the hidden decoration and the handoff window landed
 
-## Next Action — 03-02 (done)
+## Next Action — 03-03 (done)
+
+**The ordered list is the section's only accessible content and the fallback is a real reading path.**
+The pinned layer and the track carry `aria-hidden`, so the cards are read once — through the clipped
+`<ol>` — and never twice (T-03-08). The list carries no `aria-hidden`, no `data-state` and no dim
+opacity, is labelled from the section's own `timelineLabel`, and lays out in flow at the declared
+40px row gap with the same seven periods and six durations the card renders, from the same two
+helpers.
+
+**List mode is a declared layout, and it hides the pinned layer alone.**
+`[data-experience-mode='list'] [data-experience-pinned]` sits beside the attribute-less resting
+rule, so the no-JS markup and the attribute path are one fact. `phase-06-a11y` fails on any list-mode
+hiding rule that does not name `[data-experience-pinned]`, and on any that names `.experience-stage`,
+the heading slot, `.experience-list-slot` or `[data-experience-list]`. The clip is on the clipping
+viewport and on no ancestor of the sticky stage, and `#experiencia-heading` keeps its `tabindex="-1"`
+with no hidden ancestor.
+
+**The handoff cannot fire early.** The travel wrapper takes
+`max(var(--experience-travel-height), calc(100svh - var(--pad-section-top) - var(--pad-section-bottom)))`,
+so `wrapperHeight = sectionHeight − --pad-section-top − --pad-section-bottom` is true by construction
+and the stage un-sticks exactly one bottom padding before the handoff's `bottom bottom` start opens.
+Measured at 1440: `2510 = 112 + 2198 + 200`, the wrapper bottom 200px above the section bottom. The
+row-5 window clause reads both tokens out of `globals.css` and evaluates three travels
+(`0`, `1800`, `2462`), each landing 200px apart.
+
+**The served document, at 390px under emulated reduce:** no `data-experience-mode`, heading
+`display: block`, `visibility: visible`, focused by `.focus()`, no aria-hidden or CSS-hidden ancestor;
+7 `<li>`, all seven periods, six durations and the open role period-only; `scrollWidth === innerWidth
+=== 390`.
+
+**The canonical chain is green and the byte line has not moved.** `rm -rf .next && npx tsc --noEmit &&
+npm run lint && npm run build && npx tsc -p tsconfig.probe.json && npm run probe` exits 0 with
+`✓ all 36 probes passed` and `phase-03-budget total 61378 ceiling 61440 headroom 62 (own files 8)`.
+
+**Four deviations are recorded in `03-03-SUMMARY.md`.** The load-bearing ones: the decoration is
+hidden at the pinned layer rather than on the card (which is content and outside both tasks' file
+sets), and the plan's `wrapper + stage = content − bottom` form is arithmetically wrong, so the
+clause asserts the content-box relation the plan itself mandates.
+
+**Next:** `/gsd-execute-phase 3` continues with **03-04** (the canonical six-command gate and the
+rendered evidence for all eight criteria). Note for it: the MCP browser session used here does not
+execute JavaScript, so a rendered read that needs hydration must use a JS-enabled browser.
+
+## Superseded — 03-02 Next Action (kept for continuity)
 
 **The card anatomy is in: every mark is borderless at 46/12 on the card and 18/4 on the rail, the
 card draws no box, and each card states `set 2024 – set 2025 · 1 ano 1 mês` on one line.**
@@ -71,7 +114,6 @@ reduced-motion and below-`md` fallback, and the handoff that must not fire early
 re-point a clause 03-02 already made true.
 
 ## Superseded — 03-01 Next Action (kept for continuity)
-
 
 **The tracer is in: seven role cards travel sideways under one scrubbed trigger, and the section
 reads as a real list everywhere the track does not run.** `experience-stage.tsx` owns the travel
@@ -175,10 +217,13 @@ at close time**, and the autonomous run's objective authorized this lifecycle st
 1. **Phase 8 criterion 8 / QUALITY-06 — FAILED.** Lighthouse's own LCP is 3906.6 / 3875.7 ms simulated
    and 2471.3 ms devtools (target < 2.0 s); the handoff **mean** frame delta is 30.81 ms (~32 fps)
    against the ~60 fps target; the worst seam is 16.6 fps. Resume: `/gsd-plan-phase 8 --gaps`.
+
 2. **Phase 8 criterion 2 / CURSOR-02 — PARTIAL.** The green-background inversion is a `backstop`
    (~1.26:1 difference-blend crossover); the `elementFromPoint` fallback is unexercisable in Chromium.
+
 3. **SEO-01 — PARTIAL.** The per-locale documents verify; the OG image render 500s on this Windows host
    (`WINDOWS.md` entry 19).
+
 4. **Deferred / stale phase verifications** — phases 1, 2, 4, 6, 7, 8 — see `## Deferred Verification`.
 5. **Accepted debt** — card 04's zero sticky travel (→ next milestone); `WINDOWS.md` entries 2, 3, 4,
    15, 19; `email.copy` → v2 (POLISH-04).
@@ -671,14 +716,15 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Session
 
-**Last session:** 2026-10-20T11:50:34.000Z
-**Stopped at:** Phase 3 plan 03-01 complete (tracer), 36 probes green
+**Last session:** 2026-10-20T12:21:00.000Z
+**Stopped at:** Phase 3 plan 03-03 complete (the fallback and the handoff window), 36 probes green
 **Resume file:** None
 
 ## Performance Metrics
 
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
+| Phase 3 v1.1 P03 | ~12 min | 2 tasks | 9 files |
 | Phase 3 v1.1 P01 | ~55 min | 3 tasks | 20 files |
 | Phase 1 v1.1 P02 | ~17 min | 2 tasks | 3 files |
 | Phase 1 v1.1 P01 | ~50 min | 2 tasks | 12 files |
@@ -726,6 +772,11 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 
 ## Decisions
 
+- [Phase 3 v1.1]: 03-03 hid the decoration once at its root — `aria-hidden` on the pinned layer and the track — rather than on `experience-card.tsx`, which stays a content leaf: the cards repeat the list's text, so one hidden subtree is what makes the clipped `<ol>` the only reading (T-03-08).
+- [Phase 3 v1.1]: 03-03 declared `[data-experience-mode='list'] [data-experience-pinned]` beside the attribute-less resting rule, because the server emits no mode attribute and the no-JS path must stay the same fact the attribute path states; the probe fails on any list-mode hiding rule whose subject is not the pinned layer.
+- [Phase 3 v1.1]: 03-03 authored the travel wrapper as `max(var(--experience-travel-height), calc(100svh - var(--pad-section-top) - var(--pad-section-bottom)))`, so `wrapper = sectionHeight − top pad − bottom pad` holds by construction and the sticky stage un-sticks one bottom padding before the handoff's `bottom bottom` start (D-11).
+- [Phase 3 v1.1]: 03-03 named the list's per-row marker `data-experience-item`, never `data-experience-list-item`, because the latter contains the shipped `data-experience-list` text and would make `phase-06-timeline`'s exactly-one count read two.
+- [Phase 3 v1.1]: 03-03 read stylesheet text with a block-comment strip rather than the line-oriented `stripComments`, because a CSS comment's continuation lines survive the line strip and the words "list" and "mode" inside one would read as a selector.
 - [Phase 3 v1.1]: 03-01 hid only the pinned layer (`data-experience-pinned` — the clipping viewport plus the rail slot) in list mode, never the stage and never an ancestor of `#experiencia-heading`: the heading is the nav's anchor target, so hiding an ancestor would hand the nav an unfocusable element and delete the section's only heading from the reduced-motion and below-`md` read.
 - [Phase 3 v1.1]: 03-01 wrote the measured travel height to the wrapper as a CSS custom property instead of tweening it, so CSS owns layout, the script owns exactly one trigger, and a resize cannot leave the track translated by a stale number.
 - [Phase 3 v1.1]: 03-01 gave the card and the dot two different `data-state` semantics in one write loop — the card dims by identity (`i === index`), the dot and chip fill as a trail (`i <= index`) — both derived from `tl.progress()` so a state never flips ahead of the paint.
