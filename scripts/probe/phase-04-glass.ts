@@ -535,12 +535,14 @@ export async function run(): Promise<void> {
     }
   }
 
-  // ── 7. The pill's one surface rule, and the one state that wears none (D-01, D-02) ───────
+  // ── 7. The pill's one surface rule, worn at every width and in every state (D-01, D-02) ──
   // The surface is unconditional, because the docked state is not: gating it on `min-width` left
-  // the six icons with no glass at 375px. The pill's *one* surface rule therefore has to be found
-  // by the token it paints, and the single state that wears no glass — the below-md top state, the
-  // spec's unfilled wrapping link row — is pinned separately so the carve-out cannot grow into a
-  // second material.
+  // the six icons with no glass at 375px. It used to carry one explicit exception — the below-md
+  // top state, the spec's unfilled wrapping link row. That row is gone: below `md` the nav is a
+  // bottom tab bar (the owner's request), and a tab bar that lost its glass would float as bare
+  // icons over the page. The clause therefore asserts that no rule strips the surface, and then
+  // pins the bar's own frame so "the mobile nav is a fixed bottom bar" remains a fact the suite
+  // can fail on.
   const navBlocks = declarationBlocks(css, '[data-dock-nav]')
   const surfaceBlocks = navBlocks.filter((body) =>
     body.includes('background-color: var(--pill-surface)'),
@@ -551,22 +553,25 @@ export async function run(): Promise<void> {
     )
   }
   const carvedOut = navBlocks.filter((body) => body.includes('background-color: transparent'))
-  if (carvedOut.length !== 1) {
+  if (carvedOut.length !== 0) {
     fail(
-      `${GLOBALS_FILE} carries ${carvedOut.length} [data-dock-nav] rules that remove the surface, expected exactly one — the below-md top state is the spec's unfilled link row and it is the only state that wears no glass`,
+      `${GLOBALS_FILE} strips the surface in ${carvedOut.length} [data-dock-nav] rule(s) — the glass is unconditional now, because the state that wore none (the below-md link row) is the bottom tab bar and it needs it`,
     )
   }
-  for (const removed of ['-webkit-backdrop-filter: none', 'backdrop-filter: none', 'box-shadow: none']) {
-    if (carvedOut[0].indexOf(removed) === -1) {
+  {
+    const tabbar = css.match(
+      /@media \(max-width: 767px\) \{\s*\[data-dock-state\] \[data-dock-nav\] \{([^}]*)\}/,
+    )
+    if (!tabbar) {
       fail(
-        `${GLOBALS_FILE}'s unfilled link row does not declare ${removed} — the surface rule above is unconditional, so the exception has to remove every part of the recipe`,
+        `${GLOBALS_FILE} declares no mobile tab bar — below md the nav must pin to the viewport bottom under [data-dock-state] [data-dock-nav]`,
       )
     }
-  }
-  if (!/@media \(max-width: 767px\) \{\s*\[data-dock-state='top'\] \[data-dock-nav\]/.test(css)) {
-    fail(
-      `${GLOBALS_FILE}'s surface exception is not scoped to the top state below md — the docked state wears the glass at every width, so an exception that can match it is the defect this clause exists to catch`,
-    )
+    for (const needed of ['position: fixed', 'bottom: calc(var(--tabbar-inset)', 'height: var(--tabbar-height)']) {
+      if (tabbar[1].indexOf(needed) === -1) {
+        fail(`${GLOBALS_FILE}'s mobile tab bar does not declare ${needed}`)
+      }
+    }
   }
   const surfaceBlock = surfaceBlocks[0]
   for (const declaration of [

@@ -25,6 +25,7 @@ import {
   MAGNIFY_ATTR,
   MAGNIFY_DOCK_GLYPH_SELECTOR,
   MAGNIFY_DOCK_ITEM_SELECTOR,
+  MAGNIFY_MIN_WIDTH_QUERY,
   NAV_ITEMS,
 } from '@/components/sections/header-constants'
 import { useCvDownload } from '@/hooks/use-cv-download'
@@ -166,6 +167,12 @@ function fitPill(contents: HTMLElement): void {
   const nav = contents.closest('[data-dock-nav]')
   const root = contents.closest(`[${DOCK_STATE_ATTR}]`)
   if (!(nav instanceof HTMLElement) || !(root instanceof HTMLElement)) return
+  // Below `md` the nav is the bottom tab bar (`globals.css`), whose width comes from the stylesheet's
+  // two insets — an inline measurement would shrink the bar back to a centred pill.
+  if (!window.matchMedia(MAGNIFY_MIN_WIDTH_QUERY).matches) {
+    nav.style.width = ''
+    return
+  }
   if (root.getAttribute(DOCK_STATE_ATTR) !== DOCK_STATE_DOCKED) {
     nav.style.width = ''
     return

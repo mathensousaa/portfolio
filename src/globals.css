@@ -474,6 +474,10 @@
    * spend gaps the header's padding has already taken and push the outer targets off a 320px
    * screen. */
   --dock-row-gutter: 24px;
+  /* The mobile tab bar: a floating, full-bleed-width pill pinned to the bottom edge. */
+  --tabbar-height: 64px;
+  --tabbar-inset: 12px;
+  --tabbar-padding: 8px;
   --dock-theme-duration: 300ms;
   --dock-theme-ease: cubic-bezier(0.33, 1, 0.68, 1);
   --glass-surface-alpha: 52%;
@@ -1106,21 +1110,6 @@ html[data-entrance='play'] [data-curtain] {
   box-shadow: var(--glass-edge), var(--glass-lift);
 }
 
-/* The one state that is not a pill: below `md` the top state is the spec's wrapping link row, which
- * is unfilled and unsized, and above `md` the same row *is* the pill. So the exception is stated as
- * the top state below `md` rather than as a `min-width` gate around the surface, and the docked
- * state can never inherit it — which is what keeps the glass on the six icons at 375px. `color`
- * returns to the page's own ink because the link row's labels declare their own `text-*` roles. */
-@media (max-width: 767px) {
-  [data-dock-state='top'] [data-dock-nav] {
-    background-color: transparent;
-    color: inherit;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-  }
-}
-
 /* ── the label tint, and the one marker each state owes the other (Phase 4, D-03) ──
  * Hover is a tint and nothing else: the label's colour travels between two theme values over
  * `--nav-label-tint-duration` (150ms) on the `ui` bezier. It is declared here rather than as a
@@ -1278,6 +1267,61 @@ html[data-entrance='play'] [data-curtain] {
 
 [data-dock-state='docked'] [data-dock-tooltip][data-active='true'] {
   opacity: 1;
+}
+
+/* ── Below `md` the nav leaves the header and becomes a bottom tab bar ──
+ * The owner reported the labelled row colliding with the language toggle on small screens: the
+ * header was a wrapping flex row with three groups in it. Below `md` the nav is therefore taken out
+ * of the header entirely — `position: fixed` to the viewport bottom, the six icon anchors instead of
+ * the labels, the same glass, the same capsule. The header keeps the wordmark and the toggle, which
+ * is what lets it stay one row. `[data-dock-state]` rather than `[data-dock-nav]` is deliberate: it
+ * ties on specificity with the docked rules' width/transform, and this block comes after them, so
+ * source order is what makes the bar stay put while the state flips at the 80px threshold. */
+@media (max-width: 767px) {
+  [data-dock-state] [data-dock-nav] {
+    position: fixed;
+    inset-inline: var(--tabbar-inset);
+    bottom: calc(var(--tabbar-inset) + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+    height: var(--tabbar-height);
+    padding-inline: var(--tabbar-padding);
+    border-radius: var(--radius-pill);
+    transform: none;
+  }
+
+  /* The labelled row is what the header used to carry; the tab bar is the icons. */
+  [data-dock-state] [data-dock-items] {
+    display: none;
+  }
+
+  /* The dock contents are always revealed here: the bar is the nav, not the scrolled state. */
+  [data-dock-state] [data-dock-contents] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  [data-dock-state] [data-dock-contents] > * {
+    opacity: 1;
+    transition-delay: 0s;
+  }
+
+  /* A tooltip hangs below the pill; below the fold there is nothing to hang onto. */
+  [data-dock-state] [data-dock-tooltip] {
+    display: none;
+  }
+
+  /* The labelled CV affordance lives in the header on desktop; the tab bar carries its own icon. */
+  [data-cv-top] {
+    display: none;
+  }
+
+  /* The bar floats over the last shell, so the footer keeps clearance for it. */
+  section[data-index='7'] {
+    padding-bottom: calc(
+      var(--pad-footer-bottom) + var(--tabbar-height) + var(--tabbar-inset) * 2
+    );
+  }
 }
 
 /* The labelled CV affordance leaves the flow when docked (D-01). It is a **sibling** of the morphing
