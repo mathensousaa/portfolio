@@ -62,6 +62,16 @@ export const PROJECT_CARD_TOP_CLASS = {
 /** The pinning itself — pure CSS, so it survives with JavaScript disabled (D-03, D-13). */
 export const PROJECT_CARD_STICKY_CLASS = 'sticky'
 
+/**
+ * The first mobile offset's value, in px — `--project-card-mobile-offset-0: 88px`.
+ *
+ * Declared here because it is the one mobile offset that did **not** move with the tab: 88px is just
+ * below the fixed header (78px on a phone), so the first tab clears the wordmark. `phase-folder.ts`
+ * asserts the stylesheet against this number and the three steps against the tab's height, so a later
+ * edit cannot quietly re-space the mobile pile over the tabs it is supposed to keep visible.
+ */
+export const PROJECT_MOBILE_OFFSET_BASE = 88
+
 /** The rising cards' shadow (`projects.cardStack.params.shadow`), only at `lg+`. */
 export const PROJECT_CARD_SHADOW_CLASS = 'shadow-[var(--shadow-project-card)]'
 
@@ -78,9 +88,60 @@ export const PROJECT_CARD_RESET_CLASS =
  * The card's height behaviour: a `min-height` floor below `lg`, a fixed height at `lg+`.
  *
  * The fixed 560px height is `lg+`-only because a stacked body below `lg` would overflow a fixed box.
+ * It stays on the card's **root**, and it is the whole folder's height: the tab and the body share
+ * it, so `--project-card-height` keeps meaning "one card" and neither the container's flow height
+ * nor the assembled-footprint arithmetic has to move.
  */
 export const PROJECT_CARD_HEIGHT_CLASS =
   'min-h-[var(--project-card-height)] lg:h-[var(--project-card-height)]'
+
+/**
+ * The tab's DOM-contract attribute — the raised shoulder on the folder's top edge.
+ *
+ * It is the selector `phase-folder.ts` and the rendered reader address, and it is what makes "the
+ * tab carries this card's label" assertable without reading JSX structure.
+ */
+export const PROJECT_CARD_TAB_ATTR = 'data-project-tab'
+
+/** The body's DOM-contract attribute — the shape the tab sits on. */
+export const PROJECT_CARD_BODY_ATTR = 'data-project-card-body'
+
+/**
+ * The tab's own box.
+ *
+ * Height is `--project-card-tab-height` (the one number the folder adds); the two **top** corners
+ * take the existing `--radius-tile`, because a 32px radius on a 60px shoulder reads as a half-pill,
+ * not a folder tab; the bottom is square so the shoulder merges into the body's top edge. It is
+ * inset from the card's left edge by `--project-card-padding-x`, and it never grows past the card
+ * minus that inset — which is why a long project name ellipsizes instead of pushing the tab out of
+ * the box. `self-start` keeps it content-width inside the root's column: a full-width strip would
+ * read as a header bar, and the notch to its left is the body's own rounded corner.
+ */
+export const PROJECT_CARD_TAB_CLASS =
+  'flex h-[var(--project-card-tab-height)] w-fit min-w-0 max-w-[calc(100%-var(--project-card-padding-x))] items-center gap-[var(--pill-row-gap)] self-start rounded-t-[var(--radius-tile)] px-[var(--pill-padding-x)] ms-[var(--project-card-padding-x)]'
+
+/**
+ * The body's own box — the shape under the tab.
+ *
+ * It keeps the card's four-corner `--radius-project-card`, its horizontal padding and its bottom
+ * rhythm. Its **top** padding is the folder's own 12px (`--project-card-body-padding-top`), not the
+ * shipped 36px: the tab now provides the top rhythm, and the body's first row (the 48px arrow) has
+ * to stay inside the 66px of body the next folder leaves uncovered at rest — 12 + 48 = 60 ≤ 66. With
+ * 36 the arrow's bottom would sit 18px under the folder in front, which is the regression the
+ * rendered read measures against.
+ */
+export const PROJECT_CARD_BODY_CLASS =
+  'flex flex-1 flex-col gap-[var(--project-card-gap)] rounded-[var(--radius-project-card)] px-[var(--project-card-padding-x)] pt-[var(--project-card-body-padding-top)] pb-[var(--project-card-padding-y)]'
+
+/**
+ * The tab label's type role — the **compact** title, not the display one.
+ *
+ * `text-card-title-lg` resolves to `clamp(28px, 4.2vw, 64px)` — 60px at 1440 — which cannot sit in a
+ * 60px shoulder with any padding. `text-card-title-md` is `clamp(26px, 3vw, 40px)`: 40px at 1440 with
+ * a 42px line box, leaving 18px of the shoulder. The decision is recorded in the phase context (D-01)
+ * and in the spec's `components.projectCard.tab.label`.
+ */
+export const PROJECT_CARD_TITLE_CLASS = 'text-card-title-md'
 
 /**
  * The closed 4-key variant map (`components.projectCard.variants`, verbatim) resolved to semantic

@@ -358,6 +358,13 @@
   --project-card-padding-y: 36px;
   --project-card-padding-x: clamp(20px, 3vw, 48px);
   --project-card-gap: 28px;
+  /* The folder's two new numbers. `--project-card-tab-height` is the raised shoulder on the card's
+     top edge — the label's row, and the unit the mobile offsets step by. `--project-card-body-padding-top`
+     is the body's own top rhythm: the tab already provides the folder's top space, and the body's
+     first row (the 48px arrow) has to stay inside the 66px of body the next folder leaves uncovered
+     at rest (12 + 48 = 60 <= 66). The body's bottom padding keeps the shipped 36px. */
+  --project-card-tab-height: 60px;
+  --project-card-body-padding-top: 12px;
   --project-card-offset-0: 0px;
   --project-card-offset-1: 130px;
   --project-card-offset-2: 260px;
@@ -365,11 +372,15 @@
   /* The stack's own offsets below `lg`. The desktop values are steps of a 560px card rising under
      the header; on a phone the cards are auto-height, so each one parks a little lower than the last
      and the next slides over it. They start below the fixed header (78px on a phone) rather than at
-     8px: a card parked under the wordmark loses its title row. */
+     8px: a card parked under the wordmark loses its title row. The first one (88px) is therefore the
+     one value that did not move when the card became a folder; the three **steps** did, from 10px to
+     one tab height, because a 60px tab behind a 10px step would be 50px covered by the folder in
+     front. At rest the four tabs are fully visible, and the front folder still has 476px of body
+     above the 844px fold (268 + 560 = 828). */
   --project-card-mobile-offset-0: 88px;
-  --project-card-mobile-offset-1: 98px;
-  --project-card-mobile-offset-2: 108px;
-  --project-card-mobile-offset-3: 118px;
+  --project-card-mobile-offset-1: 148px;
+  --project-card-mobile-offset-2: 208px;
+  --project-card-mobile-offset-3: 268px;
   --project-card-arrow-size: 48px;
   --project-card-arrow-border: var(--border-width-strong);
   --project-image-tint-dark-10: color-mix(in oklab, var(--primary-foreground) 10%, transparent);

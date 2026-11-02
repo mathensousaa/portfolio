@@ -898,9 +898,17 @@
     "projectCard": {
       "height": "560px",
       "radius": "32px",
-      "padding": "36px clamp(20px, 3vw, 48px)",
+      "padding": "12px clamp(20px, 3vw, 48px) 36px",
       "gap": "28px",
-      "header": "number (mono 14px) + title + 48px circle arrow button (1.5px border)",
+      "tab": {
+        "height": "60px",
+        "radius": "16px",
+        "inset": "var(--project-card-padding-x)",
+        "carries": "number + name",
+        "label": "compact title (text-card-title-md)",
+        "note": "the raised shoulder on the folder's top edge; it sits inside the card's 560px box, so the desktop offsets and the container height do not move"
+      },
+      "header": "a raised tab on the top edge, inset from the left, carrying the number (mono 14px) and the name; the 48px circle arrow (1.5px border) stays on the body's surface in its first row, right-aligned",
       "body": "serif italic description (22px) + 3 tech pills; the body row takes the variant's own colour (ink on both cream variants), never the inherited --card-foreground | image area (flex 2, radius 16px)",
       "variants": [
         {
@@ -1099,6 +1107,12 @@
           "130px",
           "260px",
           "390px"
+        ],
+        "mobileOffsets": [
+          "88px",
+          "148px",
+          "208px",
+          "268px"
         ],
         "zIndex": [
           1,
