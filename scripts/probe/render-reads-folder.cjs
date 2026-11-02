@@ -111,7 +111,9 @@ async function readStack(page) {
           const arrow = card.querySelector(arrowSelector)
           const tabStyle = tab ? getComputedStyle(tab) : null
           const label = tab ? tab.querySelector('p:last-of-type') : null
-          const focusables = [...card.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')]
+          const focusables = [
+            ...card.querySelectorAll('a[href], button, input, select, textarea, [tabindex]'),
+          ]
             .filter((element) => {
               const computed = getComputedStyle(element)
               return computed.display !== 'none' && computed.visibility !== 'hidden'
@@ -179,7 +181,10 @@ async function findRest(page) {
     await scrollTo(page, y)
     const sample = await readStack(page)
     bracket = y
-    if (sample.cards[sample.cards.length - 1].card.top <= plan.offsets[plan.offsets.length - 1] + 1) {
+    if (
+      sample.cards[sample.cards.length - 1].card.top <=
+      plan.offsets[plan.offsets.length - 1] + 1
+    ) {
       break
     }
   }
@@ -209,8 +214,7 @@ function contrastRatio(foreground, background) {
     const c = value / 255
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
   }
-  const luminance = ([r, g, b]) =>
-    0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+  const luminance = ([r, g, b]) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
   const a = luminance(foreground)
   const b = luminance(background)
   return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100
@@ -259,10 +263,7 @@ function analyse(sample, contrast) {
     ink: entry.ink,
     surfaceRgb: entry.surfaceRgb,
     inkRgb: entry.inkRgb,
-    ratio:
-      entry.surfaceRgb && entry.inkRgb
-        ? contrastRatio(entry.inkRgb, entry.surfaceRgb)
-        : null,
+    ratio: entry.surfaceRgb && entry.inkRgb ? contrastRatio(entry.inkRgb, entry.surfaceRgb) : null,
   }))
 
   return {
@@ -275,6 +276,8 @@ function analyse(sample, contrast) {
         tabLabelText: card.tabLabelText,
         cardTop: card.card.top,
         cardBottom: card.card.bottom,
+        cardLeft: card.card.left,
+        cardRight: card.card.right,
         tab: tab,
         body: card.body,
         arrow: card.arrow,
@@ -329,7 +332,9 @@ function claimsOf(read) {
     if (!card.tab) failures.push(`${card.number}: no ${TAB} element`)
     if (!card.body) failures.push(`${card.number}: no ${BODY} element`)
     if (!card.labelInTab) {
-      failures.push(`${card.number}: the tab does not carry the card's number and name (tab "${card.tabText}")`)
+      failures.push(
+        `${card.number}: the tab does not carry the card's number and name (tab "${card.tabText}")`,
+      )
     }
     if (!card.tabUncovered) {
       failures.push(
@@ -337,19 +342,28 @@ function claimsOf(read) {
       )
     }
     if (!card.bodyUnderTab) {
-      failures.push(`${card.number}: the body does not start at the tab's bottom (${card.body && card.body.top} vs ${card.tab && card.tab.bottom})`)
+      failures.push(
+        `${card.number}: the body does not start at the tab's bottom (${card.body && card.body.top} vs ${card.tab && card.tab.bottom})`,
+      )
     }
     if (!card.tabInsideCard) failures.push(`${card.number}: the tab leaves the card's box`)
-    if (!card.tabInset) failures.push(`${card.number}: the tab is not inset from the card's left edge`)
+    if (!card.tabInset)
+      failures.push(`${card.number}: the tab is not inset from the card's left edge`)
     if (!card.arrowVisible) failures.push(`${card.number}: the arrow has no box`)
     if (!card.arrowUncovered) {
-      failures.push(`${card.number}: the arrow is covered by the folder in front — ${card.arrow && card.arrow.bottom} > ${card.nextCardTop}`)
+      failures.push(
+        `${card.number}: the arrow is covered by the folder in front — ${card.arrow && card.arrow.bottom} > ${card.nextCardTop}`,
+      )
     }
     if (card.focusableCount > 1) {
-      failures.push(`${card.number}: ${card.focusableCount} focusable nodes (${card.focusables.join(', ')}) — the card is one link at most`)
+      failures.push(
+        `${card.number}: ${card.focusableCount} focusable nodes (${card.focusables.join(', ')}) — the card is one link at most`,
+      )
     }
-    if (card.links > 1) failures.push(`${card.number}: ${card.links} links — one link target per card`)
-    if (card.position !== 'sticky') failures.push(`${card.number}: position is ${card.position}, not sticky`)
+    if (card.links > 1)
+      failures.push(`${card.number}: ${card.links} links — one link target per card`)
+    if (card.position !== 'sticky')
+      failures.push(`${card.number}: position is ${card.position}, not sticky`)
   }
 
   const cream = read.ratios.filter((ratio) => ratio.number === '01' || ratio.number === '04')
@@ -405,12 +419,16 @@ async function main() {
 
       const sample = await findRest(page)
       const contrast = await readContrast(page)
-      const read = { ...analyse(sample, contrast), tokens: {
-        tabHeight: sample.tabHeightToken,
-        bodyPaddingTop: sample.bodyPaddingTopToken,
-        mobileOffsets: sample.mobileOffsets,
-        desktopOffsets: sample.desktopOffsets,
-      } }
+      const read = {
+        ...analyse(sample, contrast),
+        scrollY: sample.scrollY,
+        tokens: {
+          tabHeight: sample.tabHeightToken,
+          bodyPaddingTop: sample.bodyPaddingTopToken,
+          mobileOffsets: sample.mobileOffsets,
+          desktopOffsets: sample.desktopOffsets,
+        },
+      }
 
       const failures = claimsOf(read)
       report.viewports[viewport.width] = { viewport, read, failures, pageErrors: errors }

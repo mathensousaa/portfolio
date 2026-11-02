@@ -118,7 +118,9 @@ export async function run(): Promise<void> {
   if (!projectCard) fail(`${SPEC_JSON} carries no components.projectCard block`)
   const tabRow = projectCard.tab
   if (!tabRow) {
-    fail(`${SPEC_JSON}'s components.projectCard carries no "tab" row — the folder's anatomy is unrecorded`)
+    fail(
+      `${SPEC_JSON}'s components.projectCard carries no "tab" row — the folder's anatomy is unrecorded`,
+    )
   }
   if (!mobileOffsets || mobileOffsets.length !== 4) {
     fail(
@@ -146,7 +148,9 @@ export async function run(): Promise<void> {
     )
   }
   if (constants.PROJECT_CARD_TAB_CLASS.indexOf('rounded-t-[var(--radius-tile)]') === -1) {
-    fail(`${CONSTANTS_FILE}'s PROJECT_CARD_TAB_CLASS does not take its top radii from --radius-tile`)
+    fail(
+      `${CONSTANTS_FILE}'s PROJECT_CARD_TAB_CLASS does not take its top radii from --radius-tile`,
+    )
   }
   if (count(css, '--radius-project-tab') !== 0) {
     fail(
@@ -154,10 +158,14 @@ export async function run(): Promise<void> {
     )
   }
   if (constants.PROJECT_CARD_TAB_CLASS.indexOf('ms-[var(--project-card-padding-x)]') === -1) {
-    fail(`${CONSTANTS_FILE}'s PROJECT_CARD_TAB_CLASS is not inset from the card's left edge by the card's own padding`)
+    fail(
+      `${CONSTANTS_FILE}'s PROJECT_CARD_TAB_CLASS is not inset from the card's left edge by the card's own padding`,
+    )
   }
   if (tabRow.inset !== 'var(--project-card-padding-x)') {
-    fail(`${SPEC_JSON}'s components.projectCard.tab.inset is "${tabRow.inset}", not the card's padding token`)
+    fail(
+      `${SPEC_JSON}'s components.projectCard.tab.inset is "${tabRow.inset}", not the card's padding token`,
+    )
   }
   const bodyPaddingTop = cssValue(css, '--project-card-body-padding-top')
   const specPaddingTop = String(projectCard.padding ?? '').split(' ')[0]
@@ -167,7 +175,9 @@ export async function run(): Promise<void> {
     )
   }
   if (tabRow.carries !== 'number + name') {
-    fail(`${SPEC_JSON}'s components.projectCard.tab.carries is "${tabRow.carries}", not "number + name"`)
+    fail(
+      `${SPEC_JSON}'s components.projectCard.tab.carries is "${tabRow.carries}", not "number + name"`,
+    )
   }
 
   // ── 2. The mobile offsets are the spec's, one tab height apart ───────────────────────────
@@ -228,7 +238,9 @@ export async function run(): Promise<void> {
     ['PROJECT_CARD_HEIGHT_CLASS', 'PROJECT_CARD_HEIGHT_CLASS'],
   ] as const) {
     if (count(rootTag, needle) !== 1) {
-      fail(`${CARD_FILE}'s root does not carry ${label} exactly once — the sticky box owns the stack's mechanism`)
+      fail(
+        `${CARD_FILE}'s root does not carry ${label} exactly once — the sticky box owns the stack's mechanism`,
+      )
     }
   }
   if (count(rootTag, 'cardVariants(') !== 0 || count(rootTag, 'tokens.surface') !== 0) {
@@ -243,7 +255,9 @@ export async function run(): Promise<void> {
   // ── 5. The body owns the fill and the card's radius ──────────────────────────────────────
   const bodyTag = openingTagAround(card, 'data-project-card-body')
   if (bodyTag.indexOf('cardVariants({ variant })') === -1) {
-    fail(`${CARD_FILE}'s body does not compose the closed cardVariants set — the variant would be unapplied`)
+    fail(
+      `${CARD_FILE}'s body does not compose the closed cardVariants set — the variant would be unapplied`,
+    )
   }
   if (card.indexOf('cva(PROJECT_CARD_BODY_CLASS') === -1) {
     fail(
@@ -272,7 +286,9 @@ export async function run(): Promise<void> {
     ['--project-card-padding-y', '--project-card-padding-y'],
   ] as const) {
     if (constants.PROJECT_CARD_BODY_CLASS.indexOf(needle) === -1) {
-      fail(`${CONSTANTS_FILE}'s PROJECT_CARD_BODY_CLASS does not read ${label} — the body is the card's own shape`)
+      fail(
+        `${CONSTANTS_FILE}'s PROJECT_CARD_BODY_CLASS does not read ${label} — the body is the card's own shape`,
+      )
     }
   }
   if (constants.PROJECT_CARD_TAB_CLASS.indexOf('h-[var(--project-card-tab-height)]') === -1) {
@@ -295,12 +311,17 @@ export async function run(): Promise<void> {
     fail(`${CARD_FILE}'s tab does not render the card's number`)
   }
   if (card.indexOf('String(project.displayOrder') === -1) {
-    fail(`${CARD_FILE} does not derive the number from displayOrder — the tab would render an authored one`)
+    fail(
+      `${CARD_FILE} does not derive the number from displayOrder — the tab would render an authored one`,
+    )
   }
   if (tabRegion.indexOf('project.name') === -1) {
     fail(`${CARD_FILE}'s tab does not carry the card's name`)
   }
-  if (tabRegion.indexOf('PROJECT_CARD_TITLE_CLASS') === -1 || tabRegion.indexOf('truncate') === -1) {
+  if (
+    tabRegion.indexOf('PROJECT_CARD_TITLE_CLASS') === -1 ||
+    tabRegion.indexOf('truncate') === -1
+  ) {
     fail(
       `${CARD_FILE}'s tab label is not the compact title role with truncation — a long name would push the tab out of the folder`,
     )
@@ -319,10 +340,14 @@ export async function run(): Promise<void> {
   }
   const arrowAt = card.indexOf('<CardArrow')
   if (count(card, '<CardArrow') !== 1) {
-    fail(`${CARD_FILE} mounts ${count(card, '<CardArrow')} arrows, expected exactly 1 — one link target per card`)
+    fail(
+      `${CARD_FILE} mounts ${count(card, '<CardArrow')} arrows, expected exactly 1 — one link target per card`,
+    )
   }
   if (arrowAt < bodyAt) {
-    fail(`${CARD_FILE} renders the arrow before the body — the affordance sits on the card's own surface`)
+    fail(
+      `${CARD_FILE} renders the arrow before the body — the affordance sits on the card's own surface`,
+    )
   }
 
   // ── 8. The reduced-motion reset, verbatim ────────────────────────────────────────────────
@@ -335,7 +360,13 @@ export async function run(): Promise<void> {
   }
 
   // ── 9. The folder is CSS ─────────────────────────────────────────────────────────────────
-  for (const needle of ['ScrollTrigger', 'gsap', 'requestAnimationFrame(', 'will-change', 'use client']) {
+  for (const needle of [
+    'ScrollTrigger',
+    'gsap',
+    'requestAnimationFrame(',
+    'will-change',
+    'use client',
+  ]) {
     if (count(card, needle) !== 0) {
       fail(`${CARD_FILE} carries ${needle} — the folder is a static leaf (D-08)`)
     }
@@ -346,7 +377,9 @@ export async function run(): Promise<void> {
     fail(`${RUNNER_FILE} does not carry exactly one phase-folder.ts entry`)
   }
   if (count(runner, "label: 'folder'") !== 1) {
-    fail(`${RUNNER_FILE} does not carry exactly one "label: 'folder'" — the phase's probe would print an ambiguous name`)
+    fail(
+      `${RUNNER_FILE} does not carry exactly one "label: 'folder'" — the phase's probe would print an ambiguous name`,
+    )
   }
 
   console.log(
