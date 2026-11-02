@@ -172,7 +172,7 @@ export function ProjectCard({
               ))}
             </div>
           </div>
-          <div className="lg:flex-[2]">
+          <div className="lg:w-[48%] lg:flex-none">
             <ProjectImageSlot
               imageUrl={project.imageUrl}
               tint={tokens.tint}

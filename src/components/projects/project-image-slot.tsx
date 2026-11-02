@@ -120,17 +120,17 @@ export function ProjectImageSlot({
     <div
       {...{ [IMAGE_UNMASK_TARGET_ATTR]: '' }}
       data-cursor="media"
-      className="relative min-h-[var(--project-image-min-height)] w-full lg:h-full lg:min-h-0"
+      className="relative min-h-[var(--project-image-min-height)] w-full lg:aspect-[4/3] lg:h-auto lg:min-h-0 lg:w-full"
     >
       <div
         {...{ [IMAGE_UNMASK_INNER_ATTR]: '' }}
-        className="relative h-full min-h-[var(--project-image-min-height)] w-full lg:min-h-0"
+        className="relative h-full min-h-[var(--project-image-min-height)] w-full lg:aspect-[4/3] lg:h-auto lg:min-h-0 lg:w-full"
       >
         {showPlaceholder ? (
           <div
             data-card-image
             aria-hidden="true"
-            className="flex min-h-[var(--project-image-min-height)] w-full items-center justify-center rounded-[var(--radius-project-image)] lg:h-full lg:min-h-0"
+            className="flex min-h-[var(--project-image-min-height)] w-full items-center justify-center rounded-[var(--radius-project-image)] lg:aspect-[4/3] lg:h-auto lg:min-h-0 lg:w-full"
             style={{ background: tint }}
           >
             <span className="text-mono-tiny">{placeholderLabel}</span>
