@@ -35,7 +35,7 @@ that rewrites a card's anatomy).
 
 - [x] Phase 1: Boot on Every Visit — 2/2 plans, verified 2026-11-02
 - [x] Phase 2: Section Chrome & Copy — 1/1 plan, verified 2026-11-02
-- [ ] Phase 3: Nav Collapse & Expand
+- [x] Phase 3: Nav Collapse & Expand — 1/1 plan, verified 2026-11-02
 - [ ] Phase 4: One Pointer Light
 - [ ] Phase 5: Folder-Tab Cards
 
@@ -86,11 +86,13 @@ that rewrites a card's anatomy).
 
 ### Phase 3: Nav Collapse & Expand
 
+**Status:** Complete (1/1 plan, verified 2026-11-02 — `03-VERIFICATION.md`)
+
 **Goal**: The header pill's width animates between the expanded and docked widths in both directions — visibly shrinking on the way down and expanding on the way back.
-**Why**: The morph is declared as a CSS `width` transition, but `fitPill` writes the measured width in the same frame the state attribute flips, so there is no from-value to interpolate and the pill snaps. The owner likes the capsule and wants the width to read as the same gesture.
+**Why**: The morph is declared as a CSS `width` transition and the pill still snapped. Measured at execution: the down crossing stepped because `fitPill`'s measured width landed in the same frame as the attribute flip, and the up crossing stepped because the expanded end was `auto`, whose resolved size comes back from the element's own animating used width — keyword interpolation alone left the up crossing finishing in ~48ms while the down crossing produced 22 widths. The owner likes the capsule and wants the width to read as the same gesture.
 **Depends on**: Phase 2
 **Requirements**: V12-NAV-01, V12-NAV-02
-**Deliverable**: Both widths are known when the transition starts (a measured `from` written before the state flip, or a declared start width), so the morph interpolates in and out; the capsule keeps tracking and the magnify still suspends the transition while it runs.
+**Deliverable**: Both widths are known when the transition starts — shipped as **declared** ends: `[data-dock-nav]` carries `width: max-content` for the expanded state and `interpolate-size: allow-keywords` so the keyword interpolates against the docked length (`fitPill`'s measured px / `var(--dock-width)`). The capsule keeps tracking and the magnify still suspends the transition while it runs.
 **Success criteria** (what must be TRUE):
 
   1. Crossing 80px down and back up both interpolate: sampling the pill's width across the transition yields intermediate values, never a single step.
@@ -98,7 +100,9 @@ that rewrites a card's anatomy).
   3. Reduced motion drops the interpolation and keeps the state change instant.
   4. The canonical gate is green.
 
-**Plans:** 0/TBD
+**Plans:** 1/1 plan complete
+
+- [x] 03-01 — both ends of the width declared interpolatable; the preconditions pinned and both crossings read per frame
 
 ---
 

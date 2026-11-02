@@ -1,0 +1,2463 @@
+{
+  "base": "http://localhost:3000",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "samples": 900,
+  "support": true,
+  "expanded": {
+    "state": "top",
+    "widthComputed": 536.17,
+    "widthPainted": 536.17,
+    "inline": "",
+    "interpolateSize": "allow-keywords",
+    "capsuleDelta": 0,
+    "capsuleWidthDelta": -77.05,
+    "headerChildren": [
+      {
+        "left": 16,
+        "width": 48.39
+      },
+      {
+        "left": 390.08,
+        "width": 659.83
+      },
+      {
+        "left": 1302.8,
+        "width": 121.2
+      }
+    ]
+  },
+  "expandedPlaced": {
+    "state": "top",
+    "widthComputed": 536.17,
+    "widthPainted": 536.17,
+    "inline": "",
+    "interpolateSize": "allow-keywords",
+    "capsuleDelta": 0,
+    "capsuleWidthDelta": -0.05,
+    "headerChildren": [
+      {
+        "left": 16,
+        "width": 48.39
+      },
+      {
+        "left": 390.08,
+        "width": 659.83
+      },
+      {
+        "left": 1302.8,
+        "width": 121.2
+      }
+    ]
+  },
+  "down": [
+    {
+      "t": 7,
+      "width": 536.17,
+      "state": "docked",
+      "inline": "349px",
+      "at": 0,
+      "progress": 0
+    },
+    {
+      "t": 24,
+      "width": 536.17,
+      "state": "docked",
+      "inline": "349px",
+      "at": 0,
+      "progress": 0
+    },
+    {
+      "t": 40,
+      "width": 489.47,
+      "state": "docked",
+      "inline": "349px",
+      "at": 17,
+      "progress": 0.249
+    },
+    {
+      "t": 57,
+      "width": 452.13,
+      "state": "docked",
+      "inline": "349px",
+      "at": 33,
+      "progress": 0.449
+    },
+    {
+      "t": 74,
+      "width": 424.47,
+      "state": "docked",
+      "inline": "349px",
+      "at": 50,
+      "progress": 0.597
+    },
+    {
+      "t": 90,
+      "width": 404.16,
+      "state": "docked",
+      "inline": "349px",
+      "at": 67,
+      "progress": 0.705
+    },
+    {
+      "t": 107,
+      "width": 389.5,
+      "state": "docked",
+      "inline": "349px",
+      "at": 83,
+      "progress": 0.784
+    },
+    {
+      "t": 124,
+      "width": 378.75,
+      "state": "docked",
+      "inline": "349px",
+      "at": 100,
+      "progress": 0.841
+    },
+    {
+      "t": 140,
+      "width": 370.89,
+      "state": "docked",
+      "inline": "349px",
+      "at": 117,
+      "progress": 0.883
+    },
+    {
+      "t": 157,
+      "width": 365.05,
+      "state": "docked",
+      "inline": "349px",
+      "at": 133,
+      "progress": 0.914
+    },
+    {
+      "t": 174,
+      "width": 360.7,
+      "state": "docked",
+      "inline": "349px",
+      "at": 150,
+      "progress": 0.937
+    },
+    {
+      "t": 190,
+      "width": 357.47,
+      "state": "docked",
+      "inline": "349px",
+      "at": 167,
+      "progress": 0.955
+    },
+    {
+      "t": 207,
+      "width": 355.06,
+      "state": "docked",
+      "inline": "349px",
+      "at": 183,
+      "progress": 0.968
+    },
+    {
+      "t": 224,
+      "width": 353.27,
+      "state": "docked",
+      "inline": "349px",
+      "at": 200,
+      "progress": 0.977
+    },
+    {
+      "t": 240,
+      "width": 351.94,
+      "state": "docked",
+      "inline": "349px",
+      "at": 217,
+      "progress": 0.984
+    },
+    {
+      "t": 257,
+      "width": 350.97,
+      "state": "docked",
+      "inline": "349px",
+      "at": 233,
+      "progress": 0.989
+    },
+    {
+      "t": 274,
+      "width": 350.27,
+      "state": "docked",
+      "inline": "349px",
+      "at": 250,
+      "progress": 0.993
+    },
+    {
+      "t": 290,
+      "width": 349.78,
+      "state": "docked",
+      "inline": "349px",
+      "at": 267,
+      "progress": 0.996
+    },
+    {
+      "t": 307,
+      "width": 349.45,
+      "state": "docked",
+      "inline": "349px",
+      "at": 283,
+      "progress": 0.998
+    },
+    {
+      "t": 324,
+      "width": 349.23,
+      "state": "docked",
+      "inline": "349px",
+      "at": 300,
+      "progress": 0.999
+    },
+    {
+      "t": 340,
+      "width": 349.11,
+      "state": "docked",
+      "inline": "349px",
+      "at": 317,
+      "progress": 0.999
+    },
+    {
+      "t": 357,
+      "width": 349.03,
+      "state": "docked",
+      "inline": "349px",
+      "at": 333,
+      "progress": 1
+    },
+    {
+      "t": 374,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": 350,
+      "progress": 1
+    },
+    {
+      "t": 390,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": 367,
+      "progress": 1
+    },
+    {
+      "t": 407,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 424,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 440,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 457,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 474,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 490,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 507,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 524,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 540,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 557,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 574,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 590,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 607,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 624,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 640,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 657,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 674,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 690,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 707,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 724,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 740,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 757,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 774,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 790,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 807,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 824,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 840,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 857,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 874,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 890,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 907,
+      "width": 349,
+      "state": "docked",
+      "inline": "349px",
+      "at": null,
+      "progress": null
+    }
+  ],
+  "docked": {
+    "state": "docked",
+    "widthComputed": 349,
+    "widthPainted": 349,
+    "inline": "349px",
+    "interpolateSize": "allow-keywords",
+    "capsuleDelta": 0,
+    "capsuleWidthDelta": 0,
+    "headerChildren": [
+      {
+        "left": 16,
+        "width": 48.39
+      },
+      {
+        "left": 545.5,
+        "width": 349
+      },
+      {
+        "left": 1302.8,
+        "width": 121.2
+      }
+    ]
+  },
+  "up": [
+    {
+      "t": 14,
+      "width": 349,
+      "state": "top",
+      "inline": "",
+      "at": 0,
+      "progress": 0
+    },
+    {
+      "t": 31,
+      "width": 349,
+      "state": "top",
+      "inline": "",
+      "at": 0,
+      "progress": 0
+    },
+    {
+      "t": 47,
+      "width": 395.86,
+      "state": "top",
+      "inline": "",
+      "at": 17,
+      "progress": 0.25
+    },
+    {
+      "t": 64,
+      "width": 432.78,
+      "state": "top",
+      "inline": "",
+      "at": 33,
+      "progress": 0.448
+    },
+    {
+      "t": 81,
+      "width": 460.64,
+      "state": "top",
+      "inline": "",
+      "at": 50,
+      "progress": 0.597
+    },
+    {
+      "t": 97,
+      "width": 480.97,
+      "state": "top",
+      "inline": "",
+      "at": 67,
+      "progress": 0.705
+    },
+    {
+      "t": 114,
+      "width": 495.64,
+      "state": "top",
+      "inline": "",
+      "at": 83,
+      "progress": 0.783
+    },
+    {
+      "t": 131,
+      "width": 506.39,
+      "state": "top",
+      "inline": "",
+      "at": 100,
+      "progress": 0.841
+    },
+    {
+      "t": 147,
+      "width": 514.28,
+      "state": "top",
+      "inline": "",
+      "at": 117,
+      "progress": 0.883
+    },
+    {
+      "t": 164,
+      "width": 520.13,
+      "state": "top",
+      "inline": "",
+      "at": 133,
+      "progress": 0.914
+    },
+    {
+      "t": 181,
+      "width": 524.44,
+      "state": "top",
+      "inline": "",
+      "at": 150,
+      "progress": 0.937
+    },
+    {
+      "t": 197,
+      "width": 527.69,
+      "state": "top",
+      "inline": "",
+      "at": 167,
+      "progress": 0.955
+    },
+    {
+      "t": 214,
+      "width": 530.09,
+      "state": "top",
+      "inline": "",
+      "at": 183,
+      "progress": 0.968
+    },
+    {
+      "t": 231,
+      "width": 531.89,
+      "state": "top",
+      "inline": "",
+      "at": 200,
+      "progress": 0.977
+    },
+    {
+      "t": 247,
+      "width": 533.22,
+      "state": "top",
+      "inline": "",
+      "at": 217,
+      "progress": 0.984
+    },
+    {
+      "t": 264,
+      "width": 534.19,
+      "state": "top",
+      "inline": "",
+      "at": 233,
+      "progress": 0.989
+    },
+    {
+      "t": 281,
+      "width": 534.88,
+      "state": "top",
+      "inline": "",
+      "at": 250,
+      "progress": 0.993
+    },
+    {
+      "t": 297,
+      "width": 535.38,
+      "state": "top",
+      "inline": "",
+      "at": 267,
+      "progress": 0.996
+    },
+    {
+      "t": 314,
+      "width": 535.7,
+      "state": "top",
+      "inline": "",
+      "at": 283,
+      "progress": 0.998
+    },
+    {
+      "t": 331,
+      "width": 535.92,
+      "state": "top",
+      "inline": "",
+      "at": 300,
+      "progress": 0.999
+    },
+    {
+      "t": 347,
+      "width": 536.05,
+      "state": "top",
+      "inline": "",
+      "at": 317,
+      "progress": 0.999
+    },
+    {
+      "t": 364,
+      "width": 536.13,
+      "state": "top",
+      "inline": "",
+      "at": 333,
+      "progress": 1
+    },
+    {
+      "t": 381,
+      "width": 536.16,
+      "state": "top",
+      "inline": "",
+      "at": 350,
+      "progress": 1
+    },
+    {
+      "t": 397,
+      "width": 536.16,
+      "state": "top",
+      "inline": "",
+      "at": 367,
+      "progress": 1
+    },
+    {
+      "t": 414,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 431,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 447,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 464,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 481,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 497,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 514,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 531,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 547,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 564,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 581,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 597,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 614,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 631,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 647,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 664,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 681,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 697,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 714,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 731,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 747,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 764,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 781,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 797,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 814,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 831,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 847,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 864,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 881,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 897,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    },
+    {
+      "t": 914,
+      "width": 536.17,
+      "state": "top",
+      "inline": "",
+      "at": null,
+      "progress": null
+    }
+  ],
+  "returned": {
+    "state": "top",
+    "widthComputed": 536.17,
+    "widthPainted": 536.17,
+    "inline": "",
+    "interpolateSize": "allow-keywords",
+    "capsuleDelta": 0,
+    "capsuleWidthDelta": -0.05,
+    "headerChildren": [
+      {
+        "left": 16,
+        "width": 48.39
+      },
+      {
+        "left": 390.08,
+        "width": 659.83
+      },
+      {
+        "left": 1302.8,
+        "width": 121.2
+      }
+    ]
+  },
+  "magnify": {
+    "before": {
+      "state": "top",
+      "widthComputed": 586.08,
+      "widthPainted": 586.08,
+      "inline": "",
+      "interpolateSize": "allow-keywords",
+      "capsuleDelta": 0,
+      "capsuleWidthDelta": -0.2,
+      "headerChildren": [
+        {
+          "left": 16,
+          "width": 48.39
+        },
+        {
+          "left": 365.13,
+          "width": 709.73
+        },
+        {
+          "left": 1302.8,
+          "width": 121.2
+        }
+      ]
+    },
+    "magnifyMarker": true,
+    "crossing": [
+      {
+        "t": 2,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 19,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 35,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 52,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 69,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 85,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 102,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 119,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 135,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 152,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 169,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 185,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 202,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 219,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 235,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 252,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 269,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 285,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 302,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 319,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 335,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 352,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 369,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 385,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 402,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 419,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 435,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 452,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 469,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 485,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 502,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 519,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 535,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 552,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 569,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 585,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 602,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 619,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 635,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 652,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 669,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 685,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 702,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 719,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 735,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 752,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 769,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 785,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 802,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 819,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 835,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 852,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 869,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 885,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 902,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      }
+    ]
+  },
+  "errors": [],
+  "reduce": {
+    "expanded": {
+      "state": "top",
+      "widthComputed": 536.17,
+      "widthPainted": 536.17,
+      "inline": "",
+      "interpolateSize": "allow-keywords",
+      "capsuleDelta": 0,
+      "capsuleWidthDelta": -77.05,
+      "headerChildren": [
+        {
+          "left": 16,
+          "width": 48.39
+        },
+        {
+          "left": 390.08,
+          "width": 659.83
+        },
+        {
+          "left": 1302.8,
+          "width": 121.2
+        }
+      ]
+    },
+    "down": [
+      {
+        "t": 15,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 32,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 49,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 65,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 82,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 99,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 115,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 132,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 149,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 165,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 182,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 199,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 215,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 232,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 249,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 265,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 282,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 299,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 315,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 332,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 349,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 365,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 382,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 399,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 415,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 432,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 449,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 465,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 482,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 499,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 515,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 532,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 549,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 565,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 582,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 599,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 615,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 632,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 649,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 665,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 682,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 699,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 715,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 732,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 749,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 765,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 782,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 799,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 815,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 832,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 849,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 865,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 882,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 899,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 915,
+        "width": 349,
+        "state": "docked",
+        "inline": "349px",
+        "at": null,
+        "progress": null
+      }
+    ],
+    "docked": {
+      "state": "docked",
+      "widthComputed": 349,
+      "widthPainted": 349,
+      "inline": "349px",
+      "interpolateSize": "allow-keywords",
+      "capsuleDelta": 0,
+      "capsuleWidthDelta": 0,
+      "headerChildren": [
+        {
+          "left": 16,
+          "width": 48.39
+        },
+        {
+          "left": 545.5,
+          "width": 349
+        },
+        {
+          "left": 1302.8,
+          "width": 121.2
+        }
+      ]
+    },
+    "up": [
+      {
+        "t": 16,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 33,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 49,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 66,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 83,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 99,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 116,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 133,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 150,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 166,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 183,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 199,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 216,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 233,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 249,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 266,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 283,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 299,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 316,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 333,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 350,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 366,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 383,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 399,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 416,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 433,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 449,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 466,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 483,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 499,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 516,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 533,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 549,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 566,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 583,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 599,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 616,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 633,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 649,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 666,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 683,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 699,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 716,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 733,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 749,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 766,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 783,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 799,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 816,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 833,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 849,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 866,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 883,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 899,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      },
+      {
+        "t": 916,
+        "width": 536.17,
+        "state": "top",
+        "inline": "",
+        "at": null,
+        "progress": null
+      }
+    ],
+    "returned": {
+      "state": "top",
+      "widthComputed": 536.17,
+      "widthPainted": 536.17,
+      "inline": "",
+      "interpolateSize": "allow-keywords",
+      "capsuleDelta": 0,
+      "capsuleWidthDelta": -77.05,
+      "headerChildren": [
+        {
+          "left": 16,
+          "width": 48.39
+        },
+        {
+          "left": 390.08,
+          "width": 659.83
+        },
+        {
+          "left": 1302.8,
+          "width": 121.2
+        }
+      ]
+    },
+    "errors": []
+  },
+  "narrow": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "expanded": {
+      "state": "top",
+      "widthComputed": 366,
+      "widthPainted": 366,
+      "inline": "",
+      "interpolateSize": "allow-keywords",
+      "capsuleDelta": 0.5,
+      "capsuleWidthDelta": 0,
+      "headerChildren": [
+        {
+          "left": 12,
+          "width": 48.39
+        },
+        {
+          "left": 158.59,
+          "width": 0
+        },
+        {
+          "left": 256.8,
+          "width": 121.2
+        }
+      ]
+    },
+    "docked": {
+      "state": "docked",
+      "widthComputed": 366,
+      "widthPainted": 366,
+      "inline": "",
+      "interpolateSize": "allow-keywords",
+      "capsuleDelta": 0.5,
+      "capsuleWidthDelta": 0,
+      "headerChildren": [
+        {
+          "left": 12,
+          "width": 48.39
+        },
+        {
+          "left": 158.59,
+          "width": 0
+        },
+        {
+          "left": 256.8,
+          "width": 121.2
+        }
+      ]
+    },
+    "errors": []
+  }
+}

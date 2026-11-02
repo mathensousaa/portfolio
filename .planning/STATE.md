@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v1.2
 milestone_name: Boot, Chrome & Folders
-current_phase: 3
-current_phase_name: Nav Collapse & Expand
+current_phase: 4
+current_phase_name: One Pointer Light
 status: planning
-stopped_at: Phase 2 complete, ready to plan Phase 3
-last_updated: "2026-11-02T18:30:00.000Z"
-state_head: 556b8077ed2bfcce7685ce620452fd58bc7c9a1a
+stopped_at: Phase 3 complete, ready to plan Phase 4
+last_updated: "2026-11-02T21:40:00.000Z"
+state_head: ea74ee1
 progress:
   total_phases: 5
-  completed_phases: 2
-  total_plans: 3
-  completed_plans: 3
-  percent: 40
+  completed_phases: 3
+  total_plans: 4
+  completed_plans: 4
+  percent: 60
 last_activity: 2026-11-02
-last_activity_desc: Phase 2 shipped — the eyebrows are gone from every section and pt-BR reads "Projetos selecionados"
+last_activity_desc: Phase 3 shipped — the pill's width interpolates in both directions, 22/23 distinct widths across the crossings
 ---
 
 # Project State
@@ -23,9 +23,9 @@ last_activity_desc: Phase 2 shipped — the eyebrows are gone from every section
 ## Current Position
 
 Milestone: **v1.2 — Boot, Chrome & Folders** (registered 2026-11-02, in progress)
-Phase: 3 — Nav Collapse & Expand (not started)
+Phase: 4 — One Pointer Light (not started)
 Plan: Not started
-Status: Ready to plan Phase 3
+Status: Ready to plan Phase 4
 
 **Phase 2 in one line:** the `NN — name` eyebrow is gone from all five sections with its message keys,
 per-file separator constants and eight spec rows, and the pt-BR Projects heading reads **"Projetos
@@ -43,7 +43,20 @@ spec's 200 ms fade (`fallbackMatrix.entranceSequence.reducedMotion` is immutable
 a charged cell compared verbatim against the spec and the v1.0 32-cell ledger). Owner's call; see
 `.planning/phases/01-boot-on-every-visit/01-VERIFICATION.md`.
 
-**Next action:** `/gsd-discuss-phase 3`, then phases 4-5 in order.
+**Phase 3 in one line:** the pill's width now interpolates in **both** directions — `[data-dock-nav]`
+declares `width: max-content` for the expanded state and `interpolate-size: allow-keywords` so the
+keyword interpolates against the docked length, which turned a one-frame step each way into 22 / 23
+distinct widths over the shipped 380ms; green at 40 probes, byte line unmoved at `61378 / 61440 / 62`.
+
+**Recorded notes from Phase 3:** the measured cause was **not** only the inline write — the up
+crossing stepped because `auto` resolves from the element's own animating used width (measured: with
+keyword interpolation alone and `auto` still the expanded end, the up crossing finished in ~48ms while
+the down crossing produced 22 widths). `fitPill` was not edited. The spec's `dockMorph` bezier was the
+capsule's and was corrected to the shipped `--dock-morph-ease`. One pre-existing defect was found and
+left alone: `[data-nav-indicator]` has no box on a fresh load until the magnify's first tick or a
+section change places it — `navbar.tsx` places it on the commit before `mounted` renders the span.
+
+**Next action:** `/gsd-discuss-phase 4`, then phase 5.
 
 **The milestone's five phases, in dependency order**
 

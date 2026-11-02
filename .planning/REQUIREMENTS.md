@@ -76,6 +76,11 @@ Portuguese renders "Projetos" followed by the serif "selecionados". English keep
 ## Nav Collapse & Expand
 
 ### V12-NAV-01 — The width interpolates in both directions
+
+**Status:** Complete (03-01) — proved by `03-RENDERED-READS.json`: 22 distinct widths down, 23 up,
+each sampled per frame with the transition's own `currentTime`; one distinct width per crossing before
+the fix.
+
 The pill's width animates between its expanded and docked values on the way down **and** on the way
 back up. No instant step.
 
@@ -84,6 +89,10 @@ back up. No instant step.
 - **Proof:** a rendered read sampling width per frame across each crossing.
 
 ### V12-NAV-02 — Nothing else about the morph changes
+
+**Status:** Complete (03-01) — resting `536.17px` / `349px` unchanged at 1440, 1024 and 768; capsule
+delta `0` in both states; the crossing under the pointer still steps; the 390 tab bar still `366px`.
+
 The resting widths at both ends are unchanged, the capsule keeps tracking the active item, and the
 magnify still suspends the transition while it runs.
 
