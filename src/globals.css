@@ -1044,8 +1044,27 @@ html[data-entrance='play'] [data-curtain] {
  * on that node's `<nav>` child: no Flip plugin is registered, no second fixed layer exists and
  * nothing is unmounted. `width` is declared first so the radius and transform ride the same 380ms,
  * while the items' 120ms fade completes well before the geometry settles — which is what reads as
- * "the items collapse, then the pill grows". Every value is a §3a variable, never a literal. */
+ * "the items collapse, then the pill grows". Every value is a §3a variable, never a literal.
+ *
+ * ── Why the expanded width is `max-content` and not `auto` (v1.2 Phase 3, D-01/D-02) ──
+ * A transition needs a value at each end, and `auto` is not one: its resolved size is re-derived
+ * from the element's own box, so while the width animates the target moves with it. Measured on the
+ * previous tree, that is exactly the snapping the owner reported — the down crossing stepped because
+ * `fitPill`'s measured width landed in the same frame as the attribute flip, and the up crossing
+ * stepped because `auto` has no from-value to interpolate; with keyword interpolation enabled and
+ * `auto` still the expanded end, the up crossing reached its final width in ~48ms (two intermediate
+ * frames) while the down crossing produced twenty-two. `max-content` is content-derived in the other
+ * direction: it is resolved from the row's own items, not from the box being animated, so both ends
+ * are stable and the shipped 380ms gesture reads the same on the way down and on the way back up.
+ * The resting widths do not move — measured 536.172px expanded and 349px docked at 1440, 1024 and
+ * 768, and the 390 tab bar keeps its stylesheet insets because the `<768px` block's `width: auto`
+ * wins on specificity and on source order. `interpolate-size` is what lets a keyword interpolate
+ * against the docked length at all; it is declared here rather than on `:root` so no other element
+ * on the page gains keyword↔length transitions. Where the property is unsupported it is ignored,
+ * every resting width is still this one, and the morph steps as it did before (D-13). */
 [data-dock-nav] {
+  width: max-content;
+  interpolate-size: allow-keywords;
   transition:
     width var(--dock-morph-duration) var(--dock-morph-ease),
     border-radius var(--dock-morph-duration) var(--dock-morph-ease),
