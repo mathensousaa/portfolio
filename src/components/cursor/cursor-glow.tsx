@@ -23,9 +23,12 @@ import { cn } from '@/lib/utils'
  * Its `translate3d` is written by the cursor's own tick callback through the forwarded ref, so
  * the phase's one `gsap.ticker` subscription covers the dot, the ring and the glow together.
  *
- * ── Why `overHero` is a prop rather than a hit-test ──────────────────────────────────────────
- * The flag is resolved by the cursor's delegated pointer listeners against `HERO_GLOW_QUERY`'s
- * ancestry, never by a per-frame hit-test, so the glow's visibility costs nothing per frame.
+ * ── Why `visible` is a prop rather than a hit-test ───────────────────────────────────────────
+ * The flag is resolved by the cursor's delegated pointer listeners against `LIGHT_FIELD_QUERY`'s
+ * ancestry, never by a per-frame hit-test, so the glow's visibility costs nothing per frame. The
+ * query names the one container `page.tsx` declares around the hero and Sobre, so this wash is
+ * v1.2's one light field (V12-LIGHT-01): one node, one pointer stream, no boundary between the two
+ * dark shells to dip at.
  */
 
 /** The glow's alpha as the percentage `color-mix` needs: `HERO_GLOW.alpha` 0.22 -> `22`. */
@@ -35,13 +38,13 @@ const GLOW_ALPHA_PERCENT = Math.round(HERO_GLOW.alpha * PERCENT_BASE)
 const GLOW_BACKGROUND = `radial-gradient(circle, color-mix(in oklab, var(--tertiary) ${GLOW_ALPHA_PERCENT}%, transparent) 0%, transparent ${HERO_GLOW.stopPercent}%)`
 
 export type CursorGlowProps = ComponentProps<'div'> & {
-  /** Whether the pointer is inside the hero section — resolved by the cursor, never hit-tested here. */
-  overHero: boolean
+  /** Whether the pointer is inside the declared light pair — resolved by the cursor, never hit-tested here. */
+  visible: boolean
   /** The node the cursor's tick callback writes the glow's `translate3d` to. */
   glowRef: RefObject<HTMLDivElement | null>
 }
 
-export function CursorGlow({ className, overHero, glowRef, ...props }: CursorGlowProps) {
+export function CursorGlow({ className, visible, glowRef, ...props }: CursorGlowProps) {
   return (
     <div
       aria-hidden="true"
@@ -56,7 +59,7 @@ export function CursorGlow({ className, overHero, glowRef, ...props }: CursorGlo
           width: HERO_GLOW.sizePx,
           height: HERO_GLOW.sizePx,
           background: GLOW_BACKGROUND,
-          opacity: overHero ? 1 : 0,
+          opacity: visible ? 1 : 0,
         }}
       />
     </div>

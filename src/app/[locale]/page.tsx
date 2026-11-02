@@ -30,12 +30,32 @@ export default async function Home() {
     <>
       <LoadingScreen />
       <Header className="max-w-[1920px]" />
-      <Section index={1}>
-        <Hero profile={profile} socialLinks={socialLinks} />
-      </Section>
-      <Section index={2}>
-        <About avatarUrl={profile.avatarUrl} />
-      </Section>
+      {/*
+        The light field's pair (V12-LIGHT-01) — the two leading shells are the spec's leading
+        same-surface run (`pageArchitecture.backgroundSequence[0..1]`: `dark`, `dark`), and they read
+        as one surface; the hero's `-56px` overlap and Sobre's 56px top radius are the only thing
+        between them.
+
+        This has to be a container rather than a marker on the two shells. The pointer light is one
+        `fixed` wash that follows the pointer in viewport coordinates, and this element is what
+        declares where it may paint. During the handoff the hero scales to 0.96 and lifts `-40px`
+        while Sobre rises from `60vh` below, so a band of body background opens between their painted
+        boxes — measured 461px at `scrollY 600`, 101px at 750 — and that band is the same
+        `--background`, which is exactly why the pair reads as one surface. A marker on the shells
+        would leave the band outside the field and the light would blink in it; the container's
+        *layout* box stays contiguous (layout boxes are not transformed), so the pointer's target is
+        inside the field at every point of the crossing.
+
+        The other five shells stay outside it: the pair ends where the surface changes.
+      */}
+      <div data-light-pair>
+        <Section index={1}>
+          <Hero profile={profile} socialLinks={socialLinks} />
+        </Section>
+        <Section index={2}>
+          <About avatarUrl={profile.avatarUrl} />
+        </Section>
+      </div>
       <Section index={3}>
         <Skills skillCategories={skills} />
       </Section>

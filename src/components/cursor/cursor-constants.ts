@@ -30,8 +30,24 @@ export const HERO_GLOW = {
   stopPercent: 70,
 } as const
 
-/** The hero title box whose ancestry decides whether the glow is visible — the shipped selector. */
-export const HERO_GLOW_QUERY = '[data-hero-title-box]'
+/**
+ * The light field's extent — the one container `page.tsx` declares around the hero and Sobre.
+ *
+ * The wash is a single `fixed` element positioned from the pointer's own viewport coordinates, so it
+ * spans whatever is on screen; this selector says *where it may paint*. It names the pair the spec's
+ * leading `backgroundSequence` run carries (`dark`, `dark`) — not every dark surface on the page.
+ *
+ * Why a container and not a marker on the two shells: during the handoff the hero scales and lifts
+ * while Sobre rises, so a band of body background opens between their painted boxes (measured 461px
+ * at `scrollY 600`) — the same `--background`, which is why the pair reads as one surface. A marker
+ * on the shells would leave that band outside the field and the light would blink in it; the
+ * container's layout box stays contiguous. Crossing hero→Sobre therefore changes nothing at all:
+ * both the element being left and the element being entered are inside this one container.
+ *
+ * The literal below is the one `page.tsx` writes; `scripts/probe/phase-04-light.ts` asserts both
+ * spellings together, so a rename on one side cannot pass.
+ */
+export const LIGHT_FIELD_QUERY = '[data-light-pair]'
 
 /** The dot's geometry (`cursorSystem.elements[0]`): 8px, following the pointer with no lag. */
 export const CURSOR_DOT = {

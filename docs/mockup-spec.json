@@ -992,7 +992,8 @@
       "description": "520px radial green glow (alpha 0.22) tracking the cursor, offset -260px.",
       "params": {
         "size": "520px",
-        "background": "radial-gradient(circle, tertiary/0.22, transparent 70%)"
+        "background": "radial-gradient(circle, tertiary/0.22, transparent 70%)",
+        "scope": "one field across the two dark shells: the hero and Sobre, the leading dark run of pageArchitecture.backgroundSequence — the wash does not stop at the seam between them"
       }
     },
     {

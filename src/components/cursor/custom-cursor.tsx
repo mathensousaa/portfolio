@@ -23,7 +23,7 @@ import {
   CURSOR_TWEEN_KEYS,
   CURSOR_VIEW_CLASS,
   HERO_GLOW,
-  HERO_GLOW_QUERY,
+  LIGHT_FIELD_QUERY,
   MS_PER_SECOND,
   POINTER_QUERY,
   isCursorStateName,
@@ -48,6 +48,14 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * child of this root, so exactly one element in the document carries the cursor layer. The dot,
  * the ring, the label and the glow carry no stacking utility at all — they inherit this root's.
  *
+ * ── The glow is also v1.2's one light field (V12-LIGHT-01) ───────────────────────────────────
+ * The wash is mounted once, here, and its visibility is `inField` — resolved from
+ * `LIGHT_FIELD_QUERY`, the one container `page.tsx` declares around the hero and Sobre. The wash is
+ * therefore one tracked element across both shells: its position is the pointer's own viewport
+ * coordinates, written every tick to the same node, and the boundary between the two dark shells is
+ * not a branch in any of it. The hero's title mask is a different thing with a different scope
+ * (`hero-flashlight.tsx`, the spec's `mousemove on hero`), and is untouched.
+ *
  * ── Why `pointer-events-none` and `aria-hidden`, and why `overflow-visible` ──────────────────
  * `docs/CONVENTIONS.md` (e) makes "a full-viewport overlay must keep pointer events disabled" a
  * security property: without it, a fixed layer above all content would swallow every click
@@ -69,7 +77,7 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * else; the delegated `pointerover`/`pointerout` pair resolves the target and drives the dot, the
  * ring, the disc and the label through `gsap.quickTo` / `gsap.to`. A pointer crossing the page
  * therefore never re-renders the tree (R4). The React values this component publishes — the pointer
- * capability, the low-end verdict, the glow's visibility flag and the first-position reveal — are
+ * capability, the low-end verdict, the field's visibility flag and the first-position reveal — are
  * written from the `matchMedia` effect and from the tick callback, never from a pointer handler.
  *
  * ── Why every subscription is paired ────────────────────────────────────────────────────────
@@ -233,12 +241,12 @@ export function CustomCursor({ className, ...props }: CustomCursorProps) {
   const reducedMotion = usePrefersReducedMotion()
   const [pointerCapable, setPointerCapable] = useState(false)
   const [lowEndOk, setLowEndOk] = useState(true)
-  const [overHero, setOverHero] = useState(false)
+  const [inField, setInField] = useState(false)
   // The layer paints nothing until a pointer position exists. The dot and the ring are the two nodes
   // the tick moves, and both are declared `absolute top-0 left-0` with no transform — so on mount,
   // before the visitor moves the pointer, they would paint at the viewport origin. The label and the
   // disc are hidden by their own `opacity: 0`; the dot and the ring are not. The flag is published
-  // from the tick (the `setOverHero` pattern), never from a pointer handler, and it is latched once.
+  // from the tick (the `setInField` pattern), never from a pointer handler, and it is latched once.
   const [revealed, setRevealed] = useState(false)
 
   const dotRef = useRef<HTMLDivElement>(null)
@@ -249,9 +257,9 @@ export function CustomCursor({ className, ...props }: CustomCursorProps) {
   const glowRef = useRef<HTMLDivElement>(null)
 
   const pointerRef = useRef<{ x: number; y: number } | null>(null)
-  const overHeroRef = useRef(false)
+  const inFieldRef = useRef(false)
   const stateRef = useRef<CursorStateName>('default')
-  const publishedOverHeroRef = useRef(false)
+  const publishedInFieldRef = useRef(false)
 
   // The whole layer is off when the device has no fine hover pointer, when the visitor asked for
   // reduced motion, or once the low-end sample has failed.
@@ -330,11 +338,13 @@ export function CustomCursor({ className, ...props }: CustomCursorProps) {
       }
     }
 
-    // The glow's ancestry gate, resolved on the delegated pair rather than per frame: the hero
-    // section is re-resolved lazily, and the result is parked in a ref for the tick to publish.
+    // The field's extent gate, resolved on the delegated pair rather than per frame: the container is
+    // re-resolved lazily, and the result is parked in a ref for the tick to publish. Crossing
+    // hero→Sobre flips nothing — both the element being left and the element being entered are inside
+    // the one container, and in the handoff band the target is the container itself — so the light
+    // has no boundary to dip at. It flips exactly once, where the pair ends.
     const applyFromTarget = (target: Element | null) => {
-      const hero = document.querySelector(HERO_GLOW_QUERY)?.closest('section') ?? null
-      overHeroRef.current = hero !== null && target !== null && hero.contains(target)
+      inFieldRef.current = target !== null && target.closest(LIGHT_FIELD_QUERY) !== null
       applyState(stateForTarget(target))
     }
 
@@ -411,11 +421,11 @@ export function CustomCursor({ className, ...props }: CustomCursorProps) {
         }
       }
 
-      // The glow's own visibility flag, published from the tick rather than from the delegated
+      // The field's own visibility flag, published from the tick rather than from the delegated
       // pair, so no React state is written from a pointer handler.
-      if (publishedOverHeroRef.current !== overHeroRef.current) {
-        publishedOverHeroRef.current = overHeroRef.current
-        setOverHero(overHeroRef.current)
+      if (publishedInFieldRef.current !== inFieldRef.current) {
+        publishedInFieldRef.current = inFieldRef.current
+        setInField(inFieldRef.current)
       }
     }
 
@@ -483,7 +493,7 @@ export function CustomCursor({ className, ...props }: CustomCursorProps) {
           style={LABEL_STYLE}
         />
       </div>
-      <CursorGlow overHero={overHero} glowRef={glowRef} />
+      <CursorGlow visible={inField} glowRef={glowRef} />
     </div>
   )
 }
