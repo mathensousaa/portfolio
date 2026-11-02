@@ -2,12 +2,12 @@
 gsd_state_version: "1.0"
 milestone: v1.2
 milestone_name: Boot, Chrome & Folders
-current_phase: 1
-current_phase_name: Boot on Every Visit
-status: Phase 1 complete and verified — Phase 2 is next
-stopped_at: Phase 1 (Boot on Every Visit) complete, 2/2 plans, verified passed at 38 probes
-last_updated: "2026-11-02T15:15:55.744Z"
-state_head: e91f4318c93f4674daf119ce28ce36fafa44d5fb
+current_phase: 2
+current_phase_name: Section Chrome & Copy
+status: planning
+stopped_at: Phase 1 complete, ready to plan Phase 2
+last_updated: "2026-11-02T15:47:39.692Z"
+state_head: 68d51391f60278f09841bf95930e860fb00182a5
 progress:
   total_phases: 5
   completed_phases: 1
@@ -23,9 +23,9 @@ last_activity_desc: Phase 1 shipped — the boot runs on every load and holds on
 ## Current Position
 
 Milestone: **v1.2 — Boot, Chrome & Folders** (registered 2026-11-02, in progress)
-Phase: 1 — Boot on Every Visit — **complete and verified** (2/2 plans)
-Plan: 01-01 (the boot) and 01-02 (the evidence)
-Status: Phase 1 shipped. Gate green at 38 probes, byte line `61378 / 61440 / 62`.
+Phase: 2 — Section Chrome & Copy
+Plan: Not started
+Status: Ready to plan
 
 **Phase 1 in one line:** the pre-paint gate writes `play` on every document load (no storage decides
 it), and the curtain holds on a measured readiness set — fonts resolved, the hero's masked layers
@@ -1040,7 +1040,7 @@ Full detail: `.planning/phases/04-hero-v2-sobre/04-07-SUMMARY.md` (G2) and
 ## Session
 
 **Last session:** 2026-11-02T15:15:55.689Z
-**Stopped at:** Phase 1 context gathered
+**Stopped at:** Phase 1 complete, ready to plan Phase 2
 **Resume file:** .planning/phases/01-boot-on-every-visit/01-CONTEXT.md
 
 ## Performance Metrics

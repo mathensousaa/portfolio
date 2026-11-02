@@ -5,21 +5,22 @@ verified: 2026-11-02
 status: passed
 score: 4/4 success criteria verified
 covered_files:
-  - src/app/[locale]/layout.tsx
-  - src/components/sections/entrance-screen.tsx
-  - src/components/sections/boot-readiness.ts
-  - src/components/sections/hero-constants.ts
-  - src/hooks/use-first-visit.ts
-  - src/hooks/use-first-visit-sync.ts
+  - .planning/phases/01-boot-on-every-visit/01-01-PLAN.md
+  - .planning/phases/01-boot-on-every-visit/01-01-SUMMARY.md
+  - .planning/phases/01-boot-on-every-visit/01-02-PLAN.md
+  - .planning/phases/01-boot-on-every-visit/01-02-SUMMARY.md
+  - docs/mockup-spec.json
   - scripts/probe/phase-01-boot.ts
   - scripts/probe/phase-04-entrance.ts
   - scripts/probe/run.cjs
-  - scripts/probe/render-reads-boot.cjs
-  - docs/mockup-spec.json
-  - .planning/phases/01-boot-on-every-visit/01-RENDERED-READS.json
+  - src/app/[locale]/layout.tsx
+  - src/components/sections/boot-readiness.ts
+  - src/components/sections/entrance-screen.tsx
+  - src/components/sections/hero-constants.ts
 behavior_unverified: 0
 overrides_applied: 0
 gaps: []
+covered_digest: "v3:sha256:602f34141821301a0d595b8beb8064b4fbf824690fd614f43945cf25e673b634"
 ---
 
 # Phase 1: Boot on Every Visit — Verification Report

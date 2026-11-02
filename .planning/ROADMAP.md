@@ -31,6 +31,14 @@ that rewrites a card's anatomy).
 | 4 | One Pointer Light | V12-LIGHT-01…02 | 2 |
 | 5 | Folder-Tab Cards | V12-FOLDER-01…04 | 4 |
 
+**Phase checklist**
+
+- [x] Phase 1: Boot on Every Visit — 2/2 plans, verified 2026-11-02
+- [ ] Phase 2: Section Chrome & Copy
+- [ ] Phase 3: Nav Collapse & Expand
+- [ ] Phase 4: One Pointer Light
+- [ ] Phase 5: Folder-Tab Cards
+
 ### Phase 1: Boot on Every Visit
 
 **Status:** Complete (2/2 plans, verified 2026-11-02 — `01-VERIFICATION.md`)
@@ -233,7 +241,6 @@ orchestrator recorded instead of suppressing.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Boot on Every Visit | 2/2 | Complete | 2026-11-02 |
 | 1. Experience Data Model & Logo Assets | 2/2 | Complete | 2026-10-20 |
 | 2. Hero Identity & Section Heights | 1/1 | Complete | 2026-10-20 |
 | 3. Horizontal Experiência | 4/4 | Complete | 2026-10-20 |

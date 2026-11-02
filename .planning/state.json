@@ -6,33 +6,33 @@
     {
       "number": "1",
       "name": "Boot on Every Visit",
-      "status": "pending"
+      "status": "complete"
+    },
+    {
+      "number": "1",
+      "name": "Experience Data Model & Logo Assets",
+      "status": "complete"
     },
     {
       "number": "2",
-      "name": "Section Chrome & Copy",
-      "status": "pending"
+      "name": "Hero Identity & Section Heights",
+      "status": "complete"
     },
     {
       "number": "3",
-      "name": "Nav Collapse & Expand",
-      "status": "pending"
+      "name": "Horizontal Experiência",
+      "status": "complete"
     },
     {
       "number": "4",
-      "name": "One Pointer Light",
-      "status": "pending"
-    },
-    {
-      "number": "5",
-      "name": "Folder-Tab Cards",
-      "status": "pending"
+      "name": "Glass Chrome",
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 1",
-    "label": "Start phase 1",
-    "reason": "Milestone v1.2 registered — Phase 1 is the first incomplete phase"
+    "command": "/gsd:progress --next",
+    "label": "Advance to the next step (plan phase 2)",
+    "reason": "Phase 2 of 5 — needs a plan"
   },
-  "updated_at": "2026-11-02T15:05:00.870Z"
+  "updated_at": "2026-11-02T15:47:39.752Z"
 }

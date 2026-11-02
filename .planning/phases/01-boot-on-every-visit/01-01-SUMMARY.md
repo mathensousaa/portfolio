@@ -13,12 +13,13 @@ affects:
   - src/components/sections/entrance-screen.tsx
   - src/components/sections/hero-constants.ts
   - src/components/sections/boot-readiness.ts
-  - src/hooks/use-first-visit.ts
-  - src/hooks/use-first-visit-sync.ts
   - scripts/probe/phase-01-boot.ts
   - scripts/probe/phase-04-entrance.ts
   - scripts/probe/run.cjs
   - docs/mockup-spec.json
+deleted:
+  - src/hooks/use-first-visit.ts
+  - src/hooks/use-first-visit-sync.ts
 tech-stack:
   added: []
   patterns: ["paused timeline + polled release", "DOM-measured readiness set"]
