@@ -104,6 +104,10 @@ magnify still suspends the transition while it runs.
 ## One Pointer Light
 
 ### V12-LIGHT-01 — One continuous light across Hero and Sobre
+**Status:** Complete (04-01) — proved by `04-RENDERED-READS.json`: the same 36-step pointer path that
+measured 28 unlit steps before the change measures 0, with the gradient's centre tracking the
+pointer at 0/0 per-step deviation on both axes.
+
 The pointer-driven light follows the pointer from the hero into Sobre with no seam, dip or restart at
 the boundary. It is a pointer effect only: the rest of the choreography stays per-section.
 
@@ -111,6 +115,10 @@ the boundary. It is a pointer effect only: the rest of the choreography stays pe
 - **Proof:** a rendered read sampling the light's position across the boundary.
 
 ### V12-LIGHT-02 — One mount, one listener, fallbacks intact
+**Status:** Complete (04-01) — one tracked wash node, one mount, one added `pointermove` (the cursor's
+delegated stream) and one for the title mask; zero under `reduce` and zero on touch, from the
+same read.
+
 The effect is mounted once for the pair. Touch keeps its fallback and reduced motion attaches no
 pointer listener.
 

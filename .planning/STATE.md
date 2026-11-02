@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v1.2
 milestone_name: Boot, Chrome & Folders
-current_phase: 4
-current_phase_name: One Pointer Light
+current_phase: 5
+current_phase_name: Folder-Tab Cards
 status: planning
-stopped_at: Phase 3 complete, ready to plan Phase 4
-last_updated: "2026-11-02T21:40:00.000Z"
-state_head: ea74ee1
+stopped_at: Phase 4 complete, ready to plan Phase 5
+last_updated: "2026-11-02T23:10:00.000Z"
+state_head: b98d3a2
 progress:
   total_phases: 5
-  completed_phases: 3
-  total_plans: 4
-  completed_plans: 4
-  percent: 60
+  completed_phases: 4
+  total_plans: 5
+  completed_plans: 5
+  percent: 80
 last_activity: 2026-11-02
-last_activity_desc: Phase 3 shipped — the pill's width interpolates in both directions, 22/23 distinct widths across the crossings
+last_activity_desc: Phase 4 shipped — the pointer light is one field across hero and Sobre, 36/36 lit steps across the boundary
 ---
 
 # Project State
@@ -23,9 +23,9 @@ last_activity_desc: Phase 3 shipped — the pill's width interpolates in both di
 ## Current Position
 
 Milestone: **v1.2 — Boot, Chrome & Folders** (registered 2026-11-02, in progress)
-Phase: 4 — One Pointer Light (not started)
-Plan: Not started
-Status: Ready to plan Phase 4
+Phase: 4 — One Pointer Light (complete, verified)
+Plan: 04-01 complete
+Status: Ready to plan Phase 5
 
 **Phase 2 in one line:** the `NN — name` eyebrow is gone from all five sections with its message keys,
 per-file separator constants and eight spec rows, and the pt-BR Projects heading reads **"Projetos
@@ -48,6 +48,12 @@ declares `width: max-content` for the expanded state and `interpolate-size: allo
 keyword interpolates against the docked length, which turned a one-frame step each way into 22 / 23
 distinct widths over the shipped 380ms; green at 40 probes, byte line unmoved at `61378 / 61440 / 62`.
 
+**Phase 4 in one line:** the pointer light reads as **one field** across the hero and Sobre. The wash's
+centre already tracked the pointer 1:1 (— 36 distinct centres, 0/0 deviation); what stopped it was the
+*gate*, which asked whether the pointer was inside the hero `<section>`. It now asks whether it is inside the
+one `data-light-pair` container around the two shells: 28 of 36 sampled steps were unlit before, 0 after;
+green at 41 probes, byte line unmoved at `61378 / 61440 / 62`.
+
 **Recorded notes from Phase 3:** the measured cause was **not** only the inline write — the up
 crossing stepped because `auto` resolves from the element's own animating used width (measured: with
 keyword interpolation alone and `auto` still the expanded end, the up crossing finished in ~48ms while
@@ -56,7 +62,7 @@ capsule's and was corrected to the shipped `--dock-morph-ease`. One pre-existing
 left alone: `[data-nav-indicator]` has no box on a fresh load until the magnify's first tick or a
 section change places it — `navbar.tsx` places it on the commit before `mounted` renders the span.
 
-**Next action:** `/gsd-discuss-phase 4`, then phase 5.
+**Next action:** `/gsd-discuss-phase 5`.
 
 **The milestone's five phases, in dependency order**
 

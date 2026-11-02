@@ -108,8 +108,10 @@ that rewrites a card's anatomy).
 
 ### Phase 4: One Pointer Light
 
+**Status:** Complete (1/1 plan, verified 2026-11-02 — `04-VERIFICATION.md`)
+
 **Goal**: The pointer-driven light that lights the hero's title also lights Sobre, as one continuous field across the two dark shells.
-**Why**: Hero and Sobre share the same background and read as one surface; the effect stopping at the boundary is the only thing that separates them. It is a pointer effect only — the rest of the entrance choreography stays per-section.
+**Why**: Hero and Sobre share the same background and read as one surface; the effect stopping at the boundary is the only thing that separates them. It is a pointer effect only — the rest of the entrance choreography stays per-section.; measured at execution: the wash's centre already tracked the pointer 1:1, and what stopped was the *gate*, which asked whether the pointer was inside the hero `<section>`. It now asks whether it is inside the one `data-light-pair` container around the two shells — 28 of 36 sampled steps unlit before, 0 after — and the handoff's band of body background resolves to that container, so the light cannot blink in it.
 **Depends on**: Phase 2
 **Requirements**: V12-LIGHT-01, V12-LIGHT-02
 **Deliverable**: The tracked element spans both shells (or the field is mounted once over the pair), so the gradient follows the pointer across the boundary with no seam, no second listener and no reset at the edge. Touch and reduced motion keep their fallbacks.
@@ -120,7 +122,9 @@ that rewrites a card's anatomy).
   3. Reduced motion still paints the resting treatment, and no pointer listener is attached there.
   4. The canonical gate is green.
 
-**Plans:** 0/TBD
+**Plans:** 1/1 plan complete
+
+- [x] 04-01 — the pair declared once, the gate widened to it, the crossing read per pointer step
 
 ---
 

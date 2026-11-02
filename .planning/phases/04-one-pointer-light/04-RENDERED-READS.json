@@ -1,0 +1,948 @@
+{
+  "base": "http://localhost:3000",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "crossScrollY": 600,
+  "path": {
+    "x": 720,
+    "fromY": 120,
+    "toY": 820,
+    "stepY": 20
+  },
+  "geometryAtRest": {
+    "scrollY": 0,
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "hero": {
+      "top": 0,
+      "bottom": 900,
+      "left": 0,
+      "right": 1440,
+      "width": 1440,
+      "height": 900
+    },
+    "sobre": {
+      "top": 1384,
+      "bottom": 2404.03,
+      "left": 0,
+      "right": 1440,
+      "width": 1440,
+      "height": 1020.03
+    },
+    "titleBox": {
+      "top": 241.23,
+      "bottom": 367.95,
+      "left": 112,
+      "right": 1328,
+      "width": 1216,
+      "height": 126.72
+    },
+    "pair": {
+      "top": 0,
+      "bottom": 1864.03,
+      "left": 0,
+      "right": 1440,
+      "width": 1440,
+      "height": 1864.03
+    },
+    "pairMarkers": 1,
+    "pairChildren": [
+      {
+        "tag": "section",
+        "id": "top",
+        "index": "1",
+        "bg": "dark"
+      },
+      {
+        "tag": "section",
+        "id": "sobre",
+        "index": "2",
+        "bg": "dark"
+      }
+    ],
+    "glowCount": 1,
+    "gapPx": 484,
+    "titleBoxToGapPx": 532.05
+  },
+  "geometryAtCrossing": {
+    "scrollY": 600,
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "hero": {
+      "top": -620.77,
+      "bottom": 260.51,
+      "left": 14.98,
+      "right": 1425.02,
+      "width": 1410.05,
+      "height": 881.28
+    },
+    "sobre": {
+      "top": 721.7,
+      "bottom": 1693.9,
+      "left": 33.77,
+      "right": 1406.23,
+      "width": 1372.46,
+      "height": 972.19
+    },
+    "titleBox": {
+      "top": -384.55,
+      "bottom": -260.47,
+      "left": 124.65,
+      "right": 1315.35,
+      "width": 1190.71,
+      "height": 124.08
+    },
+    "pair": {
+      "top": -600,
+      "bottom": 1264.03,
+      "left": 0,
+      "right": 1440,
+      "width": 1440,
+      "height": 1864.03
+    },
+    "pairMarkers": 1,
+    "pairChildren": [
+      {
+        "tag": "section",
+        "id": "top",
+        "index": "1",
+        "bg": "dark"
+      },
+      {
+        "tag": "section",
+        "id": "sobre",
+        "index": "2",
+        "bg": "dark"
+      }
+    ],
+    "glowCount": 1,
+    "gapPx": 461.2,
+    "titleBoxToGapPx": 520.98
+  },
+  "vertical": {
+    "samples": [
+      {
+        "pointer": {
+          "x": 720,
+          "y": 120
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 120
+        },
+        "target": "section",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 140
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 140
+        },
+        "target": "section",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 160
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 160
+        },
+        "target": "section",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 180
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 180
+        },
+        "target": "section",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 200
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 200
+        },
+        "target": "section",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 220
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 220
+        },
+        "target": "section",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 240
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 240
+        },
+        "target": "section",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 260
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 260
+        },
+        "target": "section",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 280
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 280
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 300
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 300
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 320
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 320
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 340
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 340
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 360
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 360
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 380
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 380
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 400
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 400
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 420
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 420
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 440
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 440
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 460
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 460
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 480
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 480
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 500
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 500
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 520
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 520
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 540
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 540
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 560
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 560
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 580
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 580
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 600
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 600
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 620
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 620
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 640
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 640
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 660
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 660
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 680
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 680
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 700
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 700
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 720
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 720
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 740
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 740
+        },
+        "target": "section#sobre",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 760
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 760
+        },
+        "target": "section#sobre",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 780
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 780
+        },
+        "target": "section#sobre",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 800
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 800
+        },
+        "target": "section#sobre",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 820
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 820
+        },
+        "target": "section#sobre",
+        "inPair": true
+      }
+    ],
+    "steps": 36,
+    "dips": 0,
+    "firstDip": null,
+    "outsideField": 0,
+    "firstOutsideField": null,
+    "minOpacity": 1,
+    "distinctCentres": 36,
+    "maxDeviationX": 0,
+    "maxDeviationY": 0
+  },
+  "diagonal": {
+    "samples": [
+      {
+        "pointer": {
+          "x": 300,
+          "y": 120
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 300,
+          "y": 120
+        },
+        "target": "section",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 370,
+          "y": 178
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 370,
+          "y": 178
+        },
+        "target": "section",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 440,
+          "y": 237
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 440,
+          "y": 237
+        },
+        "target": "section",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 510,
+          "y": 295
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 510,
+          "y": 295
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 580,
+          "y": 353
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 580,
+          "y": 353
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 650,
+          "y": 412
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 650,
+          "y": 412
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 720,
+          "y": 470
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 720,
+          "y": 470
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 790,
+          "y": 528
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 790,
+          "y": 528
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 860,
+          "y": 587
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 860,
+          "y": 587
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 930,
+          "y": 645
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 930,
+          "y": 645
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 1000,
+          "y": 703
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 1000,
+          "y": 703
+        },
+        "target": "div",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 1070,
+          "y": 762
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 1070,
+          "y": 762
+        },
+        "target": "section#sobre",
+        "inPair": true
+      },
+      {
+        "pointer": {
+          "x": 1140,
+          "y": 820
+        },
+        "opacity": 1,
+        "centre": {
+          "x": 1140,
+          "y": 820
+        },
+        "target": "section#sobre",
+        "inPair": true
+      }
+    ],
+    "steps": 13,
+    "dips": 0,
+    "firstDip": null,
+    "outsideField": 0,
+    "firstOutsideField": null,
+    "minOpacity": 1,
+    "distinctCentres": 13,
+    "maxDeviationX": 0,
+    "maxDeviationY": 0
+  },
+  "listeners": {
+    "pointermove": {
+      "adds": {
+        "document": 3,
+        "<section>": 1,
+        "<div#__next-route-announcer__>": 2,
+        "<div[dock]>": 1,
+        "<ul>": 1,
+        "<span[magnetic-button]>": 6
+      },
+      "removes": {},
+      "net": {
+        "document": 3,
+        "<section>": 1,
+        "<div#__next-route-announcer__>": 2,
+        "<div[dock]>": 1,
+        "<ul>": 1,
+        "<span[magnetic-button]>": 6
+      }
+    },
+    "pointerover": {
+      "adds": {
+        "document": 3,
+        "<div#__next-route-announcer__>": 2
+      },
+      "removes": {},
+      "net": {
+        "document": 3,
+        "<div#__next-route-announcer__>": 2
+      }
+    },
+    "pointerout": {
+      "adds": {
+        "document": 3,
+        "<div#__next-route-announcer__>": 2
+      },
+      "removes": {},
+      "net": {
+        "document": 3,
+        "<div#__next-route-announcer__>": 2
+      }
+    },
+    "allAdds": 472
+  },
+  "blendSupported": true,
+  "errors": [],
+  "reduced": {
+    "cursorRoot": 0,
+    "glowCount": 0,
+    "baseLayer": {
+      "display": "block",
+      "color": "oklch(0.98611 0.03648 102.074)",
+      "opacity": "1"
+    },
+    "midLayer": {
+      "display": "none",
+      "color": "oklch(0.52134 0.08465 157.641)",
+      "opacity": "1"
+    },
+    "coreLayer": {
+      "display": "none",
+      "color": "oklch(0.98611 0.03648 102.074)",
+      "opacity": "1"
+    },
+    "listeners": {
+      "pointermove": {
+        "adds": {
+          "document": 2,
+          "<section>": 1,
+          "<div#__next-route-announcer__>": 2
+        },
+        "removes": {
+          "<section>": 1,
+          "<div>": 1
+        },
+        "net": {
+          "document": 2,
+          "<div#__next-route-announcer__>": 2,
+          "<div>": -1
+        }
+      },
+      "pointerover": {
+        "adds": {
+          "document": 2,
+          "<div#__next-route-announcer__>": 2
+        },
+        "removes": {},
+        "net": {
+          "document": 2,
+          "<div#__next-route-announcer__>": 2
+        }
+      },
+      "pointerout": {
+        "adds": {
+          "document": 2,
+          "<div#__next-route-announcer__>": 2
+        },
+        "removes": {},
+        "net": {
+          "document": 2,
+          "<div#__next-route-announcer__>": 2
+        }
+      },
+      "allAdds": 442
+    },
+    "errors": []
+  },
+  "touch": {
+    "cursorRoot": 0,
+    "glowCount": 0,
+    "pointerFine": false,
+    "drift": {
+      "first": "matrix(1, 0, 0, 1, 11.2943, 4.45838)",
+      "second": "matrix(1, 0, 0, 1, 33.9268, 13.3925)",
+      "moved": true
+    },
+    "listeners": {
+      "pointermove": {
+        "adds": {
+          "document": 2,
+          "<div#__next-route-announcer__>": 2
+        },
+        "removes": {
+          "<section>": 1
+        },
+        "net": {
+          "document": 2,
+          "<div#__next-route-announcer__>": 2,
+          "<section>": -1
+        }
+      },
+      "pointerover": {
+        "adds": {
+          "document": 2,
+          "<div#__next-route-announcer__>": 2
+        },
+        "removes": {},
+        "net": {
+          "document": 2,
+          "<div#__next-route-announcer__>": 2
+        }
+      },
+      "pointerout": {
+        "adds": {
+          "document": 2,
+          "<div#__next-route-announcer__>": 2
+        },
+        "removes": {},
+        "net": {
+          "document": 2,
+          "<div#__next-route-announcer__>": 2
+        }
+      },
+      "allAdds": 452
+    },
+    "errors": []
+  }
+}
