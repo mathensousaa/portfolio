@@ -247,6 +247,14 @@ const PROBES = [
   // text and loads no module, so the `react-server` condition is inert here. Appended, never
   // replacing an entry — the per-frame proof lives in `scripts/probe/render-reads-nav.cjs`.
   { file: 'phase-nav-morph.ts', label: 'nav-morph', conditions: ['react-server'] },
+  // v1.2 Phase 4's one pointer light: the pair's single source (the spec's leading dark run and the
+  // one `data-light-pair` container in `page.tsx`), the gate's ancestry on that container, the one
+  // tracked wash and the one mount, the closed `pointermove` owner set, the untouched title mask, the
+  // disabled-guard's order, the spec's recorded extent and the append discipline. It reads files as
+  // text and requires `cursor-constants.ts` in process (already in `tsconfig.probe.json`'s include
+  // for the cursor probe), so the `react-server` condition is inert here. Appended, never replacing
+  // an entry — the per-step proof lives in `scripts/probe/render-reads-light.cjs`.
+  { file: 'phase-04-light.ts', label: 'light', conditions: ['react-server'] },
 ]
 
 /**
