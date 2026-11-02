@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v1.2
 milestone_name: Boot, Chrome & Folders
-current_phase: 2
-current_phase_name: Section Chrome & Copy
+current_phase: 3
+current_phase_name: Nav Collapse & Expand
 status: planning
-stopped_at: Phase 2 context gathered
-last_updated: "2026-11-02T15:51:52.211Z"
-state_head: 59e10d1c0fa14fe5cbb3ddf32427594e31eba209
+stopped_at: Phase 2 complete, ready to plan Phase 3
+last_updated: "2026-11-02T18:30:00.000Z"
+state_head: 556b8077ed2bfcce7685ce620452fd58bc7c9a1a
 progress:
   total_phases: 5
-  completed_phases: 1
-  total_plans: 2
-  completed_plans: 2
-  percent: 20
+  completed_phases: 2
+  total_plans: 3
+  completed_plans: 3
+  percent: 40
 last_activity: 2026-11-02
-last_activity_desc: Phase 1 shipped — the boot runs on every load and holds on a measured readiness set with a 2500 ms ceiling
+last_activity_desc: Phase 2 shipped — the eyebrows are gone from every section and pt-BR reads "Projetos selecionados"
 ---
 
 # Project State
@@ -23,20 +23,27 @@ last_activity_desc: Phase 1 shipped — the boot runs on every load and holds on
 ## Current Position
 
 Milestone: **v1.2 — Boot, Chrome & Folders** (registered 2026-11-02, in progress)
-Phase: 2 — Section Chrome & Copy
+Phase: 3 — Nav Collapse & Expand (not started)
 Plan: Not started
-Status: Ready to plan
+Status: Ready to plan Phase 3
 
-**Phase 1 in one line:** the pre-paint gate writes `play` on every document load (no storage decides
-it), and the curtain holds on a measured readiness set — fonts resolved, the hero's masked layers
-painted, the Lenis engine mounted — with a 2500 ms ceiling, before the choreography starts.
+**Phase 2 in one line:** the `NN — name` eyebrow is gone from all five sections with its message keys,
+per-file separator constants and eight spec rows, and the pt-BR Projects heading reads **"Projetos
+selecionados"** while English keeps "Selected Projects" — green at 39 probes, byte line unmoved at
+`61378 / 61440 / 62`.
 
-**Recorded residual:** the reduce path takes no hold and builds no choreography, but keeps the
-spec's 200 ms fade (`fallbackMatrix.entranceSequence.reducedMotion` is immutable from this phase —
+**Recorded notes from Phase 2:** the spec's
+`interactionArchitecture.textSystem.primitives[eyebrow.reveal]` row stays, because it mirrors the
+`SplitReveal` variant union compared by set equality over charged files (see `02-CONTEXT.md` D-10);
+and the `text-eyebrow` type role stays with its eleven card/pill/nav/tile consumers. The eyebrow's
+removal shortens each section's top matter by one line and no spacing change was made.
+
+**Carried from Phase 1:** the reduce path takes no hold and builds no choreography, but keeps the
+spec's 200 ms fade (`fallbackMatrix.entranceSequence.reducedMotion` is immutable from that phase —
 a charged cell compared verbatim against the spec and the v1.0 32-cell ledger). Owner's call; see
 `.planning/phases/01-boot-on-every-visit/01-VERIFICATION.md`.
 
-**Next action:** `/gsd-discuss-phase 2`, then phases 3-5 in order.
+**Next action:** `/gsd-discuss-phase 3`, then phases 4-5 in order.
 
 **The milestone's five phases, in dependency order**
 
@@ -50,6 +57,37 @@ a charged cell compared verbatim against the spec and the v1.0 32-cell ledger). 
    (`V12-LIGHT-01…02`)
 5. **Folder-Tab Cards** — each project card becomes a folder with a labelled tab, stacking.
    (`V12-FOLDER-01…04`)
+
+## Next Action (02, kept for continuity)
+
+**Phase 2 is complete and verified; there is no plan work outstanding in it.** `02-RENDERED-EVIDENCE.md`
+records 19 numbered facts from the two locales' **served documents** (`node scripts/probe/read-chrome.cjs`):
+five section heading ids per document, zero `NN — name` matches, zero `text-eyebrow` inside any
+heading region, the pt-BR Projects heading reading `Projetos` then `selecionados`, and English
+unchanged at `Selected Projects`.
+
+**Every clause that pinned the eyebrow is now a positive statement about its absence.** `phase-04-about`
+clause group 1, `phase-05-a11y` clause 12 and `phase-06-a11y` groups 2-3 assert zero
+`EYEBROW_SEPARATOR` / `t('eyebrow')` / `text-eyebrow` per file; `phase-07-i18n` moved the five
+`*.eyebrow` paths from `COVER` to `EXCLUDED`; and the new `phase-02-chrome` (the 39th probe) walks
+`src/`, both message trees and the spec. Each was observed RED by reintroducing the retired thing —
+the two printed failures are in `02-VERIFICATION.md`.
+
+**The canonical chain is green and the byte line has not moved.** `rm -rf .next && npx tsc --noEmit &&
+npm run lint && npm run build && npx tsc -p tsconfig.probe.json && npm run probe` exits **0** with
+**`✓ all 39 probes passed`** and `phase-03-budget total 61378 ceiling 61440 headroom 62 (own files 8)`.
+The first build after `rm -rf .next` exited 0 — the known no-diagnostics flake did not fire.
+
+**Three deviations are recorded in `02-01-SUMMARY.md`.** The load-bearing one: the spec's
+`eyebrow.reveal` **primitive** row could not leave with the section rows — it mirrors the `SplitReveal`
+variant union that `phase-03-primitives` compares by set equality over charged files, so retiring it
+would move the pinned byte total. The other two: a careless edit that briefly deleted
+`toProjectVariant` (caught and restored before any verification), and the heading-order probe group
+landing with the commit that flips the value so both commits stayed green.
+
+**Next:** `/gsd-discuss-phase 3` — Nav Collapse & Expand. It must not re-point what this phase made
+true: the five `<h2>` ids, the spec's `sections[].index` column, the `DOCK_SECTIONS` index comparison
+and the `text-eyebrow` role are all live and pinned.
 
 ## Milestone Closeout — v1.1 (override_closeout)
 

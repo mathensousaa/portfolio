@@ -34,7 +34,7 @@ that rewrites a card's anatomy).
 **Phase checklist**
 
 - [x] Phase 1: Boot on Every Visit — 2/2 plans, verified 2026-11-02
-- [ ] Phase 2: Section Chrome & Copy
+- [x] Phase 2: Section Chrome & Copy — 1/1 plan, verified 2026-11-02
 - [ ] Phase 3: Nav Collapse & Expand
 - [ ] Phase 4: One Pointer Light
 - [ ] Phase 5: Folder-Tab Cards
@@ -64,6 +64,8 @@ that rewrites a card's anatomy).
 
 ### Phase 2: Section Chrome & Copy
 
+**Status:** Complete (1/1 plan, verified 2026-11-02 — `02-VERIFICATION.md`)
+
 **Goal**: The sections lose their number-and-name eyebrows, and the pt-BR Projects heading reads "Projetos selecionados" in that order.
 **Why**: The owner reads the eyebrows as redundant subtitles above an already-named section, and the pt-BR Projects heading is inverted — "Selecionados" carries the display line and "Projetos" the serif accent, which reads in the wrong order. English already carries the right order.
 **Depends on**: Phase 1
@@ -76,7 +78,9 @@ that rewrites a card's anatomy).
   3. The pt-BR Projects heading renders "Projetos" before "selecionados"; the English one is unchanged.
   4. The canonical gate is green and `docs/mockup-spec.json` matches the shipped rows.
 
-**Plans:** 0/TBD
+**Plans:** 1/1 plan complete
+
+- [x] 02-01 — the eyebrow leaves all five sections; the pt-BR heading reads in order
 
 ---
 
