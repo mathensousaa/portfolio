@@ -38,7 +38,7 @@ const SAMPLE_INTERVAL_MS = 16
 const SETTLE_TIMEOUT_MS = 9000
 const FONT_DELAY_MS = 1200
 const STARVED_FONT_DELAY_MS = 4000
-const WIPE_TIMEOUT_MS = 9000
+const SETTLE_AFTER_RELEASE_MS = 3600
 const READY_POLL_MS = 100
 
 /**
@@ -124,6 +124,11 @@ function summarise(samples) {
   const firstOpacity = samples.find((sample) => sample.opacity !== null) ?? null
   const fadedOut = samples.find((sample) => sample.opacity !== null && sample.opacity < 0.01) ?? null
   const end = samples[samples.length - 1] ?? null
+  const finalClip = end === null ? null : end.clip
+  const wipeEnd =
+    wipeStart === null || finalClip === null
+      ? null
+      : samples.find((sample) => sample.t > wipeStart.t && sample.clip === finalClip) ?? null
   return {
     curtainPainted: painted,
     gateFirstAtMs: gateFirst === null ? null : gateFirst.t,
@@ -131,7 +136,7 @@ function summarise(samples) {
     holdMs: wipeStart === null || gateFirst === null ? null : wipeStart.t - gateFirst.t,
     wipeStartAtMs: wipeStart === null ? null : wipeStart.t,
     wipeStarted: wipeStart !== null,
-    wipeMs: wipeStart === null || end === null ? null : Math.max(0, end.t - wipeStart.t),
+    wipeMs: wipeStart === null || wipeEnd === null ? null : Math.max(0, wipeEnd.t - wipeStart.t),
     fadeToHiddenMs:
       firstOpacity === null || fadedOut === null ? null : Math.max(0, fadedOut.t - firstOpacity.t),
     milestones: {
@@ -170,63 +175,54 @@ async function main() {
   const browser = await chromium.launch()
   const runs = []
 
+  /** Waits for `predicate`, lets the choreography finish, then snapshots the final sample list. */
+  const finish = async (page, predicate) => {
+    await waitFor(page, predicate, SETTLE_TIMEOUT_MS)
+    await page.waitForTimeout(SETTLE_AFTER_RELEASE_MS)
+    return page.evaluate(() => (window.__boot ? window.__boot.samples : []))
+  }
+
+  const released = (samples) =>
+    samples.some((sample) => sample.hold === 'ready' || sample.hold === 'ceiling')
+
   // Run 1 + run 2 — the two-reload proof, one context.
   const first = await openRun(browser, {})
   await first.page.goto(BASE, { waitUntil: 'commit' })
-  const firstSamples = await waitFor(
-    first.page,
-    (samples) => samples.some((sample) => sample.hold === 'ready' || sample.hold === 'ceiling'),
-    SETTLE_TIMEOUT_MS,
-  )
-  await first.page.waitForTimeout(WIPE_TIMEOUT_MS)
-  runs.push({ name: 'first-load', ...summarise(firstSamples) })
+  runs.push({ name: 'first-load', ...summarise(await finish(first.page, released)) })
 
   await first.page.reload({ waitUntil: 'commit' })
-  const secondSamples = await waitFor(
-    first.page,
-    (samples) => samples.some((sample) => sample.hold === 'ready' || sample.hold === 'ceiling'),
-    SETTLE_TIMEOUT_MS,
-  )
-  await first.page.waitForTimeout(WIPE_TIMEOUT_MS)
-  runs.push({ name: 'second-load-same-context', ...summarise(secondSamples) })
+  runs.push({
+    name: 'second-load-same-context',
+    ...summarise(await finish(first.page, released)),
+  })
   await first.context.close()
 
   // Run 3 — fonts delayed 1200 ms: the hold must grow, and must still release on readiness.
   const throttled = await openRun(browser, { fontDelayMs: FONT_DELAY_MS })
   await throttled.page.goto(BASE, { waitUntil: 'commit' })
-  const throttledSamples = await waitFor(
-    throttled.page,
-    (samples) => samples.some((sample) => sample.hold === 'ready' || sample.hold === 'ceiling'),
-    SETTLE_TIMEOUT_MS,
-  )
-  await throttled.page.waitForTimeout(WIPE_TIMEOUT_MS)
-  runs.push({ name: 'font-delayed-1200ms', ...summarise(throttledSamples) })
+  runs.push({ name: 'font-delayed-1200ms', ...summarise(await finish(throttled.page, released)) })
   await throttled.context.close()
 
   // Run 4 — fonts past the ceiling: the hold must end on the ceiling, not hang.
   const starved = await openRun(browser, { fontDelayMs: STARVED_FONT_DELAY_MS })
   await starved.page.goto(BASE, { waitUntil: 'commit' })
-  const starvedSamples = await waitFor(
-    starved.page,
-    (samples) => samples.some((sample) => sample.hold === 'ceiling'),
-    SETTLE_TIMEOUT_MS,
-  )
-  await starved.page.waitForTimeout(WIPE_TIMEOUT_MS)
-  runs.push({ name: 'font-starved-4000ms', ...summarise(starvedSamples) })
+  runs.push({
+    name: 'font-starved-4000ms',
+    ...summarise(await finish(starved.page, (samples) => samples.some((sample) => sample.hold === 'ceiling'))),
+  })
   await starved.context.close()
 
   // Run 5 — reduced motion: no hold, the spec's 200 ms fade, no choreography.
   const reduce = await openRun(browser, { reduce: true })
   await reduce.page.goto(BASE, { waitUntil: 'commit' })
-  const reduceSamples = await waitFor(
-    reduce.page,
-    (samples) =>
-      samples.some((sample) => sample.opacity !== null && sample.opacity < 0.01) ||
-      samples.some((sample) => sample.entrance === 'skip'),
-    SETTLE_TIMEOUT_MS,
-  )
-  await reduce.page.waitForTimeout(WIPE_TIMEOUT_MS)
-  runs.push({ name: 'reduced-motion', ...summarise(reduceSamples) })
+  runs.push({
+    name: 'reduced-motion',
+    ...summarise(
+      await finish(reduce.page, (samples) =>
+        samples.some((sample) => sample.opacity !== null && sample.opacity < 0.01),
+      ),
+    ),
+  })
   await reduce.context.close()
 
   await browser.close()
@@ -238,18 +234,20 @@ async function main() {
     viewport: { width: 1440, height: 900 },
     definitions: {
       holdMs: 'first sample with dataset.entrance=play to the first sample whose clipPath moved',
-      fontsResolvedAtMs:
-        'the first loaded sample after the last loading sample — document.fonts.status can read loaded before a preloaded face starts, so this is when it truly settled',
       holdRelease: 'the data-boot-hold value the boot wrote: ready, ceiling, or none',
       curtainPainted: 'any sample whose computed curtain display was block',
-      wipeMs: 'first clip movement to the last recorded sample',
+      wipeMs: 'first clip movement to the first sample holding the final clip value — the wipe itself',
+      fontsResolvedAtMs:
+        'the first loaded sample after the last loading sample — document.fonts.status can read loaded before a preloaded face starts, so this is when it truly settled',
       fadeToHiddenMs:
         'first sampled curtain opacity to the first sample below 0.01 — the reduce fade plus the leaf mount delay, never the fade alone',
+      gateAtEnd: 'dataset.entrance in the last sample (skip once the entrance completed or the self-heal fired)',
     },
     notes: [
-      'Every timing is read from a 16 ms sampler inside the document, so a value carries that granularity.',
-      'holdMs runs from the first sample whose dataset.entrance is play to the first sample whose clipPath moved: it is the whole pre-wipe window, not the readiness poll alone.',
+      'Every timing comes from a 16 ms sampler inside the document, so a value carries that granularity.',
+      'holdMs is the whole pre-wipe window, not the readiness poll alone.',
       'The two-load proof is runs[0] and runs[1] in ONE browser context, so they share cookies and storage; neither leaves a session key.',
+      'Samples are sparse in dev (a long hydration task delays the interval), which is why a wipe can read as zero milliseconds.',
     ],
     runs,
   }
@@ -259,7 +257,7 @@ async function main() {
 
   for (const run of runs) {
     console.log(
-      `boot-read ${run.name} painted ${run.curtainPainted} release ${run.holdRelease} holdMs ${run.holdMs} wipeMs ${run.wipeMs} fadeToHiddenMs ${run.fadeToHiddenMs} samples ${run.sampleCount} fonts ${run.milestones.fontsResolvedAtMs} masked ${run.milestones.maskedLayersAtMs} engine ${run.milestones.engineAtMs} sessionKeys ${JSON.stringify(run.sessionKeysAtEnd)} visited ${JSON.stringify(run.visitedKeyAtEnd)}`,
+      `boot-read ${run.name} painted ${run.curtainPainted} release ${run.holdRelease} holdMs ${run.holdMs} wipeMs ${run.wipeMs} fadeToHiddenMs ${run.fadeToHiddenMs} samples ${run.sampleCount} fonts ${run.milestones.fontsResolvedAtMs} masked ${run.milestones.maskedLayersAtMs} engine ${run.milestones.engineAtMs} gateEnd ${run.gateAtEnd} sessionKeys ${JSON.stringify(run.sessionKeysAtEnd)} visited ${JSON.stringify(run.visitedKeyAtEnd)}`,
     )
   }
   console.log(`boot-read wrote ${OUT}`)
