@@ -255,6 +255,15 @@ const PROBES = [
   // for the cursor probe), so the `react-server` condition is inert here. Appended, never replacing
   // an entry — the per-step proof lives in `scripts/probe/render-reads-light.cjs`.
   { file: 'phase-04-light.ts', label: 'light', conditions: ['react-server'] },
+  // v1.2 Phase 5's folder card: the spec's `components.projectCard.tab` against the stylesheet, the
+  // mobile offsets' step equalling one tab height (which is the arithmetic behind "no tab is covered
+  // by the folder in front"), the desktop offsets and container height held still, the stack's
+  // mechanism still on the card root, the body owning the fill, the label inside the tab, the
+  // one-arrow/no-focusable floor, the reset verbatim and the CSS-only leaf. It additionally requires
+  // `projects-constants.ts` in process (already in `tsconfig.probe.json`'s include for the projects
+  // probe), so the `react-server` condition is inert here. Appended, never replacing an entry — the
+  // browser half lives in `scripts/probe/render-reads-folder.cjs`.
+  { file: 'phase-folder.ts', label: 'folder', conditions: ['react-server'] },
 ]
 
 /**

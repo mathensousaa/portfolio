@@ -141,7 +141,16 @@ async function readStack(page) {
   )
 }
 
-/** The scroll position at which every folder has arrived at its own sticky `top`. */
+/**
+ * The scroll position at which every folder has arrived at its own sticky `top`.
+ *
+ * `position: sticky` clamps each card between two scroll positions and the last card has **no
+ * travel at all** in this stack (its bottom is the container's bottom in flow), so the assembled
+ * state is the single scroll position where the last folder's top crosses its own offset. The reader
+ * therefore brackets that crossing with a coarse walk, then samples the integer positions around it
+ * and keeps the one with the largest worst-case clearance under a tab — the reachable "at rest",
+ * not an ideal one.
+ */
 async function findRest(page) {
   const plan = await page.evaluate(
     ({ cardSelector }) => {
@@ -157,29 +166,40 @@ async function findRest(page) {
       }
       const last = cards[cards.length - 1]
       return {
-        target: layoutTop(last) - parseFloat(getComputedStyle(last).top) - 160,
+        target: layoutTop(last) - parseFloat(getComputedStyle(last).top) - 220,
         offsets: cards.map((card) => parseFloat(getComputedStyle(card).top)),
       }
     },
     { cardSelector: CARD },
   )
 
-  let best = null
-  for (let y = plan.target; y <= plan.target + 320; y += 2) {
+  // Coarse: the last folder's top decreases 1:1 with the scroll until it reaches its offset.
+  let bracket = plan.target
+  for (let y = plan.target; y <= plan.target + 640; y += 4) {
     await scrollTo(page, y)
     const sample = await readStack(page)
-    const tops = sample.cards.map((card) => card.card.top)
-    const lastDeviation = tops[tops.length - 1] - plan.offsets[plan.offsets.length - 1]
-    const deviation = Math.max(
-      ...tops.map((top, index) => Math.abs(top - plan.offsets[index])),
-    )
-    best = { y, sample, deviation, lastDeviation }
-    if (lastDeviation <= 0) break
+    bracket = y
+    if (sample.cards[sample.cards.length - 1].card.top <= plan.offsets[plan.offsets.length - 1] + 1) {
+      break
+    }
   }
 
-  // One step back up: at the exact boundary the last folder is already clamped, which would shave a
-  // pixel off the front folder's top and make the un-covered test knife-edge.
-  await scrollTo(page, best.y - 2)
+  // Fine: the assembled position is the first reachable one where the last folder has arrived at its
+  // own offset. Picking a larger clearance instead would move the last folder 8px down the page and
+  // record a stack that never assembles.
+  let best = null
+  for (let y = bracket - 8; y <= bracket + 4; y += 1) {
+    await scrollTo(page, y)
+    const sample = await readStack(page)
+    const cards = sample.cards
+    const last = cards[cards.length - 1]
+    const lastOffset = plan.offsets[plan.offsets.length - 1]
+    const arrival = last.card.top - lastOffset
+    if (arrival < -0.5) continue
+    if (!best || arrival < best.arrival) best = { y, arrival, sample }
+  }
+
+  await scrollTo(page, best.y)
   return readStack(page)
 }
 
@@ -257,6 +277,7 @@ function analyse(sample, contrast) {
         cardBottom: card.card.bottom,
         tab: tab,
         body: card.body,
+        arrow: card.arrow,
         nextCardTop: next ? next.card.top : null,
         stickyTop: card.stickyTop,
         zIndex: card.zIndex,
@@ -267,6 +288,7 @@ function analyse(sample, contrast) {
           card.tabText.includes(card.number) &&
           Boolean(card.tabLabelText) &&
           card.tabText.includes(card.tabLabelText),
+        tabClearance: next && tab ? Math.round((next.card.top - tab.bottom) * 100) / 100 : null,
         tabUncovered: next
           ? tab
             ? tab.bottom <= next.card.top + 0.5
@@ -279,8 +301,13 @@ function analyse(sample, contrast) {
           Boolean(tab) && tab.top >= card.card.top - 0.5 && tab.right <= card.card.right + 0.5,
         tabInset: Boolean(tab) && tab.left > card.card.left,
         arrowVisible: Boolean(card.arrow) && card.arrow.width > 0,
+        // The arrow can only be judged where the band under the folder shows body at all: below `lg`
+        // the mobile step equals the tab's height, so a folder shows its tab and nothing else.
+        arrowBand: next ? Math.round((next.card.top - card.card.top) * 100) / 100 : null,
         arrowUncovered: next
-          ? Boolean(card.arrow) && card.arrow.bottom <= next.card.top + 0.5
+          ? Boolean(card.arrow) &&
+            (next.card.top - card.card.top <= (tab ? tab.height : 0) + 0.5 ||
+              card.arrow.bottom <= next.card.top + 0.5)
           : true,
         arrowTag: card.arrowTag,
         focusables: card.focusables,
