@@ -4,8 +4,13 @@ import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { useRef } from 'react'
 
-import { ENTRANCE, HERO_FLASHLIGHT, MS_PER_SECOND } from '@/components/sections/hero-constants'
-import { awaitBootReadiness } from '@/components/sections/boot-readiness'
+import {
+  ENTRANCE,
+  ENTRANCE_HOLD,
+  HERO_FLASHLIGHT,
+  MS_PER_SECOND,
+} from '@/components/sections/hero-constants'
+import { awaitBootReadiness, markBootProgressComplete } from '@/components/sections/boot-readiness'
 import { NumberTicker } from '@/components/ui/number-ticker'
 import TextFill from '@/components/ui/text-fill'
 import { EASES } from '@/lib/motion/eases'
@@ -39,10 +44,20 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * in this file sits inside `awaitBootReadiness`'s release callback. The curtain therefore stays on
  * its from-state (`ENTRANCE.curtainClipFrom`, written inline below) while
  * `src/components/sections/boot-readiness.ts` measures the three members — web fonts resolved, the
- * hero's masked layers painted, the motion engine mounted — and the hold ends when that set holds
- * **or** when its ceiling lifts it. Building paused rather than waiting before building keeps every
- * tween inside the `useGSAP` context, so the same cleanup that reverts a dependency flip also kills
- * the timeline; the JSON step order and every position are unchanged by the hold.
+ * hero's masked layers painted, the motion engine mounted — **and** waits for this screen's counter
+ * to be seen at 100 for its beat. The hold ends when both hold, or when its ceiling lifts it.
+ *
+ * ── Why the counter gates the exit, and not just readiness ─────────────────────────────────────
+ * The percentage is a `NumberTicker` tween of its own (`ENTRANCE_HOLD.progressMs`), and its
+ * completion calls `markBootProgressComplete()`. It used to run against the curtain's own duration
+ * with nothing waiting on it, so a page whose fonts and engine were already warm released the
+ * wipe at t≈0 and the number arrived at 100 exactly as the screen left — the owner never saw the
+ * 100. The exit is now gated on both inputs (`boot-readiness.ts` combines them in its one poll),
+ * and `ENTRANCE_HOLD.progressBeatMs` is the beat at 100 before the timeline may play. Both numbers
+ * are far under the ceiling, so a ready page still leaves in about a second and a starved one is
+ * lifted at `ceilingMs` exactly as before. Building paused rather than waiting before building keeps
+ * every tween inside the `useGSAP` context, so the same cleanup that reverts a dependency flip also
+ * kills the timeline; the JSON step order and every position are unchanged by the hold.
  *
  * ── Why the gate is released by the entrance, and not by a visit flag ────────────────────────
  * `dataset.entrance` is the boot's only state, and it is per **document**, not per visitor: the
@@ -291,7 +306,9 @@ export const LoadingScreen = () => {
           </TextFill>
           <NumberTicker
             value={100}
-            duration={ENTRANCE.curtainMs / MS_PER_SECOND}
+            duration={ENTRANCE_HOLD.progressMs / MS_PER_SECOND}
+            onComplete={markBootProgressComplete}
+            data-boot-progress={''}
             className="absolute right-6 bottom-6 text-card-title-md text-primary"
           />
         </div>

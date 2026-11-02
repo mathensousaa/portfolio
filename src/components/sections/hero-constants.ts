@@ -66,13 +66,23 @@ export const SOBRE_REVEAL = {
 } as const
 
 /**
- * The boot's readiness hold (V12-BOOT-02) — the loader's ceiling, its poll and the layer counts.
+ * The boot's readiness hold (V12-BOOT-02) — the loader's ceiling, its poll, the layer counts and the
+ * progress counter's own two numbers.
  *
  * The curtain holds until the animations it introduces are actually ready, which is a measured set
  * (`boot-readiness.ts`), not a timer. Two numbers make that safe rather than unbounded:
  * `ceilingMs` is the longest the screen may stay up, whatever is missing, and `pollMs` is how often
  * the set is re-read. `layerCount` and `maskedLayerCount` describe the hero: three
  * `[data-hero-layer]` nodes, of which `hero-flashlight.tsx` masks the mid and core ones.
+ *
+ * ── The counter, and why the exit is gated on it too ──────────────────────────────────────────
+ * The percentage used to be an independent tween against `curtainMs`, so on a fast load the wipe
+ * began at t≈0 and the screen was gone exactly as the number arrived at 100 — it was never *seen*
+ * at 100, which is the owner's report. `progressMs` is the counter's own duration and
+ * `progressBeatMs` is the beat the number is held at 100 before the curtain may move; the release is
+ * `max(readiness, progressMs) + progressBeatMs`, and the ceiling stays the outer bound. The pair is
+ * far under `ceilingMs` (800 + 250 = 1050 ≤ 2500), so it cannot reintroduce a fixed 2.5s hold: a
+ * ready page leaves after the counter and its beat, and a starved one is still lifted by the ceiling.
  *
  * The numbers live here, in the section-local module, for the same reason the flashlight and
  * entrance numbers do: `src/components/sections/` is outside the motion budget's charged set.
@@ -82,6 +92,8 @@ export const ENTRANCE_HOLD = {
   pollMs: 50,
   layerCount: 3,
   maskedLayerCount: 2,
+  progressMs: 800,
+  progressBeatMs: 250,
 } as const
 
 /**

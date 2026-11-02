@@ -1386,7 +1386,7 @@
       "steps": [
         {
           "at": "0.0s",
-          "what": "preloader holds on the readiness set (web fonts, hero layers, motion engine), released by that set or by its ceiling, then curtain wipes up: clip-path inset(0 0 0% 0) -> inset(0 0 100% 0), 700ms expo.out"
+          "what": "preloader holds on the readiness set (web fonts, hero layers, motion engine) and on its percentage reaching 100, released by both or by its ceiling, then curtain wipes up: clip-path inset(0 0 0% 0) -> inset(0 0 100% 0), 700ms expo.out. The percentage counts 0 -> 100 in 800ms and is held at 100 for 250ms before the wipe may start, so 100 is visible; the ceiling stays at 2500ms"
         },
         {
           "at": "0.5s",

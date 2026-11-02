@@ -31,6 +31,10 @@
  *   9. **the spec says every load.** `entranceSequence.rules[0]` states the every-load contract in the
  *      spec's own words (no `sessionStorage` in it), and `steps[0].what` names the readiness set while
  *      keeping the curtain duration as its first `NNNms` — the value `hero-constants.ts` must declare.
+ *  10. **the exit is gated on both inputs.** The readiness module reads the counter's completion and
+ *      the beat after it, and the leaf feeds the ticker's `onComplete` into that marker. The counter
+ *      duration plus the beat is asserted not to exceed the ceiling, because a ceiling release that
+ *      arrives mid-count is exactly the owner's "it leaves before 100" report.
  *
  * It reads files as **text** with `node:fs` and never imports anything under `src/` (Pitfall 10): the
  * readiness module touches `document`, and the leaf imports React and GSAP.
@@ -173,7 +177,9 @@ export async function run(): Promise<void> {
   // 1. The gate has no memory.
   const gateScript = templateLiteral(layout, 'ENTRANCE_GATE_SCRIPT')
   if (!gateScript.includes("dataset.entrance='play'")) {
-    fail(`the pre-paint gate does not write play unconditionally — every load must show the curtain (V12-BOOT-01)`)
+    fail(
+      `the pre-paint gate does not write play unconditionally — every load must show the curtain (V12-BOOT-01)`,
+    )
   }
   const gateStorage = STORAGE_NEEDLES.filter((needle) => gateScript.includes(needle))
   if (gateStorage.length > 0) {
@@ -183,7 +189,9 @@ export async function run(): Promise<void> {
   }
   for (const needle of ['setTimeout', 'ENTRANCE_GATE_SAFETY_MS})']) {
     if (!gateScript.includes(needle)) {
-      fail(`the pre-paint gate lost its self-heal needle ${needle} — a stalled client would stay covered (WR-02)`)
+      fail(
+        `the pre-paint gate lost its self-heal needle ${needle} — a stalled client would stay covered (WR-02)`,
+      )
     }
   }
 
@@ -201,7 +209,9 @@ export async function run(): Promise<void> {
   // 3. The session hooks are gone.
   for (const file of SESSION_HOOK_FILES) {
     if (existsSync(join(process.cwd(), file))) {
-      fail(`${file} still exists — the first-visit storage strategy must be removed, not left dormant (V12-BOOT-01)`)
+      fail(
+        `${file} still exists — the first-visit storage strategy must be removed, not left dormant (V12-BOOT-01)`,
+      )
     }
   }
 
@@ -217,7 +227,9 @@ export async function run(): Promise<void> {
     'ENTRANCE_HOLD.maskedLayerCount',
   ]) {
     if (!readiness.includes(needle)) {
-      fail(`${READINESS_FILE} does not read ${needle} — the readiness set must be measured, member by member (V12-BOOT-02)`)
+      fail(
+        `${READINESS_FILE} does not read ${needle} — the readiness set must be measured, member by member (V12-BOOT-02)`,
+      )
     }
   }
   if (count(readiness, FRAME_SOURCE) !== 0) {
@@ -240,7 +252,9 @@ export async function run(): Promise<void> {
     )
   }
   if (pollMs <= 0 || pollMs > MAX_HOLD_POLL_MS) {
-    fail(`the hold poll is ${pollMs}ms, outside 1..${MAX_HOLD_POLL_MS} — a slow poll is a timer wearing a readiness costume`)
+    fail(
+      `the hold poll is ${pollMs}ms, outside 1..${MAX_HOLD_POLL_MS} — a slow poll is a timer wearing a readiness costume`,
+    )
   }
   const safetyAt = constants.indexOf('ENTRANCE_GATE_SAFETY_MS =')
   if (safetyAt < 0) fail(`${CONSTANTS_FILE} no longer declares ENTRANCE_GATE_SAFETY_MS`)
@@ -281,7 +295,9 @@ export async function run(): Promise<void> {
   const reduceAt = entrance.indexOf('if (reducedMotion)')
   const waitAt = entrance.indexOf('awaitBootReadiness(')
   if (reduceAt < 0) {
-    fail(`${ENTRANCE_FILE} carries no reduced-motion branch — the fold must never wait on the readiness set`)
+    fail(
+      `${ENTRANCE_FILE} carries no reduced-motion branch — the fold must never wait on the readiness set`,
+    )
   }
   if (reduceAt > waitAt) {
     fail(
@@ -292,7 +308,9 @@ export async function run(): Promise<void> {
   // 8. The gate is released by the entrance, never by a visit.
   for (const needle of ['hasVisited', 'portfolio_visited', 'VISITED_KEY']) {
     if (entrance.includes(needle)) {
-      fail(`${ENTRANCE_FILE} still carries ${needle} — no visit test may decide the boot (V12-BOOT-01)`)
+      fail(
+        `${ENTRANCE_FILE} still carries ${needle} — no visit test may decide the boot (V12-BOOT-01)`,
+      )
     }
   }
   if (!entrance.includes('onComplete: releaseGate')) {
@@ -327,7 +345,39 @@ export async function run(): Promise<void> {
     )
   }
 
+  // 10. The exit is gated on both inputs, and the counter's budget cannot outlive the ceiling.
+  for (const needle of ['markBootProgressComplete', 'ENTRANCE_HOLD.progressBeatMs']) {
+    if (!readiness.includes(needle)) {
+      fail(
+        `${READINESS_FILE} does not read ${needle} — the release is gated on the counter completing, not only on the readiness set`,
+      )
+    }
+  }
+  if (!entrance.includes('onComplete={markBootProgressComplete}')) {
+    fail(
+      `${ENTRANCE_FILE} does not feed the counter's completion into markBootProgressComplete — the percentage would never gate the exit`,
+    )
+  }
+  if (!entrance.includes('ENTRANCE_HOLD.progressMs')) {
+    fail(
+      `${ENTRANCE_FILE} does not take the counter's duration from ENTRANCE_HOLD.progressMs — the number would drift from the release budget`,
+    )
+  }
+  const progressMatch = /progressMs:\s*(\d+)/.exec(constants)
+  const beatMatch = /progressBeatMs:\s*(\d+)/.exec(constants)
+  if (!progressMatch || !beatMatch) {
+    fail(
+      `${CONSTANTS_FILE} does not declare both \`progressMs\` and \`progressBeatMs\` in ENTRANCE_HOLD — the counter's exit contract is unrecorded`,
+    )
+  }
+  const progressBudgetMs = Number(progressMatch[1]) + Number(beatMatch[1])
+  if (progressBudgetMs > ceilingMs) {
+    fail(
+      `the counter plus its beat is ${progressBudgetMs}ms, past the ${ceilingMs}ms ceiling — a ceiling release would cut the count before 100 is seen`,
+    )
+  }
+
   console.log(
-    `phase-01-boot gate play-only storage 0 hooks 0 ceiling ${ceilingMs}ms poll ${pollMs}ms readiness 3/3 paused true spec every-load`,
+    `phase-01-boot gate play-only storage 0 hooks 0 ceiling ${ceilingMs}ms poll ${pollMs}ms readiness 3/3 progress ${progressMatch[1]}+${beatMatch[1]}ms paused true spec every-load`,
   )
 }

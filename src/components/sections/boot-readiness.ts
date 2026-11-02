@@ -27,11 +27,21 @@
  * to tear down, and makes the ceiling trivial to enforce: each tick either sees the whole set or
  * compares the elapsed time against `ENTRANCE_HOLD.ceilingMs`.
  *
+ * ── The two release inputs, and why the counter is one of them ─────────────────────────────────
+ * The hold ends when the measured set holds **and** the entrance's percentage has been seen at 100
+ * for its beat. The counter used to be an independent tween against the curtain's own duration, so a
+ * page whose readiness arrived at once started the wipe at t≈0 and the number hit 100 exactly as the
+ * screen left — never legible as 100. `markBootProgressComplete()` is called from the ticker's own
+ * completion; this module's poll is where the two inputs are combined, so the entrance keeps its
+ * single release path. The beat and the counter's duration are `ENTRANCE_HOLD` numbers, both under
+ * the ceiling, which is still the outer bound for a missing readiness member.
+ *
  * ── The release marker ────────────────────────────────────────────────────────────────────────
  * `document.documentElement.dataset.bootHold` records how the wait ended — `waiting`, then `ready`
  * or `ceiling`. It is the committed rendered evidence's only way to tell a readiness release from a
  * ceiling release, so the throttled and starved runs are distinguishable without guessing from
- * timings.
+ * timings. `ready` therefore means "readiness set + counter seen at 100", and `ceiling` keeps its
+ * meaning: the outer bound lifted a wait that never completed.
  */
 import { ENTRANCE_HOLD } from '@/components/sections/hero-constants'
 
@@ -91,13 +101,40 @@ function isBootReady(readiness: BootReadiness): boolean {
   return readiness.fonts && readiness.layers && readiness.motion
 }
 
+/**
+ * The moment the entrance's counter reached 100, or `null` while it is still counting.
+ *
+ * Module state rather than a React ref because the release decision is made by this module's poll,
+ * not by the counter's render: `entrance-screen.tsx` hands `markBootProgressComplete` to the
+ * ticker's own completion, and `poll` below is the only reader. It is deliberately **not** reset per
+ * wait: a Strict Mode double-invoke must not turn a completed counter back into a hold that only the
+ * ceiling can end, and the value is a property of the document's one entrance.
+ */
+let progressCompletedAt: number | null = null
+
+/** Records the counter's completion, once — a second completion cannot move the beat's start. */
+export function markBootProgressComplete(): void {
+  if (progressCompletedAt === null) {
+    progressCompletedAt = window.performance.now()
+  }
+}
+
+/** True once the counter has been at 100 for the beat, so 100 is actually seen before the exit. */
+function hasProgressSettled(): boolean {
+  return (
+    progressCompletedAt !== null &&
+    window.performance.now() - progressCompletedAt >= ENTRANCE_HOLD.progressBeatMs
+  )
+}
+
 /** Records how the wait ended, so the rendered evidence can name it. */
 function markRelease(root: HTMLElement, release: HoldRelease): void {
   root.dataset[HOLD_ATTRIBUTE] = release
 }
 
 /**
- * Invokes `onReady` as soon as the readiness set holds, and no later than the ceiling.
+ * Invokes `onReady` as soon as the readiness set holds **and** the counter has been seen at 100 for
+ * its beat, and no later than the ceiling.
  *
  * Returns the canceller the caller must hand back to its effect cleanup: a Strict Mode double-invoke
  * would otherwise leave the first wait's timer armed and start the timeline twice.
@@ -119,7 +156,7 @@ export function awaitBootReadiness(onReady: (release: HoldRelease) => void): () 
   }
 
   const poll = () => {
-    if (isBootReady(readBootReadiness())) {
+    if (isBootReady(readBootReadiness()) && hasProgressSettled()) {
       release(HOLD_READY)
       return
     }
