@@ -37,7 +37,7 @@ that rewrites a card's anatomy).
 - [x] Phase 2: Section Chrome & Copy — 1/1 plan, verified 2026-11-02
 - [x] Phase 3: Nav Collapse & Expand — 1/1 plan, verified 2026-11-02
 - [ ] Phase 4: One Pointer Light
-- [ ] Phase 5: Folder-Tab Cards
+- [x] Phase 5: Folder-Tab Cards — 1/1 plan, verified 2026-11-02
 
 ### Phase 1: Boot on Every Visit
 
@@ -130,6 +130,8 @@ that rewrites a card's anatomy).
 
 ### Phase 5: Folder-Tab Cards
 
+**Status:** Complete (1/1 plan, verified 2026-11-02 — `05-VERIFICATION.md`)
+
 **Goal**: Each project card reads as a folder — a body with a raised tab on its top edge carrying the card's own label — and the folders stack one over the other as the section scrolls.
 **Why**: The section's icon is a folder and the stack already behaves like one; the reference shows labelled tabs with each folder's tab visible above the body beneath it. This is the milestone's one new visual language.
 **Depends on**: Phase 4
@@ -143,7 +145,9 @@ that rewrites a card's anatomy).
   4. The card remains one link target with one visible affordance; no new focusable node is added.
   5. The canonical gate is green, and the rendered read confirms the tab and the stack at 1440 and at 390.
 
-**Plans:** 0/TBD
+**Plans:** 1/1 plan complete
+
+- [x] 05-01 — each card is a folder; the tabs stay visible at 1440 and at 390
 
 ---
 

@@ -1,0 +1,612 @@
+{
+  "base": "http://localhost:4007",
+  "localePath": "/pt-BR",
+  "tabSelector": "[data-project-tab]",
+  "bodySelector": "[data-project-card-body]",
+  "measuredAt": "2026-11-02T17:35:33.579Z",
+  "viewports": {
+    "390": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "read": {
+        "cards": [
+          {
+            "number": "01",
+            "tabText": "01Taskion",
+            "tabLabelText": "Taskion",
+            "cardTop": 88,
+            "cardBottom": 712.94,
+            "cardLeft": 20,
+            "cardRight": 370,
+            "tab": {
+              "top": 88,
+              "bottom": 148,
+              "left": 40,
+              "right": 191.7,
+              "width": 151.7,
+              "height": 60
+            },
+            "body": {
+              "top": 148,
+              "bottom": 712.94,
+              "left": 20,
+              "right": 370,
+              "width": 350,
+              "height": 564.94
+            },
+            "arrow": {
+              "top": 160,
+              "bottom": 208,
+              "left": 302,
+              "right": 350,
+              "width": 48,
+              "height": 48
+            },
+            "nextCardTop": 148,
+            "stickyTop": "88px",
+            "zIndex": "1",
+            "position": "sticky",
+            "labelInTab": true,
+            "tabClearance": 0,
+            "tabUncovered": true,
+            "bodyUnderTab": true,
+            "tabInsideCard": true,
+            "tabInset": true,
+            "arrowVisible": true,
+            "arrowBand": 60,
+            "arrowUncovered": true,
+            "arrowTag": "a",
+            "focusables": [
+              "a"
+            ],
+            "focusableCount": 1,
+            "links": 1
+          },
+          {
+            "number": "02",
+            "tabText": "02orcaAi",
+            "tabLabelText": "orcaAi",
+            "cardTop": 148,
+            "cardBottom": 708,
+            "cardLeft": 20,
+            "cardRight": 370,
+            "tab": {
+              "top": 148,
+              "bottom": 208,
+              "left": 40,
+              "right": 176.19,
+              "width": 136.19,
+              "height": 60
+            },
+            "body": {
+              "top": 208,
+              "bottom": 708,
+              "left": 20,
+              "right": 370,
+              "width": 350,
+              "height": 500
+            },
+            "arrow": {
+              "top": 220,
+              "bottom": 268,
+              "left": 302,
+              "right": 350,
+              "width": 48,
+              "height": 48
+            },
+            "nextCardTop": 208,
+            "stickyTop": "148px",
+            "zIndex": "2",
+            "position": "sticky",
+            "labelInTab": true,
+            "tabClearance": 0,
+            "tabUncovered": true,
+            "bodyUnderTab": true,
+            "tabInsideCard": true,
+            "tabInset": true,
+            "arrowVisible": true,
+            "arrowBand": 60,
+            "arrowUncovered": true,
+            "arrowTag": "a",
+            "focusables": [
+              "a"
+            ],
+            "focusableCount": 1,
+            "links": 1
+          },
+          {
+            "number": "03",
+            "tabText": "03Wedhub",
+            "tabLabelText": "Wedhub",
+            "cardTop": 208,
+            "cardBottom": 768,
+            "cardLeft": 20,
+            "cardRight": 370,
+            "tab": {
+              "top": 208,
+              "bottom": 268,
+              "left": 40,
+              "right": 199.5,
+              "width": 159.5,
+              "height": 60
+            },
+            "body": {
+              "top": 268,
+              "bottom": 768,
+              "left": 20,
+              "right": 370,
+              "width": 350,
+              "height": 500
+            },
+            "arrow": {
+              "top": 280,
+              "bottom": 328,
+              "left": 302,
+              "right": 350,
+              "width": 48,
+              "height": 48
+            },
+            "nextCardTop": 268.39,
+            "stickyTop": "208px",
+            "zIndex": "3",
+            "position": "sticky",
+            "labelInTab": true,
+            "tabClearance": 0.39,
+            "tabUncovered": true,
+            "bodyUnderTab": true,
+            "tabInsideCard": true,
+            "tabInset": true,
+            "arrowVisible": true,
+            "arrowBand": 60.39,
+            "arrowUncovered": true,
+            "arrowTag": "a",
+            "focusables": [
+              "a"
+            ],
+            "focusableCount": 1,
+            "links": 1
+          },
+          {
+            "number": "04",
+            "tabText": "04[NOME DO PROJETO]",
+            "tabLabelText": "[NOME DO PROJETO]",
+            "cardTop": 268.39,
+            "cardBottom": 828.39,
+            "cardLeft": 20,
+            "cardRight": 370,
+            "tab": {
+              "top": 268.39,
+              "bottom": 328.39,
+              "left": 40,
+              "right": 353.5,
+              "width": 313.5,
+              "height": 60
+            },
+            "body": {
+              "top": 328.39,
+              "bottom": 828.39,
+              "left": 20,
+              "right": 370,
+              "width": 350,
+              "height": 500
+            },
+            "arrow": {
+              "top": 340.39,
+              "bottom": 388.39,
+              "left": 302,
+              "right": 350,
+              "width": 48,
+              "height": 48
+            },
+            "nextCardTop": null,
+            "stickyTop": "268px",
+            "zIndex": "4",
+            "position": "sticky",
+            "labelInTab": true,
+            "tabClearance": null,
+            "tabUncovered": true,
+            "bodyUnderTab": true,
+            "tabInsideCard": true,
+            "tabInset": true,
+            "arrowVisible": true,
+            "arrowBand": null,
+            "arrowUncovered": true,
+            "arrowTag": "span",
+            "focusables": [],
+            "focusableCount": 0,
+            "links": 0
+          }
+        ],
+        "ratios": [
+          {
+            "number": "01",
+            "surface": "oklch(0.98611 0.03648 102.074)",
+            "ink": "oklch(0.11492 0.00001 271.152)",
+            "surfaceRgb": [
+              255,
+              252,
+              224
+            ],
+            "inkRgb": [
+              5,
+              5,
+              5
+            ],
+            "ratio": 19.66
+          },
+          {
+            "number": "02",
+            "surface": "oklch(0.36 0.07 157.6)",
+            "ink": "oklch(0.98611 0.03648 102.074)",
+            "surfaceRgb": [
+              21,
+              72,
+              46
+            ],
+            "inkRgb": [
+              255,
+              252,
+              224
+            ],
+            "ratio": 10.13
+          },
+          {
+            "number": "03",
+            "surface": "oklch(0.216 0.006 56.043)",
+            "ink": "oklch(0.98611 0.03648 102.074)",
+            "surfaceRgb": [
+              28,
+              25,
+              23
+            ],
+            "inkRgb": [
+              255,
+              252,
+              224
+            ],
+            "ratio": 16.87
+          },
+          {
+            "number": "04",
+            "surface": "oklch(0.98611 0.03648 102.074)",
+            "ink": "oklch(0.36 0.07 157.6)",
+            "surfaceRgb": [
+              255,
+              252,
+              224
+            ],
+            "inkRgb": [
+              21,
+              72,
+              46
+            ],
+            "ratio": 10.13
+          }
+        ],
+        "scrollY": 4499,
+        "tokens": {
+          "tabHeight": "60px",
+          "bodyPaddingTop": "12px",
+          "mobileOffsets": [
+            "88px",
+            "148px",
+            "208px",
+            "268px"
+          ],
+          "desktopOffsets": [
+            "0px",
+            "130px",
+            "260px",
+            "390px"
+          ]
+        }
+      },
+      "failures": [],
+      "pageErrors": []
+    },
+    "1440": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "read": {
+        "cards": [
+          {
+            "number": "01",
+            "tabText": "01Taskion",
+            "tabLabelText": "Taskion",
+            "cardTop": 0,
+            "cardBottom": 560,
+            "cardLeft": 72,
+            "cardRight": 1368,
+            "tab": {
+              "top": 0,
+              "bottom": 60,
+              "left": 115.19,
+              "right": 317.5,
+              "width": 202.31,
+              "height": 60
+            },
+            "body": {
+              "top": 60,
+              "bottom": 560,
+              "left": 72,
+              "right": 1368,
+              "width": 1296,
+              "height": 500
+            },
+            "arrow": {
+              "top": 72,
+              "bottom": 120,
+              "left": 1276.81,
+              "right": 1324.81,
+              "width": 48,
+              "height": 48
+            },
+            "nextCardTop": 130,
+            "stickyTop": "0px",
+            "zIndex": "1",
+            "position": "sticky",
+            "labelInTab": true,
+            "tabClearance": 70,
+            "tabUncovered": true,
+            "bodyUnderTab": true,
+            "tabInsideCard": true,
+            "tabInset": true,
+            "arrowVisible": true,
+            "arrowBand": 130,
+            "arrowUncovered": true,
+            "arrowTag": "a",
+            "focusables": [
+              "a"
+            ],
+            "focusableCount": 1,
+            "links": 1
+          },
+          {
+            "number": "02",
+            "tabText": "02orcaAi",
+            "tabLabelText": "orcaAi",
+            "cardTop": 130,
+            "cardBottom": 690,
+            "cardLeft": 72,
+            "cardRight": 1368,
+            "tab": {
+              "top": 130,
+              "bottom": 190,
+              "left": 115.19,
+              "right": 293.63,
+              "width": 178.44,
+              "height": 60
+            },
+            "body": {
+              "top": 190,
+              "bottom": 690,
+              "left": 72,
+              "right": 1368,
+              "width": 1296,
+              "height": 500
+            },
+            "arrow": {
+              "top": 202,
+              "bottom": 250,
+              "left": 1276.81,
+              "right": 1324.81,
+              "width": 48,
+              "height": 48
+            },
+            "nextCardTop": 260,
+            "stickyTop": "130px",
+            "zIndex": "2",
+            "position": "sticky",
+            "labelInTab": true,
+            "tabClearance": 70,
+            "tabUncovered": true,
+            "bodyUnderTab": true,
+            "tabInsideCard": true,
+            "tabInset": true,
+            "arrowVisible": true,
+            "arrowBand": 130,
+            "arrowUncovered": true,
+            "arrowTag": "a",
+            "focusables": [
+              "a"
+            ],
+            "focusableCount": 1,
+            "links": 1
+          },
+          {
+            "number": "03",
+            "tabText": "03Wedhub",
+            "tabLabelText": "Wedhub",
+            "cardTop": 260,
+            "cardBottom": 820,
+            "cardLeft": 72,
+            "cardRight": 1368,
+            "tab": {
+              "top": 260,
+              "bottom": 320,
+              "left": 115.19,
+              "right": 329.52,
+              "width": 214.33,
+              "height": 60
+            },
+            "body": {
+              "top": 320,
+              "bottom": 820,
+              "left": 72,
+              "right": 1368,
+              "width": 1296,
+              "height": 500
+            },
+            "arrow": {
+              "top": 332,
+              "bottom": 380,
+              "left": 1276.81,
+              "right": 1324.81,
+              "width": 48,
+              "height": 48
+            },
+            "nextCardTop": 390.23,
+            "stickyTop": "260px",
+            "zIndex": "3",
+            "position": "sticky",
+            "labelInTab": true,
+            "tabClearance": 70.23,
+            "tabUncovered": true,
+            "bodyUnderTab": true,
+            "tabInsideCard": true,
+            "tabInset": true,
+            "arrowVisible": true,
+            "arrowBand": 130.23,
+            "arrowUncovered": true,
+            "arrowTag": "a",
+            "focusables": [
+              "a"
+            ],
+            "focusableCount": 1,
+            "links": 1
+          },
+          {
+            "number": "04",
+            "tabText": "04[NOME DO PROJETO]",
+            "tabLabelText": "[NOME DO PROJETO]",
+            "cardTop": 390.23,
+            "cardBottom": 950.23,
+            "cardLeft": 72,
+            "cardRight": 1368,
+            "tab": {
+              "top": 390.23,
+              "bottom": 450.23,
+              "left": 115.19,
+              "right": 566.44,
+              "width": 451.25,
+              "height": 60
+            },
+            "body": {
+              "top": 450.23,
+              "bottom": 950.23,
+              "left": 72,
+              "right": 1368,
+              "width": 1296,
+              "height": 500
+            },
+            "arrow": {
+              "top": 462.23,
+              "bottom": 510.23,
+              "left": 1276.81,
+              "right": 1324.81,
+              "width": 48,
+              "height": 48
+            },
+            "nextCardTop": null,
+            "stickyTop": "390px",
+            "zIndex": "4",
+            "position": "sticky",
+            "labelInTab": true,
+            "tabClearance": null,
+            "tabUncovered": true,
+            "bodyUnderTab": true,
+            "tabInsideCard": true,
+            "tabInset": true,
+            "arrowVisible": true,
+            "arrowBand": null,
+            "arrowUncovered": true,
+            "arrowTag": "span",
+            "focusables": [],
+            "focusableCount": 0,
+            "links": 0
+          }
+        ],
+        "ratios": [
+          {
+            "number": "01",
+            "surface": "oklch(0.98611 0.03648 102.074)",
+            "ink": "oklch(0.11492 0.00001 271.152)",
+            "surfaceRgb": [
+              255,
+              252,
+              224
+            ],
+            "inkRgb": [
+              5,
+              5,
+              5
+            ],
+            "ratio": 19.66
+          },
+          {
+            "number": "02",
+            "surface": "oklch(0.36 0.07 157.6)",
+            "ink": "oklch(0.98611 0.03648 102.074)",
+            "surfaceRgb": [
+              21,
+              72,
+              46
+            ],
+            "inkRgb": [
+              255,
+              252,
+              224
+            ],
+            "ratio": 10.13
+          },
+          {
+            "number": "03",
+            "surface": "oklch(0.216 0.006 56.043)",
+            "ink": "oklch(0.98611 0.03648 102.074)",
+            "surfaceRgb": [
+              28,
+              25,
+              23
+            ],
+            "inkRgb": [
+              255,
+              252,
+              224
+            ],
+            "ratio": 16.87
+          },
+          {
+            "number": "04",
+            "surface": "oklch(0.98611 0.03648 102.074)",
+            "ink": "oklch(0.36 0.07 157.6)",
+            "surfaceRgb": [
+              255,
+              252,
+              224
+            ],
+            "inkRgb": [
+              21,
+              72,
+              46
+            ],
+            "ratio": 10.13
+          }
+        ],
+        "scrollY": 4592,
+        "tokens": {
+          "tabHeight": "60px",
+          "bodyPaddingTop": "12px",
+          "mobileOffsets": [
+            "88px",
+            "148px",
+            "208px",
+            "268px"
+          ],
+          "desktopOffsets": [
+            "0px",
+            "130px",
+            "260px",
+            "390px"
+          ]
+        }
+      },
+      "failures": [],
+      "pageErrors": []
+    }
+  },
+  "failures": []
+}

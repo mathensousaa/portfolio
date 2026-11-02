@@ -4,18 +4,18 @@ milestone: v1.2
 milestone_name: Boot, Chrome & Folders
 current_phase: 5
 current_phase_name: Folder-Tab Cards
-status: planning
-stopped_at: Phase 4 complete, ready to plan Phase 5
+status: complete
+stopped_at: Phase 5 complete — milestone v1.2 delivered
 last_updated: "2026-11-02T23:10:00.000Z"
 state_head: b98d3a2
 progress:
   total_phases: 5
-  completed_phases: 4
-  total_plans: 5
-  completed_plans: 5
-  percent: 80
+  completed_phases: 5
+  total_plans: 6
+  completed_plans: 6
+  percent: 100
 last_activity: 2026-11-02
-last_activity_desc: Phase 4 shipped — the pointer light is one field across hero and Sobre, 36/36 lit steps across the boundary
+last_activity_desc: Phase 5 shipped — every project card is a folder and every tab stays visible at rest, at 1440 and at 390
 ---
 
 # Project State
@@ -23,9 +23,9 @@ last_activity_desc: Phase 4 shipped — the pointer light is one field across he
 ## Current Position
 
 Milestone: **v1.2 — Boot, Chrome & Folders** (registered 2026-11-02, in progress)
-Phase: 4 — One Pointer Light (complete, verified)
-Plan: 04-01 complete
-Status: Ready to plan Phase 5
+Phase: 5 — Folder-Tab Cards (complete, verified)
+Plan: 05-01 complete
+Status: Milestone v1.2 complete — five phases shipped, 5/5 phase checklist
 
 **Phase 2 in one line:** the `NN — name` eyebrow is gone from all five sections with its message keys,
 per-file separator constants and eight spec rows, and the pt-BR Projects heading reads **"Projetos
@@ -53,6 +53,14 @@ centre already tracked the pointer 1:1 (— 36 distinct centres, 0/0 deviation);
 *gate*, which asked whether the pointer was inside the hero `<section>`. It now asks whether it is inside the
 one `data-light-pair` container around the two shells: 28 of 36 sampled steps were unlit before, 0 after;
 green at 41 probes, byte line unmoved at `61378 / 61440 / 62`.
+
+**Phase 5 in one line:** each project card is now a **folder** — a 60px raised tab on its top edge,
+inset from the left by the card's own padding, carrying the card's number and name, with the body
+under it at the card's existing radius; the desktop offsets are untouched at `0 / 130 / 260 / 390`
+(the tab lives inside the 560px box, so the pinned composition, the container height and the flow
+height did not move) and the four mobile offsets became `88 / 148 / 208 / 268` — one tab height apart,
+so every tab is visible at rest at 390 as well as at 1440; green at 42 probes, byte line unmoved at
+`61378 / 61440 / 62`.
 
 **Recorded notes from Phase 3:** the measured cause was **not** only the inline write — the up
 crossing stepped because `auto` resolves from the element's own animating used width (measured: with
