@@ -372,10 +372,10 @@
      first row (the 48px arrow) has to stay inside the 66px of body the next folder leaves uncovered
      at rest (12 + 48 = 60 <= 66). The body's bottom padding keeps the shipped 36px. */
   --project-card-tab-height: 60px;
-  /* The shoulder's width and its top-right radius: wide enough for "01  Taskion", and 36px of curve
-     is what reads as a folder's chamfer rather than a square cap. */
+  /* The shoulder's width: wide enough for "01  Taskion". Its silhouette is no longer a box radius —
+     the top-left corner, the flat top and the chamfer are one drawn SVG path
+     (`PROJECT_CARD_TAB_PATH` in `projects-constants.ts`), so no shoulder-radius token lives here. */
   --project-card-tab-width: clamp(180px, 26%, 340px);
-  --project-card-tab-shoulder: 36px;
   --project-card-body-padding-top: 12px;
   --project-card-offset-0: 0px;
   --project-card-offset-1: 130px;

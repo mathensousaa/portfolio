@@ -29,6 +29,14 @@
  * The un-covered test is `tab.bottom <= nextCard.top` — the tab's own bottom edge against the
  * painted top edge of the folder in front of it. Nothing weaker is recorded: "not fully occluded"
  * would pass a tab with 50 of its 60px hidden.
+ *
+ * ── The silhouette is read as a drawn profile ─────────────────────────────────────────────────
+ * The tab's shape is one SVG path, not a box radius, so this half reads the **painted** path: its
+ * `d` attribute's command grammar (straight left side, rounded top-left, flat top, convex corner into
+ * the ramp, straight diagonal chamfer ending in a sharp point on the base line, close), the
+ * `preserveAspectRatio` that stretches it over the clamped tab, the SVG's box against the tab's own
+ * box, the tab painting **no** background (a background would fill the notch above the ramp), and the
+ * tab's `currentColor` resolving to the very colour the body paints — the folder's one surface.
  */
 
 const { mkdirSync, writeFileSync } = require('node:fs')
@@ -49,6 +57,28 @@ const TAB = '[data-project-tab]'
 const BODY = '[data-project-card-body]'
 const CARD = '[data-project-card]'
 const ARROW = '[data-card-arrow]'
+const SILHOUETTE = '[data-tab-silhouette]'
+
+/** The drawn profile's command grammar: move, left side, corner, flat top, convex corner, chamfer, close. */
+const SILHOUETTE_COMMANDS = 'M L Q L Q L Z'
+
+/**
+ * Splits a path's `d` into command letters and arguments — the painted profile is read **by
+ * geometry**, so a swapped command or a lost straight edge fails by name rather than by string diff.
+ * The alphabet covers every curve form (`C`, `S`, `A`, `T`), so a base fillet reintroduced as a curve
+ * becomes its own step and breaks the grammar instead of hiding inside a previous command's numbers.
+ */
+function pathSteps(d) {
+  const steps = []
+  const pattern = /([MLQCSATZ])([^MLQCSATZ]*)/g
+  let match = pattern.exec(d || '')
+  while (match !== null) {
+    const args = match[2].trim()
+    steps.push({ command: match[1], values: args === '' ? [] : args.split(/[\s,]+/).map(Number) })
+    match = pattern.exec(d)
+  }
+  return steps
+}
 
 /** One frame, resolved after the browser has painted it. */
 async function frame(page) {
@@ -76,7 +106,7 @@ async function scrollTo(page, y) {
  */
 async function readStack(page) {
   return page.evaluate(
-    ({ cardSelector, tabSelector, bodySelector, arrowSelector }) => {
+    ({ cardSelector, tabSelector, bodySelector, arrowSelector, silhouetteSelector }) => {
       const round = (value) => Math.round(value * 100) / 100
       const box = (element) => {
         if (!element) return null
@@ -111,6 +141,8 @@ async function readStack(page) {
           const arrow = card.querySelector(arrowSelector)
           const tabStyle = tab ? getComputedStyle(tab) : null
           const label = tab ? tab.querySelector('p:last-of-type') : null
+          const svg = tab ? tab.querySelector('svg') : null
+          const silhouette = tab ? tab.querySelector(silhouetteSelector) : null
           const focusables = [
             ...card.querySelectorAll('a[href], button, input, select, textarea, [tabindex]'),
           ]
@@ -133,13 +165,33 @@ async function readStack(page) {
             stickyTop: style.top,
             zIndex: style.zIndex,
             position: style.position,
+            // The tab paints no background: the drawn path is the folder's surface, and a background
+            // on the tab's box would fill the notch above the ramp.
             tabSurface: tabStyle ? tabStyle.backgroundColor : null,
+            // The colour the path's `currentColor` resolves to — the folder's surface, on the tab.
+            tabFill: tabStyle ? tabStyle.color : null,
+            bodySurface: body ? getComputedStyle(body).backgroundColor : null,
+            silhouette: {
+              steps: silhouette ? silhouette.getAttribute('d') || '' : null,
+              hasSvg: Boolean(svg),
+              svgs: tab ? tab.querySelectorAll('svg').length : 0,
+              paths: tab ? tab.querySelectorAll(silhouetteSelector).length : 0,
+              preserveAspectRatio: svg ? svg.getAttribute('preserveAspectRatio') : null,
+              box: box(svg),
+              fill: silhouette ? getComputedStyle(silhouette).fill : null,
+            },
             labelColor: label ? getComputedStyle(label).color : null,
           }
         }),
       }
     },
-    { cardSelector: CARD, tabSelector: TAB, bodySelector: BODY, arrowSelector: ARROW },
+    {
+      cardSelector: CARD,
+      tabSelector: TAB,
+      bodySelector: BODY,
+      arrowSelector: ARROW,
+      silhouetteSelector: SILHOUETTE,
+    },
   )
 }
 
@@ -223,7 +275,12 @@ function contrastRatio(foreground, background) {
 /**
  * Resolves a computed colour to sRGB bytes through a canvas — the only place in the page that can
  * turn `oklch()`/`color-mix()` into numbers the WCAG formula can consume — and returns the measured
- * ratio of every card's tab label against its own tab surface.
+ * ratio of every card's tab label against the colour the tab's silhouette actually paints.
+ *
+ * The silhouette's surface is the tab's own `color` (the `currentColor` its `<path>` fills with), not
+ * a `background-color`: the tab paints no background, because a background on the tab's box would
+ * fill the notch above the ramp. The body's background is read too, so "one surface" is an equality
+ * between the two painted colours rather than an assumption.
  */
 async function readContrast(page) {
   return page.evaluate(() => {
@@ -241,17 +298,93 @@ async function readContrast(page) {
     return [...document.querySelectorAll('[data-project-card]')].map((card) => {
       const tab = card.querySelector('[data-project-tab]')
       const label = tab ? tab.querySelector('p:last-of-type') : null
-      const surface = tab ? getComputedStyle(tab).backgroundColor : null
+      const body = card.querySelector('[data-project-card-body]')
+      const surface = tab ? getComputedStyle(tab).color : null
       const ink = label ? getComputedStyle(label).color : null
+      const bodySurface = body ? getComputedStyle(body).backgroundColor : null
       return {
         number: card.querySelector('p') ? card.querySelector('p').textContent.trim() : null,
         surface,
         ink,
+        bodySurface,
         surfaceRgb: surface ? toRgb(surface) : null,
         inkRgb: ink ? toRgb(ink) : null,
+        bodyRgb: bodySurface ? toRgb(bodySurface) : null,
       }
     })
   })
+}
+
+/**
+ * The drawn profile's own defects, asserted **by geometry** in the paint.
+ *
+ * The same clauses the source probe pins on the constants, read here off the `d` that actually
+ * reached the DOM: a straight vertical left side (`L`, x 0, rising from the base), a rounded
+ * top-left `Q` joining the flat top, a flat `L` top, a convex `Q` out of the flat top (its control
+ * point on the top line, its end tangent at 45°), a straight `L` chamfer at exactly 45° that ends on
+ * the base line in a sharp point, and a bare `Z` closing flat along the base — no curve after the
+ * chamfer, so no concave fillet and no S-bend.
+ */
+function silhouetteDefects(steps) {
+  const commands = steps.map((step) => step.command).join(' ')
+  if (commands !== SILHOUETTE_COMMANDS) {
+    return [
+      `the path's commands are "${commands}", not "${SILHOUETTE_COMMANDS}" — a curve after the chamfer is the concave S-bend the shape rejects`,
+    ]
+  }
+  if (steps.some((step) => step.values.some((value) => !Number.isFinite(value)))) {
+    return ['the path carries a non-numeric argument']
+  }
+  const defects = []
+  const [origin, leftSide, corner, flatTop, rampEntry, ramp, close] = steps
+  const baseY = origin.values[1]
+  if (leftSide.values[0] !== 0) {
+    defects.push(`the left side sits at x ${leftSide.values[0]}, not the card's flush edge`)
+  }
+  if (leftSide.values[1] >= baseY) defects.push('the left side does not rise from the base')
+  if (corner.values[0] !== leftSide.values[0] || corner.values[3] !== flatTop.values[1]) {
+    defects.push('the top-left corner does not join the left side to the flat top')
+  }
+  if (flatTop.values[1] !== corner.values[3]) defects.push('the top edge is not flat')
+  if (flatTop.values[0] <= corner.values[2]) {
+    defects.push('the flat top does not run right before the ramp')
+  }
+  if (rampEntry.values[1] !== flatTop.values[1] || rampEntry.values[3] <= flatTop.values[1]) {
+    defects.push('the ramp entry is not the convex corner out of the flat top')
+  }
+  if (
+    rampEntry.values[2] - rampEntry.values[0] !==
+    rampEntry.values[3] - rampEntry.values[1]
+  ) {
+    defects.push('the convex corner does not leave the flat top at a 45° tangent')
+  }
+  if (ramp.values[0] <= rampEntry.values[2] || ramp.values[1] <= rampEntry.values[3]) {
+    defects.push('the chamfer does not descend to the right')
+  }
+  if (ramp.values[0] - rampEntry.values[2] !== ramp.values[1] - rampEntry.values[3]) {
+    defects.push('the chamfer is not a straight 45° diagonal')
+  }
+  if (ramp.values[1] !== baseY) {
+    defects.push(`the chamfer ends at y ${ramp.values[1]}, not on the base line — the ramp has no sharp point`)
+  }
+  if (steps[steps.length - 2] !== ramp || steps[steps.length - 1] !== close) {
+    defects.push('the base carries a step after the chamfer — no concave fillet may ease the ramp in')
+  }
+  if (close.command !== 'Z' || close.values.length !== 0) {
+    defects.push('the profile does not close flat along the base with a bare Z')
+  }
+  return defects
+}
+
+/**
+ * True when a computed colour paints nothing — `rgba(0, 0, 0, 0)` and the colour-space forms Chrome
+ * may return. The tab must paint **no** background: the drawn path is its only surface, otherwise
+ * the notch above the ramp would be filled with the variant's colour.
+ */
+function paintsNothing(colour) {
+  if (!colour) return true
+  if (colour === 'transparent') return true
+  return /[,\s/]\s*(?:0|0?\.0+)\s*\)$/.test(colour)
 }
 
 /** The derived facts each criterion is read from. */
@@ -261,15 +394,25 @@ function analyse(sample, contrast) {
     number: entry.number,
     surface: entry.surface,
     ink: entry.ink,
+    bodySurface: entry.bodySurface,
     surfaceRgb: entry.surfaceRgb,
     inkRgb: entry.inkRgb,
+    bodyRgb: entry.bodyRgb,
     ratio: entry.surfaceRgb && entry.inkRgb ? contrastRatio(entry.inkRgb, entry.surfaceRgb) : null,
+    // The tab and the body paint one surface: the tab's `currentColor` and the body's background
+    // resolve to the same sRGB bytes, which is what makes the folder read as one shape.
+    sameSurface:
+      entry.surfaceRgb && entry.bodyRgb
+        ? entry.surfaceRgb.every((channel, index) => channel === entry.bodyRgb[index])
+        : false,
   }))
 
   return {
     cards: cards.map((card, index) => {
       const next = cards[index + 1]
       const tab = card.tab
+      const silhouette = card.silhouette
+      const steps = pathSteps(silhouette ? silhouette.steps : '')
       return {
         number: card.number,
         tabText: card.tabText,
@@ -305,6 +448,29 @@ function analyse(sample, contrast) {
         // The folder is flush: the tab's left edge shares the card's, so the silhouette runs
         // straight from the shoulder's rounded top-left into the body with no notch.
         tabFlushLeft: Boolean(tab) && card.card && Math.abs(tab.left - card.card.left) <= 0.5,
+        // The drawn profile: one SVG, one path, the expected command grammar, the non-uniform
+        // stretch, the silhouette's box equal to the tab's own box, and no background on the tab.
+        silhouette: silhouette
+          ? {
+              steps,
+              commands: steps.map((step) => step.command).join(' '),
+              defects: silhouetteDefects(steps),
+              svgs: silhouette.svgs,
+              paths: silhouette.paths,
+              stretch: silhouette.preserveAspectRatio,
+              box: silhouette.box,
+              fill: silhouette.fill,
+            }
+          : null,
+        silhouetteCoversTab:
+          Boolean(tab && silhouette && silhouette.box) &&
+          Math.abs(silhouette.box.top - tab.top) <= 0.5 &&
+          Math.abs(silhouette.box.left - tab.left) <= 0.5 &&
+          Math.abs(silhouette.box.width - tab.width) <= 0.5 &&
+          Math.abs(silhouette.box.height - tab.height) <= 0.5,
+        tabBackground: card.tabSurface,
+        tabFill: card.tabFill,
+        bodySurface: card.bodySurface,
         arrowVisible: Boolean(card.arrow) && card.arrow.width > 0,
         // The arrow can only be judged where the band under the folder shows body at all: below `lg`
         // the mobile step equals the tab's height, so a folder shows its tab and nothing else.
@@ -353,6 +519,34 @@ function claimsOf(read) {
       failures.push(
         `${card.number}: the tab is not flush with the card's left edge (${card.tab && card.tab.left} vs ${card.cardLeft})`,
       )
+    // The silhouette is a drawn path: present once, stretched over the tab's box, and shaped as the
+    // profile (straight left, rounded top-left, flat top, convex corner, straight 45° chamfer, sharp
+    // point on the base, bare close).
+    if (!card.silhouette) {
+      failures.push(`${card.number}: the tab carries no drawn silhouette`)
+    } else {
+      if (card.silhouette.svgs !== 1 || card.silhouette.paths !== 1) {
+        failures.push(
+          `${card.number}: the tab carries ${card.silhouette.svgs} svg(s) and ${card.silhouette.paths} silhouette path(s), expected exactly 1 of each`,
+        )
+      }
+      if (card.silhouette.stretch !== 'none') {
+        failures.push(
+          `${card.number}: the silhouette's preserveAspectRatio is ${card.silhouette.stretch}, not none — it would not stretch over the clamped tab`,
+        )
+      }
+      for (const defect of card.silhouette.defects) failures.push(`${card.number}: ${defect}`)
+      if (!card.silhouetteCoversTab) {
+        failures.push(
+          `${card.number}: the silhouette does not span the tab's box (${JSON.stringify(card.silhouette.box)} vs ${JSON.stringify(card.tab)})`,
+        )
+      }
+    }
+    if (!paintsNothing(card.tabBackground)) {
+      failures.push(
+        `${card.number}: the tab paints a background (${card.tabBackground}) — a filled box would fill the notch above the ramp`,
+      )
+    }
     if (!card.arrowVisible) failures.push(`${card.number}: the arrow has no box`)
     if (!card.arrowUncovered) {
       failures.push(
@@ -376,6 +570,11 @@ function claimsOf(read) {
     else if (ratio.ratio < 4.5) {
       failures.push(`${ratio.number}: tab label contrast ${ratio.ratio}:1 is under 4.5:1`)
     }
+    if (!ratio.sameSurface) {
+      failures.push(
+        `${ratio.number}: the tab's fill ${ratio.surface} and the body's background ${ratio.bodySurface} are not one surface`,
+      )
+    }
   }
   if (cream.length !== 2) failures.push('the two cream variants were not identified by number')
 
@@ -389,14 +588,16 @@ function summaryOf(width, read) {
       (card) =>
         `${card.number} tab ${card.tab ? `${card.tab.top}→${card.tab.bottom}` : 'MISSING'} ` +
         `next ${card.nextCardTop === null ? '—' : card.nextCardTop} ` +
-        `${card.tabUncovered ? 'clear' : 'COVERED'}`,
+        `${card.tabUncovered ? 'clear' : 'COVERED'} ` +
+        `silhouette ${card.silhouette ? `"${card.silhouette.commands}" ${card.silhouette.defects.length === 0 ? 'ok' : 'BROKEN'}` : 'MISSING'}`,
     )
     .join(' | ')
   const ratios = read.ratios.map((ratio) => `${ratio.number} ${ratio.ratio}:1`).join(' ')
+  const fills = read.ratios.map((ratio) => `${ratio.number} ${ratio.surface}`).join(' ')
   return (
     `folder@${width} scrollY ${read.scrollY} tops ${JSON.stringify(read.cards.map((card) => card.cardTop))} ` +
     `focusables ${JSON.stringify(read.cards.map((card) => card.focusableCount))} ` +
-    `links ${JSON.stringify(read.cards.map((card) => card.links))} ${tabs} contrast ${ratios}`
+    `links ${JSON.stringify(read.cards.map((card) => card.links))} ${tabs} contrast ${ratios} fills ${fills}`
   )
 }
 

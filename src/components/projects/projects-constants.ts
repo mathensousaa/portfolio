@@ -109,13 +109,68 @@ export const PROJECT_CARD_BODY_ATTR = 'data-project-card-body'
 /**
  * The raised shoulder — the tab that makes the card a folder.
  *
- * Flush with the card's left edge and as wide as `--project-card-tab-width`, so the silhouette is: a
- * rounded top-left corner, a flat top edge, a rounded shoulder at the top-right, then straight down
- * into the body's top edge. Its bottom corners are square on purpose — the body continues below it.
- * The label sits inside, so the tab carries the card's identity rather than decorating it.
+ * Flush with the card's left edge and as wide as `--project-card-tab-width`, at the tab's own height.
+ * It carries **no `border-radius` and no surface**: the silhouette is the drawn profile below, painted
+ * by the tab's own SVG, because a box radius on the top-right produces a quarter-ellipse that falls
+ * into a **vertical** right edge — a cap on a box, not a folder's diagonal chamfer. The block stays a
+ * `flex` row so the label keeps its own padding and vertical centring above the drawn shape.
  */
 export const PROJECT_CARD_TAB_CLASS =
-  'relative flex h-[var(--project-card-tab-height)] w-[var(--project-card-tab-width)] shrink-0 items-center gap-[var(--pill-row-gap)] rounded-tl-[var(--radius-project-card)] rounded-tr-[var(--project-card-tab-shoulder)] px-[var(--pill-padding-x)]'
+  'relative flex h-[var(--project-card-tab-height)] w-[var(--project-card-tab-width)] shrink-0 items-center gap-[var(--pill-row-gap)] px-[var(--pill-padding-x)]'
+
+/**
+ * The tab silhouette's user space — 300 units wide by the tab's own 60px height.
+ *
+ * `y` therefore runs on the tab's axis directly (60 units = 60px), which is what lets the profile's
+ * base line sit exactly on the body's top edge.
+ */
+export const PROJECT_CARD_TAB_VIEWBOX = '0 0 300 60'
+
+/**
+ * The tab's silhouette, drawn once (the asymmetric folder profile, in {@link PROJECT_CARD_TAB_VIEWBOX}).
+ *
+ *   `M 0 60`          bottom-left, on the body's top edge
+ *   `L 0 16`          the straight vertical left side — one line from here down the whole card
+ *   `Q 0 0 16 0`      rounded top-left corner, radius 16
+ *   `L 180 0`         the flat top
+ *   `Q 196 0 208 12`  convex: the flat top leaves horizontally and leaves the corner at 45°
+ *   `L 256 60`        the diagonal chamfer — one straight segment at 45°, ending in a **sharp point**
+ *                     on the base line
+ *   `Z`               closes along the base, straight back to `M 0 60`
+ *
+ * There is **no curve at the base**: the chamfer's last point already sits on the base line, so the
+ * ramp meets the body's edge at a point rather than easing into it. A concave fillet there is the
+ * S-bend the owner rejected — the ramp must stay a plain straight segment end to end.
+ *
+ * The SVG stretches this space to the tab's clamped width with `preserveAspectRatio="none"`, so the
+ * two rounded corners become mild ellipses — the same trade `border-radius` makes — which is what
+ * reads correctly at a 60px band. One `rounded-tr` would be a cap on a box, not a folder.
+ */
+export const PROJECT_CARD_TAB_PATH = 'M 0 60 L 0 16 Q 0 0 16 0 L 180 0 Q 196 0 208 12 L 256 60 Z'
+
+/**
+ * The silhouette's box — the full tab, absolutely positioned under the label.
+ *
+ * `absolute inset-0` keeps the drawn shape out of the flex row's box arithmetic, so the label's
+ * centring is unchanged by the profile; the SVG stretches to the tab's measured box.
+ */
+export const PROJECT_CARD_TAB_SVG_CLASS = 'absolute inset-0 h-full w-full'
+
+/**
+ * The label's stacking — above the drawn silhouette.
+ *
+ * The profile is a sibling that covers the tab's whole box, so the number and the name have to sit on
+ * top of it rather than beside it.
+ */
+export const PROJECT_CARD_TAB_LABEL_CLASS = 'relative z-10'
+
+/**
+ * The silhouette path's DOM-contract attribute.
+ *
+ * `phase-folder.ts` asserts the profile's commands off the constants and the rendered read asserts the
+ * same `d` reached the painted `<path>`, so "the tab is this shape" is assertable from both halves.
+ */
+export const PROJECT_CARD_TAB_PATH_ATTR = 'data-tab-silhouette'
 
 /**
  * The body's own box — the shape under the tab.
@@ -150,28 +205,39 @@ export const PROJECT_CARD_TITLE_CLASS = 'text-card-title-sm'
  * Variants 1 and 3 substitute `--green-deep` for the spec's `tertiary` — the closed `--tertiary`
  * permit list wins (UI-SPEC conflicts #2 and #3) — which is what keeps the four `(surface, title)`
  * pairs distinguishable and adds no palette colour.
+ *
+ * `tabFill` is the tab's silhouette colour: the drawn `<path>` fills with `currentColor`, so the tab
+ * carries `text-…` rather than `bg-…`. It is the **`text-` mirror of the same variant's `surface`**
+ * (`bg-primary` → `text-primary`, `bg-green-deep` → `text-green-deep`, `bg-card` → `text-card`), which
+ * is what keeps the tab and the body one continuous surface. Every token is declared in
+ * `src/globals.css` (`--color-primary`, `--color-green-deep`, `--color-card`), so no new colour is
+ * added and the fill cannot drift from the body's paint.
  */
 export const PROJECT_CARD_VARIANTS = {
   0: {
     surface: 'bg-primary',
+    tabFill: 'text-primary',
     title: 'text-primary-foreground',
     body: 'text-primary-foreground',
     tint: 'var(--project-image-tint-dark-10)',
   },
   1: {
     surface: 'bg-green-deep',
+    tabFill: 'text-green-deep',
     title: 'text-primary',
     body: 'text-primary',
     tint: 'var(--project-image-tint-dark-18)',
   },
   2: {
     surface: 'bg-card',
+    tabFill: 'text-card',
     title: 'text-primary',
     body: 'text-foreground',
     tint: 'var(--project-image-tint-white-8)',
   },
   3: {
     surface: 'bg-primary',
+    tabFill: 'text-primary',
     title: 'text-green-deep',
     body: 'text-primary-foreground',
     tint: 'var(--project-image-tint-dark-10)',

@@ -902,11 +902,14 @@
       "gap": "28px",
       "tab": {
         "height": "60px",
-        "radius": "32px",
         "inset": "0",
         "carries": "number + name",
         "label": "small title (text-card-title-sm)",
-        "note": "the raised shoulder on the folder's top edge, flush with the card's left edge: a rounded top-left sharing the body's 32px radius, a 36px chamfer on the top-right, and square bottom corners where it meets the body's flat top edge — the silhouette reads as a folder, not as a box with a cap, and the removed fillet does not return as a second painting element. It sits inside the card's 560px box, so the desktop offsets and the container height do not move"
+        "silhouette": "svg path",
+        "viewBox": "0 0 300 60",
+        "path": "M 0 60 L 0 16 Q 0 0 16 0 L 180 0 Q 196 0 208 12 L 256 60 Z",
+        "bodyRadius": "32px",
+        "note": "the raised shoulder on the folder's top edge, flush with the card's left edge, drawn as one SVG path in a 300x60 user space and filled with the variant's own colour (currentColor): a straight vertical left side (L 0 16) that joins a rounded top-left corner (Q 0 0 16 0), a flat top (L 180 0), a convex corner leaving the flat top (Q 196 0 208 12, whose end tangent is exactly 45°), the diagonal chamfer as one straight segment at 45° (L 256 60) ending in a sharp point on the base line, and a bare Z closing flat along the base back to the start. There is no curve at the base: no concave fillet, no reversed corner, no S-bend — the ramp is a plain straight segment. The left edge then continues as one straight line down the body, and the body keeps the card's 32px radius on its other three corners. No box radius is left on the tab: a border-radius on the top-right falls into a vertical right edge, which is a cap on a box, not a folder. It sits inside the card's 560px box, so the desktop offsets and the container height do not move"
       },
       "header": "a raised, flush-left tab on the top edge carrying the number (mono 14px) and the name, its top-right chamfered where it steps down into the body; the body's top edge runs from the tab to the card's right edge, and the 48px circle arrow (1.5px border) stays on the body's surface in its first row, right-aligned",
       "body": "serif italic description (22px) + 3 tech pills; the body row takes the variant's own colour (ink on both cream variants), never the inherited --card-foreground | image area (flex 2, radius 16px)",

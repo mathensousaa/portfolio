@@ -10,6 +10,10 @@ import {
   PROJECT_CARD_SHADOW_CLASS,
   PROJECT_CARD_STICKY_CLASS,
   PROJECT_CARD_TAB_CLASS,
+  PROJECT_CARD_TAB_LABEL_CLASS,
+  PROJECT_CARD_TAB_PATH,
+  PROJECT_CARD_TAB_SVG_CLASS,
+  PROJECT_CARD_TAB_VIEWBOX,
   PROJECT_CARD_TITLE_CLASS,
   PROJECT_CARD_TOP_CLASS,
   PROJECT_CARD_VARIANTS,
@@ -34,10 +38,11 @@ import type { SideProject } from '@/types/entities'
  * in particular no surface and no padding, because a shadow or a sticky box is the card's, while the
  * paint is the folder's two shapes.
  *
- * The **tab** is the raised shoulder: the variant's `surface`, the variant's `title` on the number
- * and the name, its own height and top radii, inset from the card's left edge. The **body** is the
- * shape under it: the same `surface`, the card's four-corner radius, the card's horizontal padding,
- * and the shipped description / pill / image row untouched.
+ * The **tab** is the raised shoulder: the variant's `tabFill` on the number, the name and the drawn
+ * silhouette (one SVG profile filled with `currentColor`), at its own height and width, flush with
+ * the card's left edge. The **body** is the shape under it: the variant's `surface`, the card's
+ * four-corner radius, the card's horizontal padding, and the shipped description / pill / image row
+ * untouched.
  *
  * ── What did not move ─────────────────────────────────────────────────────────────────────────
  * The tab lives **inside** the card's 560px box, so the desktop offsets (0 / 130 / 260 / 390), the
@@ -61,7 +66,8 @@ export type ProjectCardVariant = 0 | 1 | 2 | 3
  * (CONVENTIONS (b)).
  *
  * The variant reaches the **body**, not the root: the body is the folder's painted shape, and the
- * tab paints the same `surface` directly (the pair is asserted by `phase-folder.ts`).
+ * tab paints the same colour through `tabFill` on a `currentColor` fill (the pair is asserted by
+ * `phase-folder.ts`, `text-` mirror against `bg-`).
  */
 const cardVariants = cva(PROJECT_CARD_BODY_CLASS, {
   variants: {
@@ -121,13 +127,31 @@ export function ProjectCard({
     >
       {/*
         The folder's shoulder: one raised tab, flush with the card's left edge, carrying this card's
-        number and name. The silhouette is the tab's own two radii — square at the bottom, a rounded
-        shoulder at the top right — running into the body's flat top edge. It is a plain `div` row of
-        `div`/`p`s: no heading, no control, no tab stop.
+        number and name. Its silhouette is a **drawn path** — straight left side, rounded top-left,
+        flat top, a convex corner out of the top, then a straight diagonal chamfer that ends in a
+        sharp point on the base line — filled with the tab's own `currentColor`. A box radius could
+        not do this: it would fall into a vertical right edge. The SVG is decorative and out of the
+        flex row, and the label stack sits above it. It is a plain `div` of `p`s and an `svg`: no
+        heading, no control, no tab stop.
       */}
-      <div data-project-tab={''} className={cn(PROJECT_CARD_TAB_CLASS, tokens.surface)}>
-        <p className={cn('text-eyebrow', tokens.title)}>{number}</p>
-        <p className={cn('min-w-0 truncate', PROJECT_CARD_TITLE_CLASS, tokens.title)}>
+      <div data-project-tab={''} className={cn(PROJECT_CARD_TAB_CLASS, tokens.tabFill)}>
+        <svg
+          aria-hidden="true"
+          viewBox={PROJECT_CARD_TAB_VIEWBOX}
+          preserveAspectRatio="none"
+          className={PROJECT_CARD_TAB_SVG_CLASS}
+        >
+          <path data-tab-silhouette={''} d={PROJECT_CARD_TAB_PATH} fill="currentColor" />
+        </svg>
+        <p className={cn(PROJECT_CARD_TAB_LABEL_CLASS, 'text-eyebrow', tokens.title)}>{number}</p>
+        <p
+          className={cn(
+            PROJECT_CARD_TAB_LABEL_CLASS,
+            'min-w-0 truncate',
+            PROJECT_CARD_TITLE_CLASS,
+            tokens.title,
+          )}
+        >
           {project.name}
         </p>
       </div>

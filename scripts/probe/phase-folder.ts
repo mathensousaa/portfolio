@@ -5,8 +5,12 @@
  * This probe proves the **mechanism** that shape rests on, so a later edit cannot undo it while the
  * browser read is not being run:
  *
- *    1. The spec's `components.projectCard.tab` row exists and agrees with the stylesheet — the tab's
- *       height, its radius token and its flush inset — and the body's top padding is the spec's.
+ *    1. The spec's `components.projectCard.tab` row exists and agrees with the stylesheet and with the
+ *       drawn silhouette — the tab's height, its flush inset, the path's `viewBox`, and the path
+ *       itself, asserted **by command**: a straight vertical left side, a rounded top-left `Q`, a flat
+ *       top, a convex `Q` out of the top, the straight diagonal chamfer at 45° and its sharp point on
+ *       the base line, closed by `Z`. No box radius is left on the tab. The body's top padding is the
+ *       spec's.
  *    2. The four mobile offsets are the spec's, the first is `PROJECT_MOBILE_OFFSET_BASE`, and every
  *       step equals one tab height: that arithmetic *is* "no tab is covered by the folder in front".
  *       The desktop step is asserted to be greater than a tab, which is the same claim where the
@@ -18,8 +22,10 @@
  *       z-class, the rising shadow and the reduced-motion reset — and the root carries no surface,
  *       because a painted sticky box would hide the notch.
  *    5. The body owns the fill (`cardVariants`) and the card's radius, the tab paints the surface
- *       once, and the body's four variant keys are the other carrier — the removed fillet's second
- *       paint has no replacement, and the tab cannot lose its own paint.
+ *       once — through `tokens.tabFill` on the `currentColor` fill, the `text-` mirror of the variant's
+ *       `bg-` surface, with that colour token declared in the stylesheet — and the body's four variant
+ *       keys are the other carrier: exactly one paint per shape, and the removed fillet's second paint
+ *       has no replacement.
  *    6. The label is inside the tab: one tab marker before one body marker, the derived number and
  *       the project's name between them, and the name in the compact title role with `truncate`.
  *    7. The tab is not a control, a heading or a link, and the card is still one arrow.
@@ -99,6 +105,34 @@ function openingTagAround(source: string, anchor: string): string {
   return source.slice(start, end + 1)
 }
 
+/** One command of a drawn SVG path, with its numeric arguments in order. */
+type PathStep = { command: string; values: number[] }
+
+/**
+ * Splits an SVG path into its command letter/argument pairs.
+ *
+ * The silhouette is asserted **by geometry** — which segments exist, in which order, with which
+ * numbers — rather than as one brittle string comparison: a swapped command or a lost straight edge
+ * fails by name, and a malformed argument lands as a `NaN` that the caller rejects. The command
+ * alphabet covers every curve a path can draw (`C`, `S`, `A`, `T`) so **no curve can hide inside a
+ * previous command's arguments**: a base fillet reintroduced as `C`/`S` becomes its own step and
+ * breaks the grammar by name.
+ */
+function pathSteps(d: string): PathStep[] {
+  const steps: PathStep[] = []
+  const pattern = /([MLQCSATZ])([^MLQCSATZ]*)/g
+  let match: RegExpExecArray | null = pattern.exec(d)
+  while (match !== null) {
+    const args = match[2].trim()
+    steps.push({
+      command: match[1],
+      values: args === '' ? [] : args.split(/[\s,]+/).map(Number),
+    })
+    match = pattern.exec(d)
+  }
+  return steps
+}
+
 export async function run(): Promise<void> {
   const spec = JSON.parse(read(SPEC_JSON)) as {
     components?: {
@@ -137,33 +171,193 @@ export async function run(): Promise<void> {
 
   // ── 1. The spec's tab row agrees with the stylesheet ─────────────────────────────────────
   const tabHeight = cssValue(css, '--project-card-tab-height')
+  const tabHeightPx = px(tabHeight)
   if (tabRow.height !== tabHeight) {
     fail(
       `${SPEC_JSON}'s components.projectCard.tab.height is "${tabRow.height}", not ${GLOBALS_FILE}'s --project-card-tab-height "${tabHeight}"`,
     )
   }
-  const tabRadius = cssValue(css, '--radius-project-card')
-  if (tabRow.radius !== tabRadius) {
+  const bodyRadius = cssValue(css, '--radius-project-card')
+  if (tabRow.bodyRadius !== bodyRadius) {
     fail(
-      `${SPEC_JSON}'s components.projectCard.tab.radius is "${tabRow.radius}", not ${GLOBALS_FILE}'s --radius-project-card "${tabRadius}"`,
+      `${SPEC_JSON}'s components.projectCard.tab.bodyRadius is "${tabRow.bodyRadius}", not ${GLOBALS_FILE}'s --radius-project-card "${bodyRadius}" — the body keeps the card's radius on its three rounded corners`,
     )
   }
-  // The top-LEFT shares the body's radius (the corner is one continuous curve); the top-RIGHT is the
-  // shoulder's own, because a folder's chamfer is wider than its body radius.
-  // The shoulder's silhouette is the tab's own two radii. The concave fillet element that used to
-  // turn it into the body's edge painted a floating square instead of a flare in the shipped card, so
-  // it was removed rather than patched: the tab is flush, square at the bottom, and carries
-  // --radius-project-card on the top-left plus --project-card-tab-shoulder on the top-right.
-  for (const needed of [
-    'rounded-tl-[var(--radius-project-card)]',
-    'rounded-tr-[var(--project-card-tab-shoulder)]',
-  ]) {
-    if (!constants.PROJECT_CARD_TAB_CLASS.includes(needed)) {
-      fail(`${CONSTANTS_FILE}'s PROJECT_CARD_TAB_CLASS is missing ${needed} — the shoulder has no silhouette without it`)
-    }
+  if (tabRow.inset !== '0') {
+    fail(
+      `${SPEC_JSON}'s components.projectCard.tab.inset is "${tabRow.inset}", not "0" — the tab is flush with the card's left edge`,
+    )
+  }
+  // The tab's silhouette is a **drawn profile**, not a box radius: a `border-radius` on the top-right
+  // produces a quarter-ellipse falling into a vertical right edge, which is a cap on a box rather than
+  // the folder's diagonal chamfer. The spec records the path and the probe pins the constants to it
+  // byte for byte, then asserts its commands by geometry below.
+  if (tabRow.silhouette !== 'svg path') {
+    fail(
+      `${SPEC_JSON}'s components.projectCard.tab.silhouette is "${tabRow.silhouette}", not "svg path" — the shoulder's shape is unrecorded`,
+    )
+  }
+  if (tabRow.viewBox !== constants.PROJECT_CARD_TAB_VIEWBOX) {
+    fail(
+      `${SPEC_JSON}'s components.projectCard.tab.viewBox is "${tabRow.viewBox}", not the constants module's "${constants.PROJECT_CARD_TAB_VIEWBOX}"`,
+    )
+  }
+  if (tabRow.path !== constants.PROJECT_CARD_TAB_PATH) {
+    fail(
+      `${SPEC_JSON}'s components.projectCard.tab.path is "${tabRow.path}", not the constants module's "${constants.PROJECT_CARD_TAB_PATH}" — the drawn silhouette would drift from the approved shape`,
+    )
+  }
+  // The user space is the tab's own band: 60 units of `y` for the 60px tab, so the base line can sit
+  // exactly on the body's top edge.
+  if (constants.PROJECT_CARD_TAB_VIEWBOX !== `0 0 300 ${tabHeightPx}`) {
+    fail(
+      `${CONSTANTS_FILE}'s PROJECT_CARD_TAB_VIEWBOX is "${constants.PROJECT_CARD_TAB_VIEWBOX}", not "0 0 300 ${tabHeightPx}" — the profile must span the tab's full height`,
+    )
+  }
+  const profile = pathSteps(constants.PROJECT_CARD_TAB_PATH)
+  const profileCommands = profile.map((step) => step.command).join(' ')
+  // The grammar is the shape's order in one line: move, straight left side, rounded top-left, flat
+  // top, convex corner, straight chamfer, close. The seventh command is `Z`, so **no curve follows the
+  // chamfer** — a base fillet would have to arrive as a `Q`/`C`/`S` step here and would be red.
+  if (profileCommands !== 'M L Q L Q L Z') {
+    fail(
+      `${CONSTANTS_FILE}'s PROJECT_CARD_TAB_PATH runs the command sequence "${profileCommands}", not "M L Q L Q L Z" — the profile is a move, a straight left side, a rounded top-left, a flat top, a convex corner, a straight diagonal chamfer that lands on the base line, and a close; any curve after the chamfer is the concave S-bend this shape rejects`,
+    )
+  }
+  if (profile.some((step) => step.values.some((value) => !Number.isFinite(value)))) {
+    fail(`${CONSTANTS_FILE}'s PROJECT_CARD_TAB_PATH carries a non-numeric argument`)
+  }
+  const [origin, leftSide, topLeftCorner, flatTop, rampEntry, ramp, closePath] = profile
+  const numbers = (step: (typeof profile)[number]): string => step.values.join(' ')
+  if (numbers(origin) !== '0 60') {
+    fail(
+      `${CONSTANTS_FILE}'s path starts with "M ${numbers(origin)}", not "M 0 60" — the profile does not begin on the base line's left end`,
+    )
+  }
+  // The close walks the base line back to `M`'s own height, so the base is flat on the body's edge
+  // without a drawn segment: the chamfer's foot *is* the other end of it.
+  if (origin.values[1] !== tabHeightPx) {
+    fail(
+      `${CONSTANTS_FILE}'s path starts at y ${origin.values[1]}, not the tab's own ${tabHeightPx}px base — the close would not run flat along the body's top edge`,
+    )
+  }
+  if (leftSide.command !== 'L' || numbers(leftSide) !== `0 16`) {
+    fail(
+      `${CONSTANTS_FILE}'s path's second step is "${leftSide.command} ${numbers(leftSide)}", not "L 0 16" — the left side is not one straight vertical line rising from the base`,
+    )
+  }
+  if (
+    topLeftCorner.command !== 'Q' ||
+    numbers(topLeftCorner) !== '0 0 16 0' ||
+    topLeftCorner.values[3] !== flatTop.values[1]
+  ) {
+    fail(
+      `${CONSTANTS_FILE}'s top-left corner is "${topLeftCorner.command} ${numbers(topLeftCorner)}", not "Q 0 0 16 0" — the left side does not join the top edge through a rounded corner`,
+    )
+  }
+  if (flatTop.command !== 'L' || flatTop.values[1] !== topLeftCorner.values[3]) {
+    fail(
+      `${CONSTANTS_FILE}'s top edge is "${flatTop.command} ${numbers(flatTop)}" — it is not a straight, flat line at the top-left corner's own height`,
+    )
+  }
+  if (flatTop.values[0] <= topLeftCorner.values[2]) {
+    fail(
+      `${CONSTANTS_FILE}'s flat top ends at ${flatTop.values[0]}, not to the right of the corner's ${topLeftCorner.values[2]} — the top edge does not run flat before the ramp`,
+    )
+  }
+  // The convex corner: a `Q` whose control point sits **on** the flat top (so the flat edge leaves it
+  // horizontally) and whose end falls below that line and to its right. Its end tangent is the line
+  // from the control point to the end, and that tangent is exactly 45° — the chamfer leaves the curve
+  // in the same direction it continues.
+  if (
+    rampEntry.command !== 'Q' ||
+    rampEntry.values[1] !== flatTop.values[1] ||
+    rampEntry.values[0] <= flatTop.values[0] ||
+    rampEntry.values[3] <= flatTop.values[1]
+  ) {
+    fail(
+      `${CONSTANTS_FILE}'s ramp entry is "${rampEntry.command} ${numbers(rampEntry)}" — it is not the convex bend out of the flat top into the ramp`,
+    )
+  }
+  const entryRun = rampEntry.values[2] - rampEntry.values[0]
+  const entryRise = rampEntry.values[3] - rampEntry.values[1]
+  if (entryRun !== entryRise) {
+    fail(
+      `${CONSTANTS_FILE}'s convex corner leaves the flat top at run ${entryRun} / rise ${entryRise}, not a 45° tangent — the chamfer would start on a kink`,
+    )
+  }
+  // The chamfer is **one straight segment**: it descends to the right, its slope is exactly 45°, and
+  // its end sits on the base line — a sharp point, since the `Z` then runs flat from it back to `M`.
+  if (
+    ramp.command !== 'L' ||
+    ramp.values[0] <= rampEntry.values[2] ||
+    ramp.values[1] <= rampEntry.values[3]
+  ) {
+    fail(
+      `${CONSTANTS_FILE}'s chamfer is "${ramp.command} ${numbers(ramp)}" — it is not a straight diagonal descending to the right out of the convex corner`,
+    )
+  }
+  const chamferRun = ramp.values[0] - rampEntry.values[2]
+  const chamferRise = ramp.values[1] - rampEntry.values[3]
+  if (chamferRun !== chamferRise) {
+    fail(
+      `${CONSTANTS_FILE}'s chamfer runs ${chamferRun} / rises ${chamferRise}, not a 45° diagonal — the ramp is not the approved straight segment`,
+    )
+  }
+  if (ramp.values[1] !== tabHeightPx) {
+    fail(
+      `${CONSTANTS_FILE}'s chamfer ends at y ${ramp.values[1]}, not the tab's own ${tabHeightPx}px base — the ramp does not end in a sharp point on the base line`,
+    )
+  }
+  // Nothing sits between the chamfer and the close: this is the clause the rejected S-bend broke. A
+  // concave fillet would push the chamfer off the base line and insert a curve before `Z`.
+  if (profile[profile.length - 2] !== ramp || profile[profile.length - 1] !== closePath) {
+    fail(
+      `${CONSTANTS_FILE}'s profile carries a step between the chamfer and the close — the base must be the bare closing line, with no concave fillet or reversed corner`,
+    )
+  }
+  if (closePath.command !== 'Z' || closePath.values.length !== 0) {
+    fail(`${CONSTANTS_FILE}'s PROJECT_CARD_TAB_PATH does not close with a bare "Z"`)
+  }
+  if (constants.PROJECT_CARD_TAB_CLASS.includes('rounded-')) {
+    fail(
+      `${CONSTANTS_FILE}'s PROJECT_CARD_TAB_CLASS still carries a box radius — the tab's silhouette is the drawn path, and a radius would fill the notch above the ramp`,
+    )
   }
   if (card.includes('[data-project-shoulder')) {
     fail(`${CARD_FILE} still renders the removed shoulder/fillet pair`)
+  }
+  // The path reaches the painted shape: the tab's own `<svg>` carries the constants, the box, the
+  // non-uniform stretch and the `currentColor` fill, and the `<path>` carries the same `d`.
+  const tabOpeningTag = openingTagAround(card, 'data-project-tab')
+  for (const [label, needle] of [
+    ['the drawn profile', 'd={PROJECT_CARD_TAB_PATH}'],
+    ['the user space', 'viewBox={PROJECT_CARD_TAB_VIEWBOX}'],
+    ['the non-uniform stretch', 'preserveAspectRatio="none"'],
+    ['the currentColor fill', 'fill="currentColor"'],
+    ['the decorative flag', 'aria-hidden="true"'],
+  ] as const) {
+    if (count(card, needle) !== 1) {
+      fail(
+        `${CARD_FILE} does not carry ${label} exactly once — the tab's silhouette would not be painted`,
+      )
+    }
+  }
+  if (constants.PROJECT_CARD_TAB_SVG_CLASS.indexOf('absolute inset-0') === -1) {
+    fail(`${CONSTANTS_FILE}'s PROJECT_CARD_TAB_SVG_CLASS does not cover the tab's box`)
+  }
+  if (constants.PROJECT_CARD_TAB_LABEL_CLASS.indexOf('z-10') === -1) {
+    fail(
+      `${CONSTANTS_FILE}'s PROJECT_CARD_TAB_LABEL_CLASS does not lift the label above the silhouette — the drawn shape would paint over the number and the name`,
+    )
+  }
+  if (count(card, `${constants.PROJECT_CARD_TAB_PATH_ATTR}={''}`) !== 1) {
+    fail(
+      `${CARD_FILE} does not paint the profile on exactly one ${constants.PROJECT_CARD_TAB_PATH_ATTR} node — the rendered read addresses the silhouette by it`,
+    )
+  }
+  if (count(tabOpeningTag, 'PROJECT_CARD_TAB_LABEL_CLASS') !== 0) {
+    fail(`${CARD_FILE}'s tab element carries the label class itself — the label's stack belongs to the label`)
   }
   const bodyPaddingTop = cssValue(css, '--project-card-body-padding-top')
   const specPaddingTop = String(projectCard.padding ?? '').split(' ')[0]
@@ -179,7 +373,6 @@ export async function run(): Promise<void> {
   }
 
   // ── 2. The mobile offsets are the spec's, one tab height apart ───────────────────────────
-  const tabHeightPx = px(tabHeight)
   for (let index = 0; index < 4; index++) {
     const declared = cssValue(css, `--project-card-mobile-offset-${index}`)
     if (declared !== mobileOffsets[index]) {
@@ -262,20 +455,27 @@ export async function run(): Promise<void> {
       `${CARD_FILE}'s variant set is not built on PROJECT_CARD_BODY_CLASS — the body's shape would drift from the constants module`,
     )
   }
-  // The fillet element was removed, so the folder has exactly two paint carriers: the tab paints
-  // `tokens.surface` once, and the body reaches the same class through the closed `cva`, one key per
-  // variant (asserted below, key by key). The tab's own opening tag is scoped, so dropping the
-  // surface from the shoulder cannot be masked by the body's four variant keys, and the single
-  // in-file occurrence is what keeps the removed fillet from returning as a second paint.
+  // The fillet element was removed, so the folder has exactly two paint carriers: the tab's drawn
+  // silhouette, filled with `currentColor` from the variant's `tabFill`, and the body, which reaches
+  // its own surface through the closed `cva`, one key per variant (asserted below, key by key). The
+  // tab's own opening tag is scoped, so dropping the fill from the shoulder cannot be masked by the
+  // body's four variant keys, and the single in-file occurrence is what keeps the removed fillet from
+  // returning as a second paint. The tab reads **no** `tokens.surface`: a background behind the drawn
+  // path would paint the notch above the ramp with the surface colour, which is the whole defect.
   const tabTag = openingTagAround(card, 'data-project-tab')
-  if (count(tabTag, 'tokens.surface') !== 1) {
+  if (count(tabTag, 'tokens.tabFill') !== 1) {
     fail(
-      `${CARD_FILE}'s tab paints tokens.surface ${count(tabTag, 'tokens.surface')} time(s), expected exactly 1 — the shoulder would lose the variant's surface`,
+      `${CARD_FILE}'s tab paints tokens.tabFill ${count(tabTag, 'tokens.tabFill')} time(s), expected exactly 1 — the drawn silhouette would lose the variant's surface`,
     )
   }
-  if (count(card, 'tokens.surface') !== 1) {
+  if (count(card, 'tokens.tabFill') !== 1) {
     fail(
-      `${CARD_FILE} paints tokens.surface ${count(card, 'tokens.surface')} time(s), expected exactly 1 (the tab) — the body's surface comes through cardVariants, and the removed fillet must not return as a second carrier`,
+      `${CARD_FILE} reads tokens.tabFill ${count(card, 'tokens.tabFill')} time(s), expected exactly 1 (the tab) — the body's surface comes through cardVariants, and the removed fillet must not return as a second carrier`,
+    )
+  }
+  if (count(card, 'tokens.surface') !== 0) {
+    fail(
+      `${CARD_FILE} reads tokens.surface ${count(card, 'tokens.surface')} time(s), expected 0 — the tab paints the drawn path, and a surface class behind it would fill the notch above the ramp`,
     )
   }
   for (const key of [0, 1, 2, 3]) {
@@ -283,6 +483,24 @@ export async function run(): Promise<void> {
     if (count(card, needle) !== 1) {
       fail(
         `${CARD_FILE} does not carry ${needle} exactly once — the body's variant set would lose one of the four surfaces`,
+      )
+    }
+  }
+  // The tab's fill is the `text-` mirror of the same variant's `bg-` surface — that equality is what
+  // keeps the tab and the body one continuous surface — and the token it names is declared, so a
+  // renamed or absent colour cannot leave the silhouette unpainted.
+  for (const key of [0, 1, 2, 3] as const) {
+    const variant = constants.PROJECT_CARD_VARIANTS[key]
+    const mirror = variant.surface.replace('bg-', 'text-')
+    if (variant.tabFill !== mirror) {
+      fail(
+        `${CONSTANTS_FILE}'s PROJECT_CARD_VARIANTS[${key}].tabFill is "${variant.tabFill}", not "${mirror}" — the tab and the body would stop sharing one surface`,
+      )
+    }
+    const token = `--color-${variant.tabFill.replace('text-', '')}`
+    if (!new RegExp(`${token}\\s*:`).test(css)) {
+      fail(
+        `${GLOBALS_FILE} declares no ${token} — PROJECT_CARD_VARIANTS[${key}].tabFill would fill with nothing`,
       )
     }
   }
@@ -390,6 +608,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-folder tabHeight ${tabHeightPx} bodyPaddingTop ${bodyPaddingTop} mobileOffsets ${JSON.stringify(mobileOffsets)} steps ${JSON.stringify(mobileSteps.slice(1))} desktopStep ${desktopStep} offsets ${JSON.stringify(offsets)} surfaces tab:${count(tabTag, 'tokens.surface')} body:4 arrows ${count(card, '<CardArrow')} focusable ${count(card, 'tabIndex') + count(card, '<a') + count(card, '<button')} titleRole ${constants.PROJECT_CARD_TITLE_CLASS} radius ${tabRadius} reset ${constants.PROJECT_CARD_RESET_CLASS === shippedReset ? 'verbatim' : 'DRIFTED'}`,
+    `phase-folder tabHeight ${tabHeightPx} bodyPaddingTop ${bodyPaddingTop} mobileOffsets ${JSON.stringify(mobileOffsets)} steps ${JSON.stringify(mobileSteps.slice(1))} desktopStep ${desktopStep} offsets ${JSON.stringify(offsets)} silhouette ${profileCommands} steps ${profile.length} tip ${numbers(ramp)} viewBox "${constants.PROJECT_CARD_TAB_VIEWBOX}" paint tab:${count(tabTag, 'tokens.tabFill')} body:4 arrows ${count(card, '<CardArrow')} focusable ${count(card, 'tabIndex') + count(card, '<a') + count(card, '<button')} titleRole ${constants.PROJECT_CARD_TITLE_CLASS} bodyRadius ${bodyRadius} reset ${constants.PROJECT_CARD_RESET_CLASS === shippedReset ? 'verbatim' : 'DRIFTED'}`,
   )
 }

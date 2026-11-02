@@ -3,7 +3,7 @@
   "localePath": "/pt-BR",
   "tabSelector": "[data-project-tab]",
   "bodySelector": "[data-project-card-body]",
-  "measuredAt": "2026-11-02T17:35:33.579Z",
+  "measuredAt": "2026-11-02T18:49:59.406Z",
   "viewports": {
     "390": {
       "viewport": {
@@ -23,9 +23,9 @@
             "tab": {
               "top": 88,
               "bottom": 148,
-              "left": 40,
-              "right": 191.7,
-              "width": 151.7,
+              "left": 20,
+              "right": 200,
+              "width": 180,
               "height": 60
             },
             "body": {
@@ -53,7 +53,79 @@
             "tabUncovered": true,
             "bodyUnderTab": true,
             "tabInsideCard": true,
-            "tabInset": true,
+            "tabFlushLeft": true,
+            "silhouette": {
+              "steps": [
+                {
+                  "command": "M",
+                  "values": [
+                    0,
+                    60
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    0,
+                    16
+                  ]
+                },
+                {
+                  "command": "Q",
+                  "values": [
+                    0,
+                    0,
+                    16,
+                    0
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    180,
+                    0
+                  ]
+                },
+                {
+                  "command": "Q",
+                  "values": [
+                    196,
+                    0,
+                    208,
+                    12
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    256,
+                    60
+                  ]
+                },
+                {
+                  "command": "Z",
+                  "values": []
+                }
+              ],
+              "commands": "M L Q L Q L Z",
+              "defects": [],
+              "svgs": 1,
+              "paths": 1,
+              "stretch": "none",
+              "box": {
+                "top": 88,
+                "bottom": 148,
+                "left": 20,
+                "right": 200,
+                "width": 180,
+                "height": 60
+              },
+              "fill": "oklch(0.98611 0.03648 102.074)"
+            },
+            "silhouetteCoversTab": true,
+            "tabBackground": "rgba(0, 0, 0, 0)",
+            "tabFill": "oklch(0.98611 0.03648 102.074)",
+            "bodySurface": "oklch(0.98611 0.03648 102.074)",
             "arrowVisible": true,
             "arrowBand": 60,
             "arrowUncovered": true,
@@ -75,9 +147,9 @@
             "tab": {
               "top": 148,
               "bottom": 208,
-              "left": 40,
-              "right": 176.19,
-              "width": 136.19,
+              "left": 20,
+              "right": 200,
+              "width": 180,
               "height": 60
             },
             "body": {
@@ -105,7 +177,79 @@
             "tabUncovered": true,
             "bodyUnderTab": true,
             "tabInsideCard": true,
-            "tabInset": true,
+            "tabFlushLeft": true,
+            "silhouette": {
+              "steps": [
+                {
+                  "command": "M",
+                  "values": [
+                    0,
+                    60
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    0,
+                    16
+                  ]
+                },
+                {
+                  "command": "Q",
+                  "values": [
+                    0,
+                    0,
+                    16,
+                    0
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    180,
+                    0
+                  ]
+                },
+                {
+                  "command": "Q",
+                  "values": [
+                    196,
+                    0,
+                    208,
+                    12
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    256,
+                    60
+                  ]
+                },
+                {
+                  "command": "Z",
+                  "values": []
+                }
+              ],
+              "commands": "M L Q L Q L Z",
+              "defects": [],
+              "svgs": 1,
+              "paths": 1,
+              "stretch": "none",
+              "box": {
+                "top": 148,
+                "bottom": 208,
+                "left": 20,
+                "right": 200,
+                "width": 180,
+                "height": 60
+              },
+              "fill": "oklch(0.36 0.07 157.6)"
+            },
+            "silhouetteCoversTab": true,
+            "tabBackground": "rgba(0, 0, 0, 0)",
+            "tabFill": "oklch(0.36 0.07 157.6)",
+            "bodySurface": "oklch(0.36 0.07 157.6)",
             "arrowVisible": true,
             "arrowBand": 60,
             "arrowUncovered": true,
@@ -127,9 +271,9 @@
             "tab": {
               "top": 208,
               "bottom": 268,
-              "left": 40,
-              "right": 199.5,
-              "width": 159.5,
+              "left": 20,
+              "right": 200,
+              "width": 180,
               "height": 60
             },
             "body": {
@@ -157,7 +301,79 @@
             "tabUncovered": true,
             "bodyUnderTab": true,
             "tabInsideCard": true,
-            "tabInset": true,
+            "tabFlushLeft": true,
+            "silhouette": {
+              "steps": [
+                {
+                  "command": "M",
+                  "values": [
+                    0,
+                    60
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    0,
+                    16
+                  ]
+                },
+                {
+                  "command": "Q",
+                  "values": [
+                    0,
+                    0,
+                    16,
+                    0
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    180,
+                    0
+                  ]
+                },
+                {
+                  "command": "Q",
+                  "values": [
+                    196,
+                    0,
+                    208,
+                    12
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    256,
+                    60
+                  ]
+                },
+                {
+                  "command": "Z",
+                  "values": []
+                }
+              ],
+              "commands": "M L Q L Q L Z",
+              "defects": [],
+              "svgs": 1,
+              "paths": 1,
+              "stretch": "none",
+              "box": {
+                "top": 208,
+                "bottom": 268,
+                "left": 20,
+                "right": 200,
+                "width": 180,
+                "height": 60
+              },
+              "fill": "oklch(0.216 0.006 56.043)"
+            },
+            "silhouetteCoversTab": true,
+            "tabBackground": "rgba(0, 0, 0, 0)",
+            "tabFill": "oklch(0.216 0.006 56.043)",
+            "bodySurface": "oklch(0.216 0.006 56.043)",
             "arrowVisible": true,
             "arrowBand": 60.39,
             "arrowUncovered": true,
@@ -179,9 +395,9 @@
             "tab": {
               "top": 268.39,
               "bottom": 328.39,
-              "left": 40,
-              "right": 353.5,
-              "width": 313.5,
+              "left": 20,
+              "right": 200,
+              "width": 180,
               "height": 60
             },
             "body": {
@@ -209,7 +425,79 @@
             "tabUncovered": true,
             "bodyUnderTab": true,
             "tabInsideCard": true,
-            "tabInset": true,
+            "tabFlushLeft": true,
+            "silhouette": {
+              "steps": [
+                {
+                  "command": "M",
+                  "values": [
+                    0,
+                    60
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    0,
+                    16
+                  ]
+                },
+                {
+                  "command": "Q",
+                  "values": [
+                    0,
+                    0,
+                    16,
+                    0
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    180,
+                    0
+                  ]
+                },
+                {
+                  "command": "Q",
+                  "values": [
+                    196,
+                    0,
+                    208,
+                    12
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    256,
+                    60
+                  ]
+                },
+                {
+                  "command": "Z",
+                  "values": []
+                }
+              ],
+              "commands": "M L Q L Q L Z",
+              "defects": [],
+              "svgs": 1,
+              "paths": 1,
+              "stretch": "none",
+              "box": {
+                "top": 268.39,
+                "bottom": 328.39,
+                "left": 20,
+                "right": 200,
+                "width": 180,
+                "height": 60
+              },
+              "fill": "oklch(0.98611 0.03648 102.074)"
+            },
+            "silhouetteCoversTab": true,
+            "tabBackground": "rgba(0, 0, 0, 0)",
+            "tabFill": "oklch(0.98611 0.03648 102.074)",
+            "bodySurface": "oklch(0.98611 0.03648 102.074)",
             "arrowVisible": true,
             "arrowBand": null,
             "arrowUncovered": true,
@@ -224,6 +512,7 @@
             "number": "01",
             "surface": "oklch(0.98611 0.03648 102.074)",
             "ink": "oklch(0.11492 0.00001 271.152)",
+            "bodySurface": "oklch(0.98611 0.03648 102.074)",
             "surfaceRgb": [
               255,
               252,
@@ -234,12 +523,19 @@
               5,
               5
             ],
-            "ratio": 19.66
+            "bodyRgb": [
+              255,
+              252,
+              224
+            ],
+            "ratio": 19.66,
+            "sameSurface": true
           },
           {
             "number": "02",
             "surface": "oklch(0.36 0.07 157.6)",
             "ink": "oklch(0.98611 0.03648 102.074)",
+            "bodySurface": "oklch(0.36 0.07 157.6)",
             "surfaceRgb": [
               21,
               72,
@@ -250,12 +546,19 @@
               252,
               224
             ],
-            "ratio": 10.13
+            "bodyRgb": [
+              21,
+              72,
+              46
+            ],
+            "ratio": 10.13,
+            "sameSurface": true
           },
           {
             "number": "03",
             "surface": "oklch(0.216 0.006 56.043)",
             "ink": "oklch(0.98611 0.03648 102.074)",
+            "bodySurface": "oklch(0.216 0.006 56.043)",
             "surfaceRgb": [
               28,
               25,
@@ -266,12 +569,19 @@
               252,
               224
             ],
-            "ratio": 16.87
+            "bodyRgb": [
+              28,
+              25,
+              23
+            ],
+            "ratio": 16.87,
+            "sameSurface": true
           },
           {
             "number": "04",
             "surface": "oklch(0.98611 0.03648 102.074)",
             "ink": "oklch(0.36 0.07 157.6)",
+            "bodySurface": "oklch(0.98611 0.03648 102.074)",
             "surfaceRgb": [
               255,
               252,
@@ -282,7 +592,13 @@
               72,
               46
             ],
-            "ratio": 10.13
+            "bodyRgb": [
+              255,
+              252,
+              224
+            ],
+            "ratio": 10.13,
+            "sameSurface": true
           }
         ],
         "scrollY": 4499,
@@ -324,9 +640,9 @@
             "tab": {
               "top": 0,
               "bottom": 60,
-              "left": 115.19,
-              "right": 317.5,
-              "width": 202.31,
+              "left": 72,
+              "right": 408.95,
+              "width": 336.95,
               "height": 60
             },
             "body": {
@@ -354,7 +670,79 @@
             "tabUncovered": true,
             "bodyUnderTab": true,
             "tabInsideCard": true,
-            "tabInset": true,
+            "tabFlushLeft": true,
+            "silhouette": {
+              "steps": [
+                {
+                  "command": "M",
+                  "values": [
+                    0,
+                    60
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    0,
+                    16
+                  ]
+                },
+                {
+                  "command": "Q",
+                  "values": [
+                    0,
+                    0,
+                    16,
+                    0
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    180,
+                    0
+                  ]
+                },
+                {
+                  "command": "Q",
+                  "values": [
+                    196,
+                    0,
+                    208,
+                    12
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    256,
+                    60
+                  ]
+                },
+                {
+                  "command": "Z",
+                  "values": []
+                }
+              ],
+              "commands": "M L Q L Q L Z",
+              "defects": [],
+              "svgs": 1,
+              "paths": 1,
+              "stretch": "none",
+              "box": {
+                "top": 0,
+                "bottom": 60,
+                "left": 72,
+                "right": 408.95,
+                "width": 336.95,
+                "height": 60
+              },
+              "fill": "oklch(0.98611 0.03648 102.074)"
+            },
+            "silhouetteCoversTab": true,
+            "tabBackground": "rgba(0, 0, 0, 0)",
+            "tabFill": "oklch(0.98611 0.03648 102.074)",
+            "bodySurface": "oklch(0.98611 0.03648 102.074)",
             "arrowVisible": true,
             "arrowBand": 130,
             "arrowUncovered": true,
@@ -376,9 +764,9 @@
             "tab": {
               "top": 130,
               "bottom": 190,
-              "left": 115.19,
-              "right": 293.63,
-              "width": 178.44,
+              "left": 72,
+              "right": 408.95,
+              "width": 336.95,
               "height": 60
             },
             "body": {
@@ -406,7 +794,79 @@
             "tabUncovered": true,
             "bodyUnderTab": true,
             "tabInsideCard": true,
-            "tabInset": true,
+            "tabFlushLeft": true,
+            "silhouette": {
+              "steps": [
+                {
+                  "command": "M",
+                  "values": [
+                    0,
+                    60
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    0,
+                    16
+                  ]
+                },
+                {
+                  "command": "Q",
+                  "values": [
+                    0,
+                    0,
+                    16,
+                    0
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    180,
+                    0
+                  ]
+                },
+                {
+                  "command": "Q",
+                  "values": [
+                    196,
+                    0,
+                    208,
+                    12
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    256,
+                    60
+                  ]
+                },
+                {
+                  "command": "Z",
+                  "values": []
+                }
+              ],
+              "commands": "M L Q L Q L Z",
+              "defects": [],
+              "svgs": 1,
+              "paths": 1,
+              "stretch": "none",
+              "box": {
+                "top": 130,
+                "bottom": 190,
+                "left": 72,
+                "right": 408.95,
+                "width": 336.95,
+                "height": 60
+              },
+              "fill": "oklch(0.36 0.07 157.6)"
+            },
+            "silhouetteCoversTab": true,
+            "tabBackground": "rgba(0, 0, 0, 0)",
+            "tabFill": "oklch(0.36 0.07 157.6)",
+            "bodySurface": "oklch(0.36 0.07 157.6)",
             "arrowVisible": true,
             "arrowBand": 130,
             "arrowUncovered": true,
@@ -428,9 +888,9 @@
             "tab": {
               "top": 260,
               "bottom": 320,
-              "left": 115.19,
-              "right": 329.52,
-              "width": 214.33,
+              "left": 72,
+              "right": 408.95,
+              "width": 336.95,
               "height": 60
             },
             "body": {
@@ -458,7 +918,79 @@
             "tabUncovered": true,
             "bodyUnderTab": true,
             "tabInsideCard": true,
-            "tabInset": true,
+            "tabFlushLeft": true,
+            "silhouette": {
+              "steps": [
+                {
+                  "command": "M",
+                  "values": [
+                    0,
+                    60
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    0,
+                    16
+                  ]
+                },
+                {
+                  "command": "Q",
+                  "values": [
+                    0,
+                    0,
+                    16,
+                    0
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    180,
+                    0
+                  ]
+                },
+                {
+                  "command": "Q",
+                  "values": [
+                    196,
+                    0,
+                    208,
+                    12
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    256,
+                    60
+                  ]
+                },
+                {
+                  "command": "Z",
+                  "values": []
+                }
+              ],
+              "commands": "M L Q L Q L Z",
+              "defects": [],
+              "svgs": 1,
+              "paths": 1,
+              "stretch": "none",
+              "box": {
+                "top": 260,
+                "bottom": 320,
+                "left": 72,
+                "right": 408.95,
+                "width": 336.95,
+                "height": 60
+              },
+              "fill": "oklch(0.216 0.006 56.043)"
+            },
+            "silhouetteCoversTab": true,
+            "tabBackground": "rgba(0, 0, 0, 0)",
+            "tabFill": "oklch(0.216 0.006 56.043)",
+            "bodySurface": "oklch(0.216 0.006 56.043)",
             "arrowVisible": true,
             "arrowBand": 130.23,
             "arrowUncovered": true,
@@ -480,9 +1012,9 @@
             "tab": {
               "top": 390.23,
               "bottom": 450.23,
-              "left": 115.19,
-              "right": 566.44,
-              "width": 451.25,
+              "left": 72,
+              "right": 408.95,
+              "width": 336.95,
               "height": 60
             },
             "body": {
@@ -510,7 +1042,79 @@
             "tabUncovered": true,
             "bodyUnderTab": true,
             "tabInsideCard": true,
-            "tabInset": true,
+            "tabFlushLeft": true,
+            "silhouette": {
+              "steps": [
+                {
+                  "command": "M",
+                  "values": [
+                    0,
+                    60
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    0,
+                    16
+                  ]
+                },
+                {
+                  "command": "Q",
+                  "values": [
+                    0,
+                    0,
+                    16,
+                    0
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    180,
+                    0
+                  ]
+                },
+                {
+                  "command": "Q",
+                  "values": [
+                    196,
+                    0,
+                    208,
+                    12
+                  ]
+                },
+                {
+                  "command": "L",
+                  "values": [
+                    256,
+                    60
+                  ]
+                },
+                {
+                  "command": "Z",
+                  "values": []
+                }
+              ],
+              "commands": "M L Q L Q L Z",
+              "defects": [],
+              "svgs": 1,
+              "paths": 1,
+              "stretch": "none",
+              "box": {
+                "top": 390.23,
+                "bottom": 450.23,
+                "left": 72,
+                "right": 408.95,
+                "width": 336.95,
+                "height": 60
+              },
+              "fill": "oklch(0.98611 0.03648 102.074)"
+            },
+            "silhouetteCoversTab": true,
+            "tabBackground": "rgba(0, 0, 0, 0)",
+            "tabFill": "oklch(0.98611 0.03648 102.074)",
+            "bodySurface": "oklch(0.98611 0.03648 102.074)",
             "arrowVisible": true,
             "arrowBand": null,
             "arrowUncovered": true,
@@ -525,6 +1129,7 @@
             "number": "01",
             "surface": "oklch(0.98611 0.03648 102.074)",
             "ink": "oklch(0.11492 0.00001 271.152)",
+            "bodySurface": "oklch(0.98611 0.03648 102.074)",
             "surfaceRgb": [
               255,
               252,
@@ -535,12 +1140,19 @@
               5,
               5
             ],
-            "ratio": 19.66
+            "bodyRgb": [
+              255,
+              252,
+              224
+            ],
+            "ratio": 19.66,
+            "sameSurface": true
           },
           {
             "number": "02",
             "surface": "oklch(0.36 0.07 157.6)",
             "ink": "oklch(0.98611 0.03648 102.074)",
+            "bodySurface": "oklch(0.36 0.07 157.6)",
             "surfaceRgb": [
               21,
               72,
@@ -551,12 +1163,19 @@
               252,
               224
             ],
-            "ratio": 10.13
+            "bodyRgb": [
+              21,
+              72,
+              46
+            ],
+            "ratio": 10.13,
+            "sameSurface": true
           },
           {
             "number": "03",
             "surface": "oklch(0.216 0.006 56.043)",
             "ink": "oklch(0.98611 0.03648 102.074)",
+            "bodySurface": "oklch(0.216 0.006 56.043)",
             "surfaceRgb": [
               28,
               25,
@@ -567,12 +1186,19 @@
               252,
               224
             ],
-            "ratio": 16.87
+            "bodyRgb": [
+              28,
+              25,
+              23
+            ],
+            "ratio": 16.87,
+            "sameSurface": true
           },
           {
             "number": "04",
             "surface": "oklch(0.98611 0.03648 102.074)",
             "ink": "oklch(0.36 0.07 157.6)",
+            "bodySurface": "oklch(0.98611 0.03648 102.074)",
             "surfaceRgb": [
               255,
               252,
@@ -583,7 +1209,13 @@
               72,
               46
             ],
-            "ratio": 10.13
+            "bodyRgb": [
+              255,
+              252,
+              224
+            ],
+            "ratio": 10.13,
+            "sameSurface": true
           }
         ],
         "scrollY": 4592,
