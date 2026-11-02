@@ -19,7 +19,9 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * state: it always renders and `src/globals.css` decides whether it paints, off the `data-entrance`
  * attribute the layout's pre-paint script writes. With JavaScript disabled that attribute is never
  * written, so the curtain stays `display: none` and content is visible immediately — the amended
- * `noJs` row, and the reason there is no flash in either direction on a first visit.
+ * `noJs` row, and the reason there is no flash in either direction. Since v1.2 the pre-paint script
+ * writes `play` on every load (V12-BOOT-01), so the curtain paints every time and this leaf builds
+ * its timeline every time.
  *
  * ── Why one timeline, and why it is built inside `useGSAP` ────────────────────────────────────
  * The spec's `entranceSequence` is "one global timeline, ~2.4s": curtain wipe at 0.0s, ignite at
@@ -30,11 +32,15 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * Mode double-invoke or a reduced-motion flip reverts it instead of leaving a second timeline
  * behind. No frame source is started — GSAP's own ticker drives it.
  *
- * ── Why the session flag is written behind a guard ────────────────────────────────────────────
- * `sessionStorage['portfolio_visited']` is written from exactly one call site, and only after a
- * read confirms it is absent: the first run of a Strict Mode double-invoke writes it and the second
- * reads it back, so the flag is written exactly once per session. Both the read and the write are
- * wrapped in `try/catch`, because `sessionStorage` throws in some privacy modes.
+ * ── Why the gate is released by the entrance, and not by a visit flag ────────────────────────
+ * `dataset.entrance` is the boot's only state, and it is per **document**, not per visitor: the
+ * pre-paint script writes `play`, and the one release path is `releaseGate()`, wired as the
+ * `onComplete` of the timeline (and of the reduced-motion fade). Nothing is read from or written to
+ * `sessionStorage` / `localStorage` to decide whether the entrance runs (V12-BOOT-01). Writing
+ * `skip` at completion also means a client-side remount of the home route inside the same document
+ * (the language switcher's `router.push(pathname, { locale })`, a future in-app link to `/`) cannot
+ * repaint the curtain: by then the gate is already `skip`, so the callback returns before building
+ * anything. A `reducedMotion` dependency flip lands in the same guard once the entrance has played.
  *
  * ── Why the nav-stagger step is a `fromTo` with a completion `clearProps` ──────────────────────
  * A bare `from` records its *end* value by reading each target's computed style at init. The nav
@@ -64,16 +70,13 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * a timeline that still carried the step would fire a no-op tween against an empty target list.
  */
 
-/** The per-session flag, read by the pre-paint gate and written here exactly once. */
-const VISITED_KEY = 'portfolio_visited'
-
 /** The viewport width below which the curtain is shortened (`fallbackMatrix.entranceSequence.mobile`). */
 const MOBILE_BREAKPOINT = 768
 
-/** The `play` value the pre-paint gate writes on a first visit. */
+/** The `play` value the pre-paint gate writes on every load. */
 const ENTRANCE_PLAY = 'play'
 
-/** The `skip` value the pre-paint gate writes on a repeat visit (and the entrance writes back on a remount). */
+/** The `skip` value that releases the curtain — written by the entrance's own completion, never by a visit. */
 const ENTRANCE_SKIP = 'skip'
 
 /**
@@ -117,22 +120,15 @@ const HERO_LAYER_SELECTOR = '[data-hero-layer]'
 const HERO_LEAD_SELECTOR = '[data-hero-lead]'
 const HERO_SOCIALS_SELECTOR = '[data-hero-socials]'
 
-/** The guarded storage read — `sessionStorage` throws in some privacy modes (T-4-03). */
-function hasVisited(): boolean {
-  try {
-    return Boolean(sessionStorage.getItem(VISITED_KEY))
-  } catch {
-    return false
-  }
-}
-
-/** The one `setItem` call site, guarded so a throwing storage API cannot abort the entrance. */
-function markVisited(): void {
-  try {
-    sessionStorage.setItem(VISITED_KEY, 'true')
-  } catch {
-    // Storage unavailable: the entrance still plays, it simply replays on the next navigation.
-  }
+/**
+ * The one release path for the gate: the entrance has played, so the curtain must not paint again.
+ *
+ * Wired as the `onComplete` of the timeline and of the reduced-motion fade. It writes the same
+ * `skip` the gate's self-heal writes, which is what makes the CSS gate (`html[data-entrance='play']
+ * [data-curtain]`) the single visibility contract: nothing else reads or writes boot state.
+ */
+function releaseGate(): void {
+  document.documentElement.dataset.entrance = ENTRANCE_SKIP
 }
 
 export const LoadingScreen = () => {
@@ -144,30 +140,19 @@ export const LoadingScreen = () => {
       const curtain = curtainRef.current
       if (!curtain) return
 
-      // A repeat visit skips straight to the end state: the gate wrote `skip`, the CSS gate keeps
-      // the curtain hidden, and no timeline is built at all (D-09).
+      // The gate decides, and it is the only input: the pre-paint script writes `play` on every
+      // document load, and `skip` once this entrance has completed or the self-heal has released a
+      // stalled page. There is no second condition — no visit test, no storage (V12-BOOT-01).
       if (document.documentElement.dataset.entrance !== ENTRANCE_PLAY) return
 
-      // The pre-paint gate only runs on a full document load, so `dataset.entrance` is written once
-      // per document and never reset. A client-side remount of the home route inside the same
-      // session (the language switcher, a future in-app link to `/`) re-runs this callback with the
-      // attribute still `play` — so the runtime decision must agree with the pre-paint one and skip
-      // too, turning the gate off so the curtain cannot repaint another ~2.4s (`entranceSequence.
-      // rules[0]`: the entrance plays once per session, repeat visits skip to the end state).
-      if (hasVisited()) {
-        document.documentElement.dataset.entrance = ENTRANCE_SKIP
-        return
-      }
-
-      // Written exactly once per session, behind the read guard above (Pitfall P4).
-      markVisited()
-
       if (reducedMotion) {
-        // The whole timeline is replaced by a single page fade (D-10).
+        // The whole timeline is replaced by a single page fade (D-10), with no hold: the fade starts
+        // as soon as the leaf mounts and the gate is released when it completes.
         gsap.to(curtain, {
           autoAlpha: 0,
           duration: ENTRANCE.reducedFadeMs / MS_PER_SECOND,
           ease: EASES.entrance.gsap,
+          onComplete: releaseGate,
         })
         return
       }
@@ -176,7 +161,7 @@ export const LoadingScreen = () => {
       let curtainSeconds =
         (mobileQuery.matches ? ENTRANCE.curtainMobileMs : ENTRANCE.curtainMs) / MS_PER_SECOND
 
-      const timeline = gsap.timeline()
+      const timeline = gsap.timeline({ onComplete: releaseGate })
 
       // 0.0s — the curtain wipes up.
       timeline.to(

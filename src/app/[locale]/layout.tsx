@@ -44,26 +44,26 @@ const mono = JetBrains_Mono({
 })
 
 /**
- * The pre-paint entrance gate (F1a).
+ * The pre-paint entrance gate (F1a) — unconditional since v1.2 (V12-BOOT-01).
  *
  * A module-level constant with **no interpolation of any request-derived value** — the only
  * interpolated value is the build-time numeric `ENTRANCE_GATE_SAFETY_MS`, and the only strings it
  * ever writes are the literals `play` and `skip`, so the `dangerouslySetInnerHTML` sink cannot be a
- * reflection surface (T-4-02). It runs before the rest of the body paints, so a first visit has the
- * curtain's `play` state and a repeat visit has `skip` before first paint — no flash in either
- * direction. The read is wrapped in `try/catch` because `sessionStorage` throws in some privacy
- * modes, and the catch defaults to `play` so a throwing storage API cannot abort first paint
- * (T-4-03).
+ * reflection surface (T-4-02). It runs before the rest of the body paints and writes `play` on
+ * **every** document load: there is no storage read here and none anywhere else in the boot, so a
+ * returning visitor gets the loader and the choreography exactly as a first-time visitor does.
  *
  * The trailing `setTimeout` is the gate's self-heal (WR-02): the gate is deliberately fail-open for
  * **no JavaScript at all** (no attribute → the curtain stays `display: none`), but it would fail
- * *dark* for JS that starts and never finishes — a hydration error, a failed chunk, or a throw
- * inside `useGSAP` would leave the opaque `z-85` curtain covering the page forever. The timer
- * releases the gate after `ENTRANCE_GATE_SAFETY_MS` regardless of whether the timeline ever ran, so
- * the page can never be permanently covered. The pre-paint property is untouched: the attribute is
- * still written synchronously before first paint.
+ * *dark* for JS that starts and never finishes — a hydration error, a failed chunk, a throw inside
+ * `useGSAP`, or a readiness member that never arrives. The timer releases the gate after
+ * `ENTRANCE_GATE_SAFETY_MS` regardless of whether the timeline ever ran, so the page can never be
+ * permanently covered. The bound is derived in `hero-constants.ts` to sit past a full hold plus the
+ * choreography, so a normal boot finishes long before it and the self-heal is a no-op. The normal
+ * release path is the entrance itself: `entrance-screen.tsx` writes `skip` when its timeline
+ * completes.
  */
-const ENTRANCE_GATE_SCRIPT = `try{document.documentElement.dataset.entrance=sessionStorage.getItem('portfolio_visited')?'skip':'play'}catch(_){document.documentElement.dataset.entrance='play'};setTimeout(function(){document.documentElement.dataset.entrance='skip'},${ENTRANCE_GATE_SAFETY_MS})`
+const ENTRANCE_GATE_SCRIPT = `document.documentElement.dataset.entrance='play';setTimeout(function(){document.documentElement.dataset.entrance='skip'},${ENTRANCE_GATE_SAFETY_MS})`
 
 // Generate static params for all supported locales
 export function generateStaticParams() {

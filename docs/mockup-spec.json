@@ -1155,10 +1155,10 @@
     },
     {
       "id": "global.entrance",
-      "description": "GSAP loading screen (already implemented) hands off to hero entrance.",
+      "description": "GSAP loading screen (already implemented) hands off to hero entrance, on every load.",
       "params": {
         "existing": "LoadingScreen + entrance-screen.tsx",
-        "note": "keep, restyle to the new type scale"
+        "note": "keep, restyle to the new type scale; no storage decides whether it runs"
       }
     },
     {
@@ -1374,11 +1374,11 @@
       ]
     },
     "entranceSequence": {
-      "$comment": "One global timeline, ~2.4s total. Existing GSAP preloader (entrance-screen.tsx) is kept and restyled to the new type scale.",
+      "$comment": "One global timeline, ~2.4s total, run on every load. The existing GSAP preloader (entrance-screen.tsx) is kept and restyled to the new type scale; it holds on a readiness set (web fonts resolved, the hero's masked layers painted, the motion engine mounted) and never past a bounded ceiling.",
       "steps": [
         {
           "at": "0.0s",
-          "what": "preloader holds (existing GSAP loading screen), then curtain wipes up: clip-path inset(0 0 0% 0) -> inset(0 0 100% 0), 700ms expo.out"
+          "what": "preloader holds on the readiness set (web fonts, hero layers, motion engine), released by that set or by its ceiling, then curtain wipes up: clip-path inset(0 0 0% 0) -> inset(0 0 100% 0), 700ms expo.out"
         },
         {
           "at": "0.5s",
@@ -1402,7 +1402,7 @@
         }
       ],
       "rules": [
-        "the entrance plays once per session (sessionStorage flag) — repeat visits skip to the end state",
+        "the entrance plays on every load — nothing is read from or written to storage to decide it",
         "if prefers-reduced-motion: replace the whole timeline with a 200ms fade of the page",
         "nothing below the fold animates until it is scrolled into view"
       ]
@@ -3047,6 +3047,6 @@
     "OPEN — projects: exactly 4 cards, or N from the API with the stack revealing more?",
     "OPEN — the mid-air LLMs tile: permanent detail, or drops on first view?",
     "OPEN — motion toggle in the footer: ship it (it doubles as an accessibility escape hatch)?",
-    "OPEN — do we run one orchestrated entrance per visit, or once per session?"
+    "RESOLVED — one orchestrated entrance on every load, not once per session; the hold is the readiness set with a bounded ceiling"
   ]
 }

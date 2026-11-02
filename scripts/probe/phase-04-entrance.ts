@@ -7,10 +7,13 @@
  *      exactly one `gsap.timeline(`, and starts no frame source of its own — zero `gsap.ticker.add(`
  *      and zero `requestAnimationFrame(`. The timeline rides the phase's single ticker; it does not
  *      begin a second loop (Pitfall P1).
- *   2. **one session-flag write, inside the timeline callback.** Exactly one `setItem(` occurrence,
- *      and the function that owns that write is invoked from inside the `useGSAP(` callback that
- *      constructs the timeline — so the flag cannot be written from a separate effect that races the
- *      timeline (Pitfall P4).
+ *   2. **no storage decides the boot (re-expressed in v1.2, D-01).** Until v1.2 this clause pinned the
+ *      *opposite* observable — "exactly one `setItem(`, invoked from inside the timeline callback" —
+ *      because the entrance owned the session flag. The owner's contract (V12-BOOT-01) is that nothing
+ *      is read from or written to storage to decide the boot, so the clause now fails on any
+ *      `setItem(`, `getItem(`, `sessionStorage` or `localStorage` occurrence in the leaf or in the
+ *      pre-paint gate. It is not a weaker clause: the old one proved the write happened exactly once,
+ *      this one proves there is no write at all.
  *   3. **the five timeline positions, read from the spec at run time.** The `at` values are parsed
  *      out of `docs/mockup-spec.json`'s `interactionArchitecture.entranceSequence.steps` and compared
  *      to `hero-constants.ts`'s `ENTRANCE.*AtS` declarations — nothing is transcribed, so the
@@ -40,12 +43,15 @@
  *      `from` over a mixed target set (the one carrier whose base class carries `transition-all`)
  *      can capture its end value at the hidden start state and leave the carrier invisible — the
  *      construct this clause exists to forbid.
- *   8. **the runtime play/skip decision agrees with the pre-paint gate (D-09).** The entrance reads
- *      `hasVisited()` and, on a repeat inside the same session, writes `dataset.entrance` back to
- *      `skip` before returning. `dataset.entrance` is written once per *document load* by the
- *      pre-paint script and never reset, so reading the attribute alone would replay the whole
- *      timeline on any client-side remount of the home route (the language switcher's
- *      `router.push(pathname, { locale })`, a future in-app link to `/`).
+ *   8. **the gate is released by the entrance, not by a visit (re-expressed in v1.2, D-02).** Until
+ *      v1.2 this clause pinned the runtime play/skip decision against `hasVisited()` — a repeat inside
+ *      the same session wrote `dataset.entrance` back to `skip`. The session gate is gone, so the
+ *      clause now has two halves that can each fail: the leaf carries **no** visit test, and
+ *      `dataset.entrance = ENTRANCE_SKIP` is written from the one function wired as `onComplete` of the
+ *      timeline (the entrance releases its own gate). `dataset.entrance` is still written once per
+ *      document by the pre-paint script and is never reset, so this half is what keeps a client-side
+ *      remount of the home route (the language switcher's `router.push(pathname, { locale })`) from
+ *      repainting the curtain.
  *
  * It reads files as **text** with `node:fs` and never imports anything under `src/` (Pitfall 10):
  * the curtain carries `'use client'` and imports React and GSAP, so requiring it fails under the
@@ -326,22 +332,25 @@ export async function run(): Promise<void> {
     )
   }
 
-  // 2. Exactly one session-flag write, invoked from inside the timeline callback.
-  if (count(entrance, 'setItem(') !== 1) {
-    fail(
-      `${ENTRANCE_FILE} must write the session flag from exactly one call site, measured ${count(entrance, 'setItem(')}`,
-    )
-  }
-  const setItemAt = entrance.indexOf('setItem(')
-  const writerName = enclosingFunctionName(entrance, setItemAt)
-  if (!writerName) {
-    fail('the session-flag write does not sit inside a named function — it cannot be located for the callback clause')
-  }
-  const gsapContexts = callArgs(entrance, 'useGSAP(')
-  if (!gsapContexts.some((body) => body.includes('gsap.timeline(') && body.includes(`${writerName}(`))) {
-    fail(
-      `the session-flag write ("${writerName}") is not invoked from the callback that constructs the timeline — the flag must be written in the same effect that builds it (Pitfall P4)`,
-    )
+  // 2. No storage decides the boot (re-expressed in v1.2, D-01). The leaf and the pre-paint gate are
+  //    the two places the boot could remember a visit; both must be storage-free, and the key the old
+  //    gate used must be absent from the leaf as well.
+  const BOOT_FILES: readonly string[] = [ENTRANCE_FILE, LAYOUT_FILE]
+  const STORAGE_NEEDLES: readonly string[] = [
+    'setItem(',
+    'getItem(',
+    'sessionStorage',
+    'localStorage',
+    'portfolio_visited',
+  ]
+  for (const file of BOOT_FILES) {
+    const body = file === ENTRANCE_FILE ? entrance : stripComments(read(file))
+    const surviving = STORAGE_NEEDLES.filter((needle) => body.includes(needle))
+    if (surviving.length > 0) {
+      fail(
+        `${file} still touches storage (${surviving.join(', ')}) — nothing is read from or written to storage to decide the boot (V12-BOOT-01)`,
+      )
+    }
   }
 
   // 3. The six timeline positions, read out of the spec at run time.
@@ -486,16 +495,31 @@ export async function run(): Promise<void> {
     )
   }
 
-  // 8. The runtime play/skip decision agrees with the pre-paint gate, and turns the gate off on a
-  //    repeat. `dataset.entrance` is written once per *document load* by the pre-paint script and is
-  //    never reset, so reading the attribute alone would replay the whole timeline on any
-  //    client-side remount of the home route inside the same session (the language switcher's
-  //    `router.push(pathname, { locale })`, a future in-app link to `/`) — against
-  //    `entranceSequence.rules[0]` and D-09. The entrance must consult `hasVisited()` and write the
-  //    gate back to `skip` so the curtain cannot repaint.
-  if (!entrance.includes('hasVisited()') || !entrance.includes('dataset.entrance = ENTRANCE_SKIP')) {
+  // 8. The gate is released by the entrance, not by a visit (re-expressed in v1.2, D-02). Half one:
+  //    the leaf carries no visit test at all. Half two: `dataset.entrance` is written `skip` from the
+  //    function wired as the timeline's `onComplete` — so the release is a consequence of the entrance
+  //    having played, never of a remembered visit.
+  for (const needle of ['hasVisited', 'portfolio_visited', 'VISITED_KEY']) {
+    if (entrance.includes(needle)) {
+      fail(
+        `${ENTRANCE_FILE} still carries ${needle} — no visit test may decide the boot (V12-BOOT-01)`,
+      )
+    }
+  }
+  const skipWrite = 'dataset.entrance = ENTRANCE_SKIP'
+  if (!entrance.includes(skipWrite)) {
     fail(
-      `${ENTRANCE_FILE}'s play/skip decision does not consult hasVisited() and write the gate back to skip — a client-side remount would replay the entrance inside the same session (D-09)`,
+      `${ENTRANCE_FILE} never writes ${skipWrite} — the entrance must release its own gate when it completes`,
+    )
+  }
+  const releaserName = enclosingFunctionName(entrance, entrance.indexOf(skipWrite))
+  if (!releaserName) {
+    fail(`the gate release does not sit inside a named function — it cannot be located for the onComplete clause`)
+  }
+  if (!entrance.includes(`onComplete: ${releaserName}`)) {
+    fail(
+      `${ENTRANCE_FILE}'s gate release ("${releaserName}") is not wired as an onComplete — the curtain would stay ` +
+        `paintable after the entrance played`,
     )
   }
 
