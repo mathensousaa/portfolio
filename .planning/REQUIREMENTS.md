@@ -130,6 +130,11 @@ pointer listener.
 ## Folder-Tab Cards
 
 ### V12-FOLDER-01 — Each card is a folder with a tab
+**Status:** Complete (05-01) — proved by `05-RENDERED-READS.json` at both widths: four tabs
+(`0→60 / 130→190 / 260→320 / 390.23→450.23` at 1440; `88→148 / 148→208 / 208→268 / 268.39→328.39` at
+390), each carrying its number and name, each with `body.top == tab.bottom`; and by `phase-folder`
+clauses 1 and 6.
+
 Every project card renders a raised tab on its top edge carrying the card's number and name, with the
 body below it.
 
@@ -137,6 +142,11 @@ body below it.
 - **Proof:** rendered read (structure + geometry).
 
 ### V12-FOLDER-02 — The stack still stacks, and the tabs stay visible
+**Status:** Complete (05-01) — the desktop offsets did not move (`tops [0, 130, 260, 390.23]`,
+`top 0/130/260/390px`, `z-index 1/2/3/4`), and the clearance under each tab measures **70 / 70 /
+70.23px** at 1440 and **0 / 0 / 0.39px** at 390 (the mobile step *is* the tab height, so the tabs are
+contiguous by construction). `phase-folder` clauses 2-4 and 8 pin the arithmetic and the reset.
+
 Pinning, offsets and z-order keep working with the tab added: no card's tab is covered by the folder
 in front at rest.
 
@@ -144,6 +154,11 @@ in front at rest.
 - **Proof:** rendered read at 1440 and at 390.
 
 ### V12-FOLDER-03 — The card's content contract survives
+**Status:** Complete (05-01) — the tab paints the variant's `surface` and labels it in the variant's
+`title`, so the pairs are unchanged; measured tab-label contrast `19.66 / 10.13 / 16.87 / 10.13:1`,
+the two cream variants at **19.66:1** and **10.13:1**. One link target per card (`focusables
+[1,1,1,0]`, `a[href] [1,1,1,0]`), the image slot and pill row untouched.
+
 The four palette variants keep their surface/title/body pairs (the cream ones readable), and the
 image slot, pill row and link affordance are unchanged.
 
@@ -151,6 +166,10 @@ image slot, pill row and link affordance are unchanged.
 - **Proof:** rendered read + the existing project-card probe.
 
 ### V12-FOLDER-04 — Desktop and mobile
+**Status:** Complete (05-01) — the same 60px tab box, the same left inset (`72 → 115.19` at 1440,
+`20 → 40` at 390) and the same body-under-tab edge at both widths; at 390 the four tabs are
+`88 / 148 / 208 / 268` and the front folder ends at `828.39`, inside the 844px fold.
+
 The folder anatomy holds at both widths, including the mobile stack offsets introduced in the
 previous pass.
 
