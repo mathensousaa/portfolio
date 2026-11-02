@@ -33,6 +33,8 @@ that rewrites a card's anatomy).
 
 ### Phase 1: Boot on Every Visit
 
+**Status:** Complete (2/2 plans, verified 2026-11-02 — `01-VERIFICATION.md`)
+
 **Goal**: The loading screen and the entrance choreography run on **every** page load, and the loader's hold is a real preload — the animations the entrance plays are ready before it lifts — rather than a timer.
 **Why**: The boot fires once and then remembers, so a returning visitor gets a page already settled. The owner wants the preload and the entrance to be the standard experience: the loader exists so the site's animations are preloaded, and it must appear every time.
 **Depends on**: Nothing (first phase)
@@ -45,7 +47,10 @@ that rewrites a card's anatomy).
   3. `prefers-reduced-motion: reduce` still reaches the page without a choreography and without a hold.
   4. The canonical gate is green (`tsc`, `lint`, `build`, `probe`), and the byte line is unchanged.
 
-**Plans:** 0/TBD
+**Plans:** 2/2 plans complete
+
+- [x] 01-01 — the gate plays every load; the hold is a readiness wait with a ceiling
+- [x] 01-02 — the committed boot reader and the five rendered runs
 
 ---
 
@@ -228,6 +233,7 @@ orchestrator recorded instead of suppressing.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
+| 1. Boot on Every Visit | 2/2 | Complete | 2026-11-02 |
 | 1. Experience Data Model & Logo Assets | 2/2 | Complete | 2026-10-20 |
 | 2. Hero Identity & Section Heights | 1/1 | Complete | 2026-10-20 |
 | 3. Horizontal Experiência | 4/4 | Complete | 2026-10-20 |

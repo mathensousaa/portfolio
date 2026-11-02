@@ -4,30 +4,39 @@ milestone: v1.2
 milestone_name: Boot, Chrome & Folders
 current_phase: 1
 current_phase_name: Boot on Every Visit
-status: Planning — milestone registered, Phase 1 not started
-stopped_at: Phase 1 context gathered
+status: Phase 1 complete and verified — Phase 2 is next
+stopped_at: Phase 1 (Boot on Every Visit) complete, 2/2 plans, verified passed at 38 probes
 last_updated: "2026-11-02T15:15:55.744Z"
 state_head: e91f4318c93f4674daf119ce28ce36fafa44d5fb
 progress:
   total_phases: 5
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  completed_phases: 1
+  total_plans: 2
+  completed_plans: 2
+  percent: 20
 last_activity: 2026-11-02
-last_activity_desc: Milestone v1.2 opened — the owner’s five review items registered as phases 1-5 with 14 requirements
+last_activity_desc: Phase 1 shipped — the boot runs on every load and holds on a measured readiness set with a 2500 ms ceiling
 ---
 
 # Project State
 
 ## Current Position
 
-Milestone: **v1.2 — Boot, Chrome & Folders** (registered 2026-11-02, not started)
-Phase: 1 — Boot on Every Visit
-Plan: —
-Status: Planning — five phases, 14 requirements, no plan written yet
+Milestone: **v1.2 — Boot, Chrome & Folders** (registered 2026-11-02, in progress)
+Phase: 1 — Boot on Every Visit — **complete and verified** (2/2 plans)
+Plan: 01-01 (the boot) and 01-02 (the evidence)
+Status: Phase 1 shipped. Gate green at 38 probes, byte line `61378 / 61440 / 62`.
 
-**Next action:** `/gsd-discuss-phase 1`, then plan → execute → verify, then phases 2-5 in order.
+**Phase 1 in one line:** the pre-paint gate writes `play` on every document load (no storage decides
+it), and the curtain holds on a measured readiness set — fonts resolved, the hero's masked layers
+painted, the Lenis engine mounted — with a 2500 ms ceiling, before the choreography starts.
+
+**Recorded residual:** the reduce path takes no hold and builds no choreography, but keeps the
+spec's 200 ms fade (`fallbackMatrix.entranceSequence.reducedMotion` is immutable from this phase —
+a charged cell compared verbatim against the spec and the v1.0 32-cell ledger). Owner's call; see
+`.planning/phases/01-boot-on-every-visit/01-VERIFICATION.md`.
+
+**Next action:** `/gsd-discuss-phase 2`, then phases 3-5 in order.
 
 **The milestone's five phases, in dependency order**
 

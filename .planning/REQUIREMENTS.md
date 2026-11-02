@@ -9,6 +9,10 @@ Every requirement below is one observable the owner asked for. `ROADMAP.md` maps
 ## Boot on Every Visit
 
 ### V12-BOOT-01 — The boot runs on every load
+
+**Status:** Complete (01-01, 01-02) — proved by two reloads in one context
+(`01-RENDERED-READS.json` runs[0]/runs[1]) and by `phase-01-boot` clauses 1-3.
+
 The loading screen and the entrance choreography run on **every** page load, first visit or not. No
 storage key decides it and no state is remembered between visits.
 
@@ -16,6 +20,11 @@ storage key decides it and no state is remembered between visits.
 - **Proof:** a rendered read that reloads twice and records the loader's presence both times.
 
 ### V12-BOOT-02 — The hold is a preload, not a timer
+
+**Status:** Complete (01-01, 01-02) — proved by three reads: 276 ms unthrottled, 1340 ms with a
+1200 ms font delay, 2637 ms with a 4000 ms delay where the ceiling lifts it while fonts are still
+loading.
+
 The loader holds on a readiness set — the web fonts resolved, the hero's masked layers painted, the
 motion provider mounted — with a bounded ceiling so a slow asset cannot trap the page.
 
@@ -24,6 +33,12 @@ motion provider mounted — with a bounded ceiling so a slow asset cannot trap t
 - **Proof:** two rendered runs (normal, throttled) recorded with their hold durations.
 
 ### V12-BOOT-03 — Reduced motion is still free
+
+**Status:** Complete (01-01, 01-02) with one recorded residual — the reduce path takes no
+hold and builds no choreography, but it keeps the spec's 200 ms fade, so there is a 200 ms overlay
+that never waits. Changing that needs the `fallbackMatrix` cell, the spec cell and the v1.0 ledger to
+move together; see `01-VERIFICATION.md` § The residual.
+
 `prefers-reduced-motion: reduce` reaches the page with no choreography and no hold.
 
 - **Observable:** the reduce run shows the settled page immediately, with no entrance overlay.
