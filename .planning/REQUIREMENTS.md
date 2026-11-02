@@ -1,0 +1,125 @@
+# Requirements — Milestone v1.2 — Boot, Chrome & Folders
+
+**Source:** the owner's review of the shipped site (2026-11-02), five items, desktop **and** mobile.
+Every requirement below is one observable the owner asked for. `ROADMAP.md` maps them to phases;
+`STATE.md` carries their status.
+
+---
+
+## Boot on Every Visit
+
+### V12-BOOT-01 — The boot runs on every load
+The loading screen and the entrance choreography run on **every** page load, first visit or not. No
+storage key decides it and no state is remembered between visits.
+
+- **Observable:** two consecutive reloads in the same browser context both show the loading screen.
+- **Proof:** a rendered read that reloads twice and records the loader's presence both times.
+
+### V12-BOOT-02 — The hold is a preload, not a timer
+The loader holds on a readiness set — the web fonts resolved, the hero's masked layers painted, the
+motion provider mounted — with a bounded ceiling so a slow asset cannot trap the page.
+
+- **Observable:** under throttling the screen stays up longer than the unthrottled run, and it always
+  lifts by the ceiling.
+- **Proof:** two rendered runs (normal, throttled) recorded with their hold durations.
+
+### V12-BOOT-03 — Reduced motion is still free
+`prefers-reduced-motion: reduce` reaches the page with no choreography and no hold.
+
+- **Observable:** the reduce run shows the settled page immediately, with no entrance overlay.
+- **Proof:** one rendered read in a reduced-motion context.
+
+---
+
+## Section Chrome & Copy
+
+### V12-COPY-01 — The eyebrows are gone
+No section renders the `NN — name` eyebrow line. Sobre never carried one; the hero has none by design.
+
+- **Observable:** the rendered page carries zero eyebrow strings in either locale, and no section
+  component imports an `EYEBROW_SEPARATOR` constant.
+- **Proof:** probe (source) + rendered read (text).
+
+### V12-COPY-02 — One heading per section, ids intact
+Every section keeps exactly one heading, and each heading keeps the `id` the nav's anchor focus
+targets (`#sobre-heading` … `#contato-heading`), so the focus move still lands.
+
+- **Observable:** six headings, six ids, the nav's focus call still resolves.
+- **Proof:** probe (structure) + the existing anchor-focus clause.
+
+### V12-COPY-03 — The Projects heading reads in the right order (pt-BR)
+Portuguese renders "Projetos" followed by the serif "selecionados". English keeps "Selected" +
+"Projects".
+
+- **Observable:** the pt-BR heading's text order in the DOM is Projetos → selecionados; the en
+  heading is unchanged.
+- **Proof:** rendered read in both locales.
+
+---
+
+## Nav Collapse & Expand
+
+### V12-NAV-01 — The width interpolates in both directions
+The pill's width animates between its expanded and docked values on the way down **and** on the way
+back up. No instant step.
+
+- **Observable:** sampling the pill's width across the 80px crossing yields intermediate values in
+  both directions.
+- **Proof:** a rendered read sampling width per frame across each crossing.
+
+### V12-NAV-02 — Nothing else about the morph changes
+The resting widths at both ends are unchanged, the capsule keeps tracking the active item, and the
+magnify still suspends the transition while it runs.
+
+- **Observable:** resting widths equal the shipped ones; the capsule's delta against its item stays 0.
+- **Proof:** the existing glass probe clauses plus the rendered read.
+
+---
+
+## One Pointer Light
+
+### V12-LIGHT-01 — One continuous light across Hero and Sobre
+The pointer-driven light follows the pointer from the hero into Sobre with no seam, dip or restart at
+the boundary. It is a pointer effect only: the rest of the choreography stays per-section.
+
+- **Observable:** a pointer path crossing the boundary produces a continuous gradient track.
+- **Proof:** a rendered read sampling the light's position across the boundary.
+
+### V12-LIGHT-02 — One mount, one listener, fallbacks intact
+The effect is mounted once for the pair. Touch keeps its fallback and reduced motion attaches no
+pointer listener.
+
+- **Observable:** one listener registration, one tracked element; no duplicate on the second section.
+- **Proof:** probe (single mount site) + a reduce read.
+
+---
+
+## Folder-Tab Cards
+
+### V12-FOLDER-01 — Each card is a folder with a tab
+Every project card renders a raised tab on its top edge carrying the card's number and name, with the
+body below it.
+
+- **Observable:** four tabs, four labels, each above its own body.
+- **Proof:** rendered read (structure + geometry).
+
+### V12-FOLDER-02 — The stack still stacks, and the tabs stay visible
+Pinning, offsets and z-order keep working with the tab added: no card's tab is covered by the folder
+in front at rest.
+
+- **Observable:** at rest each card's tab is not fully occluded; the sticky behaviour is unchanged.
+- **Proof:** rendered read at 1440 and at 390.
+
+### V12-FOLDER-03 — The card's content contract survives
+The four palette variants keep their surface/title/body pairs (the cream ones readable), and the
+image slot, pill row and link affordance are unchanged.
+
+- **Observable:** measured contrast on the cream variants; one link target per card.
+- **Proof:** rendered read + the existing project-card probe.
+
+### V12-FOLDER-04 — Desktop and mobile
+The folder anatomy holds at both widths, including the mobile stack offsets introduced in the
+previous pass.
+
+- **Observable:** the same tab geometry and stack behaviour at 390 and at 1440.
+- **Proof:** the two rendered reads named in V12-FOLDER-02.

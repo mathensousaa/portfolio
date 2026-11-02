@@ -2,8 +2,125 @@
 
 ## Milestones
 
+- 🚧 **v1.2 — Boot, Chrome & Folders** — Phases 1-5 (in progress)
 - ✅ **v1.0 — Portfolio build from MockupSpec** — Phases 1-8 (shipped 2026-10-19)
 - ✅ **v1.1 — Editorial Refresh** — Phases 1-4 (shipped 2026-10-20)
+
+## Milestone v1.2 — Boot, Chrome & Folders
+
+**Overview.** Five owner-run corrections to the shipped site, ordered by blast radius. Two are
+behaviour (the boot sequence must run every visit and actually preload; the nav must visibly collapse
+and expand), one is copy and chrome (the section eyebrows go, the Projects heading is inverted in
+pt-BR), and two are new visual work (one continuous pointer light across Hero + Sobre, and the project
+cards rebuilt as stacking folders). Every item applies to desktop **and** mobile.
+
+The folder card is decided by the owner's reference: a folder body with a raised tab on its top edge
+carrying the card's label, the cards stacking so each successive folder sits over the last. The rest of
+the milestone changes no visual language — it removes a line, reorders two words, and makes two
+existing animations actually animate.
+
+**Order.** Boot first (it gates the first paint every other change is judged against) → copy (it
+touches every section component) → nav → pointer light → folder cards (the largest piece, and the one
+that rewrites a card's anatomy).
+
+| # | Phase | Requirements | Depends on |
+|---|-------|--------------|------------|
+| 1 | Boot on Every Visit | V12-BOOT-01…03 | — |
+| 2 | Section Chrome & Copy | V12-COPY-01…03 | 1 |
+| 3 | Nav Collapse & Expand | V12-NAV-01…02 | 2 |
+| 4 | One Pointer Light | V12-LIGHT-01…02 | 2 |
+| 5 | Folder-Tab Cards | V12-FOLDER-01…04 | 4 |
+
+### Phase 1: Boot on Every Visit
+
+**Goal**: The loading screen and the entrance choreography run on **every** page load, and the loader's hold is a real preload — the animations the entrance plays are ready before it lifts — rather than a timer.
+**Why**: The boot fires once and then remembers, so a returning visitor gets a page already settled. The owner wants the preload and the entrance to be the standard experience: the loader exists so the site's animations are preloaded, and it must appear every time.
+**Depends on**: Nothing (first phase)
+**Requirements**: V12-BOOT-01, V12-BOOT-02, V12-BOOT-03
+**Deliverable**: The first-visit session gate (`use-first-visit`, `use-first-visit-sync` and its storage key) stops gating the boot; the entrance screen holds on a readiness set (web fonts resolved, the hero's layers painted, the motion provider mounted) with a bounded ceiling so a slow asset cannot trap the page; the entrance choreography replays on every load.
+**Success criteria** (what must be TRUE):
+
+  1. Two reloads in the same browser context both show the loading screen — the second is not skipped, and nothing is read from or written to storage to decide it.
+  2. The hold is gated on readiness, not on a constant: with the network throttled the screen stays up longer, and it always lifts by the bounded ceiling.
+  3. `prefers-reduced-motion: reduce` still reaches the page without a choreography and without a hold.
+  4. The canonical gate is green (`tsc`, `lint`, `build`, `probe`), and the byte line is unchanged.
+
+**Plans:** 0/TBD
+
+---
+
+### Phase 2: Section Chrome & Copy
+
+**Goal**: The sections lose their number-and-name eyebrows, and the pt-BR Projects heading reads "Projetos selecionados" in that order.
+**Why**: The owner reads the eyebrows as redundant subtitles above an already-named section, and the pt-BR Projects heading is inverted — "Selecionados" carries the display line and "Projetos" the serif accent, which reads in the wrong order. English already carries the right order.
+**Depends on**: Phase 1
+**Requirements**: V12-COPY-01, V12-COPY-02, V12-COPY-03
+**Deliverable**: The eyebrow `<p>` is removed from Skills, Projects, Experiência and Contato (Sobre carries none; the hero has none by design), with its message keys and the per-section `EYEBROW_SEPARATOR` constant; the section indices survive wherever the spec still needs them. `projects.heading` / `headingAccent` swap so pt-BR reads "Projetos" + "selecionados" while English keeps "Selected" + "Projects".
+**Success criteria** (what must be TRUE):
+
+  1. No section renders an eyebrow line; the page carries zero `NN — name` strings in either locale.
+  2. Every section still has exactly one heading, and each heading keeps the `id` the nav's anchor focus targets.
+  3. The pt-BR Projects heading renders "Projetos" before "selecionados"; the English one is unchanged.
+  4. The canonical gate is green and `docs/mockup-spec.json` matches the shipped rows.
+
+**Plans:** 0/TBD
+
+---
+
+### Phase 3: Nav Collapse & Expand
+
+**Goal**: The header pill's width animates between the expanded and docked widths in both directions — visibly shrinking on the way down and expanding on the way back.
+**Why**: The morph is declared as a CSS `width` transition, but `fitPill` writes the measured width in the same frame the state attribute flips, so there is no from-value to interpolate and the pill snaps. The owner likes the capsule and wants the width to read as the same gesture.
+**Depends on**: Phase 2
+**Requirements**: V12-NAV-01, V12-NAV-02
+**Deliverable**: Both widths are known when the transition starts (a measured `from` written before the state flip, or a declared start width), so the morph interpolates in and out; the capsule keeps tracking and the magnify still suspends the transition while it runs.
+**Success criteria** (what must be TRUE):
+
+  1. Crossing 80px down and back up both interpolate: sampling the pill's width across the transition yields intermediate values, never a single step.
+  2. The resting widths at both ends are unchanged from the shipped ones.
+  3. Reduced motion drops the interpolation and keeps the state change instant.
+  4. The canonical gate is green.
+
+**Plans:** 0/TBD
+
+---
+
+### Phase 4: One Pointer Light
+
+**Goal**: The pointer-driven light that lights the hero's title also lights Sobre, as one continuous field across the two dark shells.
+**Why**: Hero and Sobre share the same background and read as one surface; the effect stopping at the boundary is the only thing that separates them. It is a pointer effect only — the rest of the entrance choreography stays per-section.
+**Depends on**: Phase 2
+**Requirements**: V12-LIGHT-01, V12-LIGHT-02
+**Deliverable**: The tracked element spans both shells (or the field is mounted once over the pair), so the gradient follows the pointer across the boundary with no seam, no second listener and no reset at the edge. Touch and reduced motion keep their fallbacks.
+**Success criteria** (what must be TRUE):
+
+  1. A pointer path that crosses from the hero into Sobre yields one continuous light: no visible jump, dip or restart at the boundary.
+  2. One listener, one mount — the effect is not duplicated per section.
+  3. Reduced motion still paints the resting treatment, and no pointer listener is attached there.
+  4. The canonical gate is green.
+
+**Plans:** 0/TBD
+
+---
+
+### Phase 5: Folder-Tab Cards
+
+**Goal**: Each project card reads as a folder — a body with a raised tab on its top edge carrying the card's own label — and the folders stack one over the other as the section scrolls.
+**Why**: The section's icon is a folder and the stack already behaves like one; the reference shows labelled tabs with each folder's tab visible above the body beneath it. This is the milestone's one new visual language.
+**Depends on**: Phase 4
+**Requirements**: V12-FOLDER-01, V12-FOLDER-02, V12-FOLDER-03, V12-FOLDER-04
+**Deliverable**: The card primitive gains a tab: a raised, rounded shoulder on the top edge carrying the card's number and its name, with the body below it; the stacking offsets move to the tab's height so each tab stays visible above the folder in front; each card keeps its four palette variants, its image slot, its pill row and its link. Desktop and mobile both.
+**Success criteria** (what must be TRUE):
+
+  1. Every card renders a tab above its body, with the card's label inside it, and no card's tab is covered by the card in front at rest.
+  2. The stack still pins and overlaps exactly as it does today (offsets, z-order, reduced-motion fallback intact).
+  3. The four variants keep their surface, title and body contrast pairs, and the cream variants stay readable.
+  4. The card remains one link target with one visible affordance; no new focusable node is added.
+  5. The canonical gate is green, and the rendered read confirms the tab and the stack at 1440 and at 390.
+
+**Plans:** 0/TBD
+
+---
 
 ## Phases
 

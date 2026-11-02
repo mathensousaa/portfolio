@@ -1,31 +1,46 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.1
-milestone_name: Editorial Refresh
-status: Awaiting next milestone
-stopped_at: v1.1 shipped and archived — audit returned tech_debt, accepted by the autonomous orchestrator; `/gsd-verify-work 4` still owed
-last_updated: "2026-10-20T17:45:00.000Z"
-last_activity: 2026-10-20
-last_activity_desc: Milestone v1.1 completed and archived under an accepted-debt override, and the ledger repaired before the archive was taken
+milestone: v1.2
+milestone_name: Boot, Chrome & Folders
+status: Planning — milestone registered, Phase 1 not started
+stopped_at: v1.2 registered with five phases and 14 requirements; Phase 1 (Boot on Every Visit) is next
+last_updated: "2026-11-02T15:05:00.872Z"
+last_activity: 2026-11-02
+last_activity_desc: Milestone v1.2 opened — the owner’s five review items registered as phases 1-5 with 14 requirements
 state_head: 4c771a266021ab4d1fe3509654e62d3f7862c202
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 11
-  completed_plans: 11
-  percent: 100
-current_phase: 4
-current_phase_name: Glass Chrome
+  total_phases: 5
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
+current_phase: 1
+current_phase_name: Boot on Every Visit
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: Milestone v1.1 complete — archived to `.planning/milestones/`
+Milestone: **v1.2 — Boot, Chrome & Folders** (registered 2026-11-02, not started)
+Phase: 1 — Boot on Every Visit
 Plan: —
-Status: Awaiting next milestone (`/gsd-new-milestone`)
-Last activity: 2026-10-20 — Milestone v1.1 shipped and archived under an accepted-debt override
+Status: Planning — five phases, 14 requirements, no plan written yet
+
+**Next action:** `/gsd-discuss-phase 1`, then plan → execute → verify, then phases 2-5 in order.
+
+**The milestone's five phases, in dependency order**
+
+1. **Boot on Every Visit** — the loader and the entrance choreography on every load, holding on a
+   real readiness set rather than a timer. (`V12-BOOT-01…03`)
+2. **Section Chrome & Copy** — the `NN — name` eyebrows removed from every section; the pt-BR Projects
+   heading corrected to "Projetos selecionados". (`V12-COPY-01…03`)
+3. **Nav Collapse & Expand** — the pill's width interpolates on the way down *and* back up.
+   (`V12-NAV-01…02`)
+4. **One Pointer Light** — the hero's pointer light continues across Sobre as one field.
+   (`V12-LIGHT-01…02`)
+5. **Folder-Tab Cards** — each project card becomes a folder with a labelled tab, stacking.
+   (`V12-FOLDER-01…04`)
 
 ## Milestone Closeout — v1.1 (override_closeout)
 

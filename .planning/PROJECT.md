@@ -29,13 +29,24 @@ debt** to let the milestone close, then repaired the ledger. The debt is recorde
 `ROADMAP.md` → `## Milestone Audit Disposition — v1.1` (and `— v1.0`), `STATE.md` →
 `## Deferred Verification` (resume commands) and `## Deferred Items`, and `WINDOWS.md` entries 27/28.
 
-**Next Milestone Goals (candidates — the next milestone defines its own requirements):**
+**Active milestone — v1.2, Boot, Chrome & Folders (registered 2026-11-02):** five owner items, each
+applying to desktop and mobile. `ROADMAP.md` carries the phases and their success criteria,
+`REQUIREMENTS.md` the 14 requirement IDs:
+
+1. **Boot on Every Visit** — the loader and the entrance choreography run on every load and hold on a
+   real readiness set instead of a timer.
+2. **Section Chrome & Copy** — the `NN — name` eyebrows go from every section; the pt-BR Projects
+   heading is corrected to "Projetos selecionados".
+3. **Nav Collapse & Expand** — the pill's width interpolates in both directions.
+4. **One Pointer Light** — the hero's pointer light continues across Sobre as one field.
+5. **Folder-Tab Cards** — the project cards become stacking folders with labelled tabs.
+
+**Still open from earlier milestones (not superseded by v1.2):**
 - Finish the deferred verification: `/gsd-verify-work 4` (the perceived blur over moving content).
 - Close the still-failing v1.0 performance bar: **QUALITY-06** (Lighthouse LCP < 2.0 s, handoff ~60 fps)
   and **CURSOR-02** (green-background cursor inversion) — unchanged by v1.1, not a regression.
 - Seven open `WINDOWS.md` entries (2, 3, 4, 15, 19 carried; 27 and 28 opened by v1.1) — `/gsd-ship`
   blocks until they are decided, and a waiver is an owner call.
-- The cross-section design pass that owns card 04's zero sticky travel.
 - v2 scope carried in the archived requirements: `EDUC-01`, `GHMT-01`, `LIVE-01`, `POLISH-01…05`.
 
 <details>
