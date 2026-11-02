@@ -106,13 +106,13 @@ export function awaitBootReadiness(onReady: (release: HoldRelease) => void): () 
   const root = document.documentElement
   const startedAt = window.performance.now()
   let timer = 0
-  let released = false
+  let releasedBy: HoldRelease | null = null
 
   root.dataset[HOLD_ATTRIBUTE] = HOLD_WAITING
 
   const release = (reason: HoldRelease) => {
-    if (released) return
-    released = true
+    if (releasedBy !== null) return
+    releasedBy = reason
     window.clearTimeout(timer)
     markRelease(root, reason)
     onReady(reason)
@@ -133,7 +133,8 @@ export function awaitBootReadiness(onReady: (release: HoldRelease) => void): () 
   poll()
 
   return () => {
-    released = true
     window.clearTimeout(timer)
+    // Only a cancelled wait clears the marker; a released one keeps its `ready` / `ceiling` record.
+    if (releasedBy === null) delete root.dataset[HOLD_ATTRIBUTE]
   }
 }
