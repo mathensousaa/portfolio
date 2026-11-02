@@ -224,6 +224,14 @@
   --type-card-title-md-tracking: -0.04em;
   --type-card-title-md-leading: 1.05;
 
+  /* The folder tab's label — the step below `md`, added because a 40px label cannot sit in a 60px
+     shoulder without reading as a headline. `clamp(20px, 1.75vw, 26px)` puts the label at 26px on a
+     1440 viewport, which leaves the shoulder's rhythm to the padding rather than to the type. */
+  --type-card-title-sm-size: clamp(20px, 1.75vw, 26px);
+  --type-card-title-sm-weight: 800;
+  --type-card-title-sm-tracking: -0.03em;
+  --type-card-title-sm-leading: 1.1;
+
   --type-email-link-size: clamp(24px, 3.6vw, 56px);
   --type-email-link-weight: 700;
   --type-email-link-tracking: -0.04em;
@@ -364,6 +372,10 @@
      first row (the 48px arrow) has to stay inside the 66px of body the next folder leaves uncovered
      at rest (12 + 48 = 60 <= 66). The body's bottom padding keeps the shipped 36px. */
   --project-card-tab-height: 60px;
+  /* The shoulder's width and its top-right radius: wide enough for "01  Taskion", and 36px of curve
+     is what reads as a folder's chamfer rather than a square cap. */
+  --project-card-tab-width: clamp(180px, 26%, 340px);
+  --project-card-tab-shoulder: 36px;
   --project-card-body-padding-top: 12px;
   --project-card-offset-0: 0px;
   --project-card-offset-1: 130px;
@@ -1469,6 +1481,14 @@ html[data-entrance='play'] [data-curtain] {
   line-height: var(--type-card-title-md-leading);
 }
 
+@utility text-card-title-sm {
+  font-family: var(--font-sans);
+  font-size: var(--type-card-title-sm-size);
+  font-weight: var(--type-card-title-sm-weight);
+  letter-spacing: var(--type-card-title-sm-tracking);
+  line-height: var(--type-card-title-sm-leading);
+}
+
 @utility text-email-link {
   font-family: var(--font-sans);
   font-size: var(--type-email-link-size);
@@ -1540,7 +1560,7 @@ html[data-entrance='play'] [data-curtain] {
 }
 
 /* safelist — declare and safelist in the same edit (P-6) */
-@source inline("text-hero-display text-section-display-xxl text-section-display-xl text-section-display-lg text-section-display-md text-card-title-lg text-card-title-md text-email-link text-eyebrow text-serif-lead text-body text-body-compact text-mono-tiny");
+@source inline("text-hero-display text-section-display-xxl text-section-display-xl text-section-display-lg text-section-display-md text-card-title-lg text-card-title-md text-card-title-sm text-email-link text-eyebrow text-serif-lead text-body text-body-compact text-mono-tiny");
 /* ── The hero title below `md` ──
  * The desktop curve (`8.8vw`) collapses to its 44px floor on a phone, and the owner read the name as
  * too small next to a role line that had grown. Below `md` the size is therefore its own clamp: it

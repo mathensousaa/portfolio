@@ -107,41 +107,41 @@ export const PROJECT_CARD_TAB_ATTR = 'data-project-tab'
 export const PROJECT_CARD_BODY_ATTR = 'data-project-card-body'
 
 /**
- * The tab's own box.
+ * The raised shoulder — the tab that makes the card a folder.
  *
- * Height is `--project-card-tab-height` (the one number the folder adds); the two **top** corners
- * take the existing `--radius-tile`, because a 32px radius on a 60px shoulder reads as a half-pill,
- * not a folder tab; the bottom is square so the shoulder merges into the body's top edge. It is
- * inset from the card's left edge by `--project-card-padding-x`, and it never grows past the card
- * minus that inset — which is why a long project name ellipsizes instead of pushing the tab out of
- * the box. `self-start` keeps it content-width inside the root's column: a full-width strip would
- * read as a header bar, and the notch to its left is the body's own rounded corner.
+ * Flush with the card's left edge and as wide as `--project-card-tab-width`, so the silhouette is: a
+ * rounded top-left corner, a flat top edge, a rounded shoulder at the top-right, then straight down
+ * into the body's top edge. Its bottom corners are square on purpose — the body continues below it.
+ * The label sits inside, so the tab carries the card's identity rather than decorating it.
  */
 export const PROJECT_CARD_TAB_CLASS =
-  'flex h-[var(--project-card-tab-height)] w-fit min-w-0 max-w-[calc(100%-var(--project-card-padding-x))] items-center gap-[var(--pill-row-gap)] self-start rounded-t-[var(--radius-tile)] px-[var(--pill-padding-x)] ms-[var(--project-card-padding-x)]'
+  'relative flex h-[var(--project-card-tab-height)] w-[var(--project-card-tab-width)] shrink-0 items-center gap-[var(--pill-row-gap)] rounded-tl-[var(--radius-project-card)] rounded-tr-[var(--project-card-tab-shoulder)] px-[var(--pill-padding-x)]'
 
 /**
  * The body's own box — the shape under the tab.
  *
- * It keeps the card's four-corner `--radius-project-card`, its horizontal padding and its bottom
- * rhythm. Its **top** padding is the folder's own 12px (`--project-card-body-padding-top`), not the
- * shipped 36px: the tab now provides the top rhythm, and the body's first row (the 48px arrow) has
- * to stay inside the 66px of body the next folder leaves uncovered at rest — 12 + 48 = 60 ≤ 66. With
- * 36 the arrow's bottom would sit 18px under the folder in front, which is the regression the
- * rendered read measures against.
+ * Its **top-left** corner is square: the tab is flush with the card's left edge, so the folder's
+ * left silhouette has to run straight from the shoulder into the body with no notch. The other three
+ * corners keep the card's `--radius-project-card`, which is what makes the bottom of the folder read
+ * as one rounded shape. Its horizontal padding and bottom rhythm are the card's; its **top** padding
+ * is the folder's own 12px (`--project-card-body-padding-top`), not the shipped 36px: the tab
+ * provides the top rhythm, and the body's first row (the 48px arrow) has to stay inside the 66px of
+ * body the next folder leaves uncovered at rest — 12 + 48 = 60 ≤ 66. With 36 the arrow's bottom would
+ * sit 18px under the folder in front, which is the regression the rendered read measures against.
  */
 export const PROJECT_CARD_BODY_CLASS =
-  'flex flex-1 flex-col gap-[var(--project-card-gap)] rounded-[var(--radius-project-card)] px-[var(--project-card-padding-x)] pt-[var(--project-card-body-padding-top)] pb-[var(--project-card-padding-y)]'
+  'flex flex-1 flex-col gap-[var(--project-card-gap)] rounded-tr-[var(--radius-project-card)] rounded-br-[var(--radius-project-card)] rounded-bl-[var(--radius-project-card)] px-[var(--project-card-padding-x)] pt-[var(--project-card-body-padding-top)] pb-[var(--project-card-padding-y)]'
 
 /**
- * The tab label's type role — the **compact** title, not the display one.
+ * The tab label's type role — the **small** card title, the step below `md`.
  *
- * `text-card-title-lg` resolves to `clamp(28px, 4.2vw, 64px)` — 60px at 1440 — which cannot sit in a
- * 60px shoulder with any padding. `text-card-title-md` is `clamp(26px, 3vw, 40px)`: 40px at 1440 with
- * a 42px line box, leaving 18px of the shoulder. The decision is recorded in the phase context (D-01)
- * and in the spec's `components.projectCard.tab.label`.
+ * The label sits in the folder's 60px shoulder. `text-card-title-md` resolves to
+ * `clamp(26px, 3vw, 40px)` — 40px at 1440 with a 42px line box — which reads as a headline rather
+ * than a folder label inside a 60px band. `text-card-title-sm` is `clamp(20px, 1.75vw, 26px)`: 26px
+ * at 1440, so the shoulder's rhythm comes from its padding, not from the type. This is the type-scale
+ * step the row was missing, declared once in `globals.css` alongside `lg` and `md`.
  */
-export const PROJECT_CARD_TITLE_CLASS = 'text-card-title-md'
+export const PROJECT_CARD_TITLE_CLASS = 'text-card-title-sm'
 
 /**
  * The closed 4-key variant map (`components.projectCard.variants`, verbatim) resolved to semantic

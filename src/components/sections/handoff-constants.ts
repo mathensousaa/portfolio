@@ -280,27 +280,44 @@ export const HANDOFF_TRIGGER = {
 } as const
 
 /**
- * The document top of a `<section>`, summed from the in-flow body children ahead of it.
+ * The document top of a `<section>`, summed from the in-flow siblings ahead of it at **every**
+ * ancestor level up to `<body>`.
  *
  * `offsetTop` alone is not usable here: Chrome reports a sticky element's *stuck* offset, so a
  * section read while it is pinned would return its current visual position instead of the position
  * the browser laid it out at. Summing the preceding siblings' heights and margins (and skipping the
  * fixed/absolute overlays) gives the same number at scroll 0 and at any scrolled position, which is
  * what makes the handoff windows stable across a ScrollTrigger refresh.
+ *
+ * ── Why this walks ancestors, not just `document.body.children` ────────────────────────────────
+ * A shell is not guaranteed to be a direct child of `<body>`. `page.tsx` wraps the hero and Sobre in
+ * one `div[data-light-pair]` container (the pointer light's paint field), so Sobre's parent is that
+ * `div`. A body-children-only scan never reaches it, falls through to the `return 0` arm, and the
+ * row's window then collapses to `offsetHeight − innerHeight` — one viewport too early, which
+ * leaves Sobre blurred, scaled and darkened the moment it is scrolled into view. Climbing the
+ * ancestor chain and summing each level's preceding in-flow siblings fixes every nesting depth, and
+ * is byte-identical to the old arithmetic for a shell that *is* a body child.
  */
 function readSectionTop(section: HTMLElement): number {
   let top = 0
-  const children = document.body.children
-  for (let index = 0; index < children.length; index += 1) {
-    const child = children[index]
-    if (!(child instanceof HTMLElement)) continue
-    const style = window.getComputedStyle(child)
-    if (style.position === 'absolute' || style.position === 'fixed') continue
-    top += Number.parseFloat(style.marginTop) || 0
-    if (child === section) return top
-    top += child.offsetHeight
+  let node: HTMLElement | null = section
+  while (node !== null && node !== document.body) {
+    // The node's own top margin, so a negative `--section-overlap` is carried exactly once.
+    top += Number.parseFloat(window.getComputedStyle(node).marginTop) || 0
+    let sibling = node.previousElementSibling
+    while (sibling !== null) {
+      if (sibling instanceof HTMLElement) {
+        const style = window.getComputedStyle(sibling)
+        if (style.position !== 'absolute' && style.position !== 'fixed') {
+          top += Number.parseFloat(style.marginTop) || 0
+          top += sibling.offsetHeight
+        }
+      }
+      sibling = sibling.previousElementSibling
+    }
+    node = node.parentElement
   }
-  return 0
+  return top
 }
 
 /**

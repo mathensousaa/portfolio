@@ -902,13 +902,13 @@
       "gap": "28px",
       "tab": {
         "height": "60px",
-        "radius": "16px",
-        "inset": "var(--project-card-padding-x)",
+        "radius": "32px",
+        "inset": "0",
         "carries": "number + name",
-        "label": "compact title (text-card-title-md)",
-        "note": "the raised shoulder on the folder's top edge; it sits inside the card's 560px box, so the desktop offsets and the container height do not move"
+        "label": "small title (text-card-title-sm)",
+        "note": "the raised shoulder on the folder's top edge, flush with the card's left edge: a rounded top-left sharing the body's 32px radius, a 36px chamfer on the top-right, and square bottom corners where it meets the body's flat top edge — the silhouette reads as a folder, not as a box with a cap, and the removed fillet does not return as a second painting element. It sits inside the card's 560px box, so the desktop offsets and the container height do not move"
       },
-      "header": "a raised tab on the top edge, inset from the left, carrying the number (mono 14px) and the name; the 48px circle arrow (1.5px border) stays on the body's surface in its first row, right-aligned",
+      "header": "a raised, flush-left tab on the top edge carrying the number (mono 14px) and the name, its top-right chamfered where it steps down into the body; the body's top edge runs from the tab to the card's right edge, and the 48px circle arrow (1.5px border) stays on the body's surface in its first row, right-aligned",
       "body": "serif italic description (22px) + 3 tech pills; the body row takes the variant's own colour (ink on both cream variants), never the inherited --card-foreground | image area (flex 2, radius 16px)",
       "variants": [
         {

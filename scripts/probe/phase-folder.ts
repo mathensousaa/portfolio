@@ -6,7 +6,7 @@
  * browser read is not being run:
  *
  *    1. The spec's `components.projectCard.tab` row exists and agrees with the stylesheet — the tab's
- *       height, its radius token and its inset — and the body's top padding is the spec's.
+ *       height, its radius token and its flush inset — and the body's top padding is the spec's.
  *    2. The four mobile offsets are the spec's, the first is `PROJECT_MOBILE_OFFSET_BASE`, and every
  *       step equals one tab height: that arithmetic *is* "no tab is covered by the folder in front".
  *       The desktop step is asserted to be greater than a tab, which is the same claim where the
@@ -17,8 +17,9 @@
  *    4. The stack's mechanism is still on the **root**: `sticky`, the variant's `top`, the variant's
  *       z-class, the rising shadow and the reduced-motion reset — and the root carries no surface,
  *       because a painted sticky box would hide the notch.
- *    5. The body owns the fill (`cardVariants`) and the card's radius, and the surface resolves
- *       exactly twice (tab + body).
+ *    5. The body owns the fill (`cardVariants`) and the card's radius, the tab paints the surface
+ *       once, and the body's four variant keys are the other carrier — the removed fillet's second
+ *       paint has no replacement, and the tab cannot lose its own paint.
  *    6. The label is inside the tab: one tab marker before one body marker, the derived number and
  *       the project's name between them, and the name in the compact title role with `truncate`.
  *    7. The tab is not a control, a heading or a link, and the card is still one arrow.
@@ -141,31 +142,28 @@ export async function run(): Promise<void> {
       `${SPEC_JSON}'s components.projectCard.tab.height is "${tabRow.height}", not ${GLOBALS_FILE}'s --project-card-tab-height "${tabHeight}"`,
     )
   }
-  const tabRadius = cssValue(css, '--radius-tile')
+  const tabRadius = cssValue(css, '--radius-project-card')
   if (tabRow.radius !== tabRadius) {
     fail(
-      `${SPEC_JSON}'s components.projectCard.tab.radius is "${tabRow.radius}", not ${GLOBALS_FILE}'s --radius-tile "${tabRadius}"`,
+      `${SPEC_JSON}'s components.projectCard.tab.radius is "${tabRow.radius}", not ${GLOBALS_FILE}'s --radius-project-card "${tabRadius}"`,
     )
   }
-  if (constants.PROJECT_CARD_TAB_CLASS.indexOf('rounded-t-[var(--radius-tile)]') === -1) {
-    fail(
-      `${CONSTANTS_FILE}'s PROJECT_CARD_TAB_CLASS does not take its top radii from --radius-tile`,
-    )
+  // The top-LEFT shares the body's radius (the corner is one continuous curve); the top-RIGHT is the
+  // shoulder's own, because a folder's chamfer is wider than its body radius.
+  // The shoulder's silhouette is the tab's own two radii. The concave fillet element that used to
+  // turn it into the body's edge painted a floating square instead of a flare in the shipped card, so
+  // it was removed rather than patched: the tab is flush, square at the bottom, and carries
+  // --radius-project-card on the top-left plus --project-card-tab-shoulder on the top-right.
+  for (const needed of [
+    'rounded-tl-[var(--radius-project-card)]',
+    'rounded-tr-[var(--project-card-tab-shoulder)]',
+  ]) {
+    if (!constants.PROJECT_CARD_TAB_CLASS.includes(needed)) {
+      fail(`${CONSTANTS_FILE}'s PROJECT_CARD_TAB_CLASS is missing ${needed} — the shoulder has no silhouette without it`)
+    }
   }
-  if (count(css, '--radius-project-tab') !== 0) {
-    fail(
-      `${GLOBALS_FILE} declares a second tab radius (--radius-project-tab) — the tab reuses --radius-tile, so the radius set stays closed`,
-    )
-  }
-  if (constants.PROJECT_CARD_TAB_CLASS.indexOf('ms-[var(--project-card-padding-x)]') === -1) {
-    fail(
-      `${CONSTANTS_FILE}'s PROJECT_CARD_TAB_CLASS is not inset from the card's left edge by the card's own padding`,
-    )
-  }
-  if (tabRow.inset !== 'var(--project-card-padding-x)') {
-    fail(
-      `${SPEC_JSON}'s components.projectCard.tab.inset is "${tabRow.inset}", not the card's padding token`,
-    )
+  if (card.includes('[data-project-shoulder')) {
+    fail(`${CARD_FILE} still renders the removed shoulder/fillet pair`)
   }
   const bodyPaddingTop = cssValue(css, '--project-card-body-padding-top')
   const specPaddingTop = String(projectCard.padding ?? '').split(' ')[0]
@@ -264,11 +262,20 @@ export async function run(): Promise<void> {
       `${CARD_FILE}'s variant set is not built on PROJECT_CARD_BODY_CLASS — the body's shape would drift from the constants module`,
     )
   }
-  // The tab paints the variant's surface directly; the body reaches the same class through the
-  // closed `cva`, one key per variant. Both carriers are asserted, so neither half can be dropped.
+  // The fillet element was removed, so the folder has exactly two paint carriers: the tab paints
+  // `tokens.surface` once, and the body reaches the same class through the closed `cva`, one key per
+  // variant (asserted below, key by key). The tab's own opening tag is scoped, so dropping the
+  // surface from the shoulder cannot be masked by the body's four variant keys, and the single
+  // in-file occurrence is what keeps the removed fillet from returning as a second paint.
+  const tabTag = openingTagAround(card, 'data-project-tab')
+  if (count(tabTag, 'tokens.surface') !== 1) {
+    fail(
+      `${CARD_FILE}'s tab paints tokens.surface ${count(tabTag, 'tokens.surface')} time(s), expected exactly 1 — the shoulder would lose the variant's surface`,
+    )
+  }
   if (count(card, 'tokens.surface') !== 1) {
     fail(
-      `${CARD_FILE} paints tokens.surface ${count(card, 'tokens.surface')} time(s), expected exactly 1 (the tab)`,
+      `${CARD_FILE} paints tokens.surface ${count(card, 'tokens.surface')} time(s), expected exactly 1 (the tab) — the body's surface comes through cardVariants, and the removed fillet must not return as a second carrier`,
     )
   }
   for (const key of [0, 1, 2, 3]) {
@@ -326,9 +333,9 @@ export async function run(): Promise<void> {
       `${CARD_FILE}'s tab label is not the compact title role with truncation — a long name would push the tab out of the folder`,
     )
   }
-  if (constants.PROJECT_CARD_TITLE_CLASS !== 'text-card-title-md') {
+  if (constants.PROJECT_CARD_TITLE_CLASS !== 'text-card-title-sm') {
     fail(
-      `${CONSTANTS_FILE}'s PROJECT_CARD_TITLE_CLASS is "${constants.PROJECT_CARD_TITLE_CLASS}", not the compact title role the 60px shoulder can hold`,
+      `${CONSTANTS_FILE}'s PROJECT_CARD_TITLE_CLASS is "${constants.PROJECT_CARD_TITLE_CLASS}", not the small title role the 60px shoulder can hold`,
     )
   }
 
@@ -383,6 +390,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-folder tabHeight ${tabHeightPx} bodyPaddingTop ${bodyPaddingTop} mobileOffsets ${JSON.stringify(mobileOffsets)} steps ${JSON.stringify(mobileSteps.slice(1))} desktopStep ${desktopStep} offsets ${JSON.stringify(offsets)} surfaces tab:${count(card, 'tokens.surface')} body:4 arrows ${count(card, '<CardArrow')} focusable ${count(card, 'tabIndex') + count(card, '<a') + count(card, '<button')} titleRole ${constants.PROJECT_CARD_TITLE_CLASS} radius ${tabRadius} reset ${constants.PROJECT_CARD_RESET_CLASS === shippedReset ? 'verbatim' : 'DRIFTED'}`,
+    `phase-folder tabHeight ${tabHeightPx} bodyPaddingTop ${bodyPaddingTop} mobileOffsets ${JSON.stringify(mobileOffsets)} steps ${JSON.stringify(mobileSteps.slice(1))} desktopStep ${desktopStep} offsets ${JSON.stringify(offsets)} surfaces tab:${count(tabTag, 'tokens.surface')} body:4 arrows ${count(card, '<CardArrow')} focusable ${count(card, 'tabIndex') + count(card, '<a') + count(card, '<button')} titleRole ${constants.PROJECT_CARD_TITLE_CLASS} radius ${tabRadius} reset ${constants.PROJECT_CARD_RESET_CLASS === shippedReset ? 'verbatim' : 'DRIFTED'}`,
   )
 }

@@ -119,11 +119,15 @@ export function ProjectCard({
         PROJECT_CARD_RESET_CLASS,
       )}
     >
-      {/* The raised tab: the card's own label, above the body, inset from the left. It is a plain
-          `div` carrying two `p`s — no heading, no control, no tab stop. */}
+      {/*
+        The folder's shoulder: one raised tab, flush with the card's left edge, carrying this card's
+        number and name. The silhouette is the tab's own two radii — square at the bottom, a rounded
+        shoulder at the top right — running into the body's flat top edge. It is a plain `div` row of
+        `div`/`p`s: no heading, no control, no tab stop.
+      */}
       <div data-project-tab={''} className={cn(PROJECT_CARD_TAB_CLASS, tokens.surface)}>
         <p className={cn('text-eyebrow', tokens.title)}>{number}</p>
-        <p className={cn('min-w-0 flex-1 truncate', PROJECT_CARD_TITLE_CLASS, tokens.title)}>
+        <p className={cn('min-w-0 truncate', PROJECT_CARD_TITLE_CLASS, tokens.title)}>
           {project.name}
         </p>
       </div>

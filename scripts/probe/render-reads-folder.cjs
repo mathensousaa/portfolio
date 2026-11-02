@@ -302,7 +302,9 @@ function analyse(sample, contrast) {
         bodyUnderTab: Boolean(tab && card.body) && Math.abs(card.body.top - tab.bottom) <= 0.5,
         tabInsideCard:
           Boolean(tab) && tab.top >= card.card.top - 0.5 && tab.right <= card.card.right + 0.5,
-        tabInset: Boolean(tab) && tab.left > card.card.left,
+        // The folder is flush: the tab's left edge shares the card's, so the silhouette runs
+        // straight from the shoulder's rounded top-left into the body with no notch.
+        tabFlushLeft: Boolean(tab) && card.card && Math.abs(tab.left - card.card.left) <= 0.5,
         arrowVisible: Boolean(card.arrow) && card.arrow.width > 0,
         // The arrow can only be judged where the band under the folder shows body at all: below `lg`
         // the mobile step equals the tab's height, so a folder shows its tab and nothing else.
@@ -347,8 +349,10 @@ function claimsOf(read) {
       )
     }
     if (!card.tabInsideCard) failures.push(`${card.number}: the tab leaves the card's box`)
-    if (!card.tabInset)
-      failures.push(`${card.number}: the tab is not inset from the card's left edge`)
+    if (!card.tabFlushLeft)
+      failures.push(
+        `${card.number}: the tab is not flush with the card's left edge (${card.tab && card.tab.left} vs ${card.cardLeft})`,
+      )
     if (!card.arrowVisible) failures.push(`${card.number}: the arrow has no box`)
     if (!card.arrowUncovered) {
       failures.push(
