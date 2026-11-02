@@ -27,8 +27,8 @@
     "categoriesLabel": "Filtrar skills por categoria"
   },
   "projects": {
-    "heading": "Selecionados",
-    "headingAccent": "Projetos",
+    "heading": "Projetos",
+    "headingAccent": "selecionados",
     "range": "[ANO] — [ANO]",
     "imagePlaceholder": "[PRINT DO PROJETO]",
     "openProject": "Ver {name}"

@@ -1,5 +1,5 @@
 /**
- * The section chrome's committed evidence — V12-COPY-01 and V12-COPY-02.
+ * The section chrome's committed evidence — V12-COPY-01, V12-COPY-02 and V12-COPY-03.
  *
  * This probe is the **whole-tree** half of the eyebrow's retirement. The three per-section probes
  * (`phase-04-about`, `phase-05-a11y`, `phase-06-a11y`) each read their own files; this one walks
@@ -20,7 +20,10 @@
  *      `interactionArchitecture.textSystem.primitives` row `eyebrow.reveal` is a different subject:
  *      it mirrors the `SplitReveal` variant union that `phase-03-primitives` compares by set
  *      equality, so it stays, and this clause does not read it.
- *   5. **The message trees carry no eyebrow key.** No path under `about` / `skills` / `projects` /
+ *   5. **The Projects heading reads in order.** pt-BR is `Projetos` + `selecionados`, English keeps
+ *      `Selected` + `Projects`, and `projects.tsx` renders `t('heading')` before
+ *      `t('headingAccent')` inside the one `<h2 id="projetos-heading">` (`V12-COPY-03`).
+ *   6. **The message trees carry no eyebrow key.** No path under `about` / `skills` / `projects` /
  *      `experience` / `contact` ends in `.eyebrow`, in either locale.
  *
  * It reads every file as **text** with `node:fs` and imports nothing under `src/`, so the
@@ -38,6 +41,9 @@ const PAGE_FILE = 'src/app/[locale]/page.tsx'
 
 /** The nav's anchor suffix, the id the focus move appends to a section's href. */
 const ANCHOR_SUFFIX = '-heading'
+
+/** The Projetos section — the heading pair and the JSX order. */
+const PROJECTS_FILE = 'src/components/sections/projects.tsx'
 
 /** The approved spec, read as data at run time (never transcribed). */
 const SPEC_JSON = 'docs/mockup-spec.json'
@@ -61,6 +67,12 @@ const SPEC_INDEX: Readonly<Record<string, string>> = {
   projetos: '03',
   experiencia: '04',
   contato: '05',
+}
+
+/** The two heading halves the Projects section must render, in this order, per locale. */
+const PROJECTS_HEADING: Readonly<Record<string, { heading: string; headingAccent: string }>> = {
+  en: { heading: 'Selected', headingAccent: 'Projects' },
+  'pt-BR': { heading: 'Projetos', headingAccent: 'selecionados' },
 }
 
 /** @throws always — a named assertion failure, so the RED output reads as evidence. */
@@ -231,7 +243,52 @@ export async function run(): Promise<void> {
     specIndices[id] = String(row.index)
   }
 
-  // ── 5. Neither message tree carries an eyebrow key ──────────────────────────────────────
+  // ── 5. The Projects heading renders in order, in both locales ───────────────────────────
+  // V12-COPY-03. The inversion was purely the two message values (the JSX already renders the
+  // display half before the serif accent), so this clause pins both halves of both locales AND the
+  // render order inside the section's one `<h2>` — a future JSX reorder then fails even though the
+  // message pair is right.
+  for (const file of MESSAGE_FILES) {
+    const locale = file.replace('messages/', '').replace('.json', '')
+    const expected = PROJECTS_HEADING[locale]
+    if (!expected) fail(`no Projects heading expectation is declared for the locale ${locale}`)
+    const tree = JSON.parse(read(file)) as {
+      projects?: { heading?: string; headingAccent?: string }
+    }
+    const projects = tree.projects
+    if (!projects) fail(`${file} carries no projects block`)
+    if (projects.heading !== expected.heading) {
+      fail(
+        `${file}'s projects.heading is ${JSON.stringify(projects.heading)}, expected ${JSON.stringify(expected.heading)}`,
+      )
+    }
+    if (projects.headingAccent !== expected.headingAccent) {
+      fail(
+        `${file}'s projects.headingAccent is ${JSON.stringify(projects.headingAccent)}, expected ${JSON.stringify(expected.headingAccent)}`,
+      )
+    }
+  }
+  const projectsSource = stripComments(read(PROJECTS_FILE))
+  const headingAt = projectsSource.indexOf('id="projetos-heading"')
+  if (headingAt < 0) fail(`${PROJECTS_FILE} carries no projetos-heading to scope the order clause to`)
+  const headingClose = projectsSource.indexOf('</h2>', headingAt)
+  if (headingClose < 0) fail(`${PROJECTS_FILE}'s projetos-heading is never closed`)
+  const heading = projectsSource.slice(headingAt, headingClose)
+  const plainAt = heading.indexOf("t('heading')")
+  const accentAt = heading.indexOf("t('headingAccent')")
+  if (plainAt < 0 || accentAt < 0) {
+    fail(`${PROJECTS_FILE}'s projetos-heading does not render both heading halves`)
+  }
+  if (plainAt > accentAt) {
+    fail(
+      `${PROJECTS_FILE} renders headingAccent before heading inside projetos-heading — the display half must come first (V12-COPY-03)`,
+    )
+  }
+  if (count(heading, 'font-serif') !== 1) {
+    fail(`${PROJECTS_FILE}'s projetos-heading does not carry exactly one serif accent span`)
+  }
+
+  // ── 6. Neither message tree carries an eyebrow key ──────────────────────────────────────
   for (const file of MESSAGE_FILES) {
     const tree = JSON.parse(read(file)) as Record<string, unknown>
     const eyebrowPaths = flatten(tree)
@@ -243,6 +300,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-02-chrome eyebrow {separatorSites:${separatorSites.length},copySites:${copySites.length},messageKeys:0} headings ${JSON.stringify(headingIds)} indices ${JSON.stringify(specIndices)}`,
+    `phase-02-chrome eyebrow {separatorSites:${separatorSites.length},copySites:${copySites.length},messageKeys:0} headings ${JSON.stringify(headingIds)} indices ${JSON.stringify(specIndices)} projects ${JSON.stringify(PROJECTS_HEADING)}`,
   )
 }
