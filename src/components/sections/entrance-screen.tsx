@@ -31,9 +31,9 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  *
  * ── Why one timeline, and why it is built inside `useGSAP` ────────────────────────────────────
  * The spec's `entranceSequence` is "one global timeline, ~2.4s": curtain wipe at 0.0s, ignite at
- * 0.5s, title unmask at 0.7s, nav stagger at 1.1s, lead + socials at 1.3s. The spec's sixth step —
+ * 0.5s, title unmask at 0.7s, nav stagger at 1.1s, role + lead + socials at 1.3s. The spec's sixth step —
  * the scroll cue at 1.6s — was removed with the cue element itself, so the timeline now ends on the
- * lead + socials step (1.3s + its 0.9s duration). It is built
+ * role + lead + socials step (1.3s + its 0.9s duration). It is built
  * once inside `useGSAP({ scope, dependencies: [reducedMotion], revertOnUpdate: true })` so a Strict
  * Mode double-invoke or a reduced-motion flip reverts it instead of leaving a second timeline
  * behind. No frame source is started — GSAP's own ticker drives it.
@@ -82,13 +82,13 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * natural CSS state, whether or not a per-target render completed.
  *
  * ── Why the other three steps keep a bare `from` ───────────────────────────────────────────────
- * The ignite (the layers), unmask (the title box) and lead + socials steps stay `from` tweens:
+ * The ignite (the layers), unmask (the title box) and role + lead + socials steps stay `from` tweens:
  * GSAP infers each target's end value from its computed style at init, which is exactly the inference
- * G1 names. It is safe here **only** because none of those three target sets carries a CSS transition.
+ * G1 names. It is safe here **only** because none of those target sets carries a CSS transition.
  * The nav group is the counter-example — its `Button` carrier does (`src/components/ui/button.tsx`'s
  * `transition-all`), which is why only that step was rebuilt as `fromTo` + `clearProps`. A future
- * class that adds a transition to `[data-hero-layer]`, `[data-hero-title-box]`, `[data-hero-lead]`
- * or `[data-hero-socials]` re-opens the G1 class for that step, and it must move to
+ * class that adds a transition to `[data-hero-layer]`, `[data-hero-title-box]`, `[data-hero-role]`,
+ * `[data-hero-lead]` or `[data-hero-socials]` re-opens the G1 class for that step, and it must move to
  * the `fromTo` shape.
  *
  * ── Why the scroll-cue step is gone ───────────────────────────────────────────────────────────
@@ -143,9 +143,16 @@ const NAV_STAGGER_TO = {
 const TITLE_BOX_SELECTOR = '[data-hero-title-box]'
 /** The three flashlight layers the ignite step fades in. */
 const HERO_LAYER_SELECTOR = '[data-hero-layer]'
-/** The hero lead and socials row the 1.3s step staggers. */
+/** The hero's lead, socials and role carriers the 1.3s step staggers. */
 const HERO_LEAD_SELECTOR = '[data-hero-lead]'
 const HERO_SOCIALS_SELECTOR = '[data-hero-socials]'
+/**
+ * The hero's role line — the third carrier of the 1.3s step, and the first in document order, so the
+ * stagger reveals it before the lead it introduces. It rides the same tween rather than gaining a
+ * primitive of its own: a scroll-triggered `Reveal` cannot fire on an above-the-fold hero (its
+ * `top 82%` start has already passed at mount, so it returns before creating a tween).
+ */
+const HERO_ROLE_SELECTOR = '[data-hero-role]'
 
 /**
  * The one release path for the gate: the entrance has played, so the curtain must not paint again.
@@ -245,9 +252,11 @@ export const LoadingScreen = () => {
         )
       }
 
-      // 1.3s — the hero lead and socials stagger in.
+      // 1.3s — the hero role, lead and socials stagger in. `querySelectorAll` returns the group in
+      // document order, so the role is index 0 (1.30s), the lead index 1 (1.38s) and the socials
+      // index 2 (1.46s): the role enters between the title's unmask and the lead it introduces.
       const leadTargets = document.querySelectorAll(
-        `${HERO_LEAD_SELECTOR}, ${HERO_SOCIALS_SELECTOR}`,
+        `${HERO_ROLE_SELECTOR}, ${HERO_LEAD_SELECTOR}, ${HERO_SOCIALS_SELECTOR}`,
       )
       if (leadTargets.length > 0) {
         timeline.from(

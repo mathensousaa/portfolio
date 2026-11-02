@@ -52,6 +52,12 @@
  *      document by the pre-paint script and is never reset, so this half is what keeps a client-side
  *      remount of the home route (the language switcher's `router.push(pathname, { locale })`) from
  *      repainting the curtain.
+ *  10. **the hero's role line is in the entrance order (v1.3).** `hero.tsx` carries exactly one
+ *      `data-hero-role` node, `entrance-screen.tsx` reads it through `HERO_ROLE_SELECTOR`, and the
+ *      1.3s step's target group carries the role selector **before** the lead's — `querySelectorAll`
+ *      returns document order, so that ordering is what makes the role reveal between the title's
+ *      unmask and the lead. A scroll-triggered `Reveal` could not do this: the hero is above the fold,
+ *      so its `top 82%` start has already passed at mount.
  *
  * It reads files as **text** with `node:fs` and never imports anything under `src/` (Pitfall 10):
  * the curtain carries `'use client'` and imports React and GSAP, so requiring it fails under the
@@ -71,6 +77,8 @@ const SPEC_JSON = 'docs/mockup-spec.json'
 const BUILT_CSS_DIR = '.next/static/css'
 /** The docked state's contents — its six icon anchors are real anchors and must stay outside the stagger set. */
 const DOCK_FILE = 'src/components/sections/dock.tsx'
+/** The hero — the role carrier's home, read as text so its single marker is asserted. */
+const HERO_FILE = 'src/components/sections/hero.tsx'
 
 /** The six header files that carry the additive `data-nav-item` attribute (D-11). */
 const CARRIER_FILES: readonly string[] = [
@@ -90,7 +98,6 @@ const NAV_CLEAR_PROPS_LITERAL = "'opacity,visibility,transform'"
 
 /** The non-ancestor leaf filter the step must keep, so the group boundary cannot compound a translate. */
 const NAV_LEAF_FILTER = 'element.querySelectorAll(NAV_STAGGER_SELECTOR).length === 0'
-
 
 /** The frame source a timeline must never start — phrased on the invocation form, not the bare name. */
 const FRAME_SOURCE = 'requestAnimationFrame('
@@ -359,11 +366,7 @@ export async function run(): Promise<void> {
   if (atValues.some((value) => Number.isNaN(value))) {
     fail(`the spec's entranceSequence.steps carry a non-numeric "at": ${JSON.stringify(steps)}`)
   }
-  const curtainMs = capture(
-    steps[0].what,
-    /(\d+)ms/,
-    'entranceSequence.steps[0] curtain duration',
-  )
+  const curtainMs = capture(steps[0].what, /(\d+)ms/, 'entranceSequence.steps[0] curtain duration')
   const constants = read(CONSTANTS_FILE)
   const positions: { label: string; needle: string }[] = [
     { label: 'igniteAtS', needle: `igniteAtS: ${atValues[1]}` },
@@ -392,7 +395,9 @@ export async function run(): Promise<void> {
     )
   }
   if (!tokens.includes(`export const NAV_STAGGER_SELECTOR = ${NAV_SELECTOR_LITERAL}`)) {
-    fail(`${TOKENS_FILE} must export NAV_STAGGER_SELECTOR as the single-quoted string ${NAV_SELECTOR_LITERAL}`)
+    fail(
+      `${TOKENS_FILE} must export NAV_STAGGER_SELECTOR as the single-quoted string ${NAV_SELECTOR_LITERAL}`,
+    )
   }
 
   // 5. The curtain layer and the five removed violations.
@@ -420,11 +425,15 @@ export async function run(): Promise<void> {
     fail(`${GLOBALS_FILE} carries no [data-curtain] rule — the gate's CSS half is missing`)
   }
   if (!globals.includes("html[data-entrance='play'] [data-curtain]")) {
-    fail(`${GLOBALS_FILE} carries no html[data-entrance='play'] [data-curtain] rule — the gate never turns the curtain on`)
+    fail(
+      `${GLOBALS_FILE} carries no html[data-entrance='play'] [data-curtain] rule — the gate never turns the curtain on`,
+    )
   }
   const layoutSource = read(LAYOUT_FILE)
   if (!layoutSource.includes('dataset.entrance')) {
-    fail(`${LAYOUT_FILE} carries no inline dataset.entrance write — the gate's pre-paint script is missing`)
+    fail(
+      `${LAYOUT_FILE} carries no inline dataset.entrance write — the gate's pre-paint script is missing`,
+    )
   }
   // The self-heal (WR-02): the gate must be released by a timer independent of the animation, so a
   // stalled client — a hydration error, a failed chunk, a throw inside `useGSAP` — cannot leave the
@@ -444,7 +453,9 @@ export async function run(): Promise<void> {
   let builtCssState = 'skipped (no build)'
   const cssFiles = walkCss(join(process.cwd(), BUILT_CSS_DIR))
   if (cssFiles.length > 0) {
-    const carriesGate = cssFiles.some((file) => readFileSync(file, 'utf8').includes('data-entrance'))
+    const carriesGate = cssFiles.some((file) =>
+      readFileSync(file, 'utf8').includes('data-entrance'),
+    )
     if (!carriesGate) {
       fail(
         `the emitted stylesheet under ${BUILT_CSS_DIR} carries no data-entrance rule — the gate's built-output half is missing (CONVENTIONS (f))`,
@@ -456,7 +467,9 @@ export async function run(): Promise<void> {
   // 7. The nav-stagger step is an explicit-end `fromTo` with a completion `clearProps` (G1). The
   //    destination must be a literal, and the completion guarantee must come from the shipped
   //    constant — never a transcription of it.
-  const navFromTo = callArgs(entrance, 'timeline.fromTo(').find((body) => body.includes('navTargets'))
+  const navFromTo = callArgs(entrance, 'timeline.fromTo(').find((body) =>
+    body.includes('navTargets'),
+  )
   if (!navFromTo) {
     fail(
       `${ENTRANCE_FILE} carries no timeline.fromTo( call targeting navTargets — the nav-stagger step must declare an explicit numeric end rather than infer it from a target's computed value`,
@@ -485,9 +498,7 @@ export async function run(): Promise<void> {
     )
   }
   if (!entrance.includes(`const NAV_CLEAR_PROPS = ${NAV_CLEAR_PROPS_LITERAL}`)) {
-    fail(
-      `${ENTRANCE_FILE}'s NAV_CLEAR_PROPS must be the literal ${NAV_CLEAR_PROPS_LITERAL}`,
-    )
+    fail(`${ENTRANCE_FILE}'s NAV_CLEAR_PROPS must be the literal ${NAV_CLEAR_PROPS_LITERAL}`)
   }
   if (!entrance.includes(NAV_LEAF_FILTER)) {
     fail(
@@ -514,7 +525,9 @@ export async function run(): Promise<void> {
   }
   const releaserName = enclosingFunctionName(entrance, entrance.indexOf(skipWrite))
   if (!releaserName) {
-    fail(`the gate release does not sit inside a named function — it cannot be located for the onComplete clause`)
+    fail(
+      `the gate release does not sit inside a named function — it cannot be located for the onComplete clause`,
+    )
   }
   if (!entrance.includes(`onComplete: ${releaserName}`)) {
     fail(
@@ -539,7 +552,9 @@ export async function run(): Promise<void> {
   }
   for (const file of CARRIER_FILES) {
     if (count(read(file), 'data-nav-item') === 0) {
-      fail(`${file} is listed as a carrier but names no data-nav-item — the carrier list must describe six shipped carriers (D-13)`)
+      fail(
+        `${file} is listed as a carrier but names no data-nav-item — the carrier list must describe six shipped carriers (D-13)`,
+      )
     }
   }
   const dockSource = stripComments(read(DOCK_FILE))
@@ -556,7 +571,35 @@ export async function run(): Promise<void> {
     )
   }
 
+  // 10. The hero's role line rides the 1.3s step, first in document order (v1.3). A scroll-triggered
+  //     reveal cannot serve an above-the-fold line (its `top 82%` start has already passed at mount,
+  //     so `Reveal` returns before creating a tween), which is why the entrance choreography owns it.
+  const hero = stripComments(read(HERO_FILE))
+  if (count(hero, 'data-hero-role') !== 1) {
+    fail(
+      `${HERO_FILE} carries ${count(hero, 'data-hero-role')} data-hero-role marker(s), expected exactly 1 — the role line needs an entrance target`,
+    )
+  }
+  if (!entrance.includes(`const HERO_ROLE_SELECTOR = '[data-hero-role]'`)) {
+    fail(
+      `${ENTRANCE_FILE} does not declare HERO_ROLE_SELECTOR as '[data-hero-role]' — the role line would have no target in the entrance`,
+    )
+  }
+  const roleGroup = callArgs(entrance, 'document.querySelectorAll(').find((body) =>
+    body.includes('HERO_LEAD_SELECTOR'),
+  )
+  if (!roleGroup || !roleGroup.includes('HERO_ROLE_SELECTOR')) {
+    fail(
+      `${ENTRANCE_FILE}'s 1.3s target group does not carry HERO_ROLE_SELECTOR — the role line would keep no entrance`,
+    )
+  }
+  if (roleGroup.indexOf('HERO_ROLE_SELECTOR') > roleGroup.indexOf('HERO_LEAD_SELECTOR')) {
+    fail(
+      `${ENTRANCE_FILE}'s 1.3s target group reads the lead before the role — document order is the stagger order, so the role must enter between the title and the lead`,
+    )
+  }
+
   console.log(
-    `phase-04-entrance positions ${JSON.stringify(atValues)} carriers ${carrierCount} dockCarriers ${dockCarriers} layer z-85 built-css ${builtCssState}`,
+    `phase-04-entrance positions ${JSON.stringify(atValues)} carriers ${carrierCount} dockCarriers ${dockCarriers} layer z-85 built-css ${builtCssState} roleGroup ${roleGroup.includes('HERO_ROLE_SELECTOR') ? 'role-first' : 'MISSING'}`,
   )
 }

@@ -62,7 +62,9 @@ export default function Hero({
       {/* The role line — the one line the hero was missing. It sits under the name and above the
           lead, at a size between them (`--type-hero-role-size`), so the page says what the person
           does without repeating the section eyebrows' small uppercase register. The role is
-          *chrome*, like the lead, so it lives in `messages/*` next to it rather than in `Profile`. */}
+          *chrome*, like the lead, so it lives in `messages/*` next to it rather than in `Profile`.
+          `data-hero-role` is the entrance's third carrier: the 1.3s step staggers it before the
+          lead, and reduced motion drops the tween so the line is simply present. */}
       <p data-hero-role className="mt-2 text-hero-role text-primary">
         {t('role')}
       </p>
