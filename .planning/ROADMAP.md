@@ -70,7 +70,7 @@ that rewrites a card's anatomy).
 **Why**: The owner reads the eyebrows as redundant subtitles above an already-named section, and the pt-BR Projects heading is inverted — "Selecionados" carries the display line and "Projetos" the serif accent, which reads in the wrong order. English already carries the right order.
 **Depends on**: Phase 1
 **Requirements**: V12-COPY-01, V12-COPY-02, V12-COPY-03
-**Deliverable**: The eyebrow `<p>` is removed from Skills, Projects, Experiência and Contato (Sobre carries none; the hero has none by design), with its message keys and the per-section `EYEBROW_SEPARATOR` constant; the section indices survive wherever the spec still needs them. `projects.heading` / `headingAccent` swap so pt-BR reads "Projetos" + "selecionados" while English keeps "Selected" + "Projects".
+**Deliverable**: The eyebrow `<p>` is removed from Skills, Projects, Experiência and Contato — and from Sobre, which carried one too (ledger corrected at execution: `about.tsx` rendered `01 — sobre`) — with its message keys and the per-section `EYEBROW_SEPARATOR` constant; the section indices survive wherever the spec still needs them. `projects.heading` / `headingAccent` swap so pt-BR reads "Projetos" + "selecionados" while English keeps "Selected" + "Projects".
 **Success criteria** (what must be TRUE):
 
   1. No section renders an eyebrow line; the page carries zero `NN — name` strings in either locale.

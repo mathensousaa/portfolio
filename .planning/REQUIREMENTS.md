@@ -49,7 +49,8 @@ move together; see `01-VERIFICATION.md` § The residual.
 ## Section Chrome & Copy
 
 ### V12-COPY-01 — The eyebrows are gone
-No section renders the `NN — name` eyebrow line. Sobre never carried one; the hero has none by design.
+No section renders the `NN — name` eyebrow line. Sobre carried one as well, so it is removed with the
+other four; the hero has none by design.
 
 - **Observable:** the rendered page carries zero eyebrow strings in either locale, and no section
   component imports an `EYEBROW_SEPARATOR` constant.
