@@ -24,14 +24,6 @@ import type { SkillCategory } from '@/types/entities'
  * and the 27 tiles render from the data layer, never from strings inside a component (D-12).
  */
 
-/**
- * The locked eyebrow separator: space, em dash, space.
- *
- * Declared once, never inline — the UI-SPEC §Copywriting Contract fixes the literal, and a second
- * copy would be the drift this constant exists to prevent (`about.tsx:33`'s precedent).
- */
-export const EYEBROW_SEPARATOR = ' — '
-
 export function Skills({ skillCategories }: { skillCategories: SkillCategory[] }) {
   const t = useTranslations('skills')
   const rawLocale = useLocale()
@@ -71,9 +63,6 @@ export function Skills({ skillCategories }: { skillCategories: SkillCategory[] }
           the height that the heading and the pills leave over. The extra height the shell buys for the
           exit runway sits **below** this block, which is why the shell is taller than the block. */}
       <div className="flex h-[calc(100svh-var(--pad-skills-top))] flex-col">
-        {/* The spec's `sections[skills].index` literal, the locked separator, then the localized word.
-            The eyebrow is a `<p>`, never a heading, so Skills carries exactly one heading (SKILLS-07). */}
-        <p className="text-eyebrow text-tertiary-foreground">{`02${EYEBROW_SEPARATOR}${t('eyebrow')}`}</p>
         <SplitReveal variant="heading">
           <h2
             id="skills-heading"

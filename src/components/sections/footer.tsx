@@ -14,8 +14,8 @@ import { BackToTop } from '@/components/sections/back-to-top'
  * **Shell 7 carries zero `<h2>`.** The three lines are `<p>` and `<a>` elements, never headings: the
  * footer is a landmark, not a headed section (A3).
  *
- * **It declares no `EYEBROW_SEPARATOR`** — the footer has no eyebrow, so a copy here would be the
- * drift the one-declaration rule exists to prevent.
+ * **It declares no separator and renders no eyebrow** — the footer has no eyebrow line, so a
+ * per-file separator constant here would be the drift the one-declaration rule exists to prevent.
  *
  * The back-to-top anchor carries `href="#top"` **unconditionally**, because the hero shell renders
  * `id="top"` (`section.tsx:15,47`): the browser's own anchor jump is the no-JS and reduced-motion

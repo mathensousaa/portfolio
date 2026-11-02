@@ -112,7 +112,6 @@
         "oklch": "oklch(0.709 0.01 56.259)",
         "role": "secondary text on dark",
         "usage": [
-          "eyebrows on dark",
           "hero subtitle",
           "footer text",
           "job meta"
@@ -125,7 +124,7 @@
         "derived": true,
         "role": "secondary text on cream",
         "usage": [
-          "experiência eyebrow + meta"
+          "experiência meta"
         ]
       },
       {
@@ -210,7 +209,6 @@
             700
           ],
           "usage": [
-            "section eyebrows (01)…(05)",
             "tags/pills",
             "tile labels",
             "annotations",
@@ -475,7 +473,6 @@
       "id": "sobre",
       "anchor": "#sobre",
       "index": "01",
-      "eyebrow": "sobre",
       "background": "dark",
       "heading": {
         "plain": "sobre",
@@ -507,7 +504,6 @@
       "id": "skills",
       "anchor": "#skills",
       "index": "02",
-      "eyebrow": "skills & stack",
       "background": "green",
       "minHeight": "calc(100svh + var(--skills-exit-runway)/* 240px */) — the section owns its exit runway",
       "centered": true,
@@ -544,7 +540,6 @@
       "id": "projetos",
       "anchor": "#projetos",
       "index": "03",
-      "eyebrow": "projetos",
       "background": "dark",
       "heading": {
         "plain": "Selected",
@@ -561,7 +556,6 @@
       "id": "experiencia",
       "anchor": "#experiencia",
       "index": "04",
-      "eyebrow": "experiência",
       "background": "cream",
       "heading": {
         "plain": "experi",
@@ -585,7 +579,6 @@
       "id": "contato",
       "anchor": "#contato",
       "index": "05",
-      "eyebrow": "contato",
       "background": "green",
       "minHeight": "content — the natural height, not a screenful",
       "heading": {
@@ -2041,8 +2034,7 @@
           "plugin": "SplitText",
           "for": [
             "headings",
-            "paragraphs",
-            "eyebrows"
+            "paragraphs"
           ]
         },
         {
@@ -2119,7 +2111,7 @@
       },
       {
         "path": "src/components/motion/split-reveal.tsx",
-        "what": "the reusable SplitText primitive (headings, paragraphs, eyebrows)"
+        "what": "the reusable SplitText primitive (headings, paragraphs)"
       },
       {
         "path": "src/components/motion/reveal.tsx",
@@ -2929,24 +2921,19 @@
         "navbar"
       ],
       "keysToAdd": [
-        "about.eyebrow",
         "about.heading",
         "about.paragraphs",
         "about.cta",
-        "skills.eyebrow",
         "skills.heading",
         "skills.hint",
         "skills.annotation",
         "skills.categories.*",
         "skills.tiles.*",
-        "projects.eyebrow",
         "projects.heading",
         "projects.range",
-        "experience.eyebrow",
         "experience.heading",
         "experience.hint",
         "experience.items.*",
-        "contact.eyebrow",
         "contact.heading",
         "contact.email",
         "contact.actions.*",

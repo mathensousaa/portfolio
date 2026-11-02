@@ -89,9 +89,10 @@ const PROBES = [
   // the pile's own axes (SKILLS-04/SKILLS-06): the engine is never loaded, the registry reads 0, the
   // impulse's guard order and the tree-wide frame-source bans. Appended, never replacing an entry.
   { file: 'phase-05-fallback.ts', label: 'pile-fallback', conditions: ['react-server'] },
-  // Phase 6's shell shapes: the three moved headings with their shipped ids, the eyebrow `<p>`, the
-  // per-file `EYEBROW_SEPARATOR`, the page's identity invariants and the pre-contract typography
-  // bans. It reads files as text and loads no module, so the `react-server` condition is inert here.
+  // Phase 6's shell shapes: the three moved headings with their shipped ids, the retired eyebrow
+  // node's absence, the zero separator and zero eyebrow-copy counts, the page's identity invariants
+  // and the pre-contract typography bans. It reads files as text and loads no module, so the
+  // `react-server` condition is inert here.
   { file: 'phase-06-a11y.ts', label: 'a11y', conditions: ['react-server'] },
   // Phase 6's projects stack: the geometry against the spec read at run time, the closed 4-key
   // variant map, the `next/image` double guard's order, the trigger budget and the scoped token
@@ -230,6 +231,14 @@ const PROBES = [
   // and runtime-import-free and therefore in `tsconfig.probe.json`'s `include`. Appended, never
   // replacing an entry.
   { file: 'phase-04-glass.ts', label: 'glass', conditions: ['react-server'] },
+  // v1.2 Phase 2's section chrome: the whole-tree absence of `EYEBROW_SEPARATOR` and of
+  // `t('eyebrow')` under `src/`, the five headed section components' one `<h2>` with the id the nav
+  // derives from `ANCHOR_HEADING_SUFFIX`, the five mounts in `page.tsx`, the spec's surviving
+  // `sections[].index` column with no `eyebrow` property and no `eyebrow.reveal` row, the two
+  // message trees' zero `*.eyebrow` paths, and the Projects heading pair with its render order in
+  // both locales. It reads files as text and requires no module in process, so the `react-server`
+  // condition is inert here. Appended, never replacing an entry.
+  { file: 'phase-02-chrome.ts', label: 'chrome', conditions: ['react-server'] },
 ]
 
 /**

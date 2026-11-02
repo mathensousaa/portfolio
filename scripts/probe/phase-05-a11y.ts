@@ -11,8 +11,8 @@
  *   2. `src/components/skills/gravity-box.tsx` carries `aria-hidden="true"` on the world layer
  *      node and no focusable descendant at all.
  *   3. `src/components/sections/skills.tsx` carries exactly **one** `<h2` and it keeps the
- *      `id="skills-heading"` element Phase 1 shipped — the eyebrow is a `<p>`, so the
- *      section can never carry a second heading.
+ *      `id="skills-heading"` element Phase 1 shipped — no eyebrow node sits above it any more, so
+ *      the section can never carry a second heading.
  *   4. The visually-hidden list exists (`sr-only`, `id={HIDDEN_LIST_ID}`) and maps over the six
  *      categories, one nested `<ul` per group. The assertion is on the map site and the id
  *      reference, never on a literal count that a payload change would turn red.
@@ -43,13 +43,12 @@
  *  11. The hint line was **removed** (a post-milestone polish decision): no `[data-hint]` node, no
  *      `HINT_BOUNCE_*` constants and no looping tween survive in the section or the leaf. The
  *      clause asserts the absence so a re-introduced hint would fail rather than pass silently.
- *  12. The section's **eyebrow** — SKILLS-01 names "eyebrow (02)" and no clause above asserted it:
- *      the eyebrow `<p>`'s text template starts with the spec's own `sections[skills].index`
- *      literal followed by the section's `EYEBROW_SEPARATOR` constant (declared once, the locked
- *      `' — '`), the node is a `<p>` carrying the eyebrow role classes (never a heading), and the
- *      copy arrives from the `skills` chrome namespace through `t('eyebrow')` / `t('heading')` /
- *      `t('headingAccent')` rather than inline. Without this group a section that
- *      rendered `03`, dropped the separator or inlined the copy left every probe green.
+ *  12. The section renders **no eyebrow** — SKILLS-01's "eyebrow (02)" was retired in v1.2 Phase 2
+ *      (D-05), so the eyebrow's index literal, its `EYEBROW_SEPARATOR` constant, its locked `' — '`
+ *      literal and its role classes are all asserted at zero, while the spec's
+ *      `sections[skills].index` is still required to exist as data. The copy arrives from the
+ *      `skills` chrome namespace through `t('heading')` / `t('headingAccent')` rather than inline,
+ *      so a re-introduced eyebrow node, constant or message key reds this group by name.
  *
  * It reads every file as **text** with `node:fs` and never imports a React leaf under `src/`
  * (Pitfall 10): `skill-tile.tsx` is directive-free but renders JSX, and `gravity-box.tsx` carries
@@ -452,11 +451,13 @@ export async function run(): Promise<void> {
     )
   }
 
-  // ── 12. The eyebrow: the spec's index literal, the locked separator and the chrome keys ────
-  // SKILLS-01 names "eyebrow (02)" explicitly, and no clause above asserted it — the section's
-  // heading is pinned but its eyebrow was not, so `02` → `03`, a dropped separator or an inlined
-  // copy all left the suite green. The index is read out of the spec at run time, never transcribed
-  // (the `phase-04-about.ts` eyebrow precedent).
+  // ── 12. No eyebrow, and the spec's index survives as data ─────────────────────────────────
+  // Re-expressed against the absence (v1.2 Phase 2, D-05). SKILLS-01 used to name "eyebrow (02)",
+  // so this group pinned the eyebrow `<p>`'s text template to the spec's `sections[skills].index`
+  // followed by the section's `EYEBROW_SEPARATOR`, that constant's single declaration and its locked
+  // `' — '` literal. The eyebrow is retired from every section, so the same readings are asserted at
+  // **zero** while the spec row's `index` is still required to exist as data — the dock probe and the
+  // nav/capsule mapping read that column, so this clause guards a live fact as well as the absence.
   const spec = JSON.parse(read(SPEC_JSON)) as {
     sections?: Array<{ id?: string; index?: string }>
   }
@@ -466,40 +467,29 @@ export async function run(): Promise<void> {
   if (specIndex !== '02') {
     fail(`the spec's skills index is not "02" — measured ${JSON.stringify(specIndex)}`)
   }
-
-  const eyebrowNeedle = '{`' + specIndex + '${EYEBROW_SEPARATOR}'
-  if (!section.includes(eyebrowNeedle)) {
+  if (count(section, 'EYEBROW_SEPARATOR') !== 0) {
     fail(
-      `${SECTION_FILE}'s eyebrow text does not start with the spec's index literal "${specIndex}" followed by the EYEBROW_SEPARATOR constant`,
+      `${SECTION_FILE} still names the retired EYEBROW_SEPARATOR, measured ${count(section, 'EYEBROW_SEPARATOR')}`,
     )
   }
-  if (count(section, 'EYEBROW_SEPARATOR =') !== 1) {
-    fail(
-      `${SECTION_FILE} must declare EYEBROW_SEPARATOR exactly once, measured ${count(section, 'EYEBROW_SEPARATOR =')}`,
-    )
+  if (count(section, "t('eyebrow')") !== 0) {
+    fail(`${SECTION_FILE} still renders the retired eyebrow copy — no section carries an eyebrow`)
   }
-  if (!/EYEBROW_SEPARATOR = ' — '/.test(section)) {
-    fail(`${SECTION_FILE}'s EYEBROW_SEPARATOR is not the locked literal ' — ' (space, em dash, space)`)
+  if (count(section, 'text-eyebrow') !== 0) {
+    fail(`${SECTION_FILE} still carries the eyebrow node's text-eyebrow role class`)
   }
-  const eyebrowTag = openingTagAround(section, '${EYEBROW_SEPARATOR}')
-  if (!eyebrowTag.startsWith('<p')) {
-    fail(
-      `${SECTION_FILE}'s eyebrow is not a <p> — the section may carry exactly one heading (SKILLS-07)`,
-    )
-  }
-  for (const role of ['text-eyebrow', 'text-tertiary-foreground']) {
-    if (!eyebrowTag.includes(role)) {
-      fail(`${SECTION_FILE}'s eyebrow node does not carry the ${role} role class`)
-    }
-  }
+  const eyebrowAbsent =
+    count(section, 'EYEBROW_SEPARATOR') === 0 &&
+    count(section, "t('eyebrow')") === 0 &&
+    count(section, 'text-eyebrow') === 0
   if (!section.includes("useTranslations('skills')")) {
     fail(`${SECTION_FILE} does not read the "skills" chrome namespace`)
   }
-  for (const key of ["t('eyebrow')", "t('heading')", "t('headingAccent')"]) {
+  for (const key of ["t('heading')", "t('headingAccent')"]) {
     if (!section.includes(key)) fail(`${SECTION_FILE} does not render the ${key} chrome key`)
   }
 
   console.log(
-    `phase-05-a11y tile {ariaHidden:${tileRoot.includes('aria-hidden="true"')},focusable:0,conditionalLogo:${tile.includes('logoPath === null')}} world {ariaHidden:${worldLayer.includes('aria-hidden="true"')},focusable:0} section {h2:${headings},headingId:${section.includes('id="skills-heading"')},srOnly:${section.includes('sr-only')},groups:${count(section, '<ul') - 1}} icons {slugs:${ICON_SLUGS.filter((slug) => icons.includes(slug)).length},hasOwn:${icons.includes('Object.hasOwn')}} pills {badge:${pills.includes("'@/components/ui/badge'")},group:${pills.includes('role="group"')},buttons:${count(pills, '<button')},pressed:${count(pills, 'aria-pressed')},controls:${count(pills, 'aria-controls')}} dim {dimOpacity:${count(leaf, 'TILE_DIM_OPACITY')},dataCategory:${leaf.includes('dataset.category')},composite:${leaf.includes('Composite')}} hint {present:${section.includes('data-hint')},bounce:${leaf.includes('gsap.to(hint')},guards:${guards}} eyebrow {index:${specIndex},separator:${/EYEBROW_SEPARATOR = ' — '/.test(section)},p:${eyebrowTag.startsWith('<p')}} utilities ${JSON.stringify([...new Set(tokens)].sort())}`,
+    `phase-05-a11y tile {ariaHidden:${tileRoot.includes('aria-hidden="true"')},focusable:0,conditionalLogo:${tile.includes('logoPath === null')}} world {ariaHidden:${worldLayer.includes('aria-hidden="true"')},focusable:0} section {h2:${headings},headingId:${section.includes('id="skills-heading"')},srOnly:${section.includes('sr-only')},groups:${count(section, '<ul') - 1}} icons {slugs:${ICON_SLUGS.filter((slug) => icons.includes(slug)).length},hasOwn:${icons.includes('Object.hasOwn')}} pills {badge:${pills.includes("'@/components/ui/badge'")},group:${pills.includes('role="group"')},buttons:${count(pills, '<button')},pressed:${count(pills, 'aria-pressed')},controls:${count(pills, 'aria-controls')}} dim {dimOpacity:${count(leaf, 'TILE_DIM_OPACITY')},dataCategory:${leaf.includes('dataset.category')},composite:${leaf.includes('Composite')}} hint {present:${section.includes('data-hint')},bounce:${leaf.includes('gsap.to(hint')},guards:${guards}} eyebrow {absent:${eyebrowAbsent},specIndex:${specIndex}} utilities ${JSON.stringify([...new Set(tokens)].sort())}`,
   )
 }

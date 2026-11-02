@@ -12,7 +12,6 @@
     "linkedin": "Linkedin"
   },
   "about": {
-    "eyebrow": "sobre",
     "heading": "sobre",
     "headingAccent": "mim",
     "paragraphs": [
@@ -23,13 +22,11 @@
     "portraitPlaceholder": "[SUA FOTO]"
   },
   "skills": {
-    "eyebrow": "skills & stack",
     "heading": "skills",
     "headingAccent": "& stack",
     "categoriesLabel": "Filtrar skills por categoria"
   },
   "projects": {
-    "eyebrow": "projetos",
     "heading": "Selecionados",
     "headingAccent": "Projetos",
     "range": "[ANO] — [ANO]",
@@ -37,14 +34,12 @@
     "openProject": "Ver {name}"
   },
   "experience": {
-    "eyebrow": "experiência",
     "heading": "experi",
     "headingAccent": "ência",
     "timelineLabel": "Experiência profissional, da mais antiga para a mais recente",
     "presentLabel": "Atual"
   },
   "contact": {
-    "eyebrow": "contato",
     "heading": "vamos",
     "headingAccent": "conversar?",
     "downloadCv": "Baixar CV",

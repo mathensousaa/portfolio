@@ -25,14 +25,6 @@ import { SOBRE_REVEAL } from '@/components/sections/hero-constants'
  * `images.remotePatterns`, so `AboutPortrait` renders its documented dashed placeholder.
  */
 
-/**
- * The locked eyebrow separator: space, em dash, space.
- *
- * Declared once, never inline — the UI-SPEC §Copywriting Contract fixes the literal, and a second
- * copy would be the drift this constant exists to prevent.
- */
-export const EYEBROW_SEPARATOR = ' — '
-
 export function About({ avatarUrl }: { avatarUrl: string | null }) {
   const t = useTranslations('about')
   // A blind `as string[]` assertion would let a malformed payload through: a locale whose
@@ -46,9 +38,6 @@ export function About({ avatarUrl }: { avatarUrl: string | null }) {
 
   return (
     <>
-      {/* The spec's `sections[sobre].index` literal, the locked separator, then the localized word.
-          The eyebrow is a `<p>`, never a heading, so Sobre carries exactly one heading (ABOUT-01). */}
-      <p className="text-eyebrow text-muted-foreground">{`01${EYEBROW_SEPARATOR}${t('eyebrow')}`}</p>
       <SplitReveal variant="heading">
         <h2 id="sobre-heading" tabIndex={ANCHOR_FOCUS_TABINDEX} className="text-section-display-xl">
           {t('heading')}{' '}

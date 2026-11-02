@@ -4,9 +4,12 @@
  *
  * Six clause groups, each an assertion the phase's own architecture depends on:
  *
- *   1. `about.tsx` is a directive-free Server Component that renders the spec's `index` literal in
- *      the eyebrow, exactly one `<h2 id="sobre-heading">` with the serif italic accent, the
- *      `text-section-display-xl` role, and four `Reveal` leaves at `SOBRE_REVEAL.durationS`.
+ *   1. `about.tsx` is a directive-free Server Component that renders **no eyebrow** — no
+ *      `EYEBROW_SEPARATOR`, no `t('eyebrow')`, no `text-eyebrow` — and exactly one
+ *      `<h2 id="sobre-heading">` with the serif italic accent, the `text-section-display-xl` role,
+ *      and four `Reveal` leaves at `SOBRE_REVEAL.durationS`. (Re-expressed in v1.2 Phase 2, D-05:
+ *      this group used to pin the spec's `index` literal *in the eyebrow*, and the eyebrow is
+ *      retired from every section.)
  *   2. `about-portrait.tsx` imports `next/image`, guards on a null source, has both an `onLoad` and
  *      an `onError` path, and carries the SVG placeholder triple (`--border` stroke,
  *      `var(--dash-photo)` dasharray, `--border-width-hairline` stroke-width). `next.config.ts`
@@ -203,18 +206,21 @@ export async function run(): Promise<void> {
   if (about.includes('use client')) {
     fail(`${ABOUT_FILE} carries a client directive — Sobre is a Server Component`)
   }
-  if (!about.includes('{`01${EYEBROW_SEPARATOR}')) {
+  // Re-expressed against the absence (v1.2 Phase 2, D-05). These clauses used to pin Sobre's
+  // `01 — sobre` eyebrow: the spec's index literal, the single `EYEBROW_SEPARATOR` declaration and
+  // the locked `' — '` literal. The eyebrow is retired from every section, so the same three
+  // readings are now asserted at **zero** — a reintroduced node, constant or copy reds by name, and
+  // the heading clauses below still pin the one `<h2>` the nav's anchor focus targets.
+  if (count(about, 'EYEBROW_SEPARATOR') !== 0) {
     fail(
-      `${ABOUT_FILE}'s eyebrow text does not start with the spec's index literal "01" followed by the EYEBROW_SEPARATOR constant`,
+      `${ABOUT_FILE} still names the retired EYEBROW_SEPARATOR, measured ${count(about, 'EYEBROW_SEPARATOR')}`,
     )
   }
-  if (count(about, 'EYEBROW_SEPARATOR =') !== 1) {
-    fail(
-      `${ABOUT_FILE} must declare EYEBROW_SEPARATOR exactly once, measured ${count(about, 'EYEBROW_SEPARATOR =')}`,
-    )
+  if (count(about, "t('eyebrow')") !== 0) {
+    fail(`${ABOUT_FILE} still renders the retired eyebrow copy — no section carries an eyebrow`)
   }
-  if (!/EYEBROW_SEPARATOR = ' — '/.test(about)) {
-    fail(`${ABOUT_FILE}'s EYEBROW_SEPARATOR is not the locked literal ' — ' (space, em dash, space)`)
+  if (count(about, 'text-eyebrow') !== 0) {
+    fail(`${ABOUT_FILE} still carries the eyebrow node's text-eyebrow role class`)
   }
   if (count(about, '<h2') !== 1) {
     fail(`${ABOUT_FILE} must carry exactly one heading element, measured ${count(about, '<h2')}`)
@@ -460,7 +466,6 @@ export async function run(): Promise<void> {
   for (const file of MESSAGES) {
     const messages = JSON.parse(read(file)) as {
       about?: {
-        eyebrow?: string
         heading?: string
         headingAccent?: string
         paragraphs?: string[]
@@ -471,7 +476,6 @@ export async function run(): Promise<void> {
     const aboutCopy = messages.about
     if (!aboutCopy) fail(`${file} carries no about block`)
     for (const key of [
-      'eyebrow',
       'heading',
       'headingAccent',
       'paragraphs',
@@ -480,15 +484,20 @@ export async function run(): Promise<void> {
     ] as const) {
       if (!(key in aboutCopy)) fail(`${file} carries no about.${key}`)
     }
+    // Re-expressed against the absence (v1.2 Phase 2, D-05): this block used to require
+    // `about.eyebrow` and compare it to the spec's `sections[sobre].eyebrow`, a row the spec no
+    // longer carries. The copy is retired, so the positive form is that the key is gone — a
+    // re-introduced `about.eyebrow` reds here, and `phase-07-i18n.ts` asserts the same absence
+    // through its EXCLUDED list.
+    if ('eyebrow' in aboutCopy) {
+      fail(`${file} still carries the retired about.eyebrow key — no section renders an eyebrow`)
+    }
     if (!Array.isArray(aboutCopy.paragraphs) || aboutCopy.paragraphs.length !== 2) {
       fail(`${file}'s about.paragraphs is not a two-element array`)
     }
     // The spec's own Sobre row is the pt-BR copy; `en` mirrors its shape rather than inventing a
     // biography, so only the pt-BR file is asserted against the spec verbatim.
     if (!file.startsWith('messages/pt-BR')) continue
-    if (aboutCopy.eyebrow !== sobre.eyebrow) {
-      fail(`${file}'s about.eyebrow is not the spec's ${JSON.stringify(sobre.eyebrow)}`)
-    }
     if (aboutCopy.heading !== heading.plain) {
       fail(`${file}'s about.heading is not the spec's ${JSON.stringify(heading.plain)}`)
     }

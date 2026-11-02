@@ -38,14 +38,6 @@ import type { SocialLink } from '@/types/entities'
  * declared consumer in the UI-SPEC's §3a table.
  */
 
-/**
- * The locked eyebrow separator: space, em dash, space.
- *
- * Declared once, never inline — the UI-SPEC §Copywriting Contract fixes the literal, and a second
- * copy would be the drift this constant exists to prevent (`about.tsx:33`'s precedent).
- */
-export const EYEBROW_SEPARATOR = ' — '
-
 export function Contact({ email, socialLinks }: { email: string; socialLinks: SocialLink[] }) {
   const t = useTranslations('contact')
 
@@ -57,11 +49,6 @@ export function Contact({ email, socialLinks }: { email: string; socialLinks: So
   // the only one on a magnet target, and a second one would fight it.
   return (
     <div className="flex flex-col gap-[var(--contact-block-gap)]">
-      {/*
-       * The spec's `sections[5].index` literal, the locked separator, then the localized word. The
-       * eyebrow is a `<p>`, never a heading, so Contato carries exactly one heading (A2).
-       */}
-      <p className="text-eyebrow text-tertiary-foreground">{`05${EYEBROW_SEPARATOR}${t('eyebrow')}`}</p>
       <SplitReveal variant="heading">
         <h2
           id="contato-heading"

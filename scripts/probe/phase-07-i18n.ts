@@ -69,28 +69,23 @@ const COVER: readonly string[] = [
   'hero.description',
   'hero.github',
   'hero.linkedin',
-  'about.eyebrow',
   'about.heading',
   'about.headingAccent',
   'about.cta',
   'about.portraitPlaceholder',
   'about.paragraphs',
-  'skills.eyebrow',
   'skills.heading',
   'skills.headingAccent',
   'skills.categoriesLabel',
-  'projects.eyebrow',
   'projects.heading',
   'projects.headingAccent',
   'projects.range',
   'projects.imagePlaceholder',
   'projects.openProject',
-  'experience.eyebrow',
   'experience.heading',
   'experience.headingAccent',
   'experience.timelineLabel',
   'experience.presentLabel',
-  'contact.eyebrow',
   'contact.heading',
   'contact.headingAccent',
   'contact.downloadCv',
@@ -115,6 +110,11 @@ const COVER: readonly string[] = [
  * change and asserted **absent** here. `experience.hint` joins it with the deleted "scroll to
  * navigate" line: `experience.tsx` no longer renders it, so the key is asserted absent rather than
  * covered — a re-introduced key reds the suite in both trees.
+ *
+ * The five `*.eyebrow` paths joined this list in v1.2 Phase 2 (D-04): the section eyebrows are
+ * retired, so the copy is deleted from both trees in the same change and asserted **absent** here.
+ * Moving them from `COVER` to `EXCLUDED` is what keeps the exhaustive walk meaningful — a key parked
+ * on neither list fails, and a key parked here fails the moment it returns.
  */
 const EXCLUDED: readonly string[] = [
   'dock.progress',
@@ -126,6 +126,11 @@ const EXCLUDED: readonly string[] = [
   'skills.tiles',
   'experience.items',
   'contact.actions',
+  'about.eyebrow',
+  'skills.eyebrow',
+  'projects.eyebrow',
+  'experience.eyebrow',
+  'contact.eyebrow',
 ]
 
 /** The three residual English literals the boundary keeps, asserted as an exact count. */

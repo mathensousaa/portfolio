@@ -13,8 +13,8 @@ import { flattenExperienceRoles } from '@/lib/experience/roles'
 import type { Experience as ExperienceEntity } from '@/types/entities'
 
 /**
- * The Experiência section's content — a directive-free Server Component that owns the eyebrow, the
- * one heading, the span line, the counter and the hint, and mounts the horizontal stage (D-01).
+ * The Experiência section's content — a directive-free Server Component that owns the one heading,
+ * the span line, the counter and the hint, and mounts the horizontal stage (D-01).
  *
  * It renders the shell's *content*, not the shell: `src/app/[locale]/page.tsx` still wraps it in
  * `<Section index={5}>`, which is the single source of the −56px overlap, the 56px top radius and
@@ -40,24 +40,6 @@ import type { Experience as ExperienceEntity } from '@/types/entities'
  * on the cards and in the list take the declared `--green-deep` (10.13:1), and the accent span is
  * the section's one bare `text-tertiary` use.
  */
-
-/**
- * The spec's `sections[4].index` literal, declared once.
- *
- * Every other number in this file comes from a constant — the counter padding from
- * `EXPERIENCE_INDEX_PAD`, the index from the role's position. The eyebrow's section number is the
- * spec's own property, so it is named here rather than transcribed into the template, which is what
- * makes a re-indexed section a one-line change (IN-05).
- */
-export const SECTION_INDEX = '04'
-
-/**
- * The locked eyebrow separator: space, em dash, space.
- *
- * Declared once, never inline — the UI-SPEC §Copywriting Contract fixes the literal, and a second
- * copy would be the drift this constant exists to prevent (`about.tsx:33`'s precedent).
- */
-export const EYEBROW_SEPARATOR = ' — '
 
 /** A counter field: a one-based index padded to the section's two-digit width. */
 function padIndex(value: number): string {
@@ -88,10 +70,6 @@ export function Experience({ experiences }: { experiences: ExperienceEntity[] })
     <ExperienceStage
       heading={
         <div className="flex flex-col gap-[var(--experience-heading-gap)]">
-          {/* The spec's `sections[4].index`, the locked separator, then the localized word. The
-              eyebrow is a `<p>`, never a heading, so Experiência carries exactly one heading (A2). */}
-          <p className="text-eyebrow text-muted-on-cream">{`${SECTION_INDEX}${EYEBROW_SEPARATOR}${t('eyebrow')}`}</p>
-
           <div className="flex flex-wrap items-baseline justify-between gap-[var(--experience-heading-row-gap)]">
             <SplitReveal variant="heading">
               <h2

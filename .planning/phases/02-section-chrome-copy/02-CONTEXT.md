@@ -87,13 +87,19 @@ are later phases.
 ### The spec
 
 - **D-10 — Every false eyebrow row leaves the spec, in the same commit as the code.**
-  `sections[].eyebrow` (5 rows), `animations[eyebrow.reveal]`, `"eyebrows"` in the SplitText plugin
-  `for` list and in its `interactionArchitecture` twin, `*.eyebrow` (5 entries) in `i18n.keysToAdd`,
-  the mono usage `section eyebrows (01)…(05)`, the two colour usage phrases (`eyebrows on dark`;
+  `sections[].eyebrow` (5 rows), `"eyebrows"` in the SplitText plugin `for` list and in its
+  `interactionArchitecture` twin, `*.eyebrow` (5 entries) in `i18n.keysToAdd`, the mono usage
+  `section eyebrows (01)…(05)`, the two colour usage phrases (`eyebrows on dark`;
   `experiência eyebrow + meta` → `experiência meta`), and the `codebaseMap` note for
   `split-reveal.tsx` ("headings, paragraphs, eyebrows"). The typography **role**
   `id: "eyebrow"` stays — its consumers are listed in D-03 — and `sections[].index` stays, because
   `phase-05-a11y`, `phase-07-dock` and `phase-07-glass` read it as data.
+  **Amended during execution:** `interactionArchitecture.textSystem.primitives[eyebrow.reveal]`
+  **stays**. It is not the section line's row — it mirrors the `SplitReveal` `eyebrow` variant, which
+  still exists in the charged primitive, and `phase-03-primitives.ts` compares that union to the spec
+  by **set equality**. Retiring the variant would edit `src/components/motion/split-reveal.tsx` and
+  `src/lib/motion/tokens.ts` — charged paths — and move the pinned `61378` byte total, which D-11
+  forbids. The row was already false to delete and is recorded in `02-01-SUMMARY.md`.
 
 ### The gate
 

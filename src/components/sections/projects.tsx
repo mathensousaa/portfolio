@@ -29,14 +29,6 @@ import type { SideProject } from '@/types/entities'
  */
 
 /**
- * The locked eyebrow separator: space, em dash, space.
- *
- * Declared once, never inline — the UI-SPEC §Copywriting Contract fixes the literal, and a second
- * copy would be the drift this constant exists to prevent (`about.tsx:33`'s precedent).
- */
-export const EYEBROW_SEPARATOR = ' — '
-
-/**
  * Narrows the payload's `metadata.variant` to the closed 4-key card variant set.
  *
  * A **runtime narrowing**, never an unchecked cast: the entity types `metadata` as
@@ -52,9 +44,6 @@ export function Projects({ projects }: { projects: SideProject[] }) {
 
   return (
     <>
-      {/* The spec's `sections[3].index` literal, the locked separator, then the localized word. The
-          eyebrow is a `<p>`, never a heading, so Projetos carries exactly one heading (A2). */}
-      <p className="text-eyebrow text-muted-foreground">{`03${EYEBROW_SEPARATOR}${t('eyebrow')}`}</p>
       <SplitReveal variant="heading">
         <h2
           id="projetos-heading"

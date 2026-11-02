@@ -9,12 +9,14 @@
  *      `id="<section>-heading"` — the element Phase 1 shipped, moved and re-classed together,
  *      never deleted. `src/components/sections/footer.tsx` carries **zero** `<h2>` and exactly
  *      one `<footer>`: shell 7 is a landmark, not a headed section (A1, A3).
- *   2. **The eyebrow is a `<p>`.** Each headed section's eyebrow node opens with `<p` and carries
- *      `text-eyebrow`, and the file carries no `<h2>` whose id is not the section's own — so a
- *      long eyebrow can never become a second heading (A2).
- *   3. **`EYEBROW_SEPARATOR` once per file and the exact literal.** `count(file, 'EYEBROW_SEPARATOR =') === 1`
- *      in each headed section file and the exact three-character literal (space, em dash, space)
- *      present in each; `footer.tsx` declares none, because the footer has no eyebrow (D-12).
+ *   2. **No eyebrow node survives.** Each headed section file carries zero `text-eyebrow` classes, and
+ *      carries no `<h2>` whose id is not the section's own — so no node above the heading can become a
+ *      second heading (A2). Re-expressed in v1.2 Phase 2 (D-05): this group used to assert the eyebrow
+ *      opened with `<p` and carried `text-eyebrow`.
+ *   3. **No separator and no eyebrow copy, the footer included.** `count(file, 'EYEBROW_SEPARATOR')`
+ *      and `count(file, "t('eyebrow')")` are both zero in each headed section file and in
+ *      `footer.tsx` — one rule for all four files, because the eyebrow is retired everywhere. The
+ *      clause fails by file and by count, so a re-declared constant or a re-rendered copy is named.
  *   4. **The page's own invariants, re-asserted from the section side.** `src/app/[locale]/page.tsx`
  *      carries exactly one `await getResume()`, zero `SplitReveal`, zero `<Reveal`, zero client
  *      directive, and mounts all four sections exactly once each (D-09, D-10).
@@ -65,11 +67,11 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, sep } from 'node:path'
 
-/** The Projetos section: the eyebrow `03`, the moved heading and the stack container. */
+/** The Projetos section: the moved heading and the stack container. */
 const PROJECTS_FILE = 'src/components/sections/projects.tsx'
-/** The Experiência section: the eyebrow `04`, the moved heading and the `<ol>` timeline. */
+/** The Experiência section: the moved heading and the `<ol>` timeline. */
 const EXPERIENCE_FILE = 'src/components/sections/experience.tsx'
-/** The Contato section: the eyebrow `05`, the moved heading and the email link. */
+/** The Contato section: the moved heading and the email link. */
 const CONTACT_FILE = 'src/components/sections/contact.tsx'
 /** The footer: the `<footer>` landmark, three lines and no heading. */
 const FOOTER_FILE = 'src/components/sections/footer.tsx'
@@ -82,9 +84,6 @@ const HEADED_SHELLS: readonly (readonly [string, string])[] = [
   [EXPERIENCE_FILE, 'experiencia-heading'],
   [CONTACT_FILE, 'contato-heading'],
 ]
-
-/** The locked eyebrow separator literal: space, em dash, space. */
-const EYEBROW_SEPARATOR_LITERAL = ' — '
 
 /** The rail: the hairline, its fill, the seven dots, chips and derived labels. */
 const TIMELINE_FILE = 'src/components/experience/experience-rail.tsx'
@@ -311,21 +310,22 @@ export async function run(): Promise<void> {
     }
   }
 
-  // ── 2. The eyebrow is a <p>, and no second heading can exist ─────────────────────────────
+  // ── 2. No eyebrow node, and no second heading can exist ──────────────────────────────────
+  // Re-expressed against the absence (v1.2 Phase 2, D-05). This group used to assert that each
+  // headed section's eyebrow opened with `<p` and carried `text-eyebrow` — the guard that a long
+  // eyebrow could never become a second heading. The eyebrow is retired from every section, so the
+  // same reading is asserted at zero per file, and the heading-id walk below is kept verbatim: a
+  // second heading is still the failure A2 names, whatever node would turn into one.
   for (const [file, id] of HEADED_SHELLS) {
     const source = stripComments(read(file))
 
-    const eyebrow = openingTagAround(source, '${EYEBROW_SEPARATOR}')
-    if (!eyebrow.startsWith('<p')) {
-      fail(`${file}'s eyebrow is not a <p> — the section may carry exactly one heading (A2)`)
-    }
-    if (!eyebrow.includes('text-eyebrow')) {
-      fail(`${file}'s eyebrow node does not carry the text-eyebrow role class (A2)`)
+    if (count(source, 'text-eyebrow') !== 0) {
+      fail(`${file} still carries an eyebrow node's text-eyebrow role class — no section has an eyebrow (A2)`)
     }
 
     for (const match of source.matchAll(/<h2[^>]*\bid="([^"]+)"/g)) {
       if (match[1] !== id) {
-        fail(`${file} carries a second heading id="${match[1]}" — the eyebrow must never become a heading (A2)`)
+        fail(`${file} carries a second heading id="${match[1]}" — no node above the heading may become one (A2)`)
       }
     }
   }
@@ -357,25 +357,24 @@ export async function run(): Promise<void> {
     }
   }
 
-  // ── 3. EYEBROW_SEPARATOR once per headed file plus the exact literal; none in the footer ──
+  // ── 3. No separator and no eyebrow copy in any section file, the footer included ──────────
+  // Re-expressed against the absence (v1.2 Phase 2, D-05). These two clauses used to require exactly
+  // one `EYEBROW_SEPARATOR =` declaration plus its locked `' — '` literal in each headed file and
+  // zero in the footer. The constant and the copy are both retired, so one loop now asserts a zero
+  // count for every section file including the footer — the footer's rule is no longer an exception,
+  // and a re-declared constant or a re-rendered `t('eyebrow')` fails by file and by count.
   const separatorCounts: Record<string, number> = {}
+  const eyebrowCopyCounts: Record<string, number> = {}
 
-  for (const [file] of HEADED_SHELLS) {
+  for (const file of [...HEADED_SHELLS.map(([headed]) => headed), FOOTER_FILE]) {
     const source = stripComments(read(file))
-    separatorCounts[file] = count(source, 'EYEBROW_SEPARATOR =')
-    if (separatorCounts[file] !== 1) {
-      fail(`${file} must declare EYEBROW_SEPARATOR exactly once, measured ${separatorCounts[file]} (D-12)`)
+    separatorCounts[file] = count(source, 'EYEBROW_SEPARATOR')
+    if (separatorCounts[file] !== 0) {
+      fail(`${file} still names the retired EYEBROW_SEPARATOR, measured ${separatorCounts[file]} (D-12)`)
     }
-    if (count(source, `'${EYEBROW_SEPARATOR_LITERAL}'`) < 1) {
-      fail(`${file} is missing the locked separator literal (space, em dash, space) (D-12)`)
-    }
-  }
-
-  {
-    const footer = stripComments(read(FOOTER_FILE))
-    separatorCounts[FOOTER_FILE] = count(footer, 'EYEBROW_SEPARATOR =')
-    if (separatorCounts[FOOTER_FILE] !== 0) {
-      fail(`${FOOTER_FILE} declares an EYEBROW_SEPARATOR it has no eyebrow to use (D-12)`)
+    eyebrowCopyCounts[file] = count(source, "t('eyebrow')")
+    if (eyebrowCopyCounts[file] !== 0) {
+      fail(`${file} still renders the retired eyebrow copy, measured ${eyebrowCopyCounts[file]} (A2)`)
     }
   }
 
@@ -853,6 +852,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-06-a11y headings ${JSON.stringify(headingCounts)} separators ${JSON.stringify(separatorCounts)} page ${JSON.stringify(pageCounts)} list ${JSON.stringify(listShape)} siblings ${JSON.stringify(siblings)} rail ${JSON.stringify(railParentage)} decorative ${JSON.stringify(decorative)} focus ${JSON.stringify(focus)} clip ${JSON.stringify(clip)} listModeHiding ${listModeHiding.length} colours ${JSON.stringify(colours)}`,
+    `phase-06-a11y headings ${JSON.stringify(headingCounts)} separators ${JSON.stringify(separatorCounts)} eyebrowCopy ${JSON.stringify(eyebrowCopyCounts)} page ${JSON.stringify(pageCounts)} list ${JSON.stringify(listShape)} siblings ${JSON.stringify(siblings)} rail ${JSON.stringify(railParentage)} decorative ${JSON.stringify(decorative)} focus ${JSON.stringify(focus)} clip ${JSON.stringify(clip)} listModeHiding ${listModeHiding.length} colours ${JSON.stringify(colours)}`,
   )
 }
