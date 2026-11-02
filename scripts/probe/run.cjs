@@ -60,6 +60,10 @@ const PROBES = [
     env: { NEXT_PUBLIC_USE_MOCK: 'false', NEXT_PUBLIC_API_URL: DEAD_API_URL },
   },
   { file: 'phase-02-boundary.ts', label: 'boundary', conditions: [] },
+  // v1.2 Phase 1's boot probe: the every-load gate, the deleted session hooks, and the readiness
+  // hold's three measured members, its ceiling and the paused timeline it releases. It reads files
+  // as text, so the `react-server` condition is inert — recorded for consistency with the suite.
+  { file: 'phase-01-boot.ts', label: 'boot', conditions: ['react-server'] },
   // Phase 3 probes read files as text and never load the motion layer, so no module they resolve
   // differs between the two resolution modes: the condition is inert here. It is recorded as
   // `react-server` for consistency with the majority of the suite (Phase 2 precedent).

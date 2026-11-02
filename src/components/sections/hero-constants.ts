@@ -65,18 +65,51 @@ export const SOBRE_REVEAL = {
   staggerS: 0.08,
 } as const
 
+/**
+ * The boot's readiness hold (V12-BOOT-02) — the loader's ceiling, its poll and the layer counts.
+ *
+ * The curtain holds until the animations it introduces are actually ready, which is a measured set
+ * (`boot-readiness.ts`), not a timer. Two numbers make that safe rather than unbounded:
+ * `ceilingMs` is the longest the screen may stay up, whatever is missing, and `pollMs` is how often
+ * the set is re-read. `layerCount` and `maskedLayerCount` describe the hero: three
+ * `[data-hero-layer]` nodes, of which `hero-flashlight.tsx` masks the mid and core ones.
+ *
+ * The numbers live here, in the section-local module, for the same reason the flashlight and
+ * entrance numbers do: `src/components/sections/` is outside the motion budget's charged set.
+ */
+export const ENTRANCE_HOLD = {
+  ceilingMs: 2500,
+  pollMs: 50,
+  layerCount: 3,
+  maskedLayerCount: 2,
+} as const
+
+/**
+ * The choreography's own length, in milliseconds: the last step starts at `leadStaggerAtS` and runs
+ * one ignite duration. Measured from the constants so a timeline change cannot leave the self-heal
+ * behind.
+ */
+export const ENTRANCE_CHOREOGRAPHY_MS =
+  ENTRANCE.leadStaggerAtS * MS_PER_SECOND + HERO_FLASHLIGHT.igniteDurationMs
+
+/** The margin the self-heal keeps past a full hold plus the choreography, so it never cuts a wipe. */
+const GATE_RELEASE_MARGIN_MS = 1300
+
 /** The CSS custom property the hero→Sobre seam writes to collapse the flashlight toward the centre. */
 export const HERO_COLLAPSE_VAR = '--hero-flashlight-scale'
 
 /**
  * The entrance gate's self-heal bound, in milliseconds (WR-02).
  *
- * The pre-paint script turns the curtain on (`play`) before first paint. If the client timeline
- * never runs — a hydration error, a failed chunk, a throw inside `useGSAP` — nothing would ever
- * un-cover the page: the curtain is `pointer-events-none`, so clicks pass through to content the
- * visitor cannot see. The gate script therefore arms a timer that writes `skip` after this bound, so
- * an opaque full-viewport layer can never cover the page permanently. The bound sits comfortably
- * past the ~2.4s entrance (curtain 700ms, the last step at 1.6s) plus the effect's build time, and
- * after the normal entrance it is a no-op because the curtain is already wiped.
+ * The pre-paint script turns the curtain on (`play`) before first paint. If nothing ever releases it
+ * — a hydration error, a failed chunk, a throw inside `useGSAP`, or a readiness member that never
+ * arrives — the page would stay covered: the curtain is `pointer-events-none`, so clicks pass
+ * through to content the visitor cannot see. The gate script therefore arms a timer that writes
+ * `skip` after this bound, so an opaque full-viewport layer can never cover the page permanently.
+ *
+ * It is **derived**, never transcribed: the hold ceiling, plus the timeline's own length, plus a
+ * margin. A hold that runs to its ceiling and then plays the whole choreography still finishes
+ * inside this bound, so the self-heal only ever fires for a genuinely stalled client.
  */
-export const ENTRANCE_GATE_SAFETY_MS = 4000
+export const ENTRANCE_GATE_SAFETY_MS =
+  ENTRANCE_HOLD.ceilingMs + ENTRANCE_CHOREOGRAPHY_MS + GATE_RELEASE_MARGIN_MS

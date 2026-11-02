@@ -5,6 +5,7 @@ import gsap from 'gsap'
 import { useRef } from 'react'
 
 import { ENTRANCE, HERO_FLASHLIGHT, MS_PER_SECOND } from '@/components/sections/hero-constants'
+import { awaitBootReadiness } from '@/components/sections/boot-readiness'
 import { NumberTicker } from '@/components/ui/number-ticker'
 import TextFill from '@/components/ui/text-fill'
 import { EASES } from '@/lib/motion/eases'
@@ -31,6 +32,17 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * once inside `useGSAP({ scope, dependencies: [reducedMotion], revertOnUpdate: true })` so a Strict
  * Mode double-invoke or a reduced-motion flip reverts it instead of leaving a second timeline
  * behind. No frame source is started — GSAP's own ticker drives it.
+ *
+ * ── Why the timeline is built paused, and what releases it ────────────────────────────────────
+ * The loader exists so the animations it introduces are preloaded (V12-BOOT-02), so the timeline is
+ * constructed as `gsap.timeline({ paused: true, onComplete: releaseGate })` and the **only** `play()`
+ * in this file sits inside `awaitBootReadiness`'s release callback. The curtain therefore stays on
+ * its from-state (`ENTRANCE.curtainClipFrom`, written inline below) while
+ * `src/components/sections/boot-readiness.ts` measures the three members — web fonts resolved, the
+ * hero's masked layers painted, the motion engine mounted — and the hold ends when that set holds
+ * **or** when its ceiling lifts it. Building paused rather than waiting before building keeps every
+ * tween inside the `useGSAP` context, so the same cleanup that reverts a dependency flip also kills
+ * the timeline; the JSON step order and every position are unchanged by the hold.
  *
  * ── Why the gate is released by the entrance, and not by a visit flag ────────────────────────
  * `dataset.entrance` is the boot's only state, and it is per **document**, not per visitor: the
@@ -161,7 +173,7 @@ export const LoadingScreen = () => {
       let curtainSeconds =
         (mobileQuery.matches ? ENTRANCE.curtainMobileMs : ENTRANCE.curtainMs) / MS_PER_SECOND
 
-      const timeline = gsap.timeline({ onComplete: releaseGate })
+      const timeline = gsap.timeline({ paused: true, onComplete: releaseGate })
 
       // 0.0s — the curtain wipes up.
       timeline.to(
@@ -244,7 +256,17 @@ export const LoadingScreen = () => {
       }
       mobileQuery.addEventListener('change', onMobileChange)
 
+      // The hold: the timeline is built **paused**, so its first frame is the curtain's from-state
+      // (`src/globals.css` keeps the opaque layer painted) while `boot-readiness.ts` measures the
+      // three members. The one `play()` in this file is inside the release callback, which runs when
+      // the readiness set holds or when the ceiling lifts it — never on a timer of its own and never
+      // at construction. `release` is recorded on the root element for the rendered read.
+      const stopWaiting = awaitBootReadiness(() => {
+        timeline.play()
+      })
+
       return () => {
+        stopWaiting()
         mobileQuery.removeEventListener('change', onMobileChange)
       }
     },
