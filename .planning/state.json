@@ -5,29 +5,34 @@
   "phases": [
     {
       "number": "1",
-      "name": "Experience Data Model & Logo Assets",
+      "name": "Boot on Every Visit",
       "status": "complete"
     },
     {
       "number": "2",
-      "name": "Hero Identity & Section Heights",
+      "name": "Section Chrome & Copy",
       "status": "complete"
     },
     {
       "number": "3",
-      "name": "Horizontal Experiência",
+      "name": "Nav Collapse & Expand",
       "status": "complete"
     },
     {
       "number": "4",
-      "name": "Glass Chrome",
+      "name": "One Pointer Light",
+      "status": "complete"
+    },
+    {
+      "number": "5",
+      "name": "Folder-Tab Cards",
       "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd:progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 2 of 5 · 20% · executing"
+    "command": "/gsd:audit-milestone",
+    "label": "Audit milestone v1.2",
+    "reason": "All five phases complete — the milestone audit is the next lifecycle step"
   },
-  "updated_at": "2026-11-02T16:08:40.906Z"
+  "updated_at": "2026-11-02T17:44:17.070Z"
 }

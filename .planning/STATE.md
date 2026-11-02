@@ -4,7 +4,7 @@ milestone: v1.2
 milestone_name: Boot, Chrome & Folders
 current_phase: 5
 current_phase_name: Folder-Tab Cards
-status: complete
+status: Milestone v1.2 — all five phases complete, audit pending
 stopped_at: Phase 5 complete — milestone v1.2 delivered
 last_updated: "2026-11-02T17:41:20.963Z"
 state_head: be340c22d9db5093df1d4f4a77d546c1b128a9eb
