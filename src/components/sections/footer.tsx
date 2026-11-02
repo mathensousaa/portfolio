@@ -36,10 +36,15 @@ export function Footer() {
       <Reveal>
         <div
           data-footer-row
-          className="flex flex-col gap-[var(--footer-row-gap)] md:flex-row md:items-center md:justify-between"
+          className="flex items-center justify-between gap-[var(--footer-row-gap)]"
         >
-          <p className="text-mono-tiny text-muted-foreground">{t('copyright')}</p>
-          <p className="text-mono-tiny text-muted-foreground">{t('domain')}</p>
+          {/* One group on the left, the control on the right — a footer row, not a stack of three
+              left-aligned lines. Below `md` the two credits sit on top of each other; from `md` they
+              read as the row the desktop has always had. */}
+          <div className="flex min-w-0 flex-col gap-1 md:flex-row md:items-center md:gap-[var(--footer-row-gap)]">
+            <p className="text-mono-tiny text-muted-foreground">{t('copyright')}</p>
+            <p className="text-mono-tiny text-muted-foreground">{t('domain')}</p>
+          </div>
           <BackToTop />
         </div>
       </Reveal>

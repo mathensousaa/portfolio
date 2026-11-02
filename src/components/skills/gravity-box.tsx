@@ -25,6 +25,7 @@ import {
   MATTER_BASE_DELTA_MS,
   MAX_FRAME_DELTA_MS,
   MAX_UPDATES_PER_FRAME,
+  MOBILE_BOX_WIDTH,
   PHYSICS_MIN_VIEWPORT_PX,
   THROW_VELOCITY_CAP_MATTER_UNITS,
   TILE_DIM_OPACITY,
@@ -33,9 +34,11 @@ import {
   TILE_SIZE,
   TILE_Z,
   TIME_BUFFER_MARGIN,
+  tileSlotPosition,
   buildSkillsEngineConfig,
 } from '@/components/skills/skills-constants'
 import { readDocumentTop } from '@/components/sections/handoff-constants'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { EASES } from '@/lib/motion/eases'
 import { setPhysicsBodyCount } from '@/lib/motion/physics-registry'
 import { PERCENT_BASE, REVEAL_DEFAULTS, WILL_CHANGE_DURING_TWEEN } from '@/lib/motion/tokens'
@@ -122,7 +125,17 @@ const shouldLoadEngine = ({ reducedMotion, viewportPx }: EngineGate): boolean =>
  * existed only while the box was clamped to 1280 and would now leave a dead band on the right edge
  * the tiles could never reach.
  */
-const readScale = (box: HTMLElement): number => box.getBoundingClientRect().width / BOX_WIDTH
+/**
+ * `k = renderedBoxWidth / worldWidth` — the world layer's scale.
+ *
+ * The world's width is **React's**: `narrow` writes `MOBILE_BOX_WIDTH` or the spec's 1280 onto the
+ * world element, so `offsetWidth` (which ignores the transform) is the measurement, and this helper
+ * needs no media query of its own — `phase-05-pile` pins the reduced-motion read to the provider,
+ * and a second `matchMedia` here would be exactly that defect. A narrower world is a bigger tile:
+ * the tile is 96 world units either way.
+ */
+const readScale = (box: HTMLElement, world: HTMLElement): number =>
+  box.getBoundingClientRect().width / world.offsetWidth
 
 /**
  * The world layer's height in world units — `renderedHeight / k`, with the same uniform `k` the
@@ -134,7 +147,8 @@ const readScale = (box: HTMLElement): number => box.getBoundingClientRect().widt
  * the world taller than its rendered frame and the pile would overflow the floor. `offsetHeight` is
  * the untransformed layout height, so a handoff scale on the section cannot distort the reading.
  */
-const readWorldHeight = (box: HTMLElement): number => box.offsetHeight / readScale(box)
+const readWorldHeight = (box: HTMLElement, world: HTMLElement): number =>
+  box.offsetHeight / readScale(box, world)
 
 /**
  * The world layer's **one** scale write (UI-SPEC §The world layer).
@@ -148,8 +162,8 @@ const readWorldHeight = (box: HTMLElement): number => box.offsetHeight / readSca
  * engine effect returns early or has destroyed its own listener).
  */
 const writeScale = (box: HTMLElement, world: HTMLElement): void => {
-  world.style.transform = `scale(${readScale(box)})`
-  world.style.height = `${readWorldHeight(box)}px`
+  world.style.transform = `scale(${readScale(box, world)})`
+  world.style.height = `${readWorldHeight(box, world)}px`
 }
 
 /**
@@ -327,6 +341,21 @@ export function GravityBox({
   tiles: TileViewModel[]
   categories: readonly CategoryPill[]
 }) {
+  // The world's narrow variant, from the repo's one viewport hook (it owns the only `matchMedia` this
+  // file may open). `false` on the server, so the prerendered document keeps the spec's 1280-wide
+  // composition; a phone re-lays the pile into the mobile grid on its first client render.
+  const narrow = useIsMobile()
+
+  // The world's width is React's, so the scale has to be re-derived when it changes: the mount
+  // effect measures once, and a viewport that starts narrow (or crosses the breakpoint) would keep
+  // the previous width's scale — a 720-unit world scaled as if it were 1280 is exactly the tiny pile
+  // this change exists to fix.
+  useEffect(() => {
+    const box = boxRef.current
+    const world = worldRef.current
+    if (!box || !world) return
+    writeScale(box, world)
+  }, [narrow])
   const rootRef = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
   const worldRef = useRef<HTMLDivElement>(null)
@@ -484,7 +513,7 @@ export function GravityBox({
       const api = engineApi
       if (api === null) return
       const rect = box.getBoundingClientRect()
-      const k = readScale(box)
+      const k = readScale(box, world)
       api.mouse.position.x = (event.clientX - rect.left) / k
       api.mouse.position.y = (event.clientY - rect.top) / k
     }
@@ -650,7 +679,9 @@ export function GravityBox({
 
     /** Build the engine, take the static pile over in one synchronous block, and start the loop. */
     const startEngine = (mod: EngineModule): void => {
-      const api = mod.createEngine(buildSkillsEngineConfig(readWorldHeight(box)))
+      const api = mod.createEngine(
+        buildSkillsEngineConfig(readWorldHeight(box, world), world.offsetWidth),
+      )
       engineApi = api
 
       const bodiesByKey = new Map(api.getBodies().map((body) => [body.label, body]))
@@ -764,7 +795,7 @@ export function GravityBox({
         return
       }
       if (engineApi === null) return
-      engineApi.setBounds({ width: BOX_WIDTH, height: readWorldHeight(box) })
+      engineApi.setBounds({ width: world.offsetWidth, height: readWorldHeight(box, world) })
     }
 
     /**
@@ -1036,23 +1067,36 @@ export function GravityBox({
           data-skills-world
           aria-hidden="true"
           className="absolute inset-0"
-          style={{ width: BOX_WIDTH, height: BOX_HEIGHT, transformOrigin: 'top left' }}
+          style={{
+            width: narrow ? MOBILE_BOX_WIDTH : BOX_WIDTH,
+            height: BOX_HEIGHT,
+            transformOrigin: 'top left',
+          }}
         >
-          {tiles.map((tile) => (
-            <div
-              key={tile.key}
-              data-tile-slot={tile.key}
-              className="absolute"
-              style={{
-                left: tile.presentation.x,
-                bottom: tile.presentation.y,
-                transform: `rotate(${tile.presentation.rotation}deg)`,
-                zIndex: TILE_Z.rest,
-              }}
-            >
-              <SkillTile tile={tile} />
-            </div>
-          ))}
+          {tiles.map((tile, index) => {
+            // The authored slot is the fallback and the desktop layout; the mobile grid replaces it
+            // only on a narrow viewport, where the engine is off and the pile is pure layout.
+            const slot = narrow
+              ? {
+                  left: tileSlotPosition(index, tile.presentation, true).x,
+                  bottom: tileSlotPosition(index, tile.presentation, true).y,
+                }
+              : { left: tile.presentation.x, bottom: tile.presentation.y }
+            return (
+              <div
+                key={tile.key}
+                data-tile-slot={tile.key}
+                className="absolute"
+                style={{
+                  ...slot,
+                  transform: `rotate(${tile.presentation.rotation}deg)`,
+                  zIndex: TILE_Z.rest,
+                }}
+              >
+                <SkillTile tile={tile} />
+              </div>
+            )
+          })}
         </div>
       </div>
     </div>

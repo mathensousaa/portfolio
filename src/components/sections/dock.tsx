@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { PointerEvent } from 'react'
 
 import {
   DOCK_SECTIONS,
@@ -218,6 +219,10 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
   // icon between the section marks and the edge of the glass.
   const [hovered, setHovered] = useState<DockTarget | null>(null)
   const [focused, setFocused] = useState<DockTarget | null>(null)
+  // A finger on the bar is a third source of the capsule's position, and it is not a hover: a touch
+  // pointer has no `:hover`, so the marker would sit on the active section while the finger drags
+  // across the other icons. `touchX` is the finger's x inside the row, in the row's own coordinates.
+  const [touchX, setTouchX] = useState<number | null>(null)
   const shown = hovered ?? focused
 
   const labels = DOCK_SECTIONS.map((entry) => sectionLabel(entry, locale))
@@ -256,6 +261,19 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
     if (!capsule || !contents) return
     const active = linkRefs.current[activeIndex]
     if (active) {
+      // A finger on the bar wins over everything: the marker follows it, centred and clamped inside
+      // the row, so dragging across the icons moves the capsule the way the owner asked for — the
+      // hover model cannot do that on a touch screen, because a touch pointer never sets `:hover`.
+      if (touchX !== null) {
+        const width = active.offsetWidth || active.offsetHeight
+        const left = Math.max(0, Math.min(contents.clientWidth - width, touchX - width / 2))
+        capsule.style.left = `${left}px`
+        capsule.style.top = `${active.offsetTop}px`
+        capsule.style.width = `${width}px`
+        capsule.style.height = `${active.offsetHeight}px`
+        fitPill(contents)
+        return
+      }
       const underPointer = active.matches(':hover')
       const atRest = !underPointer && !contents.hasAttribute(MAGNIFY_ATTR)
       if (atRest) {
@@ -279,7 +297,7 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
     }
     placeTooltip()
     fitPill(contents)
-  }, [activeIndex, placeTooltip])
+  }, [activeIndex, placeTooltip, touchX])
 
   // The compact state's half of the shared model (D-05). The six anchors are the boxes that grow and
   // each anchor's own glyph is the mark that scales with its box; the numbers come from `MAGNIFY`,
@@ -328,11 +346,32 @@ export function Dock({ activeIndex = DOCK_INITIAL_ACTIVE_INDEX, className }: Doc
     placeTooltip()
   }, [placeTooltip])
 
+  /**
+   * The touch follower.
+   *
+   * Only non-mouse pointers reach this: a mouse keeps the capsule on the active section, which is the
+   * shipped rule, while a finger drags the marker along the bar. `pointerup`/`pointercancel`/`pointerleave`
+   * release it, so the capsule settles back onto the section the page is actually on.
+   */
+  const onTouchPointer = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse') return
+    const contents = contentsRef.current
+    if (!contents) return
+    setTouchX(event.clientX - contents.getBoundingClientRect().left)
+  }
+
+  const releaseTouch = () => setTouchX(null)
+
   return (
     <div
       data-slot="dock"
       data-dock-contents
       ref={contentsRef}
+      onPointerDown={onTouchPointer}
+      onPointerMove={onTouchPointer}
+      onPointerUp={releaseTouch}
+      onPointerCancel={releaseTouch}
+      onPointerLeave={releaseTouch}
       className={cn(
         'absolute inset-0 flex items-center justify-center gap-[var(--dock-icon-gap)] px-[var(--nav-pill-padding)]',
         className,

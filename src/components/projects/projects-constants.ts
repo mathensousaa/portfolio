@@ -45,25 +45,25 @@ export const PROJECT_CARD_Z = {
  * and values correspond to `PROJECT_CARD_Z`, so the mirror cannot drift from the spec.
  */
 export const PROJECT_CARD_Z_CLASS = {
-  0: 'lg:z-1',
-  1: 'lg:z-2',
-  2: 'lg:z-3',
-  3: 'lg:z-4',
+  0: 'z-1 lg:z-1',
+  1: 'z-2 lg:z-2',
+  2: 'z-3 lg:z-3',
+  3: 'z-4 lg:z-4',
 } as const
 
 /** Each card's pinned `top`, from the spec's four `projects.cardStack.params.offsets`. */
 export const PROJECT_CARD_TOP_CLASS = {
-  0: 'lg:top-[var(--project-card-offset-0)]',
-  1: 'lg:top-[var(--project-card-offset-1)]',
-  2: 'lg:top-[var(--project-card-offset-2)]',
-  3: 'lg:top-[var(--project-card-offset-3)]',
+  0: 'top-[var(--project-card-mobile-offset-0)] lg:top-[var(--project-card-offset-0)]',
+  1: 'top-[var(--project-card-mobile-offset-1)] lg:top-[var(--project-card-offset-1)]',
+  2: 'top-[var(--project-card-mobile-offset-2)] lg:top-[var(--project-card-offset-2)]',
+  3: 'top-[var(--project-card-mobile-offset-3)] lg:top-[var(--project-card-offset-3)]',
 } as const
 
 /** The pinning itself — pure CSS, so it survives with JavaScript disabled (D-03, D-13). */
-export const PROJECT_CARD_STICKY_CLASS = 'lg:sticky'
+export const PROJECT_CARD_STICKY_CLASS = 'sticky'
 
 /** The rising cards' shadow (`projects.cardStack.params.shadow`), only at `lg+`. */
-export const PROJECT_CARD_SHADOW_CLASS = 'lg:shadow-[var(--shadow-project-card)]'
+export const PROJECT_CARD_SHADOW_CLASS = 'shadow-[var(--shadow-project-card)]'
 
 /**
  * The reduced-motion reset — the spec's fallback verbatim, "cards in a simple vertical stack".
@@ -72,7 +72,7 @@ export const PROJECT_CARD_SHADOW_CLASS = 'lg:shadow-[var(--shadow-project-card)]
  * four cards render in flow at `--radius-project-card`.
  */
 export const PROJECT_CARD_RESET_CLASS =
-  'motion-reduce:lg:static motion-reduce:lg:top-auto motion-reduce:lg:z-auto motion-reduce:lg:shadow-none'
+  'motion-reduce:static motion-reduce:top-auto motion-reduce:z-auto motion-reduce:shadow-none'
 
 /**
  * The card's height behaviour: a `min-height` floor below `lg`, a fixed height at `lg+`.

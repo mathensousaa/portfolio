@@ -362,6 +362,14 @@
   --project-card-offset-1: 130px;
   --project-card-offset-2: 260px;
   --project-card-offset-3: 390px;
+  /* The stack's own offsets below `lg`. The desktop values are steps of a 560px card rising under
+     the header; on a phone the cards are auto-height, so each one parks a little lower than the last
+     and the next slides over it. They start below the fixed header (78px on a phone) rather than at
+     8px: a card parked under the wordmark loses its title row. */
+  --project-card-mobile-offset-0: 88px;
+  --project-card-mobile-offset-1: 98px;
+  --project-card-mobile-offset-2: 108px;
+  --project-card-mobile-offset-3: 118px;
   --project-card-arrow-size: 48px;
   --project-card-arrow-border: var(--border-width-strong);
   --project-image-tint-dark-10: color-mix(in oklab, var(--primary-foreground) 10%, transparent);
@@ -1288,6 +1296,8 @@ html[data-entrance='play'] [data-curtain] {
     padding-inline: var(--tabbar-padding);
     border-radius: var(--radius-pill);
     transform: none;
+    /* A drag across the bar belongs to the capsule; a vertical swipe still scrolls the page. */
+    touch-action: pan-y;
   }
 
   /* The labelled row is what the header used to carry; the tab bar is the icons. */
@@ -1501,3 +1511,22 @@ html[data-entrance='play'] [data-curtain] {
 
 /* safelist — declare and safelist in the same edit (P-6) */
 @source inline("text-hero-display text-section-display-xxl text-section-display-xl text-section-display-lg text-section-display-md text-card-title-lg text-card-title-md text-email-link text-eyebrow text-serif-lead text-body text-body-compact text-mono-tiny");
+/* ── The hero title below `md` ──
+ * The desktop curve (`8.8vw`) collapses to its 44px floor on a phone, and the owner read the name as
+ * too small next to a role line that had grown. Below `md` the size is therefore its own clamp: it
+ * tracks the width harder and caps just under what the desktop curve gives at 768px, so crossing the
+ * breakpoint changes the title by a couple of pixels instead of jumping. The 16.5vw slope is what the
+ * line "matheus de" can still hold at 320px; anything steeper wraps it to three lines. */
+@media (max-width: 767px) {
+  :root {
+    --type-hero-display-size: clamp(52px, 16.5vw, 70px);
+  }
+}
+
+/* Skills' top padding has to clear the fixed header: 56px sits under a 78px bar on a phone, which is
+   why the eyebrow and the heading ran into the wordmark. */
+@media (max-width: 767px) {
+  :root {
+    --pad-skills-top: 96px;
+  }
+}

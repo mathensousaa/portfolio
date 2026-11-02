@@ -45,6 +45,46 @@ export const MS_PER_SECOND = 1000
 /** The spec's `sections[skills].physicsBox.height` — the world layer's height and the engine's floor. */
 export const BOX_HEIGHT = 520
 
+/**
+ * The world width below `md`, in world units.
+ *
+ * The world is 1280 units wide and a tile is 96 of them, so the rendered tile is
+ * `96 × (boxWidth / 1280)` — 26px in a 350px box, which is unreadable. A 720-unit world renders the
+ * same 96-unit tile at `96 × (350 / 600)` = 47px, and `MOBILE_TILE_COLUMNS` keeps the seeds from
+ * intersecting at that density.
+ */
+export const MOBILE_BOX_WIDTH = 600
+
+/** The media query the world width and the seeds switch on — the same breakpoint as the rest. */
+export const MOBILE_WORLD_QUERY = '(max-width: 767px)'
+
+/**
+ * Where one tile's slot sits in the world, in DOM terms (`x` from the left, `y` from the floor).
+ *
+ * The DOM is the one that has to agree with the seeds below `md`, because the engine does not run
+ * there at all (`shouldLoadEngine` stops at 768px): the pile a phone shows is pure layout. So the
+ * authored 1280-wide coordinates are replaced by the same `MOBILE_TILE_COLUMNS` grid the seeds use.
+ */
+export function tileSlotPosition(
+  index: number,
+  presentation: { x: number; y: number },
+  narrow: boolean,
+): { x: number; y: number } {
+  if (!narrow) return { x: presentation.x, y: presentation.y }
+  const pitch = TILE_SIZE + MOBILE_TILE_GAP
+  return {
+    x: MOBILE_TILE_INSET + (index % MOBILE_TILE_COLUMNS) * pitch,
+    y: MOBILE_TILE_INSET + Math.floor(index / MOBILE_TILE_COLUMNS) * pitch,
+  }
+}
+
+/** How many tiles the mobile seed grid lays across `MOBILE_BOX_WIDTH`. */
+export const MOBILE_TILE_COLUMNS = 5
+
+/** The seed grid's gap and inset, in world units. */
+export const MOBILE_TILE_GAP = 8
+export const MOBILE_TILE_INSET = 16
+
 /** The spec's `physicsBox.floorInset` (2px) — the engine's wall inset (the CSS twin is `--floor-inset`). */
 export const FLOOR_INSET_PX = 2
 
@@ -276,7 +316,26 @@ export const BOX_VIEWPORT_CHROME_PX = 80
  * a function of the world height because a viewport-capped box renders the world shorter than the
  * spec's 520: the floor stays the floor, so only the distance from it is unchanged.
  */
-function buildSeeds(worldHeight: number): BodySeed[] {
+function buildSeeds(worldHeight: number, worldWidth: number): BodySeed[] {
+  // Below the narrow breakpoint the world is `MOBILE_BOX_WIDTH` wide, and the authored 1280-wide
+  // coordinates do not fit it. The seeds are therefore re-flowed into a `MOBILE_TILE_COLUMNS` grid
+  // that sits on the floor: the tile is 96 world units either way, so a narrower world is what makes
+  // it *render* bigger, and a grid is what keeps the seeds from intersecting at that density. The
+  // fill and the rotation stay the authored ones, so the heap keeps the spec's character.
+  if (worldWidth !== BOX_WIDTH) {
+    const pitch = TILE_SIZE + MOBILE_TILE_GAP
+    return TILE_ORDER.map((key, index) => {
+      const presentation = TILE_PRESENTATION[key]
+      const column = index % MOBILE_TILE_COLUMNS
+      const row = Math.floor(index / MOBILE_TILE_COLUMNS)
+      return {
+        key,
+        centreX: MOBILE_TILE_INSET + column * pitch + TILE_SIZE / 2,
+        centreY: worldHeight - (MOBILE_TILE_INSET + row * pitch) - TILE_SIZE / 2,
+        angleRadians: presentation.rotation * DEGREES_TO_RADIANS,
+      }
+    })
+  }
   return TILE_ORDER.map((key) => {
     const presentation = TILE_PRESENTATION[key]
     return {
@@ -298,16 +357,19 @@ function buildSeeds(worldHeight: number): BodySeed[] {
  * `worldHeight` is the rendered box height divided by the uniform scale, so a viewport-capped box
  * keeps every body inside its own walls and floor.
  */
-export function buildSkillsEngineConfig(worldHeight: number): EngineConfig {
+export function buildSkillsEngineConfig(
+  worldHeight: number,
+  worldWidth: number = BOX_WIDTH,
+): EngineConfig {
   return {
     bodySize: BODY_SIZE_PX,
     bodyCount: BODY_COUNT,
     material: MATTER_CONFIG,
-    bounds: { width: BOX_WIDTH, height: worldHeight },
+    bounds: { width: worldWidth, height: worldHeight },
     floorInsetPx: FLOOR_INSET_PX,
     mouseStiffness: MOUSE_STIFFNESS,
     enableSleeping: ENABLE_SLEEPING,
-    seeds: buildSeeds(worldHeight),
+    seeds: buildSeeds(worldHeight, worldWidth),
   }
 }
 

@@ -1,6 +1,7 @@
 'use client'
 
 import gsap from 'gsap'
+import { ArrowUp } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { MouseEvent } from 'react'
 
@@ -62,9 +63,13 @@ export function BackToTop() {
         data-back-to-top
         data-link-underline
         data-magnet-target="back-to-top"
-        className="inline-flex min-h-[var(--touch-target)] items-center text-mono-tiny text-muted-foreground"
+        className="inline-flex min-h-[var(--touch-target)] items-center justify-center gap-2 text-mono-tiny text-muted-foreground"
       >
-        {t('backToTop')}
+        {/* The label carries its own arrow (the message string ends in "↑"), so the icon is the
+            mobile-only form: below `md` the control is a bigger arrow on its own, which is what a
+            footer's back-to-top looks like on a phone. */}
+        <span className="hidden md:inline">{t('backToTop')}</span>
+        <ArrowUp aria-hidden="true" className="size-6 md:hidden" />
       </a>
     </MagneticButton>
   )
