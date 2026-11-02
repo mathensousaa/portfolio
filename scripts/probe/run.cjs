@@ -239,6 +239,14 @@ const PROBES = [
   // both locales. It reads files as text and requires no module in process, so the `react-server`
   // condition is inert here. Appended, never replacing an entry.
   { file: 'phase-02-chrome.ts', label: 'chrome', conditions: ['react-server'] },
+  // v1.2 Phase 3's width interpolation: the expanded end declared as the content keyword
+  // `max-content` (never `auto`, whose resolved size comes back from the element's own animating box),
+  // `interpolate-size: allow-keywords` declared once and on the pill, the width still animated by the
+  // base rule's own transition, the docked and `<768px` overrides still winning by source order, and
+  // `fitPill`'s two-branch write contract with no new frame source under `src/`. It reads files as
+  // text and loads no module, so the `react-server` condition is inert here. Appended, never
+  // replacing an entry — the per-frame proof lives in `scripts/probe/render-reads-nav.cjs`.
+  { file: 'phase-nav-morph.ts', label: 'nav-morph', conditions: ['react-server'] },
 ]
 
 /**
