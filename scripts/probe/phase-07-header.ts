@@ -22,7 +22,9 @@
  *    5. **The handler shape.** `navbar-link.tsx` renders a real anchor with an unconditional `href`,
  *       guards **before** `preventDefault()`, calls `lenis.scrollTo(`, passes `preventScroll: true`,
  *       null-guards the focus lookup, schedules the focus move on `gsap.delayedCall(` and carries no
- *       queue guard (D-11, D-12).
+ *       queue guard (D-11, D-12). Its scroll target is the shell's **flow** top
+ *       (`readDocumentTop`) and not the selector form, which resolves a sticky shell's painted
+ *       rect; the native bubble is stopped so Lenis's own handler cannot put the rect back.
  *    6. **The six focus targets.** Each headed shell carries `tabIndex={ANCHOR_FOCUS_TABINDEX}` on
  *       its existing `<h2 id="…-heading">`, the five ids are unchanged, and `about-cta.tsx`'s own
  *       two-constant pin stays satisfied **unamended** (D-11, `phase-04-about.ts:302-304`). The
@@ -484,6 +486,44 @@ export async function run(): Promise<void> {
     if (link.indexOf(needle) !== -1) {
       fail(`${NAVBAR_LINK_FILE} carries a ${needle} guard — a second click re-targets rather than queueing`)
     }
+  }
+
+  // ── 5b. The landing is read from the flow, never from a painted rect ──────────────────────
+  // `lenis.scrollTo(selector)` resolves `rect.top + animatedScroll`, and the handoff writes
+  // `position: sticky` (`top: innerHeight − height`, `−240px` on Skills) onto every outgoing shell
+  // and a `vh`-sized `y` translate onto every incoming one. A selector target therefore describes
+  // where the shell *paints*: on a fresh load Skills resolved to `flowTop + 495 − 56` and arrived at
+  // handoff progress 0.22 — scaled, blurred, content past its own top — and from a scrolled state it
+  // resolved to `scrollY − 344`, the stuck rect's `−288px` plus the offset, a nudge that leaves the
+  // pinned shell in place. The target is the shell's flow top instead, read through the handoff's
+  // own `readDocumentTop`, and Lenis's document-level handler — which re-resolves the same selector
+  // against the same painted rect and ignores `defaultPrevented` — is kept out of the trip.
+  if (link.indexOf('readDocumentTop(') === -1) {
+    fail(
+      `${NAVBAR_LINK_FILE} does not resolve the anchor target from the flow — a selector target reports a sticky shell's painted rect, not where it lives (the Skills landing defect)`,
+    )
+  }
+  if (link.indexOf("from '@/components/sections/handoff-constants'") === -1) {
+    fail(
+      `${NAVBAR_LINK_FILE} imports no readDocumentTop from handoff-constants — the flow walk must keep its one home`,
+    )
+  }
+  if (!/lenis\.scrollTo\(\s*readAnchorTop\(\s*item\.href\s*\)/.test(link)) {
+    fail(
+      `${NAVBAR_LINK_FILE} hands lenis.scrollTo( something other than the flow-derived anchor top — item.href is the selector form, which resolves a sticky shell's painted rect`,
+    )
+  }
+  if (link.indexOf('event.stopPropagation()') === -1) {
+    fail(
+      `${NAVBAR_LINK_FILE} lets Lenis's document-level anchor handler re-resolve the target from the painted rect, replacing the flow-derived number with it`,
+    )
+  }
+  const stopAt = link.indexOf('event.stopPropagation()')
+  const scrollToAt = link.indexOf('lenis.scrollTo(')
+  if (stopAt === -1 || scrollToAt === -1 || stopAt > scrollToAt) {
+    fail(
+      `${NAVBAR_LINK_FILE} stops the native bubble after calling lenis.scrollTo( — Lenis's overriding call lands between the two`,
+    )
   }
 
   // ── 6. The six focus targets, and the CTA's own pin staying green (D-11) ──────────────────

@@ -1923,9 +1923,11 @@
         ]
       },
       "anchorNavigation": {
-        "behaviour": "lenis.scrollTo(target, { offset: -56, duration: 1.2, easing: handoff })",
+        "behaviour": "lenis.scrollTo(flowTop(target), { offset: -56, duration: 1.2, easing: handoff })",
+        "target": "flowTop is the shell's layout top (offsetTop walked up the offsetParent chain), never its getBoundingClientRect(): the outgoing shells are sticky (top: innerHeight - height) and the incoming ones carry a scroll-driven y, so a rect reports where the shell paints and not where it lives",
         "a11y": "after the scroll settles, focus moves to the target section heading (tabindex -1)",
-        "fallback": "reducedMotion: instant jump (no duration)"
+        "fallback": "reducedMotion: instant jump (no duration)",
+        "measured": "1440x900: the selector form resolved Skills to 2247 on a fresh load (heading -204, scale 0.9764, blur 2.36px, handoff progress 0.22) against a flow target of 1752, and to 3684 from scrollY 4028. The flow target lands all six items at scrollY = flowTop - 56 with handoff progress 0"
       }
     },
     "optionalDetails": {

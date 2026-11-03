@@ -16,6 +16,7 @@ import {
   NAV_HOVER_QUERY,
   NAV_ITEMS,
 } from '@/components/sections/header-constants'
+import { readDocumentTop } from '@/components/sections/handoff-constants'
 import { resolveLocalized } from '@/lib/i18n/localized'
 import { EASES } from '@/lib/motion/eases'
 import { DEFAULT_LOCALE, isValidLocale, type Locale } from '@/i18n/locales'
@@ -77,11 +78,50 @@ import { useLenis } from '@/providers/motion-provider'
  * lift — is gone with its two variables, because hover no longer reports a position to the pill: the
  * capsule is fed by the active section, so a pointer cannot move the marker that says where the
  * reader is.
+ *
+ * ── Why the selector form is not the scroll target (the Skills landing) ─────────────────────
+ * `lenis.scrollTo(selector)` resolves `rect.top + animatedScroll`, and a `getBoundingClientRect()`
+ * is the **painted** box. Two shipped states make that box lie about the flow: `use-section-handoff`
+ * writes `position: sticky; top: min(0, innerHeight − height)` onto the outgoing shell (Skills is a
+ * viewport plus `--skills-exit-runway`, so its `top` is `-240px`, and its rect then reports `-288`
+ * once its own `-48px` handoff translate lands), and every incoming shell carries a scroll-driven
+ * `y` from the previous row (Skills starts `55vh` low). A selector target therefore lands at the
+ * painted box: on a fresh load Skills overshot by its `55vh` translate and arrived with its handoff
+ * already at 0.22 — scaled, blurred, content past its own top — and from a scrolled position it
+ * resolved to `scrollY − 344`, a nudge that never leaves the pinned shell. The target is therefore
+ * read from the layout (`readDocumentTop`, the same walk the handoff windows use) and handed to
+ * Lenis as a number, for every item alike: the two whose painted box already sat on their layout top
+ * (Início, Experiência) land on the identical number, and the four whose box was translated or stuck
+ * (Sobre, Skills, Projetos, Contato) stop landing at the painted box and land where they live.
+ *
+ * ── Why the native event is stopped here ─────────────────────────────────────────────────────
+ * `LENIS_CONFIG.anchors` installs Lenis's own window-level click handler, which runs after React's,
+ * ignores `defaultPrevented`, and re-resolves the anchor against the painted rect — it would
+ * overwrite the flow-derived number above with the selector's broken one. `stopPropagation()` on the
+ * engine-handled branch keeps that second resolution out of the trip; the reduced-motion branch
+ * returns before it, so the native jump still runs. With the override gone the React call's
+ * `onComplete` fires again, but the timer below stays: it is the one mechanism that cannot be lost
+ * to a swallowed tween.
  */
 
 interface NavBarLinkProps {
   item: (typeof NAV_ITEMS)[number]
   isActive: boolean
+}
+
+/**
+ * The flow top of one nav item's shell, in document coordinates — the number Lenis is given.
+ *
+ * `readDocumentTop` walks the `offsetTop` / preceding-sibling chain, so `position: sticky` and the
+ * incoming `y` translate do not reach it. The `ANCHOR_NAV.offset` is **not** folded in here: the
+ * call site still passes it as Lenis's `offset`, exactly as before, so the descriptor keeps its one
+ * meaning (a target is the shell's top, the offset is the −56px landing). A missing node is the one
+ * path back to Lenis's own selector resolution, which is what shipped before this read existed.
+ */
+function readAnchorTop(href: string): number | null {
+  const node = document.getElementById(href.slice(1))
+  if (!node) return null
+  return readDocumentTop(node)
 }
 
 export const NavBarLink = ({ item, isActive }: NavBarLinkProps) => {
@@ -117,7 +157,10 @@ export const NavBarLink = ({ item, isActive }: NavBarLinkProps) => {
       return
     }
     event.preventDefault()
-    lenis.scrollTo(item.href, {
+    // The native bubble has to stop at this branch: Lenis's own window handler would re-resolve the
+    // anchor below from the painted rect and replace this flow-derived number with it.
+    event.stopPropagation()
+    lenis.scrollTo(readAnchorTop(item.href) ?? item.href, {
       offset: ANCHOR_NAV.offset,
       duration: ANCHOR_NAV.durationS,
       easing: gsap.parseEase(EASES[ANCHOR_NAV.ease].gsap),
