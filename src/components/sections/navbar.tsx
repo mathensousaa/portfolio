@@ -134,11 +134,15 @@ export const NavBar = ({
     onFrame: placeIndicator,
   })
 
-  // The resting placement, re-applied when the section changes: the render's own `style` is the
-  // first paint's value, and this pass covers a change of item after the first frame.
+  // The resting placement, re-applied when the section changes **and when the marker first
+  // appears**. The indicator is only rendered once `mounted` flips (it must not enter the
+  // prerendered document), so on the first mount this effect runs with `indicatorRef` still null and
+  // returns; without `mounted` in the dependency list nothing re-runs when the span arrives, the
+  // `data-nav-indicator-placed` attribute is never stamped, and the capsule stays `visibility:
+  // hidden` — leaving the active label in its ink-on-capsule colour on a bare surface.
   useEffect(() => {
     placeIndicator()
-  }, [placeIndicator])
+  }, [placeIndicator, mounted])
 
   const showIndicator = mounted && !isMobile
 
