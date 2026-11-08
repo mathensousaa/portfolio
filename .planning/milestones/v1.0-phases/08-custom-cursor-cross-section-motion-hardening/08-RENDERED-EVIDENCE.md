@@ -1084,7 +1084,7 @@ as an observation it is not.
 | cursorSystem | lowEnd | never mounts if frames < 50fps for 1s | Observed **forced** (see below): with the sample window opened by a pointer move — it opens on the first pointer **position**, never at mount (WR-09) — a 1300ms synchronous main-thread block starves the shared ticker past `CURSOR_FPS_SAMPLE_MS`, and the layer unmounts: `[data-slot^="cursor-"]` **5** before the move, **5** after it, **0** after the block. |
 | cursorSystem | noJs | native cursor | Observed: the document element's computed `cursor` is `auto` and the layer is absent — the native cursor is the only pointer affordance. |
 | dragSystem | reducedMotion | static pile | Observed: **0** elements at an inline `opacity: 0` and no engine chunk requested — the pile renders from the server payload rather than from physics. |
-| dragSystem | mobile | static pile + tap-to-highlight | Observed at 390px: **0** engine requests, and a tap on a category pill paints **5** `[data-tile-highlight="true"]` tiles — the pile is static and the highlight is tap-driven. |
+| dragSystem | mobile | static pile + tap-to-highlight | Observed at 390px: **1** engine request and **27** live bodies — a 390px viewport renders a 55.0px tile, so the pile clears the 44px touch floor and is draggable there (a real CDP touch drag moves a tile 23px with `window.scrollY` unchanged, and a swipe starting on the empty box still scrolls). The cell's own wording is the **frozen** Phase-3 summary of the sub-360px path: `fallback-matrix.ts` sits inside the motion byte budget's pinned total, so the cell cannot move, and `dragSystem.fallback.mobile` carries the full contract. The highlight is still tap-driven: a tap on a category pill paints **5** `[data-tile-highlight="true"]` tiles. At 320px the same read is **0** requests, 27 static tiles, and a touch drag that starts on a tile scrolls the page. |
 | dragSystem | lowEnd | static pile | Observed: no engine chunk is requested on the forced-slow context either — the pile is the same static one. |
 | dragSystem | noJs | static pile via inline styles | Observed: the served HTML carries the pile's tiles and no engine script is requested, so the pile stands on the markup alone. |
 | microInteractions | reducedMotion | hover color/underline changes only, 120ms | Observed: **0** elements sit at an inline `opacity: 0`, and the underline's `[data-link-underline]::after` override sits inside the three-condition capability block at `--micro-hover-duration-reduced` — the colour/width change survives and the `scaleX` reveal does not. |
@@ -1121,7 +1121,7 @@ M7-hover-row-changed-mobile: false
 M7-outgoing-filter-mobile: none
 M7-scrim-opacity-mobile: 0.2562
 M7-highlight-tiles-tapped-mobile: 5
-M7-engine-requests-mobile: 0
+M7-engine-requests-mobile: 1
 M7-lowEnd-forced: true
 M7-cursor-slots-lowEnd-before-block: 5
 M7-cursor-slots-lowEnd-forced: 0
