@@ -1145,6 +1145,24 @@
       }
     },
     {
+      "id": "experience.railHover",
+      "description": "The rail is a control: each node is a jump to its card, and hover or focus previews the destination.",
+      "trigger": "pointer hover or keyboard focus on a rail node",
+      "params": {
+        "dotScale": "1.12",
+        "dotRing": "4px ring at tertiary 18%",
+        "chipLift": "-2px",
+        "label": "muted -> full ink",
+        "preview": "a ghost fill extends to the hovered node at 0.55 opacity, leaving the scrubbed fill untouched",
+        "duration": "160ms",
+        "click": "the node scrolls the page to progress = index / (cards - 1) of the trigger's own start/end; the scrub stays the only writer of x and the fill"
+      },
+      "fallback": {
+        "reducedMotion": "ring, brightening and ink still change; no growth, no lift, no transition and no preview animation; the click still scrolls",
+        "touch": "no hover state; a tap jumps"
+      }
+    },
+    {
       "id": "sobre.reveal.scroll",
       "description": "About paragraphs and photo reveal on scroll (fade/translate).",
       "params": {

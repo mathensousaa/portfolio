@@ -85,6 +85,7 @@ const COVER: readonly string[] = [
   'experience.heading',
   'experience.headingAccent',
   'experience.timelineLabel',
+  'experience.railLabel',
   'experience.presentLabel',
   'contact.heading',
   'contact.headingAccent',

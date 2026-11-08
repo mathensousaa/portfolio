@@ -28,6 +28,14 @@
  * exactly as `phase-01-experience.ts` does. The source clauses read files as **text** with whole
  * comment lines stripped, so a JSDoc line that explains a banned form cannot turn a negative clause
  * red. No React leaf is loaded.
+ *
+ * ── The rail's jump (group 15) ──
+ * The rail stopped being decoration. The group asserts that a click resolves its scroll target from
+ * the trigger's own `start`/`end` (`progress = index / (cards − 1)`), that the engine call and the
+ * native fallback are the only two scroll paths, that the delegated listener is added and removed
+ * once, that the rail node is a `<button type="button">` with an accessible name and not an anchor,
+ * and that the click adds no `{ x: … }` destination and no `gsap.set(` — so the scrub stays the one
+ * writer of the track and the fill.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, sep } from 'node:path'
@@ -226,6 +234,16 @@ function cssValue(css: string, name: string): string {
   const match = new RegExp(`${name}\\s*:\\s*([^;]+);`).exec(css)
   if (match === null) fail(`${GLOBALS_FILE} does not declare ${name}`)
   return match[1].trim()
+}
+
+/** The opening tag carrying `anchor`, so a marker's own element is asserted rather than assumed. */
+function openingTagAround(source: string, anchor: string): string {
+  const at = source.indexOf(anchor)
+  if (at < 0) fail(`the source carries no ${anchor} to scope an assertion to`)
+  const start = source.lastIndexOf('<', at)
+  const end = source.indexOf('>', at)
+  if (start < 0 || end < 0) fail(`the ${anchor} anchor is not inside an opening tag`)
+  return source.slice(start, end + 1)
 }
 
 /**
@@ -1056,6 +1074,60 @@ export async function run(): Promise<void> {
         `${GLOBALS_FILE}'s below-md block is missing "${needle}" — the pinned layout would survive the breakpoint (D-08)`,
       )
     }
+  }
+
+  // ── 15. The rail's jump: a scroll resolved from the trigger, never a track write ─────────────
+  // The rail's seven nodes are a control. A click must move the page to the scroll position the
+  // card is drawn at, computed from the trigger's **own** bounds (`progress = index / (cards − 1)`),
+  // and must not write the track's `x` or the fill's `scaleX` — the scrubbed tween would overwrite
+  // either on the next frame. The engine is the one Lenis from the provider, with the native jump as
+  // the no-engine fallback, and the listener is delegated once on the stage root.
+  const railJump = {
+    triggerBounds: count(stageSource, 'trigger.start + (trigger.end - trigger.start)'),
+    fraction: count(stageSource, 'index / steps'),
+    engineScroll: count(stageSource, 'engine.scrollTo(target)'),
+    nativeScroll: count(stageSource, 'window.scrollTo({ top: target'),
+    clickListener: count(stageSource, "addEventListener('click'"),
+    clickCleanup: count(stageSource, "removeEventListener('click'"),
+    itemReader: count(stageSource, 'EXPERIENCE_RAIL_ITEM_ATTR'),
+    clickXWrites: count(stageSource, '{ x:'),
+    gsapSet: count(stageSource, 'gsap.set('),
+    railButtons: count(railSource, '<button'),
+    railButtonType: count(railSource, 'type="button"'),
+    railAnchors: count(railSource, '<a ') + count(railSource, 'href'),
+    railName: count(openingTagAround(railSource, '<button'), 'aria-label='),
+  }
+
+  for (const [label, observed] of [
+    ['the click resolves the progress from the trigger bounds', railJump.triggerBounds],
+    ['the click divides the index by the card steps', railJump.fraction],
+    ['the engine scroll is the one call', railJump.engineScroll],
+    ['the native jump is the no-engine fallback', railJump.nativeScroll],
+    ['the delegated click listener is added once', railJump.clickListener],
+    ['the delegated click listener is removed once', railJump.clickCleanup],
+    ['the stage reads the rail item attribute', railJump.itemReader > 0 ? 1 : 0],
+    ['the rail renders one button template', railJump.railButtons],
+    ['the button declares type="button"', railJump.railButtonType],
+    ['the rail button carries an accessible name', railJump.railName],
+  ] as const) {
+    if (observed !== 1) {
+      fail(
+        `${STAGE_FILE} / ${RAIL_FILE}: ${label} — measured ${observed}, expected exactly 1. The rail's click must be a resolved scroll, not a track write`,
+      )
+    }
+  }
+  if (railJump.clickXWrites !== 2) {
+    fail(
+      `${STAGE_FILE} carries ${railJump.clickXWrites} { x: … } destination(s) — the track's from and to are the only two, so a click cannot write the track (D-01)`,
+    )
+  }
+  if (railJump.gsapSet !== 0) {
+    fail(`${STAGE_FILE} calls gsap.set( — a click-time set would be overwritten by the scrub on the next frame`)
+  }
+  if (railJump.railAnchors !== 0) {
+    fail(
+      `${RAIL_FILE} carries ${railJump.railAnchors} anchor form(s) — the node is a <button type="button">, because it triggers a scroll and navigates to no URL`,
+    )
   }
 
   const first = roles[0]

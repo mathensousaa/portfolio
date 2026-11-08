@@ -31,6 +31,13 @@
  *   10. The colour rule: zero `text-muted-foreground` in the cream tree, `text-muted-on-cream` and
  *       `text-green-deep` present, and zero hex or oklch literals in the five files.
  *
+ * ── The rail's control read (added with the interactive rail) ──
+ * A second run-time read compares `--experience-rail-hover-duration`, `--experience-rail-hover-dot-scale`,
+ * `--experience-rail-hover-lift` and `--experience-rail-ring-width` to the `experience.railHover` row,
+ * so the hover's four numbers have one approved home. The fill-mechanism group gains the preview's
+ * separation: the fill's opening tag carries no inline transform, the preview's does, and the rail's
+ * one `scaleX(` is the preview's — the scrub keeps the fill.
+ *
  * Every expectation about geometry is read out of `docs/mockup-spec.json` at run time. The spec's
  * `animations` collection is an **array of rows keyed by `id`**, so a dotted lookup
  * (`spec.animations['experience.timelineFill']`) is `undefined` and would make this probe RED on
@@ -236,6 +243,16 @@ function gsapCallArgs(source: string): string[] {
   return args
 }
 
+/** The opening tag carrying `anchor`, so a marker's own element is asserted rather than assumed. */
+function openingTagAround(source: string, anchor: string): string {
+  const at = source.indexOf(anchor)
+  if (at < 0) fail(`the source carries no ${anchor} to scope an assertion to`)
+  const start = source.lastIndexOf('<', at)
+  const end = source.indexOf('>', at)
+  if (start < 0 || end < 0) fail(`the ${anchor} anchor is not inside an opening tag`)
+  return source.slice(start, end + 1)
+}
+
 export async function run(): Promise<void> {
   const spec = JSON.parse(read(SPEC_JSON)) as {
     animations?: readonly { id?: string; params?: Record<string, unknown> }[]
@@ -289,6 +306,7 @@ export async function run(): Promise<void> {
     ['TIMELINE_STATE_ATTR', constants.TIMELINE_STATE_ATTR, 'data-state'],
     ['EXPERIENCE_MODE_ATTR', constants.EXPERIENCE_MODE_ATTR, 'data-experience-mode'],
     ['EXPERIENCE_MODE_PINNED', constants.EXPERIENCE_MODE_PINNED, 'pinned'],
+    ['EXPERIENCE_RAIL_ITEM_ATTR', constants.EXPERIENCE_RAIL_ITEM_ATTR, 'data-experience-rail-item'],
   ]
   for (const [name, actual, want] of attributeExpectations) {
     if (actual !== want) {
@@ -371,6 +389,40 @@ export async function run(): Promise<void> {
       `${CONSTANTS_FILE}'s RAIL_FILL_SAMPLE_PERCENT is ${constants.RAIL_FILL_SAMPLE_PERCENT}, not the spec's mockupSample ${declaredSample}`,
     )
   }
+
+  // ── 2b. The rail control's hover read, against its own spec row ─────────────────────────
+  // The rail stopped being decoration: its nodes now answer hover and focus, and the numbers those
+  // states move are approved in one row rather than typed into the stylesheet. Reading them at run
+  // time is what keeps the dot's scale, the chip's lift, the ring's thickness and the duration from
+  // drifting from the documented interaction.
+  const hoverRow = spec.animations?.find((row) => row.id === 'experience.railHover')
+  if (!hoverRow || !hoverRow.params) {
+    fail(`${SPEC_JSON} carries no animations row with id "experience.railHover"`)
+  }
+  const hoverParams = hoverRow.params
+  const hoverExpectations: readonly (readonly [string, unknown])[] = [
+    ['--experience-rail-hover-duration', hoverParams.duration],
+    ['--experience-rail-hover-dot-scale', hoverParams.dotScale],
+    ['--experience-rail-hover-lift', hoverParams.chipLift],
+  ]
+  for (const [name, expected] of hoverExpectations) {
+    const declared = cssValue(css, name)
+    if (declared !== String(expected)) {
+      fail(
+        `${GLOBALS_FILE}'s ${name} is "${declared}", not the spec's experience.railHover value "${String(expected)}"`,
+      )
+    }
+  }
+  const ringNumbers = String(hoverParams.dotRing ?? '').match(/\d+px/)
+  if (!ringNumbers) {
+    fail(`${SPEC_JSON}'s experience.railHover.params.dotRing states no ring thickness`)
+  }
+  const declaredRing = cssValue(css, '--experience-rail-ring-width')
+  if (declaredRing !== ringNumbers[0]) {
+    fail(
+      `${GLOBALS_FILE}'s --experience-rail-ring-width is "${declaredRing}", not the spec's ${ringNumbers[0]}`,
+    )
+  }
   for (const file of sourceFiles(SRC_DIR)) {
     if (file === CONSTANTS_FILE) continue
     if (count(stripComments(read(file)), 'RAIL_FILL_SAMPLE_PERCENT') > 0) {
@@ -401,6 +453,29 @@ export async function run(): Promise<void> {
   }
   if (count(stageSource, 'scaleX(0)') !== 0) {
     fail(`${STAGE_FILE} ships the from state as a transform — the server output must be the visible state`)
+  }
+
+  // ── 3b. The hover preview is its own layer, so the scrub keeps the fill ───────────────────
+  // The rail's ghost fill cannot share the scrubbed fill's element: a hover write to `scaleX` there
+  // would be overwritten by the next scrub tick and the preview would flicker against the real
+  // progress. The preview is therefore a separate element with its own inline transform, and the
+  // fill's opening tag carries no inline style at all — one writer per element.
+  const fillOpening = openingTagAround(railSource, 'data-timeline-fill')
+  const previewOpening = openingTagAround(railSource, 'data-experience-rail-preview')
+  if (count(railSource, 'data-experience-rail-preview') !== 1) {
+    fail(`${RAIL_FILE} renders ${count(railSource, 'data-experience-rail-preview')} preview layer(s), expected exactly one (the hover destination)`)
+  }
+  if (fillOpening === previewOpening) {
+    fail(`${RAIL_FILE}'s preview shares the scrubbed fill's element — the hover write and the scrub would fight for one scaleX`)
+  }
+  if (count(fillOpening, 'style=') !== 0 || count(fillOpening, 'scaleX') !== 0) {
+    fail(`${RAIL_FILE}'s fill opening tag carries an inline transform — the scrub must be the fill's only scaleX writer (D-01)`)
+  }
+  if (count(railSource, 'scaleX(') !== 1) {
+    fail(`${RAIL_FILE} carries ${count(railSource, 'scaleX(')} scaleX write(s) — the preview's own transform is the rail's one browser-side write, and it is not the fill (D-01)`)
+  }
+  if (count(previewOpening, 'style=') !== 1 || count(previewOpening, 'data-visible') !== 1) {
+    fail(`${RAIL_FILE}'s preview does not carry its inline transform and its visibility flag — the hover state has no rendered surface`)
   }
 
   // ── 4. The node-state tuple, against the contract union ─────────────────────────────────
