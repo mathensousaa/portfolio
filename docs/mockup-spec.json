@@ -708,7 +708,7 @@
         },
         "languageToggle": {
           "items": [
-            "PT-BR",
+            "PT",
             "EN"
           ],
           "font": "13px / 600",
@@ -1874,7 +1874,7 @@
       },
       {
         "id": "language.switch",
-        "trigger": "PT-BR / EN toggle",
+        "trigger": "PT / EN toggle",
         "properties": {
           "activePill": "Flip 250ms",
           "content": "140ms cross-fade"

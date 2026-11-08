@@ -16,7 +16,7 @@ export const DEFAULT_LOCALE: Locale = 'pt-BR'
 
 // Locale display names for UI
 export const LOCALE_DISPLAY_NAMES: { [K in Locale]: string } = {
-  'pt-BR': 'PT-BR',
+  'pt-BR': 'PT',
   en: 'EN',
 } as const
 
