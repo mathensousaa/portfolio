@@ -31,14 +31,17 @@
  *      phase cannot regress the one-RAF-loop rule.
  *  13. **The one guarded dynamic import** (D-09) — the leaf carries exactly **one**
  *      `import('@/lib/physics/pile-engine')` call site, the literal appears **zero** times in every
- *      other file under `src/`, the guard text `if (shouldLoadEngine({ reducedMotion, viewportPx }))`
+ *      other file under `src/`, the guard text `if (shouldLoadEngine({ reducedMotion, tilePx, viewportPx }))`
  *      appears exactly once, and the import's character offset lies **between** the guard's opening
  *      brace and its matching brace — so "the engine is never loaded" on a non-physics axis is a
- *      structure rather than a claim. The same group asserts the one `IntersectionObserver` at
- *      `ENGINE_LOAD_MARGIN_PX` (200px), the one `observer.disconnect()`, the **one** `gsap.ticker.add(`
- *      / `gsap.ticker.remove(` pair, `setPhysicsBodyCount(BODY_COUNT)` when the engine starts, the
- *      absence of a leaf-owned `matchMedia`, and it re-asserts the tree-wide
- *      `requestAnimationFrame(` clause (D-10, SKILLS-04).
+ *      structure rather than a claim. The same group asserts the gate is the **rendered tile edge**
+ *      (`tilePx >= TOUCH_TARGET_MIN_PX`, 44) plus the cheap `TOUCH_MIN_VIEWPORT_PX` (360) floor
+ *      rather than a viewport breakpoint, that the measurement
+ *      (`renderedTilePx` = `readScale(...) * TILE_SIZE`) has exactly two callers, the one
+ *      `IntersectionObserver` at `ENGINE_LOAD_MARGIN_PX` (200px), the one `observer.disconnect()`,
+ *      the **one** `gsap.ticker.add(` / `gsap.ticker.remove(` pair, `setPhysicsBodyCount(BODY_COUNT)`
+ *      when the engine starts, the absence of a leaf-owned `matchMedia`, and it re-asserts the
+ *      tree-wide `requestAnimationFrame(` clause (D-10, SKILLS-04).
  *
  * It reads every file as **text** with `node:fs` and never imports a React leaf under `src/`
  * (Pitfall 10): the section files carry `'use client'` and import React and GSAP, so requiring them
@@ -468,7 +471,9 @@ export async function run(): Promise<void> {
   const engineValues: readonly [string, unknown, unknown][] = [
     ['ENABLE_SLEEPING', constants.ENABLE_SLEEPING, true],
     ['ENGINE_LOAD_MARGIN_PX', constants.ENGINE_LOAD_MARGIN_PX, 200],
-    ['PHYSICS_MIN_VIEWPORT_PX', constants.PHYSICS_MIN_VIEWPORT_PX, 768],
+    ['TOUCH_TARGET_MIN_PX', constants.TOUCH_TARGET_MIN_PX, 44],
+    ['TOUCH_MIN_VIEWPORT_PX', constants.TOUCH_MIN_VIEWPORT_PX, 360],
+    ['DRAG_TOUCH_ACTION', constants.DRAG_TOUCH_ACTION, 'none'],
     ['MOUSE_STIFFNESS', constants.MOUSE_STIFFNESS, 0.1],
     ['IMPULSE_FORCE_Y', constants.IMPULSE_FORCE_Y, -0.06],
     ['IMPULSE_SESSION_KEY', constants.IMPULSE_SESSION_KEY, 'portfolio_pile_impulsed'],
@@ -582,7 +587,7 @@ export async function run(): Promise<void> {
   // "The engine is never loaded" on a non-physics axis is a **structure** here, not an observation:
   // one predicate, one call site, and the call site syntactically inside the predicate's braces.
   const ENGINE_IMPORT = "import('@/lib/physics/pile-engine')"
-  const LOAD_GUARD = 'if (shouldLoadEngine({ reducedMotion, viewportPx }))'
+  const LOAD_GUARD = 'if (shouldLoadEngine({ reducedMotion, tilePx, viewportPx }))'
 
   const importSites = count(leaf, ENGINE_IMPORT)
   if (importSites !== 1) {
@@ -623,15 +628,43 @@ export async function run(): Promise<void> {
   if (!gate.includes('!reducedMotion')) {
     fail(`${LEAF_FILE}'s shouldLoadEngine does not open with the !reducedMotion conjunct`)
   }
-  if (!gate.includes('>=')) fail(`${LEAF_FILE}'s shouldLoadEngine does not compare with >=`)
-  if (!gate.includes('PHYSICS_MIN_VIEWPORT_PX')) {
-    fail(`${LEAF_FILE}'s shouldLoadEngine does not read PHYSICS_MIN_VIEWPORT_PX`)
+  if (count(gate, '&&') !== 2) {
+    fail(
+      `${LEAF_FILE}'s shouldLoadEngine is not the !reducedMotion && tile floor && viewport floor conjunction`,
+    )
   }
-  if (count(gate, '&&') !== 1) {
-    fail(`${LEAF_FILE}'s shouldLoadEngine is not a single !reducedMotion && conjunction`)
+  if (!gate.includes('tilePx >= TOUCH_TARGET_MIN_PX')) {
+    fail(
+      `${LEAF_FILE}'s shouldLoadEngine does not gate on the rendered tile edge (tilePx >= TOUCH_TARGET_MIN_PX) — the gate is the touch target, not a 768px breakpoint`,
+    )
+  }
+  if (!gate.includes('viewportPx >= TOUCH_MIN_VIEWPORT_PX')) {
+    fail(
+      `${LEAF_FILE}'s shouldLoadEngine does not carry the cheap viewport floor (TOUCH_MIN_VIEWPORT_PX) that keeps 320px static`,
+    )
   }
   if (count(leaf, 'usePrefersReducedMotion(') < 1) {
     fail(`${LEAF_FILE} does not read the provider's usePrefersReducedMotion()`)
+  }
+
+  // The measurement the gate reads, and its two callers: the observer's load decision and the
+  // resize boundary. A gate with a measurement and no resize caller would keep a pile alive after
+  // the tile shrank under the floor; a measurement derived from anything but the box's rendered
+  // width and the world's own width would not describe the tile a finger touches.
+  const measurement = 'const renderedTilePx = (box: HTMLElement, world: HTMLElement): number =>'
+  if (!leaf.includes(measurement)) {
+    fail(`${LEAF_FILE} does not declare renderedTilePx(box, world) — the gate has no measurement`)
+  }
+  if (!leaf.includes('readScale(box, world) * TILE_SIZE')) {
+    fail(
+      `${LEAF_FILE}'s renderedTilePx is not the world scale times TILE_SIZE — the rendered tile edge must come from the box and the world in use`,
+    )
+  }
+  const tileCalls = count(leaf, 'renderedTilePx(box, world)')
+  if (tileCalls !== 2) {
+    fail(
+      `${LEAF_FILE} measures the rendered tile ${tileCalls} time(s), expected 2 (the load gate and the resize boundary)`,
+    )
   }
 
   const observers = count(leaf, 'new IntersectionObserver(')

@@ -34,6 +34,11 @@
  *      `clampReleaseVelocities(THROW_VELOCITY_CAP_MATTER_UNITS)` called **exactly once** — on
  *      release. `Mouse.create(` and `MouseConstraint.update(` are asserted **absent**: the first
  *      would freeze Lenis and native touch scrolling, the second is registered by the engine itself.
+ *  8b. The **touch gesture contract**: `touch-action: none` is written on the tile slot at the
+ *      handover and cleared by `restoreTile`, so a finger drag that starts on a tile grips it while
+ *      a drag that starts on the empty box still scrolls the page. The box itself carries no
+ *      `touch-none` — a global `none` would trap the visitor's scroll, because the box fills the
+ *      section.
  *   9. The hover lift is `TILE_HOVER_LIFT_PX`, composed into the per-frame transform, keyed off the
  *      tile's own `data-tile-key` through `closest(` — and the shadow does **not** change
  *      (conflict #7).
@@ -46,8 +51,10 @@
  *  12. The **pause / resume / destroy lifecycle** (SKILLS-04, ROADMAP criterion 6). Criterion 6 names
  *      three behaviours no clause above asserts: the loop pauses when the box leaves the viewport
  *      (the observer's `onScreen` else-branch), pauses when the **tab is hidden** (the `document`
- *      `visibilitychange` pair gating on `document.hidden`), and the engine is **destroyed below
- *      768px** (`onEngineResize` reading `PHYSICS_MIN_VIEWPORT_PX`). The teardown both paths run is
+ *      `visibilitychange` pair gating on `document.hidden`), and the engine is **destroyed when a
+ *      rendered tile no longer clears the 44px touch floor** (`onEngineResize` measuring
+ *      `renderedTilePx(box, world)` against `TOUCH_TARGET_MIN_PX`, plus the `TOUCH_MIN_VIEWPORT_PX`
+ *      floor the load gate also carries). The teardown both paths run is
  *      asserted clause-by-clause (`stopLoop` / `detachViewport` / `observer.disconnect` /
  *      `engineApi?.destroy` / `setPhysicsBodyCount(0)` / `restoreTile`), and the effect cleanup is
  *      asserted to call `destroy()`. Without this group, deleting the `visibilitychange` pair at
@@ -366,6 +373,46 @@ export async function run(): Promise<void> {
     fail(`${LEAF_FILE} updates the constraint manually — the engine registers that on beforeUpdate`)
   }
 
+  // ── 8b. The touch gesture contract: the tile grips, the empty box still scrolls ──────────────
+  // A Pointer Events drag only reaches matter-js if the browser does not claim the gesture. `auto`
+  // everywhere (the pre-touch state) means a finger drag scrolls the page and fires `pointercancel`,
+  // so the pile is inert on touch even with the engine running. `none` on the dragging element is
+  // the fix; `none` on the whole box would trap the visitor's scroll, because the box fills the
+  // section. So the write belongs on the tile slot and nowhere else, only while the engine is live,
+  // and the teardown must restore `auto`.
+  if (!leaf.includes('DRAG_TOUCH_ACTION')) {
+    fail(`${LEAF_FILE} does not carry the drag surface's touch-action constant`)
+  }
+  const touchWrites = count(leaf, 'style.touchAction')
+  if (touchWrites !== 2) {
+    fail(
+      `${LEAF_FILE} writes style.touchAction ${touchWrites} time(s), expected exactly 2 (set on the grab handover, cleared by restoreTile)`,
+    )
+  }
+  const startAt = leaf.indexOf('const startEngine = ')
+  const destroyAt = leaf.indexOf('const destroy = ')
+  if (startAt < 0 || destroyAt < startAt) {
+    fail(`${LEAF_FILE} does not declare startEngine before destroy`)
+  }
+  if (!leaf.slice(startAt, destroyAt).includes('pair.node.style.touchAction = DRAG_TOUCH_ACTION')) {
+    fail(
+      `${LEAF_FILE}'s handover does not put touch-action: none on the tile slot — a touch drag on the tile would scroll the page instead`,
+    )
+  }
+  const restoreBody = declarationBody(leaf, 'function restoreTile(')
+  if (!restoreBody.includes('node.style.touchAction =')) {
+    fail(
+      `${LEAF_FILE}'s restoreTile does not clear the tile's touch-action — a static pile must stay swipe-scrollable`,
+    )
+  }
+  for (const globalNone of ['touch-none', 'touch-action: none']) {
+    if (leaf.includes(globalNone)) {
+      fail(
+        `${LEAF_FILE} puts ${JSON.stringify(globalNone)} on the box — the drag surface is the tile, never the whole box, or the page stops scrolling`,
+      )
+    }
+  }
+
   // ── 9. The hover lift, composed into the per-frame write (conflict #7) ─────────────────────
   if (!leaf.includes('TILE_HOVER_LIFT_PX')) fail(`${LEAF_FILE} does not reference the hover lift`)
   if (!leaf.includes('closest(')) fail(`${LEAF_FILE} does not resolve the hovered tile by its key`)
@@ -443,13 +490,19 @@ export async function run(): Promise<void> {
     }
   }
 
-  // The below-768 destroy: the engine's own resize handler reads the boundary and tears down.
+  // The below-the-touch-floor destroy: the engine's own resize handler measures the tile, and keeps
+  // the cheap viewport floor the load gate also carries.
   const resizeBody = declarationBody(leaf, 'const onEngineResize = ')
-  if (!resizeBody.includes('window.innerWidth < PHYSICS_MIN_VIEWPORT_PX')) {
-    fail(`${LEAF_FILE}'s onEngineResize does not test the PHYSICS_MIN_VIEWPORT_PX boundary`)
-  }
-  if (!resizeBody.includes('destroy()')) {
-    fail(`${LEAF_FILE}'s onEngineResize does not destroy the engine below the viewport boundary`)
+  for (const needle of [
+    'renderedTilePx(box, world) < TOUCH_TARGET_MIN_PX',
+    'window.innerWidth < TOUCH_MIN_VIEWPORT_PX',
+    'destroy()',
+  ]) {
+    if (!resizeBody.includes(needle)) {
+      fail(
+        `${LEAF_FILE}'s onEngineResize is missing ${needle} — the destroy boundary must follow the gate's own floors`,
+      )
+    }
   }
 
   // The teardown both paths share, and the effect cleanup that makes "destroyed on unmount" true.

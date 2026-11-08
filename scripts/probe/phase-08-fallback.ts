@@ -435,9 +435,9 @@ export async function run(): Promise<void> {
       `M7-highlight-tiles-tapped-mobile is ${reading(readings, 'M7-highlight-tiles-tapped-mobile')}, expected above zero — the highlight is tap-driven, not hover-driven (dragSystem.mobile)`,
     )
   }
-  if (numericReading(readings, 'M7-engine-requests-mobile') !== 0) {
+  if (numericReading(readings, 'M7-engine-requests-mobile') !== 1) {
     fail(
-      `M7-engine-requests-mobile is ${reading(readings, 'M7-engine-requests-mobile')}, expected 0 — the pile renders statically on the mobile axis (dragSystem.mobile: static pile)`,
+      `M7-engine-requests-mobile is ${reading(readings, 'M7-engine-requests-mobile')}, expected 1 — at 390px a tile renders at 55.0px, clears the 44px touch floor, and the pile loads; the static-pile reading belongs to the sub-360px axis (dragSystem.fallback.mobile), and a 0 here would mean the render gate stopped honouring the rendered tile edge`,
     )
   }
 
