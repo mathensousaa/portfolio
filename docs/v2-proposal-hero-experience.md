@@ -327,3 +327,25 @@ active section. The same shape meant two different things in the two header stat
 - **Scope.** Skills and Projetos stay out of this artefact; the mockup keeps only the five sections
   the revision touches (hero, Sobre, Experiência, Contato, footer) so the pinned section has a real
   scroll rhythm around it.
+
+## Addendum — the rail as a control (v2.1)
+
+The a11y bullet above ("The rail is `aria-hidden` …") is **superseded**. The rail is now a control,
+not a progress instrument:
+
+- **It is a labelled `<nav>` of seven `<button type="button">` nodes.** Each name is the company and
+  the period (`"Industrial Service, Feb 2023 – Mar 2023"`) and the current node carries
+  `aria-current="true"`. The `<ol>` of roles stays the section's content: the rail never repeats a
+  title, description, duration or tag, and the cards stay `aria-hidden`.
+- **A click is a scroll, not a write.** The stage resolves `progress = index / (cards − 1)` across
+  the trigger's own `start`/`end` and scrolls Lenis there (the native jump without the engine).
+  Writing `x` or the fill's `scaleX` on click would be overwritten by the scrubbed tween on the next
+  frame, so the scrub stays the only scroll-driven writer.
+- **Hover and focus preview.** The dot grows by `1.12` and gains a 4px tertiary ring at 18%, the chip
+  lifts `-2px` and brightens, the label reaches full ink, and a **separate ghost fill** extends to
+  the node at `0.55` opacity — a second element is what keeps the preview out of the scrubbed fill's
+  ownership. Everything runs at `160ms`; under reduced motion the ring and colours still change, the
+  growth, lift and transitions do not, and the preview lands with no animation.
+- **The pointer gate.** Hover is behind `(hover: hover) and (pointer: fine)`; `:focus-visible` is
+  ungated, so the keyboard ring exists on every pointer capability and Enter/Space triggers the same
+  jump. The seven targets measure at least 44px in both axes.
