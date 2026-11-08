@@ -41,9 +41,9 @@ const NARROW = { width: 390, height: 844 }
 const SETTLE_ATTEMPTS = 40
 const SETTLE_INTERVAL_MS = 120
 
-/** The rail's label span is the last child of each per-role group (dot, chip, label). */
-const GROUP = '[data-timeline-rail] > div.flex.flex-col'
-const LABEL = `${GROUP} > span:last-child`
+/** The rail's seven items are `<li>` siblings under the labelled nav; the label is a direct span. */
+const GROUP = '[data-timeline-rail] li'
+const LABEL = '[data-experience-rail-label]'
 const CARD = '[data-experience-card]'
 const TRACK = '.experience-viewport > div'
 const STAGE = '[data-experience-stage]'

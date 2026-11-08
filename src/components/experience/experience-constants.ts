@@ -116,6 +116,14 @@ export const EXPERIENCE_TRAVEL_PROPERTY = '--experience-travel-height'
 export const EXPERIENCE_INDEX_PAD = 2
 
 /**
+ * The rail node's accessible-name separator: the company, a comma, the period.
+ *
+ * One home, so the button's name and the probe that reads it cannot disagree about the shape
+ * (`"Industrial Service, Feb 2023 – Mar 2023"`).
+ */
+export const RAIL_ITEM_NAME_SEPARATOR = ', '
+
+/**
  * The card's period-and-duration separator (spec row 31): space, middle dot, space.
  *
  * `SET 2024 – SET 2025 · 1 ano 1 mês`. Declared once here so the card composes its one time line
@@ -219,3 +227,14 @@ export const EXPERIENCE_CARD_ATTR = 'data-experience-card'
 export const EXPERIENCE_DOT_ATTR = 'data-experience-dot'
 export const EXPERIENCE_CHIP_ATTR = 'data-experience-chip'
 export const EXPERIENCE_COUNTER_ATTR = 'data-experience-counter'
+
+/**
+ * The rail node's own marker — written by `experience-rail.tsx` on its `<button>`, read by the
+ * stage's delegated click listener.
+ *
+ * The attribute's **value** is the role's index in the flattened array, so the button and the card
+ * the click resolves to can never drift apart through a second position table. It is separate from
+ * `TIMELINE_STATE_ATTR` on purpose: the stage is still the only state writer (D-05), and this
+ * attribute is a control identity, not a scroll-derived state.
+ */
+export const EXPERIENCE_RAIL_ITEM_ATTR = 'data-experience-rail-item'

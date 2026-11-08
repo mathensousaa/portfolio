@@ -40,10 +40,18 @@
  *      `<h2` and exactly one `data-timeline-rail` root, and the section's `rail` slot follows its
  *      `<h2 id="experiencia-heading">` in source order — so no heading can meet the rail at any
  *      width (A15).
- *   9. **The decoration is hidden; the card is inert.** The pinned layer, the track, the rail root,
- *      the fill, the dots, the chips and the counter all carry `aria-hidden`; the card carries no
- *      `tabIndex` and no interactive child, so the keyboard reaches every role through the list
- *      alone (A12, A11, D-09, T-03-08).
+ *   9. **The decoration is hidden; the rail is a control; the card is inert.** The track, the fill,
+ *      the dots, the chips and the counter carry `aria-hidden`, and the rail's own decorative
+ *      layers do too; the pinned layer and the rail root are **not** hidden, because the rail is a
+ *      labelled `<nav>` of seven jump buttons and a hidden ancestor would make it unreachable. The
+ *      rail never writes a state attribute: the stage owns `aria-current`, exactly as it owns the
+ *      dot and chip states. The card carries no `tabIndex` and no interactive child, so the
+ *      keyboard reaches the roles through the list (the content) and jumps through the rail (the
+ *      control), never through the cards (A12, A11, D-09, T-03-08). Since the rail still carries
+ *      `aria-hidden` on its decorative descendants, the "rail and fill are both decorative" count
+ *      is re-expressed as "the fill, the dots, the chips, the track and the preview are hidden and
+ *      the root is not". This clause used to assert the rail root `aria-hidden`; that assertion was
+ *      the reason the rail could not be clicked with a screen reader.
  *  10. **The clip belongs to the viewport.** `overflow-hidden` sits on the clipping viewport and
  *      nowhere on the travel wrapper, the pinned layer, the section root or the shell root, so no
  *      ancestor of the sticky stage clips its containing block.
@@ -646,10 +654,11 @@ export async function run(): Promise<void> {
     injectionApis: count(slot, 'innerHTML') + count(slot, 'dangerouslySetInnerHTML'),
   }
 
+  // The decorative layers: each is hidden exactly once. The two **containers** are deliberately
+  // absent from this list — the pinned layer holds the rail control, and the rail root IS that
+  // control's landmark, so hiding either would make the seven buttons unreachable.
   for (const [label, observed, where] of [
-    ['the pinned layer', decorative.pinnedLayer, STAGE_FILE],
     ['the track', decorative.track, STAGE_FILE],
-    ['the rail root', decorative.railRoot, TIMELINE_FILE],
     ['the fill', decorative.railFill, TIMELINE_FILE],
     ['the dots', decorative.dots, TIMELINE_FILE],
     ['the chips', decorative.chips, TIMELINE_FILE],
@@ -657,13 +666,23 @@ export async function run(): Promise<void> {
   ] as const) {
     if (observed !== 1) {
       fail(
-        `${where} does not mark ${label} aria-hidden exactly once — every decorative layer is hidden so the list is the only reading (A12, D-09, T-03-08)`,
+        `${where} does not mark ${label} aria-hidden exactly once — every decorative layer is hidden so the list is the content (A12, D-09, T-03-08)`,
+      )
+    }
+  }
+  for (const [label, observed, where] of [
+    ['the pinned layer', decorative.pinnedLayer, STAGE_FILE],
+    ['the rail root', decorative.railRoot, TIMELINE_FILE],
+  ] as const) {
+    if (observed !== 0) {
+      fail(
+        `${where} marks ${label} aria-hidden — the rail's jump buttons live inside it, so a hidden ancestor would make the one control unreachable (A12, D-09)`,
       )
     }
   }
   if (decorative.railAndFill < 2) {
     fail(
-      `${TIMELINE_FILE} marks ${decorative.railAndFill} layer(s) aria-hidden — the rail and the fill are both decorative (A12)`,
+      `${TIMELINE_FILE} marks ${decorative.railAndFill} layer(s) aria-hidden — the rail's own decoration (fill, preview, dots, chips) is still hidden (A12)`,
     )
   }
   if (decorative.mark < 1) {
@@ -681,7 +700,53 @@ export async function run(): Promise<void> {
     )
   }
 
-  // ── 9. No card, list or rail element is focusable, and no file names a tertiary ring ──────
+  // ── 8b. The rail is a labelled control of real buttons, and the stage owns its state ───────
+  // The rail used to be decoration: this clause is the replacement for that reading. A `nav` whose
+  // name comes from the section's copy, one `<button type="button">` template with the role index
+  // as its own attribute, the same attribute read by the stage's delegated click, and `aria-current`
+  // written by the stage (never by the rail) are the four facts that make the jump a control rather
+  // than a second reading of the roles.
+  const railControl = {
+    navRoot: railRootTag.startsWith('<nav') ? 1 : 0,
+    namedRoot: count(railRootTag, 'aria-label={label}'),
+    buttons: count(timeline, '<button'),
+    buttonType: count(timeline, 'type="button"'),
+    itemWriter: count(timeline, '[EXPERIENCE_RAIL_ITEM_ATTR]'),
+    nameSeparator: count(timeline, '${RAIL_ITEM_NAME_SEPARATOR}'),
+    railLabelProp: count(experience, "label={t('railLabel')}"),
+    stageItemReader: count(stage, 'EXPERIENCE_RAIL_ITEM_ATTR'),
+    stageCurrentWriter: count(stage, "setAttribute('aria-current'"),
+    railStateWriter: count(timeline, 'aria-current') + count(timeline, 'TIMELINE_STATE_ATTR'),
+  }
+
+  for (const [label, observed] of [
+    ['the rail root is a <nav>', railControl.navRoot],
+    ['the rail nav carries the section label', railControl.namedRoot],
+    ['the rail renders one <button> template', railControl.buttons],
+    ['the button declares type="button"', railControl.buttonType],
+    ['the button writes the role index', railControl.itemWriter],
+    ['the button composes its name from the declared separator', railControl.nameSeparator],
+    ['the section passes its railLabel to the rail', railControl.railLabelProp],
+    ['the stage reads the rail index', railControl.stageItemReader > 0 ? 1 : 0],
+    ['the stage writes aria-current', railControl.stageCurrentWriter],
+  ] as const) {
+    if (observed !== 1) {
+      fail(
+        `${EXPERIENCE_FILE} / ${TIMELINE_FILE} / ${STAGE_FILE}: ${label} — measured ${observed}, expected exactly 1. The rail is a control and the stage is its one state owner (A11, D-09)`,
+      )
+    }
+  }
+  if (railControl.railStateWriter !== 0) {
+    fail(
+      `${TIMELINE_FILE} writes a state attribute ${railControl.railStateWriter} time(s) — the stage is the one write site, so the rail's current node cannot flip ahead of the scroll (D-05)`,
+    )
+  }
+
+  // ── 9. No card or list row is focusable; the rail is, by design; and no file names a ring ──
+  // The control's keyboard path is the rail's seven buttons in their natural order, plus the list's
+  // own reading order. Neither takes an explicit `tabIndex`: a zero would create the same tab stop
+  // the browser already gives it, and a negative one would remove the control. The card and the
+  // list rows stay untabbable, exactly as before.
   const focus = {
     cardTabIndex: count(node, 'tabIndex'),
     cardInteractive: count(node, '<button') + count(node, '<a '),
@@ -703,7 +768,7 @@ export async function run(): Promise<void> {
   }
   if (focus.listTabIndex !== 0 || focus.railTabIndex !== 0) {
     fail(
-      `${TIMELINE_ENTRY_FILE} / ${TIMELINE_FILE} carry a tabIndex — the keyboard path is the list's natural order, never a tab stop per row (A11)`,
+      `${TIMELINE_ENTRY_FILE} / ${TIMELINE_FILE} carry an explicit tabIndex — the list's rows stay untabbable and the rail's buttons take their natural order (A11)`,
     )
   }
 
@@ -852,6 +917,6 @@ export async function run(): Promise<void> {
   }
 
   console.log(
-    `phase-06-a11y headings ${JSON.stringify(headingCounts)} separators ${JSON.stringify(separatorCounts)} eyebrowCopy ${JSON.stringify(eyebrowCopyCounts)} page ${JSON.stringify(pageCounts)} list ${JSON.stringify(listShape)} siblings ${JSON.stringify(siblings)} rail ${JSON.stringify(railParentage)} decorative ${JSON.stringify(decorative)} focus ${JSON.stringify(focus)} clip ${JSON.stringify(clip)} listModeHiding ${listModeHiding.length} colours ${JSON.stringify(colours)}`,
+    `phase-06-a11y headings ${JSON.stringify(headingCounts)} separators ${JSON.stringify(separatorCounts)} eyebrowCopy ${JSON.stringify(eyebrowCopyCounts)} page ${JSON.stringify(pageCounts)} list ${JSON.stringify(listShape)} siblings ${JSON.stringify(siblings)} rail ${JSON.stringify(railParentage)} decorative ${JSON.stringify(decorative)} railControl ${JSON.stringify(railControl)} focus ${JSON.stringify(focus)} clip ${JSON.stringify(clip)} listModeHiding ${listModeHiding.length} colours ${JSON.stringify(colours)}`,
   )
 }

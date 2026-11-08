@@ -441,6 +441,18 @@
   --experience-dim-opacity: 0.76;
   --experience-rail-gap: 8px;
   --experience-rail-offset: 32px;
+  /* The rail control's hover/focus read (the `experience.railHover` spec row): the dot grows a
+     little and gains a soft tertiary ring, the chip lifts and brightens, the label reaches full ink
+     and a ghost fill previews the node. Every value is a token so the stylesheet, the spec row and
+     the probe read the same number; `--experience-rail-ring-color` is the section's tertiary at the
+     same 18% mix `--timeline-track` uses, so the ring is the section's own material, not a new
+     colour. */
+  --experience-rail-hover-duration: 160ms;
+  --experience-rail-hover-lift: -2px;
+  --experience-rail-hover-dot-scale: 1.12;
+  --experience-rail-ring-width: 4px;
+  --experience-rail-ring-color: color-mix(in oklab, var(--tertiary) 18%, transparent);
+  --experience-rail-preview-opacity: 0.55;
   /* The rail's own block height: dot, gap, chip, gap, label — every part derived, so the absolutely
      positioned rail still reserves the box it paints into (IN-03). Without it the rail contributes
      `height: 0` and the `--experience-rail-offset` slot under-reserves by the whole rail. */
@@ -794,6 +806,83 @@
   opacity: var(--experience-chip-dim-opacity);
 }
 
+/* ── the rail as a control (the `experience.railHover` spec row) ──
+   The seven nodes are real buttons now, so this block owns their pointer affordance, their
+   `:focus-visible` ring and the hover/focus preview. Every value is a §3a token; the durations and
+   distances come from the same names the mockup-spec probe compares, so a change lands in the spec,
+   the token and the probe together.
+
+   The preview is a **separate ghost layer** on top of the scrubbed fill. That is the deliberate
+   mechanism that keeps the two writers apart: the scrubbed timeline still owns the fill's `scaleX`
+   on every frame of scrolling, while the ghost owns a transform of its own, driven by the hovered
+   node's derived fraction. A single element cannot carry both without one overwriting the other on
+   the next scrub tick.
+
+   The hover rules sit behind the capability gate (the spec's `microInteractions.mobile` fallback:
+   "no hover states"), while `:focus-visible` is ungated so the keyboard ring exists on every
+   pointer capability. The reduced-motion belt below removes the transitions and the growth, and
+   leaves the colour and opacity changes — a state change is not a motion. */
+[data-experience-rail-item] {
+  cursor: pointer;
+}
+
+[data-experience-rail-item]:focus-visible {
+  outline: var(--timeline-node-border) solid var(--primary-foreground);
+  outline-offset: calc(var(--experience-rail-gap) / 2);
+}
+
+[data-experience-rail-item] [data-experience-dot],
+[data-experience-rail-item] [data-experience-chip],
+[data-experience-rail-item] [data-experience-rail-label] {
+  transition:
+    transform var(--experience-rail-hover-duration) var(--ease-ui),
+    box-shadow var(--experience-rail-hover-duration) var(--ease-ui),
+    opacity var(--experience-rail-hover-duration) var(--ease-ui),
+    color var(--experience-rail-hover-duration) var(--ease-ui);
+}
+
+[data-experience-rail-item]:focus-visible [data-experience-dot] {
+  transform: scale(var(--experience-rail-hover-dot-scale));
+  box-shadow: 0 0 0 var(--experience-rail-ring-width) var(--experience-rail-ring-color);
+}
+
+[data-experience-rail-item]:focus-visible [data-experience-chip] {
+  opacity: 1;
+  transform: translateY(var(--experience-rail-hover-lift));
+}
+
+[data-experience-rail-item]:focus-visible [data-experience-rail-label] {
+  color: var(--primary-foreground);
+}
+
+.experience-rail-preview {
+  background-color: var(--tertiary);
+  opacity: 0;
+  transition:
+    transform var(--experience-rail-hover-duration) var(--ease-ui),
+    opacity var(--experience-rail-hover-duration) var(--ease-ui);
+}
+
+[data-experience-rail-preview][data-visible='true'] {
+  opacity: var(--experience-rail-preview-opacity);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-experience-rail-item]:hover [data-experience-dot] {
+    transform: scale(var(--experience-rail-hover-dot-scale));
+    box-shadow: 0 0 0 var(--experience-rail-ring-width) var(--experience-rail-ring-color);
+  }
+
+  [data-experience-rail-item]:hover [data-experience-chip] {
+    opacity: 1;
+    transform: translateY(var(--experience-rail-hover-lift));
+  }
+
+  [data-experience-rail-item]:hover [data-experience-rail-label] {
+    color: var(--primary-foreground);
+  }
+}
+
 [data-curtain] {
   display: none;
 }
@@ -922,6 +1011,27 @@ html[data-entrance='play'] [data-curtain] {
     transition-duration: var(--micro-hover-duration-reduced) !important;
     translate: none !important;
     scale: none !important;
+  }
+
+  /* The rail control's reduced-motion override (the `experience.railHover` spec row's fallback):
+   * the ring, the chip's brightening and the label's ink still change — those are states — while the
+   * dot's growth, the chip's lift and every transition are dropped, and the preview lands on its
+   * node with no animation. Written inside this belt because its media-query head is asserted
+   * exactly once by `phase-03-raf.ts`, so no second bare head may be added. The selectors are the
+   * same ones the hover/focus block declares, so source order (this belt is later) is what makes
+   * the override win without a flag. */
+  [data-experience-rail-item] [data-experience-dot],
+  [data-experience-rail-item] [data-experience-chip],
+  [data-experience-rail-item] [data-experience-rail-label],
+  .experience-rail-preview {
+    transition: none;
+  }
+
+  [data-experience-rail-item]:hover [data-experience-dot],
+  [data-experience-rail-item]:focus-visible [data-experience-dot],
+  [data-experience-rail-item]:hover [data-experience-chip],
+  [data-experience-rail-item]:focus-visible [data-experience-chip] {
+    transform: none;
   }
 
   /* The custom cursor's reduced-motion override (Phase 8, §Reduced-Motion Behaviour Per Surface):

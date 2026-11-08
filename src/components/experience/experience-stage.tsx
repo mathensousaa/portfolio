@@ -15,6 +15,7 @@ import {
   EXPERIENCE_MODE_ATTR,
   EXPERIENCE_MODE_LIST,
   EXPERIENCE_MODE_PINNED,
+  EXPERIENCE_RAIL_ITEM_ATTR,
   EXPERIENCE_TRAVEL_MIN_VIEWPORTS,
   EXPERIENCE_TRAVEL_OVERFLOW_RATIO,
   EXPERIENCE_TRAVEL_PROPERTY,
@@ -23,7 +24,7 @@ import {
   TIMELINE_STATE_ATTR,
 } from '@/components/experience/experience-constants'
 import { EASES } from '@/lib/motion/eases'
-import { usePrefersReducedMotion } from '@/providers/motion-provider'
+import { useLenis, usePrefersReducedMotion } from '@/providers/motion-provider'
 
 /**
  * The horizontal stage's client leaf — the travel wrapper, the sticky stage, the clipping
@@ -39,10 +40,14 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * heading from the reduced-motion and below-`md` read.
  *
  * ── The decoration is hidden from assistive technology, the list is not ─────────────────────────
- * The pinned layer and the track carry `aria-hidden`, so in the pinned mode the clipped `<ol>` is
- * the only reading of the seven roles (T-03-08): the cards repeat the same text, and two readings
- * of one fact is a comprehension defect. Hiding the layer is safe in list mode too — it is already
- * `display: none` there — and it never reaches the heading slot or the list mount.
+ * The track carries `aria-hidden`, so in the pinned mode the clipped `<ol>` is the section's one
+ * reading of the seven roles' content (T-03-08): the cards repeat the same text, and two readings
+ * of one fact is a comprehension defect. The pinned layer itself is **not** hidden any more — it
+ * now carries the rail's labelled `<nav>`, whose seven buttons jump to a card, and a hidden
+ * ancestor would make that control unreachable. So the exposure is deliberate and narrow: a
+ * landmark of "jump to this experience" controls beside the content list, never a second copy of
+ * the prose. Hiding the layer is safe in list mode too — it is already `display: none` there — and
+ * it never reaches the heading slot or the list mount.
  *
  * ── The scroll math cannot produce a non-finite translate (T-03-02) ────────────────────────────
  * The effect returns before anything is created when the reduced-motion preference is set, when
@@ -63,6 +68,19 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * raw scroll fraction, which leads the smoothed fill by up to the `scrub` lag. The index is the
  * rounded product of that progress and the card count minus one, and the counter is rewritten from
  * the same index so a state can never flip ahead of the paint.
+ *
+ * ── A rail click is a scroll, never a write to the track ───────────────────────────────────────
+ * The rail is a control, so clicking one of its nodes must make that card the active one. Writing
+ * `x` or the fill's `scaleX` directly on click would be undone by the scrubbed tween on the next
+ * frame — the scrub is the only scroll-driven writer and it would snap the track back. The click
+ * therefore resolves the scroll position that corresponds to the node and scrolls the page there
+ * with Lenis (the native jump when the engine is not running, exactly as the nav's anchor clicks
+ * do). The mapping is `progress = index / (cards − 1)` across the trigger's **own** `start` and
+ * `end`, read from the trigger rather than recomputed from the measured travel, so a refresh that
+ * moves either bound is honoured. The listener is delegated on the stage root and dispatched by
+ * attribute: seven buttons, one handler, one owner. The engine is held in a ref instead of the
+ * effect's dependency list — the trigger must not be torn down and rebuilt (and the entrance
+ * replayed) merely because the engine mounted a frame later.
  *
  * ── The derived geometry is re-read on every refresh ───────────────────────────────────────────
  * `invalidateOnRefresh` refreshes the trigger's own start and end, but it never re-runs this
@@ -123,6 +141,16 @@ export function ExperienceStage({
   const trackRef = useRef<HTMLDivElement>(null)
   const reducedMotion = usePrefersReducedMotion()
   const listOnly = useListOnlyViewport()
+  const lenis = useLenis()
+  // The engine's live handle for the delegated click. It is a ref rather than a dependency of the
+  // scroll effect: the engine mounts one commit after the trigger exists, and re-running the effect
+  // for a handle would kill and rebuild the scrubbed trigger (and replay the entrance) for no
+  // geometry change. A click reads the ref at dispatch time, so it always sees the current engine.
+  const lenisRef = useRef(lenis)
+
+  useEffect(() => {
+    lenisRef.current = lenis
+  }, [lenis])
 
   useGSAP(
     () => {
@@ -141,6 +169,9 @@ export function ExperienceStage({
       const cards = Array.from(root.querySelectorAll<HTMLElement>(`[${EXPERIENCE_CARD_ATTR}]`))
       const dots = Array.from(root.querySelectorAll<HTMLElement>(`[${EXPERIENCE_DOT_ATTR}]`))
       const chips = Array.from(root.querySelectorAll<HTMLElement>(`[${EXPERIENCE_CHIP_ATTR}]`))
+      const railItems = Array.from(
+        root.querySelectorAll<HTMLElement>(`[${EXPERIENCE_RAIL_ITEM_ATTR}]`),
+      )
       if (!fill || cards.length === 0) return
 
       // The measured overflow: the track's own layout width minus the clipping viewport's, both
@@ -191,6 +222,10 @@ export function ExperienceStage({
         })
         chips.forEach((chip, position) => {
           chip.setAttribute(TIMELINE_STATE_ATTR, position <= index ? 'active' : 'past')
+        })
+        railItems.forEach((item, position) => {
+          if (position === index) item.setAttribute('aria-current', 'true')
+          else item.removeAttribute('aria-current')
         })
         if (counter) counter.textContent = `${padIndex(index + 1)} / ${total}`
       }
@@ -266,6 +301,35 @@ export function ExperienceStage({
       tl.fromTo(track, trackFrom, trackTo, 0)
       tl.fromTo(fill, fillFrom, fillTo, 0)
 
+      // ── The rail's jump ────────────────────────────────────────────────────────────────────
+      // One delegated listener on the stage root. The node's own attribute is the role index, and
+      // the target is the trigger's own recorded bounds — never the measured travel, which a
+      // refresh can move. The engine is read from the ref at dispatch time, so the same listener is
+      // correct before and after Lenis mounts; without an engine the native jump is the fallback,
+      // exactly as `navbar-link.tsx` falls back.
+      const scrollToRailIndex = (index: number) => {
+        const trigger = tl.scrollTrigger
+        if (!trigger) return
+        const target = trigger.start + (trigger.end - trigger.start) * (index / steps)
+        const engine = lenisRef.current
+        if (engine) engine.scrollTo(target)
+        else window.scrollTo({ top: target, behavior: 'auto' })
+      }
+
+      const onRailClick = (event: Event) => {
+        const target = event.target
+        if (!(target instanceof Element)) return
+        const item = target.closest<HTMLElement>(`[${EXPERIENCE_RAIL_ITEM_ATTR}]`)
+        if (!item || !root.contains(item)) return
+        const raw = item.getAttribute(EXPERIENCE_RAIL_ITEM_ATTR)
+        if (raw === null) return
+        const index = Number(raw)
+        if (!Number.isInteger(index) || index < 0 || index >= cards.length) return
+        scrollToRailIndex(index)
+      }
+
+      root.addEventListener('click', onRailClick)
+
       const onRefresh = () => {
         const overflow = readOverflow()
         if (overflow === 0 || viewport.clientHeight === 0) {
@@ -282,6 +346,7 @@ export function ExperienceStage({
       deriveStates(0)
 
       return () => {
+        root.removeEventListener('click', onRailClick)
         ScrollTrigger.removeEventListener('refresh', onRefresh)
         tl.scrollTrigger?.kill()
         tl.kill()
@@ -297,11 +362,7 @@ export function ExperienceStage({
       <div className="experience-stage flex flex-col justify-center gap-[var(--experience-stage-gap)]">
         {heading}
 
-        <div
-          data-experience-pinned=""
-          aria-hidden="true"
-          className="experience-pinned relative w-full"
-        >
+        <div data-experience-pinned="" className="experience-pinned relative w-full">
           {/* The rail first, then the cards — the mockup's order, and the one the owner asked for:
               the track is a map of the timeline and the timeline reads above the entries it indexes.
               The 32px rhythm that used to sit above the rail now sits below it, between the rail and

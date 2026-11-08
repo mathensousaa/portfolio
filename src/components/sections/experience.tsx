@@ -103,7 +103,7 @@ export function Experience({ experiences }: { experiences: ExperienceEntity[] })
           </div>
         </div>
       }
-      rail={<ExperienceRail roles={roles} locale={locale} />}
+      rail={<ExperienceRail roles={roles} locale={locale} label={t('railLabel')} />}
       list={<ExperienceList roles={roles} label={t('timelineLabel')} locale={locale} />}
     >
       {roles.map((entry) => (
