@@ -1063,11 +1063,11 @@
         },
         "interaction": "pointer drag = grab, release = throw with velocity",
         "restState": "exactly data.skillTiles positions (deterministic) — used as the static/SSR render",
-        "performance": "cap DPR, pause the engine when the section is off-screen; disable physics under 768px"
+        "performance": "cap DPR, pause the engine when the section is off-screen; disable physics where a rendered tile is under 44px or the viewport is under 360px"
       },
       "fallback": {
         "reducedMotion": "static pile (this mockup's resting state) — no engine loaded",
-        "mobile": "static pile with tap-to-highlight",
+        "mobile": "interactive pile where a rendered tile clears 44px on a 360px-or-wider viewport; otherwise a static pile with tap-to-highlight",
         "noJs": "static pile via inline styles"
       }
     },
@@ -1641,7 +1641,7 @@
       }
     },
     "dragSystem": {
-      "$comment": "The pile: dragging, throwing, and stacking. Engine decision is the one open item here.",
+      "$comment": "The pile: dragging, throwing, and stacking. Engine decision is the one open item here. The interaction gate is the RENDERED TILE EDGE (44px, --touch-target) rather than a viewport breakpoint: the narrow world (600 units below md) renders a 55px tile at 390px, so a phone is draggable there, and a 360px viewport floor keeps the 320px case static. The fallbackMatrix row below still reads \"static pile + tap-to-highlight\" for the mobile axis: that row lives in src/lib/motion/fallback-matrix.ts, whose bytes are pinned by scripts/probe/phase-03-budget.ts, so its wording cannot move — fallback.mobile is the full contract.",
       "engine": {
         "recommended": "matter-js",
         "why": "the mockup says 'empilhe' — real collisions and stable stacking are the whole point, and only a 2D solver gives that",
@@ -1678,18 +1678,18 @@
         "DrawSVG the dashed box on first view (1.2s)",
         "handoff impulse (one upward applyForce when leaving the section)",
         "hover lift: 2px + shadow deepen on tiles that are not being dragged",
-        "mobile tap-to-highlight: ring pulse + label, no physics"
+        "tap-to-highlight: ring pulse + label; the pile is draggable on touch wherever a rendered tile clears 44px"
       ],
       "lifecycle": [
         "dynamic import the engine when the section is 200px from the viewport",
         "engine.pause() when the section is off-screen or the tab is hidden",
-        "destroy the engine below 768px and on unmount",
+        "destroy the engine when a rendered tile no longer clears the 44px touch floor (or the viewport is under 360px), and on unmount",
         "on resize: recompute bounds, do NOT re-drop the tiles"
       ],
       "a11y": "tiles are aria-hidden; a visually-hidden plain list carries the same skills; dragging is never the only way to read the content",
       "fallback": {
         "reducedMotion": "static pile (mockup rest state), engine never loaded",
-        "mobile": "static pile + tap-to-highlight + horizontal swipe to scatter",
+        "mobile": "interactive pile wherever a rendered tile clears 44px on a 360px-or-wider viewport; static pile + tap-to-highlight below that (no swipe-to-scatter)",
         "noJs": "static pile via inline styles"
       }
     },

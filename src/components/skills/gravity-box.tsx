@@ -18,6 +18,7 @@ import {
   BOX_STROKE_PX,
   BODY_COUNT,
   BODY_SIZE_PX,
+  DRAG_TOUCH_ACTION,
   ENGINE_LOAD_MARGIN_PX,
   FIRST_DROP_STAGGER_MS,
   IMPULSE_FORCE_Y,
@@ -26,7 +27,6 @@ import {
   MAX_FRAME_DELTA_MS,
   MAX_UPDATES_PER_FRAME,
   MOBILE_BOX_WIDTH,
-  PHYSICS_MIN_VIEWPORT_PX,
   THROW_VELOCITY_CAP_MATTER_UNITS,
   TILE_DIM_OPACITY,
   TILE_HIGHLIGHT_ATTR,
@@ -34,6 +34,8 @@ import {
   TILE_SIZE,
   TILE_Z,
   TIME_BUFFER_MARGIN,
+  TOUCH_MIN_VIEWPORT_PX,
+  TOUCH_TARGET_MIN_PX,
   tileSlotPosition,
   buildSkillsEngineConfig,
 } from '@/components/skills/skills-constants'
@@ -94,26 +96,47 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * it a `pointerup` released outside the box is dispatched to the element under the pointer and the
  * release handler never runs — the constraint stays attached and the tile stays glued.
  *
+ * **The drag surface is the tile, never the box.** A Pointer Events drag reaches matter-js only if
+ * the browser does not claim the gesture, so the tile slot carries `touch-action: none` while the
+ * engine is live (`DRAG_TOUCH_ACTION`, written at the handover and cleared by `restoreTile`). It is
+ * deliberately **not** on the box: the box fills the section, and a global `none` would trap the
+ * visitor's scroll. A finger that lands on a tile grips it; a finger that lands on the empty box
+ * still scrolls the page.
+ *
  * **No `requestAnimationFrame`, no `Matter.Runner`, no `gsap.registerPlugin`.** The plugin set is
  * registered once by the provider and `scripts/probe/phase-03-raf.ts` locks it to exactly
  * `{ScrollTrigger, SplitText}`; the draw here uses `ScrollTrigger` (already registered) and a plain
  * `gsap.fromTo` tween.
  */
 
-/** The engine-load gate's argument: the provider's preference read and the live viewport width. */
-type EngineGate = { reducedMotion: boolean; viewportPx: number }
+/**
+ * The engine-load gate's argument: the provider's preference read, the **rendered tile edge**, and
+ * the viewport width the cheap floor reads.
+ */
+type EngineGate = { reducedMotion: boolean; tilePx: number; viewportPx: number }
 
 /**
  * The one load predicate (D-09) — a module-level pure function, read by exactly one call site.
  *
  * `reducedMotion` is the provider's `usePrefersReducedMotion()` value (the only reduced-motion
- * reader in the app — this leaf opens no `matchMedia` of its own) and `viewportPx` is
- * `window.innerWidth`. `PHYSICS_MIN_VIEWPORT_PX` (768) is the phase's own boundary: at 768px a tile
- * renders at 51.8px, comfortably above the 44px touch floor, which is why physics may run from 768px
- * upward and not below it.
+ * reader in the app — this leaf opens no `matchMedia` of its own), `tilePx` is the tile edge a
+ * visitor would actually put a finger on (`readScale(box, world) * TILE_SIZE`) and `viewportPx` is
+ * `window.innerWidth`.
+ *
+ * **The gate is the touch target, not the viewport.** Its predecessor gated on `viewportPx >= 768`
+ * because a 768px viewport once rendered a 51.8px tile — the 44px floor with nothing to spare. The
+ * narrow world (`MOBILE_BOX_WIDTH`, 600 units below `md`) and the 5-column grid that landed with it
+ * make that reasoning obsolete: measured in a production build, a tile is 55.2px at 390 and 44.8px
+ * at 320, so a 390px phone clears the floor and may run physics.
+ *
+ * `TOUCH_TARGET_MIN_PX` is the real gate. `TOUCH_MIN_VIEWPORT_PX` is the **cheap floor** under it,
+ * and it is not redundant: at 320 the rendered edge sits *on* the floor (44.8px at the layout width,
+ * 43.6px once the section handoff's ancestor scale applies), so the tile measurement alone would
+ * decide the cheapest supported phone on a one-pixel layout detail. The floor keeps 320px static and
+ * hands the decision to a real margin: at 360 a tile measures 51.2px.
  */
-const shouldLoadEngine = ({ reducedMotion, viewportPx }: EngineGate): boolean =>
-  !reducedMotion && viewportPx >= PHYSICS_MIN_VIEWPORT_PX
+const shouldLoadEngine = ({ reducedMotion, tilePx, viewportPx }: EngineGate): boolean =>
+  !reducedMotion && tilePx >= TOUCH_TARGET_MIN_PX && viewportPx >= TOUCH_MIN_VIEWPORT_PX
 
 /**
  * `k = renderedBoxWidth / BOX_WIDTH` — the world layer's scale, so the 1280 × 520 world fills the
@@ -138,6 +161,19 @@ const readScale = (box: HTMLElement, world: HTMLElement): number =>
   box.getBoundingClientRect().width / world.offsetWidth
 
 /**
+ * The tile edge a visitor actually sees and touches, in CSS pixels.
+ *
+ * This is the engine gate's measurement and the resize boundary's: the world layer renders at
+ * `k = renderedBoxWidth / worldWidth` and every tile is `TILE_SIZE` world units, so the edge is
+ * `readScale(box, world) * TILE_SIZE` — 96.5px at 1440, 55.2px at 390, 44.8px at 320. Measuring
+ * beats deriving a breakpoint from `--gutter` arithmetic, because the box's rendered width is the
+ * section's (gutter, shell padding and the handoff's ancestor scale included) and only the DOM
+ * knows it.
+ */
+const renderedTilePx = (box: HTMLElement, world: HTMLElement): number =>
+  readScale(box, world) * TILE_SIZE
+
+/**
  * The world layer's height in world units — `renderedHeight / k`, with the same uniform `k` the
  * width derives.
  *
@@ -158,7 +194,7 @@ const readWorldHeight = (box: HTMLElement, world: HTMLElement): number =>
  * height is written in world units (`rendered height / k`) so the uniform scale maps it exactly
  * onto the rendered box at every width and at every viewport-capped height. The function is
  * module-level so there is **one** scale write site; the mount effect is its only caller (its
- * `resize` listener runs on every axis, including the reduced-motion and below-768 ones where the
+ * `resize` listener runs on every axis, including the reduced-motion and sub-44px ones where the
  * engine effect returns early or has destroyed its own listener).
  */
 const writeScale = (box: HTMLElement, world: HTMLElement): void => {
@@ -298,6 +334,10 @@ function restoreTile(node: HTMLElement, key: string): void {
   node.style.bottom = `${presentation.y}px`
   node.style.transform = `rotate(${presentation.rotation}deg)`
   node.style.zIndex = String(TILE_Z.rest)
+  // The drag grip goes with the engine. A static pile is not a drag surface, so the tile's
+  // `touch-action` returns to the stylesheet's `auto` and a swipe that starts on a tile scrolls
+  // the page again — on the reduced-motion, sub-44px and failed-chunk axes alike.
+  node.style.touchAction = ''
 }
 
 /**
@@ -367,9 +407,9 @@ export function GravityBox({
    *
    * A plain effect, not `useGSAP`: there is no tween to revert. Its `resize` listener re-runs
    * `writeScale` so `k` tracks the rendered box width on **every** axis — including reduced motion
-   * (where the engine effect returns before it attaches anything) and below 768px (where the engine
-   * effect's own listener is detached by `destroy()`). The engine effect does not duplicate the
-   * write; its `resize` handler owns the bounds and the destroy instead.
+   * (where the engine effect returns before it attaches anything) and below the 44px tile floor
+   * (where the engine effect's own listener is detached by `destroy()`). The engine effect does not
+   * duplicate the write; its `resize` handler owns the bounds and the destroy instead.
    */
   useEffect(() => {
     const box = boxRef.current
@@ -403,7 +443,7 @@ export function GravityBox({
    * **The pause/resume/destroy lifecycle lives here and nowhere else** (D-11) — never a
    * module-level singleton engine, which would outlive the effect that destroyed it (the
    * `LenisContext` reasoning). The *same* observer's ratio and `document.visibilitychange` pause;
-   * the reverse resumes; a `resize` below `PHYSICS_MIN_VIEWPORT_PX` and the effect's cleanup
+   * the reverse resumes; a `resize` below the 44px tile floor and the effect's cleanup
    * destroy. **A paused engine is not a live engine**, which is what makes the `?debug=1` readout
    * true: the registry reads `27` only while the pile is actually running and `0` the moment the
    * box leaves the viewport, the tab hides, or the engine is destroyed.
@@ -422,6 +462,14 @@ export function GravityBox({
     const world = worldRef.current
     if (!box || !world) return
     if (reducedMotion) return
+
+    // The world's width is **React's**: `narrow` writes `MOBILE_BOX_WIDTH` or the spec's 1280 onto
+    // the world element, so the engine's bounds take the width from the same source the element is
+    // styled with instead of re-measuring `offsetWidth`. Reading it here is also what makes `narrow`
+    // a real dependency: a breakpoint crossing changes the world under the pile, and the desktop
+    // seeds do not fit a 600-unit world — the effect tears the engine down and rebuilds it with the
+    // grid seeds rather than leaving bodies outside the new walls.
+    const worldWidth = narrow ? MOBILE_BOX_WIDTH : BOX_WIDTH
 
     let engineApi: PileEngine | null = null
     let pairs: TilePair[] = []
@@ -591,8 +639,8 @@ export function GravityBox({
 
     // The five pointer pairs, declared once each so every attach has exactly one matching detach
     // (the `hero-flashlight.tsx:226-229` shape, T-4-09's rule). They are attached only when the
-    // engine is live — which is itself only at `viewportPx >= PHYSICS_MIN_VIEWPORT_PX` — so no tile
-    // carries a handler and none exists below 768px (UI-SPEC A6, conflict #8).
+    // engine is live — which is itself only where a rendered tile clears the 44px touch floor — so
+    // no tile carries a handler and none exists under the floor (UI-SPEC A6, conflict #8).
     const attachPointer = () => box.addEventListener('pointerdown', onPointerDown)
     const detachPointer = () => box.removeEventListener('pointerdown', onPointerDown)
     const attachPointerMove = () => box.addEventListener('pointermove', onPointerMove)
@@ -679,9 +727,7 @@ export function GravityBox({
 
     /** Build the engine, take the static pile over in one synchronous block, and start the loop. */
     const startEngine = (mod: EngineModule): void => {
-      const api = mod.createEngine(
-        buildSkillsEngineConfig(readWorldHeight(box, world), world.offsetWidth),
-      )
+      const api = mod.createEngine(buildSkillsEngineConfig(readWorldHeight(box, world), worldWidth))
       engineApi = api
 
       const bodiesByKey = new Map(api.getBodies().map((body) => [body.label, body]))
@@ -707,6 +753,12 @@ export function GravityBox({
         pair.node.style.left = '0px'
         pair.node.style.bottom = ''
         pair.node.style.top = '0px'
+        // The drag grip: `touch-action: none` on the tile slot only. Without it a finger drag is a
+        // page scroll — the browser claims the gesture and fires `pointercancel`, so matter-js never
+        // sees a move. The box keeps `auto`, so a swipe that starts on the empty box still scrolls
+        // (`DRAG_TOUCH_ACTION`'s note). It is a one-off write on the handover, like the others here,
+        // and `restoreTile` clears it on every teardown.
+        pair.node.style.touchAction = DRAG_TOUCH_ACTION
         writeTransform(pair)
       }
 
@@ -727,7 +779,7 @@ export function GravityBox({
     /**
      * The destroy path — the full symmetric teardown matter-js does not provide.
      *
-     * It runs from the effect's cleanup **and** from the resize-below-768 path, and it is
+     * It runs from the effect's cleanup **and** from the resize-below-the-touch-floor path, and it is
      * idempotent so a second call is a no-op: the ticker entry goes, the `document`/`window`
      * subscriptions go, the observer disconnects, `engineApi.destroy()` runs matter-js's own
      * `Composite.remove` / `Composite.clear` / `Engine.clear`, the registry reads `0` (a destroyed
@@ -756,7 +808,7 @@ export function GravityBox({
      * (the `hero-flashlight.tsx:226-229` shape): `visibilitychange` on `document` — a hidden tab is
      * an off-screen pile — and `resize` on `window`.
      *
-     * This `resize` listener is the **engine's** (`onEngineResize`: bounds + below-768 destroy) and
+     * This `resize` listener is the **engine's** (`onEngineResize`: bounds + sub-floor destroy) and
      * is deliberately distinct from the mount effect's `onViewportResize`, which owns the `k` write.
      * The two are named differently so the two `resize` subscriptions cannot be confused.
      */
@@ -782,20 +834,22 @@ export function GravityBox({
 
     /**
      * `dragSystem.lifecycle[3]`: re-apply the bounds — and **never re-drop the tiles**, so the pile
-     * keeps its current arrangement. Below `PHYSICS_MIN_VIEWPORT_PX` the engine is destroyed
-     * instead: physics does not run there and the static pile is the state.
+     * keeps its current arrangement. Under either floor the engine is destroyed instead: a tile
+     * that small is not a drag target and the cheapest phone is not a physics target, so the static
+     * pile is the state there.
      *
      * The `k` write is **not** duplicated here: the mount effect's `onViewportResize` owns it on
-     * every axis. This handler cannot be the only `k` writer — it is detached by `destroy()` below
-     * 768px, and the whole engine effect returns early under reduced motion.
+     * every axis. This handler cannot be the only `k` writer — it is detached by `destroy()` under
+     * the floors, and the whole engine effect returns early under reduced motion.
      */
     const onEngineResize = (): void => {
-      if (window.innerWidth < PHYSICS_MIN_VIEWPORT_PX) {
+      const belowTileFloor = renderedTilePx(box, world) < TOUCH_TARGET_MIN_PX
+      if (belowTileFloor || window.innerWidth < TOUCH_MIN_VIEWPORT_PX) {
         destroy()
         return
       }
       if (engineApi === null) return
-      engineApi.setBounds({ width: world.offsetWidth, height: readWorldHeight(box, world) })
+      engineApi.setBounds({ width: worldWidth, height: readWorldHeight(box, world) })
     }
 
     /**
@@ -808,7 +862,7 @@ export function GravityBox({
      * never consumes it.
      *
      * The liveness test is the effect-local `engineApi` handle, **never** a second call to the load
-     * predicate: `shouldLoadEngine({ reducedMotion, viewportPx })` is the *load* gate and is pinned
+     * predicate: `shouldLoadEngine({ reducedMotion, tilePx })` is the *load* gate and is pinned
      * to exactly one occurrence in this leaf; the handle is non-null only once the guarded import
      * has resolved and the world has been built, which is the precise "the engine is live" fact.
      *
@@ -840,8 +894,9 @@ export function GravityBox({
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting && !loaded) {
+            const tilePx = renderedTilePx(box, world)
             const viewportPx = window.innerWidth
-            if (shouldLoadEngine({ reducedMotion, viewportPx })) {
+            if (shouldLoadEngine({ reducedMotion, tilePx, viewportPx })) {
               loaded = true
               void import('@/lib/physics/pile-engine')
                 .then((mod) => {
@@ -879,7 +934,7 @@ export function GravityBox({
       alive = false
       destroy()
     }
-  }, [reducedMotion])
+  }, [reducedMotion, narrow])
 
   /**
    * The box draw-in — plugin-free, 1200ms (D-07).

@@ -146,8 +146,38 @@ export const FIRST_DROP_STAGGER_MS = 30
 /** The engine-load margin (`dragSystem.lifecycle[0]`, "200px from the viewport"). */
 export const ENGINE_LOAD_MARGIN_PX = 200
 
-/** The physics floor's viewport gate (`01-UI-SPEC.md:646` — "no physics below 768px"). */
-export const PHYSICS_MIN_VIEWPORT_PX = 768
+/**
+ * The touch floor a **rendered** tile must clear before the pile is draggable, in CSS pixels.
+ *
+ * The gate is a measurement, not a breakpoint: the world is 1280 units wide on a desktop and
+ * `MOBILE_BOX_WIDTH` (600) below `md`, and a tile is 96 units either way, so the rendered edge is
+ * `96 × (boxWidth / worldWidth)`. Measured: 96.5px at 1440, **55.2px at 390**, **44.8px at 320**.
+ * The floor is the CSS twin of `--touch-target: 44px` (`globals.css:302`) — WCAG 2.5.5 and the
+ * spec's own touch rule.
+ */
+export const TOUCH_TARGET_MIN_PX = 44
+
+/**
+ * The cheapest viewport the pile may run physics on, in CSS pixels — the **floor under the floor**.
+ *
+ * The tile measurement alone is not enough at the narrowest supported width: a 320px viewport
+ * renders a 44.8px tile at its layout width and a 43.6px one once the section handoff's ancestor
+ * scale applies, so the 44px decision there turns on a one-pixel layout detail. This keeps 320px
+ * static and gives the gate a real margin: at 360px a tile measures 51.2px.
+ */
+export const TOUCH_MIN_VIEWPORT_PX = 360
+
+/**
+ * The drag surface's CSS `touch-action` value — written on a tile slot only while the engine is live.
+ *
+ * `touch-action: none` on the tile is what lets a finger drag the tile instead of scrolling the page:
+ * without it the browser claims the gesture, fires `pointercancel`, and matter-js never sees a move.
+ * It is deliberately **not** on the box: the box fills the section, so a global `none` would trap the
+ * visitor's scroll. A drag that starts on a tile grips it; a drag that starts on the empty box still
+ * scrolls the page. The status quo ante (`auto`) is restored by `restoreTile` on every teardown, so
+ * the reduced-motion, sub-44px and failed-chunk axes keep a scrollable pile.
+ */
+export const DRAG_TOUCH_ACTION = 'none'
 
 /** The body count (`dragSystem.matter.bodies`; `performanceBudget.rules` — "27 bodies max"). */
 export const BODY_COUNT = 27
