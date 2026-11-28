@@ -14,6 +14,13 @@ import { cn } from '@/lib/utils'
  *
  * `variant="tertiary"` is used nowhere in this file: the pill's border follows the text token
  * through `[border-color:currentColor]`.
+ *
+ * ── `text-current` is what makes the pill surface-agnostic ────────────────────────────────────
+ * `badgeVariants({ variant: 'outline' })` carries the dark theme's `text-foreground` — near-white,
+ * which is invisible on the cream card surfaces (variants 0 and 3) and wrong on the green one. The
+ * pill therefore defers to the card body's own text token by re-declaring the colour as
+ * `currentColor`, so one pill reads correctly on every variant and neither the card nor the
+ * experience row has to fork it.
  */
 export function CardPill({ label }: { label: string }) {
   return (
@@ -21,7 +28,7 @@ export function CardPill({ label }: { label: string }) {
       data-card-pill
       className={cn(
         badgeVariants({ variant: 'outline' }),
-        'rounded-[var(--radius-pill)] [border-color:currentColor] p-[var(--pill-padding-y)_var(--pill-padding-x)] text-eyebrow',
+        'rounded-[var(--radius-pill)] [border-color:currentColor] p-[var(--pill-padding-y)_var(--pill-padding-x)] text-eyebrow text-current',
       )}
     >
       {label}

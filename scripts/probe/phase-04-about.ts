@@ -507,8 +507,12 @@ export async function run(): Promise<void> {
     if (aboutCopy.cta !== content.cta.label) {
       fail(`${file}'s about.cta is not the spec's ${JSON.stringify(content.cta.label)}`)
     }
-    if (aboutCopy.paragraphs[0] !== content.paragraph1 || aboutCopy.paragraphs[1] !== content.paragraph2) {
-      fail(`${file}'s paragraphs are not the spec's bracketed placeholders verbatim`)
+    // The about copy is authored now: the spec's bracketed Sobre row was the placeholder, so the
+    // positive assertion is that neither paragraph carries a sentinel and each is a real sentence.
+    for (const paragraph of aboutCopy.paragraphs as unknown[]) {
+      if (typeof paragraph !== 'string' || paragraph.includes('[') || paragraph.length < 80) {
+        fail(`${file}'s about.paragraphs still carries a placeholder or a stub-length line`)
+      }
     }
   }
 

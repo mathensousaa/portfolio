@@ -84,7 +84,7 @@ const MESSAGES: Record<Locale, string> = {
 }
 
 /** The role count the payload carries over its six company rows. */
-const EXPECTED_ROLE_COUNT = 7
+const EXPECTED_ROLE_COUNT = 8
 
 /**
  * The recorded oldest-first sequence — written out **independently** of the helper it checks.
@@ -96,26 +96,27 @@ const EXPECTED_ORDER: readonly { company: string; title: string; startDate: stri
   { company: 'Industrial Service', title: 'Web Developer', startDate: '2023-02-01' },
   {
     company: 'IFSP · Instituto Federal de São Paulo',
-    title: 'Bolsista de Projeto de Ensino',
+    title: 'Teaching Project Scholarship Holder',
     startDate: '2023-04-01',
   },
   {
     company: 'ABDOU | Retail Design',
-    title: 'Front-end Software Development Intern',
+    title: 'Software Engineer Intern',
     startDate: '2023-07-01',
   },
   {
     company: 'ABDOU | Retail Design',
-    title: 'Full-stack Software Engineer',
+    title: 'Software Engineer',
     startDate: '2024-09-01',
   },
   {
     company: 'Vello Aceleradora de E-commerces',
-    title: 'Full-stack Software Engineer',
+    title: 'Software Engineer',
     startDate: '2025-09-01',
   },
   { company: '8 Figure Agency', title: 'AI Engineer', startDate: '2025-10-01' },
-  { company: 'CI&T', title: 'Senior AI Engineer', startDate: '2026-06-01' },
+  { company: 'CI&T', title: 'AI Advocate', startDate: '2026-06-01' },
+  { company: 'CI&T', title: 'Senior Software Engineer', startDate: '2026-10-01' },
 ]
 
 /** The one company whose two roles must stay adjacent (D-07). */

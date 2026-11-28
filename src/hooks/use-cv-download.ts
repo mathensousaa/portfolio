@@ -4,12 +4,12 @@ import { useCallback } from 'react'
 // Configuração centralizada dos CVs por idioma
 const cvConfig = {
   'pt-BR': {
-    filename: 'Currículo Full Stack - Matheus de Sousa.pdf',
-    path: 'cv/Currículo Full Stack - Matheus de Sousa.pdf',
+    filename: 'Matheus de Sousa - Curriculo.pdf',
+    path: 'cv/matheus-de-sousa-curriculo-pt-br.pdf',
   },
   en: {
-    filename: 'Full Stack Resume - Matheus de Sousa.pdf',
-    path: 'cv/Full Stack Resume - Matheus de Sousa.pdf',
+    filename: 'Matheus de Sousa - Resume.pdf',
+    path: 'cv/matheus-de-sousa-resume-en.pdf',
   },
 } as const
 

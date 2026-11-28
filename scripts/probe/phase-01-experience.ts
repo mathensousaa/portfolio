@@ -60,13 +60,13 @@ const EXPECTED_COMPANIES = [
 ]
 
 const COMPANY_COUNT = 6
-const ROLE_COUNT = 7
+const ROLE_COUNT = 8
 const ABDOU_ROLE_COUNT = 2
 
 /** The two ABDOU facts the phase exists to make representable (D-05). */
 const ABDOU_COMPANY = 'ABDOU | Retail Design'
-const ABDOU_INTERN_TITLE = 'Front-end Software Development Intern'
-const ABDOU_FULLSTACK_TITLE = 'Full-stack Software Engineer'
+const ABDOU_INTERN_TITLE = 'Software Engineer Intern'
+const ABDOU_FULLSTACK_TITLE = 'Software Engineer'
 const ABDOU_INTERN_DATES: readonly [string, string | null] = ['2023-07-01', '2024-09-01']
 const ABDOU_FULLSTACK_DATES: readonly [string, string | null] = ['2024-09-01', '2025-09-01']
 const ABDOU_SPAN_START = '2023-07-01'
@@ -86,26 +86,27 @@ const EXPECTED_FLAT_ORDER = [
   { company: 'Industrial Service', title: 'Web Developer', startDate: '2023-02-01' },
   {
     company: 'IFSP · Instituto Federal de São Paulo',
-    title: 'Bolsista de Projeto de Ensino',
+    title: 'Teaching Project Scholarship Holder',
     startDate: '2023-04-01',
   },
   {
     company: 'ABDOU | Retail Design',
-    title: 'Front-end Software Development Intern',
+    title: 'Software Engineer Intern',
     startDate: '2023-07-01',
   },
   {
     company: 'ABDOU | Retail Design',
-    title: 'Full-stack Software Engineer',
+    title: 'Software Engineer',
     startDate: '2024-09-01',
   },
   {
     company: 'Vello Aceleradora de E-commerces',
-    title: 'Full-stack Software Engineer',
+    title: 'Software Engineer',
     startDate: '2025-09-01',
   },
   { company: '8 Figure Agency', title: 'AI Engineer', startDate: '2025-10-01' },
-  { company: 'CI&T', title: 'Senior AI Engineer', startDate: '2026-06-01' },
+  { company: 'CI&T', title: 'AI Advocate', startDate: '2026-06-01' },
+  { company: 'CI&T', title: 'Senior Software Engineer', startDate: '2026-10-01' },
 ] as const
 
 /** The index of the open, newest role — the last row of `EXPECTED_FLAT_ORDER`. */
@@ -147,6 +148,7 @@ const EXPECTED_EMPLOYMENT_TYPES: Record<number, string> = {
   5: 'contract',
   6: 'full-time',
   7: 'full-time',
+  8: 'full-time',
 }
 
 /** Each company's inclusive-month duration; `null` while a role is open (D-03). */

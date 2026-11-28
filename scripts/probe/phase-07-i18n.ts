@@ -292,8 +292,8 @@ export async function run(): Promise<void> {
     ['en', enMeta],
     ['pt-BR', ptMeta],
   ] as const) {
-    if (!meta.title.includes('AI Full-Stack Engineer')) {
-      fail(`${label} metadata.title does not carry the AI Full-Stack positioning: ${meta.title}`)
+    if (!meta.title.includes('Software Engineer')) {
+      fail(`${label} metadata.title does not carry the Software Engineer positioning: ${meta.title}`)
     }
     if (
       meta.description.includes('Frontend Developer specialized') ||

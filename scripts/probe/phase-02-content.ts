@@ -52,11 +52,11 @@ const BACKEND_KEYS = [
 const SPEC_CATEGORIES = spec.data.skillCategories
 const SPEC_TILES = spec.data.skillTiles.tiles
 
-const TILE_COUNT = 27
+const TILE_COUNT = 34
 /** The derived membership's per-category counts, in the spec's category order. */
-const EXPECTED_CATEGORY_COUNTS = [5, 3, 7, 4, 4, 4]
-/** The five tiles the spec leaves without a slug — these must ship `icon: null`. */
-const NULL_SLUG_TILE_COUNT = 5
+const EXPECTED_CATEGORY_COUNTS = [5, 4, 9, 5, 6, 5]
+/** The eight tiles the spec leaves without a slug — these must ship `icon: null`. */
+const NULL_SLUG_TILE_COUNT = 8
 
 const EXPECTED_COMPANIES = [
   'CI&T',
@@ -69,11 +69,10 @@ const EXPECTED_COMPANIES = [
 const EXPERIENCE_COUNT = 6
 const ABDOU_INDEX = 3
 const EXPECTED_ABDOU_ROLE_COUNT = 2
-const EXPECTED_INTERN_ROLE = 'Front-end Software Development Intern'
+const EXPECTED_INTERN_ROLE = 'Software Engineer Intern'
 
-const EXPECTED_PROJECT_NAMES = ['Taskion', 'orcaAi', 'Wedhub']
+const EXPECTED_PROJECT_NAMES = ['Taskion', 'orcaAi', 'Wedhub', 'Ads Reports']
 const PROJECT_COUNT = 4
-const STUB_CARD_INDEX = 3
 
 const EXPECTED_EDUCATION = [
   {
@@ -476,11 +475,11 @@ function assertCareerPayload(experiences: Experience[], projects: SideProject[])
     }
   })
 
-  if (projects[STUB_CARD_INDEX].metadata?.stub !== true) {
-    throw new Error(
-      `projects[${STUB_CARD_INDEX}].metadata.stub: expected true (the declared placeholder), received ${JSON.stringify(projects[STUB_CARD_INDEX].metadata?.stub)}`,
-    )
-  }
+  projects.forEach((project, index) => {
+    if (project.metadata?.stub === true) {
+      throw new Error(`projects[${index}].metadata.stub: expected no stub flag on a real card`)
+    }
+  })
 }
 
 export async function run(): Promise<void> {

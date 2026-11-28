@@ -132,6 +132,16 @@ export const skillCategories = [
         isVisible: true,
         displayOrder: 20,
       },
+      {
+        // Spec tile index 27 + 1.
+        id: 28,
+        categoryId: 2,
+        name: 'SQL',
+        icon: null,
+        proficiencyLevel: null,
+        isVisible: true,
+        displayOrder: 27,
+      },
     ],
   },
   {
@@ -213,6 +223,26 @@ export const skillCategories = [
         isVisible: true,
         displayOrder: 19,
       },
+      {
+        // Spec tile index 28 + 1.
+        id: 29,
+        categoryId: 3,
+        name: 'REST APIs',
+        icon: null,
+        proficiencyLevel: null,
+        isVisible: true,
+        displayOrder: 28,
+      },
+      {
+        // Spec tile index 29 + 1.
+        id: 30,
+        categoryId: 3,
+        name: 'Microservices',
+        icon: null,
+        proficiencyLevel: null,
+        isVisible: true,
+        displayOrder: 29,
+      },
     ],
   },
   {
@@ -264,6 +294,16 @@ export const skillCategories = [
         proficiencyLevel: null,
         isVisible: true,
         displayOrder: 14,
+      },
+      {
+        // Spec tile index 30 + 1.
+        id: 31,
+        categoryId: 4,
+        name: 'MySQL',
+        icon: 'mysql',
+        proficiencyLevel: null,
+        isVisible: true,
+        displayOrder: 30,
       },
     ],
   },
@@ -317,6 +357,26 @@ export const skillCategories = [
         isVisible: true,
         displayOrder: 25,
       },
+      {
+        // Spec tile index 31 + 1.
+        id: 32,
+        categoryId: 5,
+        name: 'Kubernetes',
+        icon: 'kubernetes',
+        proficiencyLevel: null,
+        isVisible: true,
+        displayOrder: 31,
+      },
+      {
+        // Spec tile index 32 + 1.
+        id: 33,
+        categoryId: 5,
+        name: 'GCP',
+        icon: 'googlecloud',
+        proficiencyLevel: null,
+        isVisible: true,
+        displayOrder: 32,
+      },
     ],
   },
   {
@@ -367,6 +427,16 @@ export const skillCategories = [
         proficiencyLevel: null,
         isVisible: true,
         displayOrder: 21,
+      },
+      {
+        // Spec tile index 33 + 1.
+        id: 34,
+        categoryId: 6,
+        name: 'Redux',
+        icon: 'redux',
+        proficiencyLevel: null,
+        isVisible: true,
+        displayOrder: 33,
       },
     ],
   },

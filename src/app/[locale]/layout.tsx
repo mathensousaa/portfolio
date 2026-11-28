@@ -179,7 +179,8 @@ export default async function RootLayout({
             </NextIntlClientProvider>
           </ThemeProvider>
         </body>
-        <GoogleAnalytics gaId={GA_ID} />
+        {/* No measurement ID, no tag: an unset `GA_ID` must not emit a `gtag/js?id=` request. */}
+        {GA_ID.length > 0 ? <GoogleAnalytics gaId={GA_ID} /> : null}
       </html>
     </>
   )

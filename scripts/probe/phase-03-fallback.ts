@@ -63,7 +63,7 @@ const SPLIT_TYPES: readonly string[] = ['lines', 'words', 'chars']
  * The round-trip value the probe writes and reads back. The spec's own physics rule is "27 bodies
  * max", so the probe registers the pile's eventual size rather than an arbitrary sentinel.
  */
-const ROUND_TRIP_COUNT = 27
+const ROUND_TRIP_COUNT = 34
 
 /** One row of the spec's `fallbackMatrix` — every value is a declared fallback string. */
 type SpecFallbackRow = { system: string; [axis: string]: string }

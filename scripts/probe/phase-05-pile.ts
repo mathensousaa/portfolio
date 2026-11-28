@@ -332,7 +332,7 @@ export async function run(): Promise<void> {
     ['BOX_STROKE_PX', constants.BOX_STROKE_PX, 2],
     ['BOX_DRAW_DURATION_S', constants.BOX_DRAW_DURATION_S, 1.2],
     ['BOX_DRAW_EASE', constants.BOX_DRAW_EASE, 'ui'],
-    ['BODY_COUNT', constants.BODY_COUNT, 27],
+    ['BODY_COUNT', constants.BODY_COUNT, 34],
     ['BODY_SIZE_PX', constants.BODY_SIZE_PX, 96],
     ['THROW_VELOCITY_CAP_MATTER_UNITS', constants.THROW_VELOCITY_CAP_MATTER_UNITS, 20],
   ]
@@ -493,8 +493,8 @@ export async function run(): Promise<void> {
   }
 
   const injected = constants.SKILLS_ENGINE_CONFIG
-  if (injected.seeds.length !== 27) {
-    fail(`${CONSTANTS_FILE}'s SKILLS_ENGINE_CONFIG carries ${injected.seeds.length} seeds, expected 27`)
+  if (injected.seeds.length !== 34) {
+    fail(`${CONSTANTS_FILE}'s SKILLS_ENGINE_CONFIG carries ${injected.seeds.length} seeds, expected 34`)
   }
   if (injected.enableSleeping !== true || injected.enableSleeping !== constants.ENABLE_SLEEPING) {
     fail(`${CONSTANTS_FILE}'s SKILLS_ENGINE_CONFIG.enableSleeping is not the declared ENABLE_SLEEPING (true)`)

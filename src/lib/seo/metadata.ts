@@ -35,7 +35,7 @@ export const OG_SIZE = { width: 1200, height: 630 } as const
 export const OG_CONTENT_TYPE = 'image/png'
 
 /** The subject's role — `meta.role` verbatim. The title, the OG image and the description all name it. */
-export const SITE_ROLE = 'AI Full-Stack Engineer'
+export const SITE_ROLE = 'Software Engineer'
 
 /** The subject's name — `meta.subject` verbatim. The OG composition's second fact, read statically. */
 export const SITE_NAME = 'Matheus de Sousa'

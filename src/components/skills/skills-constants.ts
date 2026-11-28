@@ -180,7 +180,7 @@ export const TOUCH_MIN_VIEWPORT_PX = 360
 export const DRAG_TOUCH_ACTION = 'none'
 
 /** The body count (`dragSystem.matter.bodies`; `performanceBudget.rules` — "27 bodies max"). */
-export const BODY_COUNT = 27
+export const BODY_COUNT = 34
 
 /** The body edge length in world units (`dragSystem.matter.bodySize`, 96px). */
 export const BODY_SIZE_PX = 96

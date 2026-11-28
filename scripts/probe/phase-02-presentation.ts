@@ -24,7 +24,7 @@ import type { Localized } from '@/types/localized'
 import spec from '../../docs/mockup-spec.json'
 
 const SPEC_TILES = spec.data.skillTiles.tiles
-const TILE_COUNT = 27
+const TILE_COUNT = 34
 const FIRST_INDEX = 0
 const SECOND_INDEX = 1
 const UNKNOWN_KEY = 'not-a-real-tile'

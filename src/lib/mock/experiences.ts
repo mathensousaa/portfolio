@@ -4,10 +4,10 @@ import type { Experience, ExperienceBullet } from '@/types/entities'
  * The six companies and their seven roles: the mock payload `docs/mockup-spec.json`
  * `data.experiences.items` mirrors, both languages on every bilingual field.
  *
- * Each company carries `roles` (D-01), earliest first, and its own role ids. ABDOU alone has two —
- * the Front-end Software Development Intern row and the Full-stack Software Engineer row the
- * owner's LinkedIn export records — so the data can state the real history instead of pairing the
- * latest title with the whole company tenure.
+ * Each company carries `roles` (D-01), earliest first, and its own role ids. ABDOU | Retail Design
+ * alone has two — the Front-end Software Development Intern row and the Full-stack Software Engineer
+ * row the owner's LinkedIn export records — so the data can state the real history instead of pairing
+ * the latest title with the whole company tenure.
  *
  * **Every employment type here is recorded data, not a classification this module invents.** CI&T,
  * 8 Figure and ABDOU's full-stack role keep `full-time`, Vello keeps `contract` (the spec's
@@ -57,6 +57,7 @@ function toTagBullets(experienceId: number, tags: readonly string[]): Experience
 // Each role's tags, hoisted so the role and its company's bullets read the same array — one
 // source, two fields. ABDOU carries two role lists; its bullet list is their flattening, so every
 // one of the six tags survives exactly once across the two roles.
+const CI_T_SENIOR_TAGS = ['AWS', 'Terraform', 'Agentic Engineering', 'Event-Driven']
 const CI_T_TAGS = ['AI-DLC', 'Distributed Systems', 'AI Governance', 'Agentic Workflows']
 const FIGURE_AGENCY_TAGS = ['LLMs', 'RAG', 'n8n', 'NestJS', 'Next.js', 'Supabase']
 const VELLO_TAGS = ['Shopify', 'VTEX', 'Google Ads', 'Arquitetura']
@@ -79,26 +80,39 @@ export const experiences: Experience[] = [
     metadata: {},
     text: {
       'pt-BR':
-        'AI Evangelist no programa Acelera AI: levo práticas estruturadas de desenvolvimento com IA (AI-DLC) a times de engenharia de uma das maiores instituições financeiras da América Latina, com automações que elevam produtividade e qualidade em ambientes regulados.',
-      en: "AI Evangelist in the Acelera AI program: I bring structured AI-driven development practices (AI-DLC) to engineering teams at one of Latin America's largest financial institutions, with automations that raise productivity and quality in regulated environments.",
+        'Consultoria global de tecnologia; a atuação acontece dentro de um dos maiores bancos privados da América Latina (Itaú Unibanco, 50M+ de clientes).',
+      en: "Global technology consultancy; the engagement runs inside one of Latin America's largest private banks (Itau Unibanco, 50M+ customers).",
     },
     roles: [
       {
-        id: 7,
-        title: 'Senior AI Engineer',
+        id: 8,
+        title: 'AI Advocate',
         employmentType: 'full-time',
         startDate: '2026-06-01',
-        endDate: null,
+        endDate: '2026-10-01',
         description: {
           'pt-BR':
-            'AI Evangelist no programa Acelera AI: levo práticas estruturadas de desenvolvimento com IA (AI-DLC) a times de engenharia de uma das maiores instituições financeiras da América Latina, com automações que elevam produtividade e qualidade em ambientes regulados.',
-          en: "AI Evangelist in the Acelera AI program: I bring structured AI-driven development practices (AI-DLC) to engineering teams at one of Latin America's largest financial institutions, with automations that raise productivity and quality in regulated environments.",
+            'Evangelista de IA: ajudo times de engenharia enterprise a adotar práticas estruturadas de desenvolvimento com IA em escala. Atualmente contribuo como engenheiro técnico central no programa Acelera AI, apoiando uma transformação de larga escala em uma das maiores instituições financeiras da América Latina.',
+          en: "AI Evangelist: helping enterprise engineering teams adopt structured AI development practices at scale. Currently contributing as a core technical engineer within the Acelera AI program, supporting large-scale transformation in one of Latin America's largest financial institutions.",
         },
         tags: CI_T_TAGS,
       },
+      {
+        id: 7,
+        title: 'Senior Software Engineer',
+        employmentType: 'full-time',
+        startDate: '2026-10-01',
+        endDate: null,
+        description: {
+          'pt-BR':
+            'Conduzo a modernização ponta a ponta de plataformas corporativas críticas por meio de Agentic Engineering em escala. Atualmente atuo no domínio de Corporate & Investment Banking em uma das maiores instituições financeiras da América Latina, incorporando fluxos AI-first para acelerar a velocidade de entrega e a confiabilidade do produto.',
+          en: "Driving end-to-end modernization of mission-critical enterprise platforms through Agentic Engineering at scale. Currently operating within the Corporate & Investment Banking domain at one of Latin America's largest financial institutions, embedding AI-first workflows to accelerate delivery velocity and product reliability.",
+        },
+        tags: CI_T_SENIOR_TAGS,
+      },
     ],
     node: 'active',
-    bullets: toTagBullets(1, CI_T_TAGS),
+    bullets: toTagBullets(1, [...CI_T_TAGS, ...CI_T_SENIOR_TAGS]),
     children: [],
   },
   {
@@ -161,7 +175,7 @@ export const experiences: Experience[] = [
     roles: [
       {
         id: 5,
-        title: 'Full-stack Software Engineer',
+        title: 'Software Engineer',
         employmentType: 'contract',
         startDate: '2025-09-01',
         endDate: '2025-10-01',
@@ -196,7 +210,7 @@ export const experiences: Experience[] = [
     roles: [
       {
         id: 3,
-        title: 'Front-end Software Development Intern',
+        title: 'Software Engineer Intern',
         employmentType: 'intern',
         startDate: '2023-07-01',
         endDate: '2024-09-01',
@@ -209,7 +223,7 @@ export const experiences: Experience[] = [
       },
       {
         id: 4,
-        title: 'Full-stack Software Engineer',
+        title: 'Software Engineer',
         employmentType: 'full-time',
         startDate: '2024-09-01',
         endDate: '2025-09-01',
@@ -244,7 +258,7 @@ export const experiences: Experience[] = [
     roles: [
       {
         id: 2,
-        title: 'Bolsista de Projeto de Ensino',
+        title: 'Teaching Project Scholarship Holder',
         employmentType: 'apprenticeship',
         startDate: '2023-04-01',
         endDate: '2023-12-01',

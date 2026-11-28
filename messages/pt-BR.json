@@ -1,13 +1,13 @@
 {
   "metadata": {
-    "title": "Matheus de Sousa — AI Full-Stack Engineer",
-    "description": "Engenheiro AI Full-Stack construindo produtos inteligentes de ponta a ponta — recursos com LLMs, backends robustos e interfaces em React/Next.js, sempre com foco no usuário.",
+    "title": "Matheus de Sousa — Software Engineer",
+    "description": "Engenheiro de Software construindo produtos escaláveis de ponta a ponta, da arquitetura à interface que o usuário realmente toca.",
     "keywords": "ai, full-stack, llm, desenvolvedor frontend, react, nextjs, typescript, portfolio, web development, ui/ux"
   },
   "hero": {
     "title": "Matheus de Sousa",
-    "role": "AI Full Stack Software Engineer",
-    "description": "Desenvolvo experiências digitais com foco no usuário, cuidado nos detalhes e alto padrão de qualidade.",
+    "role": "Software Engineer",
+    "description": "Construo software que aguenta produção, da arquitetura ao deploy.",
     "github": "Github",
     "linkedin": "Linkedin"
   },
@@ -15,11 +15,11 @@
     "heading": "sobre",
     "headingAccent": "mim",
     "paragraphs": [
-      "[PARÁGRAFO SOBRE VOCÊ: quem você é, o que faz e onde atua hoje.] Atualmente na [EMPRESA].",
-      "[SEGUNDO PARÁGRAFO OU CONVITE: [LINK EM DESTAQUE].]"
+      "Sou engenheiro de software. Gosto de construir coisas que funcionam: a arquitetura, a interface e a parte que o usuário realmente toca.",
+      "Construo produtos escaláveis, e a camada importa pouco: navegador, servidor ou um modelo no meio. O padrão é o mesmo, e só conta se aguentar produção."
     ],
     "cta": "Ver experiência",
-    "portraitPlaceholder": "[SUA FOTO]"
+    "portraitPlaceholder": "Matheus de Sousa"
   },
   "skills": {
     "heading": "skills",
@@ -29,7 +29,7 @@
   "projects": {
     "heading": "Projetos",
     "headingAccent": "selecionados",
-    "range": "[ANO] — [ANO]",
+    "range": "2025 — 2026",
     "imagePlaceholder": "[PRINT DO PROJETO]",
     "openProject": "Ver {name}"
   },

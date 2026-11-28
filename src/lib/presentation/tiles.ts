@@ -90,6 +90,13 @@ export const TILE_PRESENTATION: Record<string, TilePresentation> = {
   Agents: { fill: 'ink', x: 770.5, y: 180.2, rotation: 9.4 },
   'CI/CD': { fill: 'cream', x: 901.9, y: 175.8, rotation: 15.1 },
   LLMs: { fill: 'cream', x: 330, y: 372, rotation: -14 },
+  SQL: { fill: 'cream', x: 150, y: 262, rotation: -6 },
+  'REST APIs': { fill: 'ink', x: 258, y: 268, rotation: 4 },
+  Microservices: { fill: 'deep', x: 366, y: 259, rotation: -3 },
+  mysql: { fill: 'cream', x: 474, y: 266, rotation: 7 },
+  kubernetes: { fill: 'ink', x: 582, y: 261, rotation: -2 },
+  googlecloud: { fill: 'deep', x: 690, y: 267, rotation: 5 },
+  redux: { fill: 'cream', x: 798, y: 263, rotation: -5 },
 }
 
 /** The 27 map keys in the spec's tile order — Phase 5's drop sequence reads this. */
@@ -121,6 +128,13 @@ export const TILE_ORDER: readonly string[] = [
   'Agents',
   'CI/CD',
   'LLMs',
+  'SQL',
+  'REST APIs',
+  'Microservices',
+  'mysql',
+  'kubernetes',
+  'googlecloud',
+  'redux',
 ]
 
 /**

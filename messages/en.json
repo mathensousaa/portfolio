@@ -1,13 +1,13 @@
 {
   "metadata": {
-    "title": "Matheus de Sousa — AI Full-Stack Engineer",
-    "description": "AI Full-Stack Engineer building intelligent products end to end — LLM-powered features, robust backends and React/Next.js interfaces, always with the user in focus.",
+    "title": "Matheus de Sousa — Software Engineer",
+    "description": "Software Engineer building scalable products end to end, from the architecture to the interface the user actually touches.",
     "keywords": "ai, full-stack, llm, frontend developer, react, nextjs, typescript, portfolio, web development, ui/ux"
   },
   "hero": {
     "title": "Matheus de Sousa",
-    "role": "AI Full Stack Software Engineer",
-    "description": "I develop digital experiences with user focus, attention to detail and high quality standards.",
+    "role": "Software Engineer",
+    "description": "I build software that holds up in production, from the architecture to the deploy.",
     "github": "Github",
     "linkedin": "Linkedin"
   },
@@ -15,11 +15,11 @@
     "heading": "about",
     "headingAccent": "me",
     "paragraphs": [
-      "[PARAGRAPH ABOUT YOU: who you are, what you do and where you work today.] Currently at [COMPANY].",
-      "[SECOND PARAGRAPH OR INVITATION: [FEATURED LINK].]"
+      "I'm a software engineer. I like building things that work: the architecture, the interface, and the part the user actually touches.",
+      "I build scalable products, and the layer doesn't matter much: browser, server, or a model in the middle. The standard is the same, and it only counts if it holds up in production."
     ],
     "cta": "See experience",
-    "portraitPlaceholder": "[YOUR PHOTO]"
+    "portraitPlaceholder": "Matheus de Sousa"
   },
   "skills": {
     "heading": "skills",
@@ -29,7 +29,7 @@
   "projects": {
     "heading": "Selected",
     "headingAccent": "Projects",
-    "range": "[YEAR] — [YEAR]",
+    "range": "2025 — 2026",
     "imagePlaceholder": "[PROJECT SHOT]",
     "openProject": "View {name}"
   },

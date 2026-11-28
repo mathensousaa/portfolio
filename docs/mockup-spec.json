@@ -3,7 +3,7 @@
   "meta": {
     "project": "portfolio-2",
     "subject": "Matheus de Sousa",
-    "role": "AI Full-Stack Engineer",
+    "role": "Software Engineer",
     "domain": "matheusousa.dev",
     "defaultLocale": "pt-BR",
     "locales": [
@@ -1054,7 +1054,7 @@
       "engine": "matter-js (NOT installed yet) or a custom lightweight rigid-body solver",
       "params": {
         "bounds": "left wall, right wall, floor = dashed physicsBox",
-        "bodies": "27 tiles, 96x96",
+        "bodies": "34 tiles, 96x96",
         "suggested": {
           "restitution": 0.15,
           "friction": 0.6,
@@ -1649,7 +1649,7 @@
         "alternativeBenefits": "zero extra deps, already free, tiny, and gives the grab/throw/inertia feel — but tiles never truly stack"
       },
       "matter": {
-        "bodies": 27,
+        "bodies": 34,
         "bodySize": 96,
         "restitution": 0.15,
         "friction": 0.6,
@@ -2044,7 +2044,7 @@
         "blur is desktop-only (>=1024px) and capped at 6px; mobile uses the darken overlay",
         "will-change applied only during the active tween, then removed",
         "one ScrollTrigger per section; invalidateOnRefresh: true; ScrollTrigger.refresh() after fonts + images",
-        "physics: 27 bodies max, DPR capped at 2, engine paused off-screen and when the tab is hidden",
+        "physics: 34 bodies max, DPR capped at 2, engine paused off-screen and when the tab is hidden",
         "physics engine loaded via dynamic import, only >=768px, only when 200px from the viewport",
         "grain: single fixed SVG overlay, never re-rendered per section",
         "images: next/image, AVIF/WebP, priority only on the hero portrait",
@@ -2508,6 +2508,62 @@
           "y": 372,
           "rotation": -14,
           "note": "the mid-air tile"
+        },
+        {
+          "slug": null,
+          "label": "SQL",
+          "fill": "cream",
+          "x": 150,
+          "y": 262,
+          "rotation": -6
+        },
+        {
+          "slug": null,
+          "label": "REST APIs",
+          "fill": "ink",
+          "x": 258,
+          "y": 268,
+          "rotation": 4
+        },
+        {
+          "slug": null,
+          "label": "Microservices",
+          "fill": "deep",
+          "x": 366,
+          "y": 259,
+          "rotation": -3
+        },
+        {
+          "slug": "mysql",
+          "label": "MySQL",
+          "fill": "cream",
+          "x": 474,
+          "y": 266,
+          "rotation": 7
+        },
+        {
+          "slug": "kubernetes",
+          "label": "Kubernetes",
+          "fill": "ink",
+          "x": 582,
+          "y": 261,
+          "rotation": -2
+        },
+        {
+          "slug": "googlecloud",
+          "label": "GCP",
+          "fill": "deep",
+          "x": 690,
+          "y": 267,
+          "rotation": 5
+        },
+        {
+          "slug": "redux",
+          "label": "Redux",
+          "fill": "cream",
+          "x": 798,
+          "y": 263,
+          "rotation": -5
         }
       ],
       "pool": {
@@ -2599,26 +2655,43 @@
             "en": "Remote"
           },
           "text": {
-            "pt-BR": "AI Evangelist no programa Acelera AI: levo práticas estruturadas de desenvolvimento com IA (AI-DLC) a times de engenharia de uma das maiores instituições financeiras da América Latina, com automações que elevam produtividade e qualidade em ambientes regulados.",
-            "en": "AI Evangelist in the Acelera AI program: I bring structured AI-driven development practices (AI-DLC) to engineering teams at one of Latin America's largest financial institutions, with automations that raise productivity and quality in regulated environments."
+            "pt-BR": "Consultoria global de tecnologia; a atuação acontece dentro de um dos maiores bancos privados da América Latina (Itaú Unibanco, 50M+ de clientes).",
+            "en": "Global technology consultancy; the engagement runs inside one of Latin America's largest private banks (Itau Unibanco, 50M+ customers)."
           },
           "node": "active",
           "roles": [
             {
-              "id": 7,
-              "title": "Senior AI Engineer",
+              "id": 8,
+              "title": "AI Advocate",
               "employmentType": "full-time",
               "startDate": "2026-06-01",
-              "endDate": null,
+              "endDate": "2026-10-01",
               "description": {
-                "pt-BR": "AI Evangelist no programa Acelera AI: levo práticas estruturadas de desenvolvimento com IA (AI-DLC) a times de engenharia de uma das maiores instituições financeiras da América Latina, com automações que elevam produtividade e qualidade em ambientes regulados.",
-                "en": "AI Evangelist in the Acelera AI program: I bring structured AI-driven development practices (AI-DLC) to engineering teams at one of Latin America's largest financial institutions, with automations that raise productivity and quality in regulated environments."
+                "pt-BR": "Evangelista de IA: ajudo times de engenharia enterprise a adotar práticas estruturadas de desenvolvimento com IA em escala. Atualmente contribuo como engenheiro técnico central no programa Acelera AI, apoiando uma transformação de larga escala em uma das maiores instituições financeiras da América Latina.",
+                "en": "AI Evangelist: helping enterprise engineering teams adopt structured AI development practices at scale. Currently contributing as a core technical engineer within the Acelera AI program, supporting large-scale transformation in one of Latin America's largest financial institutions."
               },
               "tags": [
                 "AI-DLC",
                 "Distributed Systems",
                 "AI Governance",
                 "Agentic Workflows"
+              ]
+            },
+            {
+              "id": 7,
+              "title": "Senior Software Engineer",
+              "employmentType": "full-time",
+              "startDate": "2026-10-01",
+              "endDate": null,
+              "description": {
+                "pt-BR": "Conduzo a modernização ponta a ponta de plataformas corporativas críticas por meio de Agentic Engineering em escala. Atualmente atuo no domínio de Corporate & Investment Banking em uma das maiores instituições financeiras da América Latina, incorporando fluxos AI-first para acelerar a velocidade de entrega e a confiabilidade do produto.",
+                "en": "Driving end-to-end modernization of mission-critical enterprise platforms through Agentic Engineering at scale. Currently operating within the Corporate & Investment Banking domain at one of Latin America's largest financial institutions, embedding AI-first workflows to accelerate delivery velocity and product reliability."
+              },
+              "tags": [
+                "AWS",
+                "Terraform",
+                "Agentic Engineering",
+                "Event-Driven"
               ]
             }
           ]
@@ -2672,7 +2745,7 @@
           "roles": [
             {
               "id": 5,
-              "title": "Full-stack Software Engineer",
+              "title": "Software Engineer",
               "employmentType": "contract",
               "startDate": "2025-09-01",
               "endDate": "2025-10-01",
@@ -2704,7 +2777,7 @@
           "roles": [
             {
               "id": 3,
-              "title": "Front-end Software Development Intern",
+              "title": "Software Engineer Intern",
               "employmentType": "intern",
               "startDate": "2023-07-01",
               "endDate": "2024-09-01",
@@ -2720,7 +2793,7 @@
             },
             {
               "id": 4,
-              "title": "Full-stack Software Engineer",
+              "title": "Software Engineer",
               "employmentType": "full-time",
               "startDate": "2024-09-01",
               "endDate": "2025-09-01",
@@ -2751,7 +2824,7 @@
           "roles": [
             {
               "id": 2,
-              "title": "Bolsista de Projeto de Ensino",
+              "title": "Teaching Project Scholarship Holder",
               "employmentType": "apprenticeship",
               "startDate": "2023-04-01",
               "endDate": "2023-12-01",

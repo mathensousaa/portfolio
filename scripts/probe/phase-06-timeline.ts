@@ -59,7 +59,7 @@ import { join, sep } from 'node:path'
 const CONSTANTS_FILE = 'src/components/experience/experience-constants.ts'
 /** The stage: the travel wrapper, the sticky stage, the track, the pinned layer and the trigger. */
 const STAGE_FILE = 'src/components/experience/experience-stage.tsx'
-/** The rail: the hairline, its fill, the seven dots, chips and labels. */
+/** The rail: the hairline, its fill, the eight dots, chips and labels. */
 const RAIL_FILE = 'src/components/experience/experience-rail.tsx'
 /** One card: the mark, the company, the role, its derived time line and its tags. */
 const CARD_FILE = 'src/components/experience/experience-card.tsx'
@@ -519,9 +519,9 @@ export async function run(): Promise<void> {
     fail(`the payload carries ${items.length} company rows, not TIMELINE_NODE_COUNT (${constants.TIMELINE_NODE_COUNT})`)
   }
   const roleCount = items.reduce((total, item) => total + (item.roles?.length ?? 0), 0)
-  if (roleCount !== 7) {
+  if (roleCount !== 8) {
     fail(
-      `the payload carries ${roleCount} roles over ${items.length} company rows — the track is seven cards over six rows (D-02)`,
+      `the payload carries ${roleCount} roles over ${items.length} company rows — the track is eight cards over six rows (D-02)`,
     )
   }
 
