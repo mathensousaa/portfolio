@@ -19,13 +19,12 @@ import {
  * `images.remotePatterns` — the composition renders no `<img>` (T-7-19, T-4-12's inherited
  * mitigation).
  *
- * ── Why the two custom properties are declared in-tree ──────────────────────────────────────
- * Satori never loads `src/globals.css`, so a bare `var(--background)` would not resolve. The root
- * element's `style` declares `--og-bg`/`--og-fg` from the two `src/lib/seo/metadata.ts` literals
- * and the composition reads them back through `var(--og-bg)`/`var(--og-fg)` — CSS variables resolve
- * only **within** the JSX tree. Satori converts `oklch()` (it parses colours through
- * `parse-css-color`, not a name table), so a local grep of the compiled `@vercel/og` bundle finding
- * no `oklch` string is **not** contrary evidence.
+ * ── Why the two colours are literals, never CSS variables ───────────────────────────────────
+ * Satori never loads `src/globals.css`, and `next/og` 15.5 rejects a `var()` inside a CSS
+ * shorthand (`Unexpected token type: function in CSS rule 'background: var(--og-bg)'`), which fails
+ * the route with a 500. The two `src/lib/seo/metadata.ts` literals therefore go straight into
+ * `backgroundColor` / `color`, which is also what keeps the share card and the site palette equal
+ * by construction: the metadata probe reads both literals back out of the `.dark` block.
  *
  * ── The three facts, and the bounded box ────────────────────────────────────────────────────
  * The composition renders exactly three facts — the `ms` mark, the name and `SITE_ROLE` — so the
@@ -62,10 +61,8 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
           width: '100%',
           height: '100%',
           padding: '64px',
-          background: 'var(--og-bg)',
-          color: 'var(--og-fg)',
-          ['--og-bg' as string]: OG_BACKGROUND,
-          ['--og-fg' as string]: OG_FOREGROUND,
+          backgroundColor: OG_BACKGROUND,
+          color: OG_FOREGROUND,
         }}
       >
         <div

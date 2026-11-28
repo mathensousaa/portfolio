@@ -222,8 +222,13 @@ export async function run(): Promise<void> {
     if (!og.includes(needle)) fail(`${OG_FILE} is missing ${needle}`)
   }
   if (og.includes('display: grid')) fail(`${OG_FILE} uses display: grid — Satori is flexbox-only here`)
-  for (const needle of ['--og-bg', '--og-fg']) {
-    if (!og.includes(needle)) fail(`${OG_FILE} does not declare ${needle} in-tree`)
+  // `next/og` 15.5 rejects a `var()` inside a CSS shorthand, so the two literals go straight into
+  // `backgroundColor` / `color`; the colours stay the metadata module's own, never a stylesheet read.
+  if (!og.includes('backgroundColor: OG_BACKGROUND') || !og.includes('color: OG_FOREGROUND')) {
+    fail(`${OG_FILE} does not paint with OG_BACKGROUND / OG_FOREGROUND directly`)
+  }
+  if (og.includes('var(--og-') || og.includes('background: var(')) {
+    fail(`${OG_FILE} reads a var(--og-*) — Satori refuses a function token in a CSS shorthand`)
   }
   if (og.includes('var(--background)') || og.includes('var(--primary)')) {
     fail(`${OG_FILE} reads var(--background)/var(--primary) directly — Satori never loads the stylesheet`)
