@@ -290,26 +290,6 @@ function gsapPluginModules(source: string): string[] {
   return out
 }
 
-/**
- * The coarse-pointer drift tween: the first `gsap.to` / `from` / `fromTo` call whose argument text
- * carries `xPercent` or `keyframes`, with its config keys and its raw argument text. Returns null
- * when no such call exists — which is the failure the drift clause reports.
- */
-function driftTween(source: string): { keys: string[]; args: string } | null {
-  const head = /\bgsap\s*\.\s*(?:to|from|fromTo)\s*\(/g
-  let match: RegExpExecArray | null
-  while ((match = head.exec(source)) !== null) {
-    const openParen = match.index + match[0].length - 1
-    const close = matchingDelimiter(source, openParen, '(', ')')
-    if (close < 0) continue
-    const args = source.slice(openParen + 1, close)
-    if (!args.includes('xPercent') && !args.includes('keyframes')) continue
-    const keys: string[] = []
-    for (const body of topLevelObjectBodies(args)) keys.push(...objectKeys(body))
-    return { keys, args }
-  }
-  return null
-}
 
 /** Every `.ts`/`.tsx` file under `src/`, with forward-slash paths, in a stable sorted order. */
 function sourceFiles(): string[] {
@@ -550,19 +530,15 @@ export async function run(): Promise<void> {
     }
   }
 
-  // 8. The coarse-pointer drift loops without a plugin, and D-08's plugin is registered nowhere.
-  const drift = driftTween(leaf)
-  if (!drift) {
-    fail(
-      `${LEAF_FILE} carries no two-axis drift tween — the coarse-pointer branch must loop over "xPercent"/"keyframes" (hero.flashlight.touch)`,
-    )
+  // 8. The touch branch tracks the finger and ends on release, with no drifting tween: the drift
+  // moved the masked layers off their own mask and painted a ghost wherever `mask-image` is absent.
+  for (const needle of ["addEventListener('pointerup'", "removeEventListener('pointerup'"]) {
+    if (count(leaf, needle) !== 1) {
+      fail(`${LEAF_FILE} must carry "${needle}" exactly once — the touch branch returns to idle on release`)
+    }
   }
-  const driftLoops = drift.keys.includes('repeat') && drift.keys.includes('yoyo')
-  const driftKeyframes = drift.keys.includes('keyframes') || drift.args.includes('keyframes')
-  if (!driftLoops && !driftKeyframes) {
-    fail(
-      `the drift tween must loop with "repeat" + "yoyo" or a "keyframes" array — measured keys ${JSON.stringify(drift.keys)}`,
-    )
+  if (leaf.includes('xPercent')) {
+    fail(`${LEAF_FILE} still carries the drifting xPercent tween — the ghost it caused on mobile is the bug`)
   }
   const pluginOffenders = gsapPluginModules(leaf).filter(
     (specifier) => !REGISTERED_PLUGIN_MODULES.includes(specifier),
@@ -696,9 +672,10 @@ export async function run(): Promise<void> {
       alpha: Number(glowAlpha),
       stopPercent: Number(glowStop),
       offsetPx: Number(glowOffset),
-    })} stillnessGateMs ${Number(gateSeconds) * 1000} breathMs ${Number(breathSeconds) * 1000} driftLoop ${JSON.stringify(
-      drift?.keys.filter((key) => ['repeat', 'yoyo', 'keyframes'].includes(key)) ?? [],
-    )} pointerPair ${count(leaf, "addEventListener('pointermove'")}/${count(
+    })} stillnessGateMs ${Number(gateSeconds) * 1000} breathMs ${Number(breathSeconds) * 1000} touchPair ${count(
+      leaf,
+      "addEventListener('pointerup'",
+    )}/${count(leaf, "removeEventListener('pointerup'")} pointerPair ${count(leaf, "addEventListener('pointermove'")}/${count(
       leaf,
       "removeEventListener('pointermove'",
     )} supersededPlugin ${pluginRegistered.length} cursor ${JSON.stringify({

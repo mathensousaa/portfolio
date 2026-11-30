@@ -616,6 +616,13 @@
 	}
 	body {
 		@apply bg-background text-foreground;
+		/* QUALITY-05 keeps `overflow-x: hidden` off the page because it turns the body into a scroll
+		   container and kills the pinned Experiência stage. `clip` is the modern equivalent that does
+		   not: it paints no scroll container, so the sticky stage and the fixed tab bar keep their
+		   reference, while one over-wide decoration can no longer give the page a horizontal scroll.
+		   The owner hit exactly that in an Android in-app WebView, where the bottom bar drifted
+		   past both screen edges. */
+		overflow-x: clip;
 	}
 
   .container {
@@ -1306,6 +1313,11 @@ html[data-entrance='play'] [data-curtain] {
 [data-dock-state='docked'] [data-dock-nav] {
   width: var(--dock-width);
   max-width: 100%;
+  /* The viewport ceiling the owner's Android in-app WebView needed: `--dock-width` is a
+     measurement, and a browser that reports the expanded row (or a `100vw` that includes a
+     scrollbar) hands the pill a number wider than the screen, which is the horizontal scroll. The
+     declared `100%` stays first as the pre-hydration fallback; this line wins where `min()` parses. */
+  max-width: min(100%, calc(100vw - 2 * var(--dock-row-gutter)));
   transform: translateY(var(--dock-offset-y));
 }
 
@@ -1688,5 +1700,25 @@ html[data-entrance='play'] [data-curtain] {
 @media (max-width: 767px) {
   :root {
     --pad-skills-top: 96px;
+  }
+}
+
+/* ── Touch devices: no ghost, no grain ───────────────────────────────────────────────────────
+ * Two belts for `(hover: none)`, both about the same thing: work that only pays off with a cursor.
+ *
+ * 1. The hero's `mid` layer is the dim copy the desktop mask reveals inside the light. On a touch
+ *    browser without `mask-image` it painted in full and offset (the mobile "shadow" the owner
+ *    reported), so it is simply not rendered here; the `core` layer and the base stay legible.
+ * 2. The grain overlay is one full-viewport `feTurbulence` re-composited on every scroll frame. On
+ *    a low-end Android that is the single most expensive decoration on the page, and at 0.15
+ *    opacity it is barely perceptible on a phone screen. It stays on pointer-fine devices.
+ */
+@media (hover: none) {
+  [data-hero-layer='mid'] {
+    display: none;
+  }
+
+  [data-grain] {
+    display: none;
   }
 }

@@ -463,16 +463,18 @@ export async function run(): Promise<void> {
     fail(`${GLOBALS_FILE} carries overflow-x: hidden ${width.overflowXHidden} time(s) — it is prohibited on html and body (QUALITY-05, D-14)`)
   }
   {
-    // Any `overflow-x` declaration the stylesheet does carry must be the literal `visible` — the
-    // positive form, so the check cannot pass by the property being merely unset.
+    // Any `overflow-x` declaration the stylesheet does carry must be a value that does not create a
+    // scroll container: `visible` or `clip`. `clip` was added when the owner hit a horizontal scroll
+    // in an Android in-app WebView — it clips painting without turning the body into a scroller, so
+    // the pinned stage keeps its reference. `hidden`, `scroll` and `auto` stay prohibited.
     let at = 0
     while ((at = css.indexOf('overflow-x', at)) !== -1) {
       const after = css.slice(at, at + 40)
-      if (!/^overflow-x\s*:\s*visible\b/.test(after)) width.nonVisible += 1
+      if (!/^overflow-x\s*:\s*(?:visible|clip)\b/.test(after)) width.nonVisible += 1
       at += 'overflow-x'.length
     }
     if (width.nonVisible !== 0) {
-      fail(`${GLOBALS_FILE} carries ${width.nonVisible} overflow-x declaration(s) that are not the literal visible (QUALITY-05, D-14)`)
+      fail(`${GLOBALS_FILE} carries ${width.nonVisible} overflow-x declaration(s) that are neither visible nor clip (QUALITY-05, D-14)`)
     }
   }
   {

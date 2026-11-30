@@ -55,9 +55,11 @@ import { usePrefersReducedMotion } from '@/providers/motion-provider'
  * distinct tokens, so a later change to either cannot silently move the other.
  *
  * ── The coarse-pointer branch ─────────────────────────────────────────────────────────────────
- * With `(hover: hover) and (pointer: fine)` not matching, the pointer branch is never armed and a
- * looping two-axis `x`/`y` drift runs instead, exactly as `hero.flashlight.touch` ("no toque,
- * deriva sozinha") reads.
+ * With `(hover: hover) and (pointer: fine)` not matching, the same mask follows the finger:
+ * `pointermove` tracks a drag and `pointerup`/`pointercancel` return it to the idle centre. The
+ * superseded looping drift is gone: it moved the two masked layers relative to their own mask, so a
+ * browser without `mask-image` painted a second, offset title (the mobile ghost). The CSS belt also
+ * hides the `mid` layer on `(hover: none)`, so the dim copy can never surface either way.
  *
  * ── The composition contract ──────────────────────────────────────────────────────────────────
  * `children` render verbatim: `hero.tsx` (a Server Component) already renders the base `<h1>` and
@@ -91,7 +93,7 @@ export function HeroFlashlight({ children }: { children: ReactNode }) {
       let pointerAt: { x: number; y: number } | null = null
       let stillnessTimer: number | null = null
       let breath: ReturnType<typeof gsap.to> | null = null
-      let drift: ReturnType<typeof gsap.to> | null = null
+      let lastCollapse = Number.NaN
 
       /**
        * The seam's collapse multiplier (04-04 writes `--hero-flashlight-scale` onto this box as a
@@ -187,73 +189,59 @@ export function HeroFlashlight({ children }: { children: ReactNode }) {
         restartStillness()
       }
 
-      const startDrift = () => {
-        if (drift) return
-        /*
-         * D-08 is SUPERSEDED: `MotionPathPlugin` is deliberately NOT registered and NOT imported.
-         * Two independent blockers, both recorded here because this is the call site the spec's
-         * "auto drift path (looping)" would otherwise tempt an implementer to satisfy with it:
-         *
-         *   1. Budget. The plugin's minified artifact is 9690 B gzipped against 487 B of headroom
-         *      (9203 B over the 61440 ceiling on the artifact alone, and 9792 B over once the §3a
-         *      token block's +589 is counted with it). The motion budget is asserted by
-         *      `phase-03-budget`.
-         *   2. `scripts/probe/phase-03-raf.ts` asserts the provider's registered plugin set is
-         *      exactly `{ScrollTrigger, SplitText}` by set equality, so a third registration is RED
-         *      on its own. The plugin is also outside the motion layer's closed 7-entry import
-         *      allowlist.
-         *
-         * The drift is therefore a looping two-axis `x`/`y` tween, whose `repeat` and `yoyo` keys
-         * are already on the props probe's non-property allowlist (D-06, D-07).
-         */
-        drift = gsap.fromTo(
-          layers,
-          {
-            xPercent: -HERO_FLASHLIGHT.touchDriftAmplitudePercent,
-            yPercent: -HERO_FLASHLIGHT.touchDriftAmplitudePercent,
-          },
-          {
-            xPercent: HERO_FLASHLIGHT.touchDriftAmplitudePercent,
-            yPercent: HERO_FLASHLIGHT.touchDriftAmplitudePercent,
-            duration: HERO_FLASHLIGHT.touchDriftDurationMs / 1000,
-            ease: EASES.soft.gsap,
-            repeat: -1,
-            yoyo: true,
-          },
-        )
-      }
-
       // The one pointer listener pair: declared once, so the attach and its symmetric detach are
       // two literals with two call sites each — never a second, unmatched subscription (T-4-09).
       const attachPointer = () => hero.addEventListener('pointermove', onPointerMove)
       const detachPointer = () => hero.removeEventListener('pointermove', onPointerMove)
+
+      // A touch ends the light: the finger leaves, the mask returns to its idle centre. Without
+      // this the last written position would stay lit for the rest of the session.
+      const onPointerEnd = () => {
+        if (!pointerAt) return
+        pointerAt = null
+        state = 'idle'
+        writeMasks()
+      }
+
+      const attachEnd = () => {
+        hero.addEventListener('pointerup', onPointerEnd)
+        hero.addEventListener('pointercancel', onPointerEnd)
+      }
+      const detachEnd = () => {
+        hero.removeEventListener('pointerup', onPointerEnd)
+        hero.removeEventListener('pointercancel', onPointerEnd)
+      }
 
       // The one pointer-capability read. Reduced motion comes from `usePrefersReducedMotion(`, so
       // this file opens exactly one `matchMedia` — the `POINTER_QUERY` gate (D-15).
       const pointerQuery = window.matchMedia(POINTER_QUERY)
       let pointerArmed: boolean | null = null
 
+      /**
+       * Both capabilities track the pointer. The touch branch differs only in what it does around
+       * the move: it ends the light on `pointerup`/`pointercancel` and never starts the stillness
+       * breath (there is no resting cursor to breathe around), and it never drifts — the old
+       * looping drift moved the two masked layers off their own mask, which on a browser without
+       * `mask-image` support painted a second, offset title: the ghost the owner reported on mobile.
+       */
       const applyPointerQuery = () => {
         const matches = pointerQuery.matches
         if (matches === pointerArmed) return
         pointerArmed = matches
 
+        attachPointer()
+
         if (matches) {
-          if (drift) {
-            drift.kill()
-            drift = null
-          }
-          attachPointer()
+          detachEnd()
           restartStillness()
           return
         }
 
-        detachPointer()
+        attachEnd()
         clearStillness()
         stopBreath()
-        state = 'idle'
         pointerAt = null
-        startDrift()
+        state = 'idle'
         writeMasks()
       }
 
@@ -262,7 +250,17 @@ export function HeroFlashlight({ children }: { children: ReactNode }) {
       applyPointerQuery()
       pointerQuery.addEventListener('change', applyPointerQuery)
 
-      const tick = () => writeMasks()
+      // One frame of work only when a frame can actually change the paint: while a pointer is
+      // tracking, and while the handoff's collapse variable moves during the scrub. Idle and
+      // breathing states write nothing — on a low-end phone that is the difference between a
+      // paid-for tick and a free one.
+      const tick = () => {
+        const collapse = collapseScale()
+        const tracking = pointerAt !== null
+        if (!tracking && collapse === lastCollapse) return
+        lastCollapse = collapse
+        writeMasks()
+      }
       gsap.ticker.add(tick)
 
       const onResize = () => writeMasks()
@@ -276,13 +274,10 @@ export function HeroFlashlight({ children }: { children: ReactNode }) {
         window.removeEventListener('resize', onResize)
         ScrollTrigger.removeEventListener('refresh', onRefresh)
         detachPointer()
+        detachEnd()
         pointerQuery.removeEventListener('change', applyPointerQuery)
         clearStillness()
         stopBreath()
-        if (drift) {
-          drift.kill()
-          drift = null
-        }
       }
     },
     { scope: boxRef, dependencies: [reducedMotion], revertOnUpdate: true },

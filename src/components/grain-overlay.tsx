@@ -1,6 +1,7 @@
 export function GrainOverlay() {
   return (
     <svg
+      data-grain
       aria-hidden="true"
       focusable="false"
       className="pointer-events-none fixed inset-0 z-60 h-full w-full opacity-15"
