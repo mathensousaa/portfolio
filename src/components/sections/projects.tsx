@@ -1,9 +1,10 @@
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 
 import { SplitReveal } from '@/components/motion/split-reveal'
 import { ANCHOR_FOCUS_TABINDEX } from '@/components/sections/header-constants'
 import { ProjectCard, type ProjectCardVariant } from '@/components/projects/project-card'
 import { ProjectStack } from '@/components/projects/project-stack'
+import { DEFAULT_LOCALE, isValidLocale, type Locale } from '@/i18n/locales'
 import type { SideProject } from '@/types/entities'
 
 /**
@@ -41,6 +42,11 @@ function toProjectVariant(value: unknown): ProjectCardVariant {
 
 export function Projects({ projects }: { projects: SideProject[] }) {
   const t = useTranslations('projects')
+  // `useLocale()` is typed as a plain string, so it is narrowed through the project's own type guard
+  // rather than asserted: a locale outside the closed set falls back to the default instead of
+  // indexing `Localized<T>` with an unknown key (the `experience.tsx` precedent).
+  const rawLocale = useLocale()
+  const locale: Locale = isValidLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE
 
   return (
     <>
@@ -68,6 +74,7 @@ export function Projects({ projects }: { projects: SideProject[] }) {
             key={project.id}
             project={project}
             variant={toProjectVariant(project.metadata?.variant)}
+            locale={locale}
             openProjectLabel={t('openProject', { name: project.name })}
             imagePlaceholderLabel={t('imagePlaceholder')}
           />

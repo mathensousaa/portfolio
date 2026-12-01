@@ -27,7 +27,7 @@ export const profile = {
   phone: '+55 (12) 98144-3446',
   avatarUrl: '/portrait.jpg',
   summary:
-    'AI engineer with 4+ years building production LLM solutions, data pipelines, and scalable web platforms. Shipped AI-powered systems that replaced manual workflows and saved 70+ hours/month for enterprise clients. Strong Python and TypeScript foundation with hands-on experience in RAG pipelines, semantic search, AI agents, and cloud infrastructure. Passionate about using technology for climate action and open-source impact.',
+    "Software Engineer with 3+ years building enterprise platforms and integrations. I like owning the whole thing: architecture, code, deploy. Lately I've been applying AI where it pays off — from LLM reporting to agentic development workflows.",
   metadata: { portfolioUrl: 'https://www.matheusousa.dev' },
   updatedAt: '2026-10-16T00:00:00.000Z',
 } as const satisfies Profile

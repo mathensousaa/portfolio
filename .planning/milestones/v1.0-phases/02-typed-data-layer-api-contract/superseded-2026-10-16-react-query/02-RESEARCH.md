@@ -831,7 +831,7 @@ neither ABDOU nor Industrial Service. A plan that promises the criterion verbati
 an executor who tries to make it pass will either fabricate CV entries or silently drop two spec
 roles.
 **Why it happens:** The two sources are different documents with different scopes.
-- `career-ops/cv.md` has exactly **4** experience entries: `Itau Unibanco (via CI&T)`,
+- `career-ops/cv.md` has exactly **4** experience entries: `the bank client (via CI&T)`,
   `8 Figure Agency`, `Vello E-commerces`, `CYMA DIGITAL`.
   [VERIFIED: career-ops/cv.md:33-82 — headings at lines 33, 46, 60, 71]
 - `docs/mockup-spec.json` `data.experiences.items` has **6**: `[0] CI&T`, `[1] 8 Figure Agency`,

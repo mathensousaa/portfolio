@@ -179,7 +179,7 @@ export const TOUCH_MIN_VIEWPORT_PX = 360
  */
 export const DRAG_TOUCH_ACTION = 'none'
 
-/** The body count (`dragSystem.matter.bodies`; `performanceBudget.rules` — "27 bodies max"). */
+/** The body count (`dragSystem.matter.bodies`; `performanceBudget.rules` — one body per tile). */
 export const BODY_COUNT = 34
 
 /** The body edge length in world units (`dragSystem.matter.bodySize`, 96px). */
@@ -338,7 +338,7 @@ export const BOX_VIEWPORT_GAP_PX = 16
 export const BOX_VIEWPORT_CHROME_PX = 80
 
 /**
- * The 27 body seeds, in `TILE_ORDER` order — the world ↔ DOM mapping applied once (D-04).
+ * The 34 body seeds, in `TILE_ORDER` order — the world ↔ DOM mapping applied once (D-04).
  *
  * `TILE_PRESENTATION` measures `y` from the box **floor** and matter-js positions a body's
  * **centre**, so the two axes are shifted by half a tile and the vertical axis is flipped; the
@@ -382,8 +382,8 @@ function buildSeeds(worldHeight: number, worldWidth: number): BodySeed[] {
  * are typed in exactly one place and the dependency arrow points components → lib.
  *
  * `bounds` is the box's inner world rect; `floorInsetPx` is the spec's 2px wall inset; `seeds`
- * carries all 27 bodies; `material` is `MATTER_CONFIG` verbatim. The engine builds exactly
- * `seeds.length` bodies, so `bodyCount` (27) is the declared ceiling rather than a payload length.
+ * carries all 34 bodies; `material` is `MATTER_CONFIG` verbatim. The engine builds exactly
+ * `seeds.length` bodies, so `bodyCount` (34) is the declared ceiling rather than a payload length.
  * `worldHeight` is the rendered box height divided by the uniform scale, so a viewport-capped box
  * keeps every body inside its own walls and floor.
  */

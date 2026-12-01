@@ -23,6 +23,7 @@ import {
 } from '@/components/projects/projects-constants'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+import type { Locale } from '@/i18n/locales'
 import type { SideProject } from '@/types/entities'
 
 /**
@@ -91,15 +92,20 @@ const cardVariants = cva(PROJECT_CARD_BODY_CLASS, {
 export function ProjectCard({
   project,
   variant,
+  locale,
   openProjectLabel,
   imagePlaceholderLabel,
 }: {
   project: SideProject
   variant: ProjectCardVariant
+  locale: Locale
   openProjectLabel: string
   imagePlaceholderLabel: string
 }) {
   const tokens = PROJECT_CARD_VARIANTS[variant]
+  // The card renders the active locale's description, never a fallback to English: a missing PT-BR
+  // string would be a content bug, and silently showing EN in the PT-BR page is exactly that bug.
+  const description = project.description?.[locale] ?? null
   // Cards 02–04 rise over a previous card and take `--shadow-project-card` at `lg+`.
   const isRising = variant > 0
   const number = String(project.displayOrder * PROJECT_NUMBER_STRIDE + 1).padStart(
@@ -163,9 +169,7 @@ export function ProjectCard({
         </div>
         <div className={cn('flex flex-col gap-[var(--project-card-gap)] lg:flex-row', tokens.body)}>
           <div className="flex min-w-0 flex-1 flex-col gap-[var(--pill-row-gap)]">
-            {project.description === null ? null : (
-              <p className="text-serif-lead">{project.description}</p>
-            )}
+            {description === null ? null : <p className="text-serif-lead">{description}</p>}
             <div className="flex flex-wrap gap-[var(--pill-row-gap)]">
               {project.techStack.map((tech, index) => (
                 <CardPill key={index} label={tech} />

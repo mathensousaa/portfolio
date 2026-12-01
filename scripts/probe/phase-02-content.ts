@@ -10,9 +10,9 @@
  * The four things this file is here to prove, in the order it asserts them:
  *   1. the aggregate's shape — all nine backend keys, in the backend's order, none undefined;
  *   2. the six categories and the derived tile-to-category membership — set equality against the
- *      spec's 27 tile labels, plus the per-category counts, so a dropped, duplicated or moved tile
+ *      spec's 34 tile labels, plus the per-category counts, so a dropped, duplicated or moved tile
  *      fails here rather than highlighting the wrong pill in Phase 5;
- *   3. the merge over the real 27 skills — 27 view models, no unresolved key, each one's layout
+ *   3. the merge over the real 34 skills — 34 view models, no unresolved key, each one's layout
  *      matching the spec tile at its own index. Until now that merge could only be probed with a
  *      fixture, so a key that fails to resolve on real data would have surfaced at render time;
  *   4. the four CV-sourced resources and the career headline facts, re-asserted here so the
@@ -54,9 +54,9 @@ const SPEC_TILES = spec.data.skillTiles.tiles
 
 const TILE_COUNT = 34
 /** The derived membership's per-category counts, in the spec's category order. */
-const EXPECTED_CATEGORY_COUNTS = [5, 4, 9, 5, 6, 5]
-/** The eight tiles the spec leaves without a slug — these must ship `icon: null`. */
-const NULL_SLUG_TILE_COUNT = 8
+const EXPECTED_CATEGORY_COUNTS = [4, 4, 8, 4, 6, 2, 6]
+/** The eleven tiles the spec leaves without a slug — these must ship `icon: null`. */
+const NULL_SLUG_TILE_COUNT = 11
 
 const EXPECTED_COMPANIES = [
   'CI&T',
@@ -199,7 +199,7 @@ function flattenSkills(skills: SkillCategory[]): Skill[] {
   return skills.flatMap((category) => category.skills)
 }
 
-/** The derivation check: the shipped tile set is the spec's 27, exactly once each. */
+/** The derivation check: the shipped tile set is the spec's 34, exactly once each. */
 function assertTileCoverage(skills: SkillCategory[], allSkills: Skill[]): void {
   if (allSkills.length !== TILE_COUNT) {
     throw new Error(
@@ -213,7 +213,7 @@ function assertTileCoverage(skills: SkillCategory[], allSkills: Skill[]): void {
   shipped.forEach((name, index) => {
     if (name !== expected[index]) {
       throw new Error(
-        `tile set: expected the spec's 27 labels, received a set that diverges at position ${index} ("${name}" vs "${expected[index]}") — a tile was added, dropped or renamed`,
+        `tile set: expected the spec's 34 labels, received a set that diverges at position ${index} ("${name}" vs "${expected[index]}") — a tile was added, dropped or renamed`,
       )
     }
   })
@@ -283,7 +283,7 @@ function allSkillIcons(skills: SkillCategory[]): (string | null)[] {
   return skills.flatMap((category) => category.skills.map((skill) => skill.icon))
 }
 
-/** The merge exercised on the real 27 — the assertion a fixture could never make. */
+/** The merge exercised on the real 34 — the assertion a fixture could never make. */
 function assertMergeOverRealSkills(allSkills: Skill[]): void {
   const viewModels = mergeSkillsWithPresentation(allSkills)
 

@@ -114,7 +114,7 @@ const EXPECTED_ORDER: readonly { company: string; title: string; startDate: stri
     title: 'Software Engineer',
     startDate: '2025-09-01',
   },
-  { company: '8 Figure Agency', title: 'AI Engineer', startDate: '2025-10-01' },
+  { company: '8 Figure Agency', title: 'Forward Deployed Engineer', startDate: '2025-10-01' },
   { company: 'CI&T', title: 'AI Advocate', startDate: '2026-06-01' },
   { company: 'CI&T', title: 'Senior Software Engineer', startDate: '2026-10-01' },
 ]

@@ -1,12 +1,12 @@
 {
   "metadata": {
     "title": "Matheus de Sousa — Software Engineer",
-    "description": "Software Engineer building scalable products end to end, from the architecture to the interface the user actually touches.",
-    "keywords": "ai, full-stack, llm, frontend developer, react, nextjs, typescript, portfolio, web development, ui/ux"
+    "description": "Software Engineer building scalable products end to end — from enterprise integrations and AI systems to the interface the user actually touches.",
+    "keywords": "software engineer, ai, full-stack, forward deployed engineer, llm, node.js, python, react, nextjs, typescript, postgresql, aws, portfolio"
   },
   "hero": {
     "title": "Matheus de Sousa",
-    "role": "Software Engineer",
+    "role": "Software Engineer · AI",
     "description": "I build software that holds up in production, from the architecture to the deploy.",
     "github": "Github",
     "linkedin": "Linkedin"
@@ -15,8 +15,8 @@
     "heading": "about",
     "headingAccent": "me",
     "paragraphs": [
-      "I'm a software engineer. I like building things that work: the architecture, the interface, and the part the user actually touches.",
-      "I build scalable products, and the layer doesn't matter much: browser, server, or a model in the middle. The standard is the same, and it only counts if it holds up in production."
+      "I'm a software engineer who likes to tinker with everything. Front-end, back-end, AI — I enjoy learning how each piece works and how they fit together. I'm usually the one opening a new tool just to see what it can do.",
+      "For the past 3+ years I've been building enterprise platforms and integrations, including a B2B flow that real teams depend on every day. What I care about most is whether it feels right for the person using it, and whether it holds up when it matters. That's the standard I bring to whatever I'm building."
     ],
     "cta": "See experience",
     "portraitPlaceholder": "Matheus de Sousa"

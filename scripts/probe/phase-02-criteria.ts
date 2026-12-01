@@ -65,7 +65,7 @@ const BACKEND_KEYS = [
 const EXPECTED_PROFILE_NAME = 'Matheus de Sousa'
 
 /** The contract's numeric projection of the spec's six categories, in the spec's order. */
-const CATEGORY_COUNT = 6
+const CATEGORY_COUNT = 7
 const TILE_COUNT = 34
 const EXPERIENCE_COUNT = 6
 const PROJECT_COUNT = 4

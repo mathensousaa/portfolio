@@ -2245,13 +2245,6 @@
     ],
     "skillCategories": [
       {
-        "id": "ai",
-        "label": {
-          "pt-BR": "IA & LLMs",
-          "en": "AI & LLMs"
-        }
-      },
-      {
         "id": "languages",
         "label": {
           "pt-BR": "Linguagens",
@@ -2259,16 +2252,23 @@
         }
       },
       {
+        "id": "frontend",
+        "label": {
+          "pt-BR": "Frontend",
+          "en": "Frontend"
+        }
+      },
+      {
         "id": "backend",
         "label": {
-          "pt-BR": "Backend & Dados",
-          "en": "Backend & Data"
+          "pt-BR": "Backend",
+          "en": "Backend"
         }
       },
       {
         "id": "databases",
         "label": {
-          "pt-BR": "Bancos",
+          "pt-BR": "Bancos de Dados",
           "en": "Databases"
         }
       },
@@ -2280,10 +2280,17 @@
         }
       },
       {
-        "id": "frontend",
+        "id": "observability",
         "label": {
-          "pt-BR": "Frontend",
-          "en": "Frontend"
+          "pt-BR": "Observabilidade",
+          "en": "Observability"
+        }
+      },
+      {
+        "id": "ai",
+        "label": {
+          "pt-BR": "IA & Dados",
+          "en": "AI & Data"
         }
       }
     ],
@@ -2309,12 +2316,20 @@
           "rotation": 1.1
         },
         {
-          "slug": "postgresql",
-          "label": "PostgreSQL",
+          "slug": "javascript",
+          "label": "JavaScript",
           "fill": "cream",
-          "x": 260.4,
-          "y": 1.2,
-          "rotation": -1
+          "x": 321.7,
+          "y": 176.7,
+          "rotation": -1.7
+        },
+        {
+          "slug": null,
+          "label": "SQL",
+          "fill": "cream",
+          "x": 150,
+          "y": 262,
+          "rotation": -6
         },
         {
           "slug": "react",
@@ -2325,22 +2340,6 @@
           "rotation": 1.3
         },
         {
-          "slug": "nodedotjs",
-          "label": "Node.js",
-          "fill": "cream",
-          "x": 462.1,
-          "y": 7,
-          "rotation": 3.3
-        },
-        {
-          "slug": "docker",
-          "label": "Docker",
-          "fill": "ink",
-          "x": 564.1,
-          "y": 2,
-          "rotation": 3.5
-        },
-        {
           "slug": "nextdotjs",
           "label": "Next.js",
           "fill": "cream",
@@ -2349,12 +2348,28 @@
           "rotation": -3.2
         },
         {
-          "slug": "mongodb",
-          "label": "MongoDB",
+          "slug": "vuedotjs",
+          "label": "Vue.js",
+          "fill": "ink",
+          "x": 449.2,
+          "y": 169.1,
+          "rotation": -17.5
+        },
+        {
+          "slug": "tailwindcss",
+          "label": "Tailwind CSS",
           "fill": "cream",
-          "x": 766.9,
-          "y": -0.3,
-          "rotation": -1.5
+          "x": 660,
+          "y": 89.8,
+          "rotation": 11.5
+        },
+        {
+          "slug": "nodedotjs",
+          "label": "Node.js",
+          "fill": "cream",
+          "x": 462.1,
+          "y": 7,
+          "rotation": 3.3
         },
         {
           "slug": "nestjs",
@@ -2365,12 +2380,12 @@
           "rotation": -1.1
         },
         {
-          "slug": "terraform",
-          "label": "Terraform",
-          "fill": "deep",
-          "x": 964.9,
-          "y": -2.5,
-          "rotation": 3.1
+          "slug": null,
+          "label": "REST APIs",
+          "fill": "ink",
+          "x": 258,
+          "y": 268,
+          "rotation": 4
         },
         {
           "slug": "graphql",
@@ -2379,6 +2394,22 @@
           "x": 1065.9,
           "y": 5,
           "rotation": 0.4
+        },
+        {
+          "slug": "rabbitmq",
+          "label": "RabbitMQ",
+          "fill": "cream",
+          "x": 970.8,
+          "y": 86.3,
+          "rotation": -3.5
+        },
+        {
+          "slug": null,
+          "label": "ETL Pipelines",
+          "fill": "cream",
+          "x": 390,
+          "y": 350,
+          "rotation": 5
         },
         {
           "slug": "fastapi",
@@ -2395,6 +2426,22 @@
           "x": 229.8,
           "y": 85.9,
           "rotation": -9.3
+        },
+        {
+          "slug": "postgresql",
+          "label": "PostgreSQL",
+          "fill": "cream",
+          "x": 260.4,
+          "y": 1.2,
+          "rotation": -1
+        },
+        {
+          "slug": "mongodb",
+          "label": "MongoDB",
+          "fill": "cream",
+          "x": 766.9,
+          "y": -0.3,
+          "rotation": -1.5
         },
         {
           "slug": "redis",
@@ -2421,76 +2468,36 @@
           "rotation": 1.5
         },
         {
-          "slug": "tailwindcss",
-          "label": "Tailwind",
-          "fill": "cream",
-          "x": 660,
-          "y": 89.8,
-          "rotation": 11.5
-        },
-        {
-          "slug": "express",
-          "label": "Express",
+          "slug": "googlecloud",
+          "label": "GCP",
           "fill": "deep",
-          "x": 777.9,
-          "y": 83.8,
-          "rotation": 10.3
+          "x": 690,
+          "y": 267,
+          "rotation": 5
         },
         {
-          "slug": "langchain",
-          "label": "LangChain",
+          "slug": "docker",
+          "label": "Docker",
           "fill": "ink",
-          "x": 879.2,
-          "y": 79.4,
-          "rotation": -4.7
+          "x": 564.1,
+          "y": 2,
+          "rotation": 3.5
         },
         {
-          "slug": "rabbitmq",
-          "label": "RabbitMQ",
-          "fill": "cream",
-          "x": 970.8,
-          "y": 86.3,
-          "rotation": -3.5
-        },
-        {
-          "slug": "javascript",
-          "label": "JavaScript",
-          "fill": "cream",
-          "x": 321.7,
-          "y": 176.7,
-          "rotation": -1.7
-        },
-        {
-          "slug": "vuedotjs",
-          "label": "Vue.js",
+          "slug": "kubernetes",
+          "label": "Kubernetes",
           "fill": "ink",
-          "x": 449.2,
-          "y": 169.1,
-          "rotation": -17.5
+          "x": 582,
+          "y": 261,
+          "rotation": -2
         },
         {
-          "slug": null,
-          "label": "RAG",
+          "slug": "terraform",
+          "label": "Terraform",
           "fill": "deep",
-          "x": 561,
-          "y": 169.2,
-          "rotation": -9.7
-        },
-        {
-          "slug": "n8n",
-          "label": "n8n",
-          "fill": "cream",
-          "x": 670.1,
-          "y": 172.6,
-          "rotation": 13
-        },
-        {
-          "slug": null,
-          "label": "Agents",
-          "fill": "ink",
-          "x": 770.5,
-          "y": 180.2,
-          "rotation": 9.4
+          "x": 964.9,
+          "y": -2.5,
+          "rotation": 3.1
         },
         {
           "slug": null,
@@ -2502,68 +2509,67 @@
         },
         {
           "slug": null,
-          "label": "LLMs",
+          "label": "Datadog",
           "fill": "cream",
-          "x": 330,
-          "y": 372,
-          "rotation": -14,
-          "note": "the mid-air tile"
+          "x": 720,
+          "y": 346,
+          "rotation": -3
         },
         {
           "slug": null,
-          "label": "SQL",
-          "fill": "cream",
-          "x": 150,
-          "y": 262,
-          "rotation": -6
-        },
-        {
-          "slug": null,
-          "label": "REST APIs",
+          "label": "Grafana",
           "fill": "ink",
-          "x": 258,
-          "y": 268,
+          "x": 830,
+          "y": 354,
           "rotation": 4
         },
         {
           "slug": null,
-          "label": "Microservices",
-          "fill": "deep",
-          "x": 366,
-          "y": 259,
+          "label": "LLMs",
+          "fill": "cream",
+          "x": 330,
+          "y": 372,
+          "rotation": -14
+        },
+        {
+          "slug": "langchain",
+          "label": "LangChain",
+          "fill": "ink",
+          "x": 879.2,
+          "y": 79.4,
+          "rotation": -4.7
+        },
+        {
+          "slug": null,
+          "label": "LangGraph",
+          "fill": "ink",
+          "x": 80,
+          "y": 418,
           "rotation": -3
         },
         {
-          "slug": "mysql",
-          "label": "MySQL",
-          "fill": "cream",
-          "x": 474,
-          "y": 266,
-          "rotation": 7
-        },
-        {
-          "slug": "kubernetes",
-          "label": "Kubernetes",
-          "fill": "ink",
-          "x": 582,
-          "y": 261,
-          "rotation": -2
-        },
-        {
-          "slug": "googlecloud",
-          "label": "GCP",
+          "slug": null,
+          "label": "RAG",
           "fill": "deep",
-          "x": 690,
-          "y": 267,
-          "rotation": 5
+          "x": 561,
+          "y": 169.2,
+          "rotation": -9.7
         },
         {
-          "slug": "redux",
-          "label": "Redux",
+          "slug": null,
+          "label": "AI Agents",
+          "fill": "ink",
+          "x": 630,
+          "y": 422,
+          "rotation": 3
+        },
+        {
+          "slug": "n8n",
+          "label": "n8n",
           "fill": "cream",
-          "x": 798,
-          "y": 263,
-          "rotation": -5
+          "x": 670.1,
+          "y": 172.6,
+          "rotation": 13
         }
       ],
       "pool": {
@@ -2655,8 +2661,8 @@
             "en": "Remote"
           },
           "text": {
-            "pt-BR": "Consultoria global de tecnologia; a atuação acontece dentro de um dos maiores bancos privados da América Latina (Itaú Unibanco, 50M+ de clientes).",
-            "en": "Global technology consultancy; the engagement runs inside one of Latin America's largest private banks (Itau Unibanco, 50M+ customers)."
+            "pt-BR": "Cliente: um dos maiores bancos da América Latina, 50M+ clientes.",
+            "en": "Client: one of the largest banks in Latin America, 50M+ customers."
           },
           "node": "active",
           "roles": [
@@ -2667,8 +2673,8 @@
               "startDate": "2026-06-01",
               "endDate": "2026-10-01",
               "description": {
-                "pt-BR": "Evangelista de IA: ajudo times de engenharia enterprise a adotar práticas estruturadas de desenvolvimento com IA em escala. Atualmente contribuo como engenheiro técnico central no programa Acelera AI, apoiando uma transformação de larga escala em uma das maiores instituições financeiras da América Latina.",
-                "en": "AI Evangelist: helping enterprise engineering teams adopt structured AI development practices at scale. Currently contributing as a core technical engineer within the Acelera AI program, supporting large-scale transformation in one of Latin America's largest financial institutions."
+                "pt-BR": "Ajudei times de engenharia corporativos a adotar desenvolvimento assistido por IA em escala — saindo do prompt ad-hoc para padrões documentados, etapas de revisão e compliance, dentro de um dos maiores bancos da América Latina, acelerando a entrega em 30%.",
+                "en": "Helped enterprise engineering teams adopt AI-assisted development at scale — moving from ad-hoc prompting to documented patterns, review stages and compliance, inside one of the largest banks in Latin America, accelerating delivery by 30%."
               },
               "tags": [
                 "AI-DLC",
@@ -2684,8 +2690,8 @@
               "startDate": "2026-10-01",
               "endDate": null,
               "description": {
-                "pt-BR": "Conduzo a modernização ponta a ponta de plataformas corporativas críticas por meio de Agentic Engineering em escala. Atualmente atuo no domínio de Corporate & Investment Banking em uma das maiores instituições financeiras da América Latina, incorporando fluxos AI-first para acelerar a velocidade de entrega e a confiabilidade do produto.",
-                "en": "Driving end-to-end modernization of mission-critical enterprise platforms through Agentic Engineering at scale. Currently operating within the Corporate & Investment Banking domain at one of Latin America's largest financial institutions, embedding AI-first workflows to accelerate delivery velocity and product reliability."
+                "pt-BR": "Modernizo plataformas corporativas críticas com engenharia agêntica — da arquitetura à entrega. O fluxo de integração B2B que reconstruí processa 120.000+ solicitações por ano, com ~35% menos retrabalho e ~40% menos latência de envio.",
+                "en": "Modernizing mission-critical enterprise platforms with agentic engineering — from architecture to delivery. The B2B integration flow I rebuilt handles 120,000+ requests a year, with ~35% less rework and ~40% lower submission latency."
               },
               "tags": [
                 "AWS",
@@ -2704,20 +2710,20 @@
             "en": "Santa Monica, California · Remote"
           },
           "text": {
-            "pt-BR": "Automações, agentes de IA e sistemas com LLMs para agências de marketing com mais de US$500M em receita: relatórios gerados automaticamente, pipelines com n8n, RabbitMQ, PostgreSQL e Supabase, além de RAG, embeddings e busca semântica.",
-            "en": "Automations, AI agents and LLM systems for marketing agencies with over US$500M in revenue: auto-generated reports, pipelines with n8n, RabbitMQ, PostgreSQL and Supabase, plus RAG, embeddings and semantic search."
+            "pt-BR": "Agência de marketing com IA sediada nos EUA; clientes que gerenciam US$500M+ em receita.",
+            "en": "US-based AI marketing agency; clients managing US$500M+ in revenue."
           },
           "node": "active",
           "roles": [
             {
               "id": 6,
-              "title": "AI Engineer",
+              "title": "Forward Deployed Engineer",
               "employmentType": "full-time",
               "startDate": "2025-10-01",
               "endDate": "2026-06-01",
               "description": {
-                "pt-BR": "Automações, agentes de IA e sistemas com LLMs para agências de marketing com mais de US$500M em receita: relatórios gerados automaticamente, pipelines com n8n, RabbitMQ, PostgreSQL e Supabase, além de RAG, embeddings e busca semântica.",
-                "en": "Automations, AI agents and LLM systems for marketing agencies with over US$500M in revenue: auto-generated reports, pipelines with n8n, RabbitMQ, PostgreSQL and Supabase, plus RAG, embeddings and semantic search."
+                "pt-BR": "Construí agentes de IA e sistemas com LLMs para agências de marketing que gerenciam US$500M+ em receita — incluindo o AdsReports, um sistema de relatórios em produção que economiza 20+ horas por semana para os clientes.",
+                "en": "Built AI agents and LLM systems for marketing agencies managing US$500M+ in revenue — including AdsReports, a production reporting system that saves clients 20+ hours a week."
               },
               "tags": [
                 "LLMs",
@@ -2738,8 +2744,8 @@
             "en": "São José dos Campos, SP · On-site"
           },
           "text": {
-            "pt-BR": "Liderei o desenho e a implementação de uma API unificada integrando e-commerce (Shopify, VTEX) e analytics (Google Ads, Google Analytics), definindo a arquitetura para facilitar onboarding e entregas.",
-            "en": "Led the design and implementation of a unified API integrating e-commerce (Shopify, VTEX) and analytics (Google Ads, Google Analytics), defining the architecture to ease onboarding and delivery."
+            "pt-BR": "Aceleradora brasileira de e-commerce com soluções SaaS. Contrato de prazo determinado para arquitetar a base de integração de dados.",
+            "en": "Brazilian e-commerce accelerator with SaaS solutions. Fixed-term contract to architect the data integration backbone."
           },
           "node": "active",
           "roles": [
@@ -2750,8 +2756,8 @@
               "startDate": "2025-09-01",
               "endDate": "2025-10-01",
               "description": {
-                "pt-BR": "Liderei o desenho e a implementação de uma API unificada integrando e-commerce (Shopify, VTEX) e analytics (Google Ads, Google Analytics), definindo a arquitetura para facilitar onboarding e entregas.",
-                "en": "Led the design and implementation of a unified API integrating e-commerce (Shopify, VTEX) and analytics (Google Ads, Google Analytics), defining the architecture to ease onboarding and delivery."
+                "pt-BR": "Projetei uma API unificada para dados de e-commerce e analytics, reduzindo a latência de ingestão de 12s para menos de 3s e o onboarding de novos clientes de 2 semanas para 3 dias.",
+                "en": "Designed a unified API for e-commerce and analytics data, taking ingestion latency from 12s to under 3s and cutting new-client onboarding from 2 weeks to 3 days."
               },
               "tags": [
                 "Shopify",
@@ -2770,8 +2776,8 @@
             "en": "Jacareí, SP · On-site"
           },
           "text": {
-            "pt-BR": "Aplicações web e sistemas interativos de ponta a ponta, com Vue, React, Next.js, Flask e Django. Chatbot de atendimento com n8n e EvolutionAPI e sistemas IoT em tempo real com Raspberry Pi e ESP32.",
-            "en": "End-to-end web applications and interactive systems with Vue, React, Next.js, Flask and Django. Support chatbot with n8n and EvolutionAPI, and real-time IoT systems with Raspberry Pi and ESP32."
+            "pt-BR": "Agência de design de varejo que constrói sistemas interativos de POS, IoT e web para marcas enterprise (Ambev, Heineken, Diageo).",
+            "en": "Retail design agency building interactive POS, IoT, and web systems for enterprise brands (Ambev, Heineken, Diageo)."
           },
           "node": "active",
           "roles": [
@@ -2782,8 +2788,8 @@
               "startDate": "2023-07-01",
               "endDate": "2024-09-01",
               "description": {
-                "pt-BR": "Reescrita e otimização de aplicações em React, Next.js e Vue, dashboards personalizáveis e totens IoT com WebSocket.",
-                "en": "Rewrote and optimized React, Next.js and Vue applications, customizable dashboards and IoT kiosks with WebSocket."
+                "pt-BR": "Reescrevi e otimizei aplicações React, Next.js e Vue, e construí totens IoT com WebSocket, Flask, Raspberry Pi e ESP32.",
+                "en": "Rewrote and optimized React, Next.js and Vue applications, and built IoT kiosks with WebSocket, Flask, Raspberry Pi and ESP32."
               },
               "tags": [
                 "Next.js",
@@ -2798,8 +2804,8 @@
               "startDate": "2024-09-01",
               "endDate": "2025-09-01",
               "description": {
-                "pt-BR": "Aplicações web e sistemas interativos de ponta a ponta, com Vue, React, Next.js, Flask e Django. Chatbot de atendimento com n8n e EvolutionAPI e sistemas IoT em tempo real com Raspberry Pi e ESP32.",
-                "en": "End-to-end web applications and interactive systems with Vue, React, Next.js, Flask and Django. Support chatbot with n8n and EvolutionAPI, and real-time IoT systems with Raspberry Pi and ESP32."
+                "pt-BR": "Construí sistemas web e IoT interativos para marcas enterprise — de apps POS em Vue.js para a Heineken a um cache de digital signage que reduziu o tráfego de rede em 99,9%.",
+                "en": "Built interactive web and IoT systems for enterprise brands — from Vue.js POS apps for Heineken to a digital signage cache that cut network traffic by 99.9%."
               },
               "tags": [
                 "Flask",
@@ -2817,8 +2823,8 @@
             "en": "Jacareí, SP · Remote"
           },
           "text": {
-            "pt-BR": "Projeto SIRE.EDU: sistema de recomendação de produtos educacionais e metodologias de ensino, com desenvolvimento de software de meta-análise.",
-            "en": "SIRE.EDU project: recommendation system for educational products and teaching methodologies, with meta-analysis software development."
+            "pt-BR": "Instituto Federal de São Paulo — projeto de ensino (SIRE.EDU).",
+            "en": "Federal Institute of São Paulo — teaching project (SIRE.EDU)."
           },
           "node": "past",
           "roles": [
@@ -2829,12 +2835,11 @@
               "startDate": "2023-04-01",
               "endDate": "2023-12-01",
               "description": {
-                "pt-BR": "Projeto SIRE.EDU: sistema de recomendação de produtos educacionais e metodologias de ensino, com desenvolvimento de software de meta-análise.",
-                "en": "SIRE.EDU project: recommendation system for educational products and teaching methodologies, with meta-analysis software development."
+                "pt-BR": "SIRE.EDU: melhorei o design de um sistema de recomendação de produtos e metodologias de ensino, e desenvolvi o software de meta-análise de suporte.",
+                "en": "SIRE.EDU: improved the design of a recommendation system for educational products and teaching methodologies, and developed the supporting meta-analysis software."
               },
               "tags": [
-                "Vercel",
-                "Amazon RDS"
+                "SIRE.EDU"
               ]
             }
           ]
@@ -2847,8 +2852,8 @@
             "en": "Jacareí, SP · Remote"
           },
           "text": {
-            "pt-BR": "Desenvolvimento da landing page da Industrial Service.",
-            "en": "Developed the Industrial Service landing page."
+            "pt-BR": "Industrial Service — trabalho freelance de desenvolvimento web.",
+            "en": "Industrial Service — freelance web development engagement."
           },
           "node": "past",
           "roles": [
@@ -2859,12 +2864,11 @@
               "startDate": "2023-02-01",
               "endDate": "2023-03-01",
               "description": {
-                "pt-BR": "Desenvolvimento da landing page da Industrial Service.",
+                "pt-BR": "Desenvolvi a landing page da Industrial Service.",
                 "en": "Developed the Industrial Service landing page."
               },
               "tags": [
-                "Next.js",
-                "Figma"
+                "Landing Page"
               ]
             }
           ]

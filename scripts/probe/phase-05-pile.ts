@@ -7,7 +7,7 @@
  *   1. `src/components/skills/skills-constants.ts` — required **in process** through the alias hook
  *      — exports the §3b values with the §3b values' own types: `BOX_HEIGHT` 520, `FLOOR_INSET_PX`
  *      2, `BOX_DRAW_DURATION_S` 1.2, `BOX_DRAW_EASE` `'ui'`, `BOX_DRAW_TRIGGER` (`'top 82%'`, once),
- *      `BODY_COUNT` 27, `BODY_SIZE_PX` 96, `MATTER_CONFIG`, `THROW_VELOCITY_CAP_MATTER_UNITS` 20,
+ *      `BODY_COUNT` 34, `BODY_SIZE_PX` 96, `MATTER_CONFIG`, `THROW_VELOCITY_CAP_MATTER_UNITS` 20,
  *      `TILE_Z`, and the closed three-key `TILE_FILLS`.
  *   2. `MATTER_CONFIG`'s values and the `TILE_FILLS` key set are the spec's own, read out of
  *      `docs/mockup-spec.json` `interactionArchitecture.dragSystem.matter` and

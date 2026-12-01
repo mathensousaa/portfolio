@@ -160,8 +160,17 @@ function assertExperiences(experiences: Experience[]): void {
 }
 
 /** Every text member of a card the D-09/D-10 placeholder scoping applies to. */
+function localizedText(value: SideProject['tagline']): string[] {
+  return value === null ? [] : [value['pt-BR'], value.en]
+}
+
 function cardTextMembers(project: SideProject): string[] {
-  return [project.name, project.tagline ?? '', project.description ?? '', ...project.techStack]
+  return [
+    project.name,
+    ...localizedText(project.tagline),
+    ...localizedText(project.description),
+    ...project.techStack,
+  ]
 }
 
 function assertProjects(projects: SideProject[]): void {

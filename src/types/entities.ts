@@ -160,8 +160,8 @@ export interface ExperienceBullet {
 export interface SideProject {
   id: number
   name: string
-  tagline: string | null
-  description: string | null
+  tagline: Localized<string> | null
+  description: Localized<string> | null
   imageUrl: string | null
   /** A Postgres array column on the backend. */
   techStack: string[]

@@ -1,12 +1,12 @@
 {
   "metadata": {
     "title": "Matheus de Sousa — Software Engineer",
-    "description": "Engenheiro de Software construindo produtos escaláveis de ponta a ponta, da arquitetura à interface que o usuário realmente toca.",
-    "keywords": "ai, full-stack, llm, desenvolvedor frontend, react, nextjs, typescript, portfolio, web development, ui/ux"
+    "description": "Engenheiro de Software construindo produtos escaláveis de ponta a ponta — de integrações corporativas e sistemas de IA à interface que o usuário realmente toca.",
+    "keywords": "engenheiro de software, ai, ia, full-stack, forward deployed engineer, llm, node.js, python, react, nextjs, typescript, postgresql, aws, portfolio"
   },
   "hero": {
     "title": "Matheus de Sousa",
-    "role": "Software Engineer",
+    "role": "Engenheiro de Software · IA",
     "description": "Construo software que aguenta produção, da arquitetura ao deploy.",
     "github": "Github",
     "linkedin": "Linkedin"
@@ -15,8 +15,8 @@
     "heading": "sobre",
     "headingAccent": "mim",
     "paragraphs": [
-      "Sou engenheiro de software. Gosto de construir coisas que funcionam: a arquitetura, a interface e a parte que o usuário realmente toca.",
-      "Construo produtos escaláveis, e a camada importa pouco: navegador, servidor ou um modelo no meio. O padrão é o mesmo, e só conta se aguentar produção."
+      "Sou engenheiro de software e gosto de mexer em tudo. Front-end, back-end, IA — gosto de entender como cada peça funciona e como elas se encaixam. Normalmente sou eu quem abre uma ferramenta nova só para ver o que ela faz.",
+      "Nos últimos 3+ anos venho construindo plataformas e integrações corporativas, incluindo um fluxo B2B que equipes de verdade usam todos os dias. O que mais me importa é se aquilo é bom para quem usa e se aguenta firme quando importa. É esse o padrão que eu levo para tudo o que construo."
     ],
     "cta": "Ver experiência",
     "portraitPlaceholder": "Matheus de Sousa"

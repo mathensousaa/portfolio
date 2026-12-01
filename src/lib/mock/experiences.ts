@@ -1,28 +1,29 @@
 import type { Experience, ExperienceBullet } from '@/types/entities'
 
 /**
- * The six companies and their seven roles: the mock payload `docs/mockup-spec.json`
+ * The six companies and their eight roles: the mock payload `docs/mockup-spec.json`
  * `data.experiences.items` mirrors, both languages on every bilingual field.
  *
- * Each company carries `roles` (D-01), earliest first, and its own role ids. ABDOU | Retail Design
- * alone has two — the Front-end Software Development Intern row and the Full-stack Software Engineer
- * row the owner's LinkedIn export records — so the data can state the real history instead of pairing
- * the latest title with the whole company tenure.
+ * **Voice.** The site keeps the portfolio's own voice: one short, first-person paragraph per role,
+ * not a transcript of the CV. `career-ops/cv.md` stays the source of truth for the facts (titles,
+ * dates, metrics) and for the full achievement bullets; this module carries only what the card
+ * needs to read like the rest of the site.
+ *
+ * **Confidentiality.** The public surfaces never name the bank client. CI&T's `text` carries the
+ * approved client line instead, and the role copy says "one of the largest banks in Latin America"
+ * — never the client's name.
  *
  * **Every employment type here is recorded data, not a classification this module invents.** CI&T,
- * 8 Figure and ABDOU's full-stack role keep `full-time`, Vello keeps `contract` (the spec's
- * `Contrato` line), IFSP keeps `apprenticeship`, Industrial Service keeps `freelance` (the spec's
- * `Freelance` line), and only ABDOU's intern row takes `intern` — the export's `internship`, which
- * the union already carries.
+ * 8 Figure and ABDOU's full-stack role keep `full-time`, Vello keeps `contract`, IFSP keeps
+ * `apprenticeship`, Industrial Service keeps `freelance`, and only ABDOU's intern row takes `intern`.
  *
  * `location` is the one company fact the roles cannot derive (D-04), and it is bilingual like every
  * other content field (I18N-01): a single Portuguese string would render `Remoto` on the English
  * page. The company's span and duration are derived from the role ISO dates in
  * `src/lib/experience/dates.ts` (D-02, D-03).
- * `companyDescription` and `scopeLine` are `null` on every row. `companyLogoUrl` is the local
- * asset under `public/logos/`, never a remote URL (D-06).
  *
- * The `bullets` relation is derived, not transcribed: see `toTagBullets` below.
+ * The company-level `bullets` relation is derived from the role tags, not transcribed: see
+ * `toTagBullets` below.
  */
 
 /** The one category a tag-derived bullet carries. Declared once, beside its single mapper. */
@@ -38,10 +39,6 @@ const BULLET_ID_STRIDE = 100
 /**
  * The spec's own `implementation.dataContract` mapping for `data.experiences.items`: one
  * `ExperienceBullet` per tag, in tag order.
- *
- * This is the module's only bullet construction site, so the six rows cannot drift apart — a role
- * that gains or loses a tag changes its company's bullet list in lockstep, by construction rather
- * than by transcription.
  */
 function toTagBullets(experienceId: number, tags: readonly string[]): ExperienceBullet[] {
   return tags.map((tag, index) => ({
@@ -55,16 +52,15 @@ function toTagBullets(experienceId: number, tags: readonly string[]): Experience
 }
 
 // Each role's tags, hoisted so the role and its company's bullets read the same array — one
-// source, two fields. ABDOU carries two role lists; its bullet list is their flattening, so every
-// one of the six tags survives exactly once across the two roles.
+// source, two fields.
 const CI_T_SENIOR_TAGS = ['AWS', 'Terraform', 'Agentic Engineering', 'Event-Driven']
 const CI_T_TAGS = ['AI-DLC', 'Distributed Systems', 'AI Governance', 'Agentic Workflows']
 const FIGURE_AGENCY_TAGS = ['LLMs', 'RAG', 'n8n', 'NestJS', 'Next.js', 'Supabase']
 const VELLO_TAGS = ['Shopify', 'VTEX', 'Google Ads', 'Arquitetura']
 const ABDOU_INTERN_TAGS = ['Next.js', 'Vue', 'WebSocket']
 const ABDOU_FULLSTACK_TAGS = ['Flask', 'Django', 'IoT']
-const IFSP_TAGS = ['Vercel', 'Amazon RDS']
-const INDUSTRIAL_SERVICE_TAGS = ['Next.js', 'Figma']
+const IFSP_TAGS = ['SIRE.EDU']
+const INDUSTRIAL_SERVICE_TAGS = ['Landing Page']
 
 export const experiences: Experience[] = [
   {
@@ -79,9 +75,8 @@ export const experiences: Experience[] = [
     parentId: null,
     metadata: {},
     text: {
-      'pt-BR':
-        'Consultoria global de tecnologia; a atuação acontece dentro de um dos maiores bancos privados da América Latina (Itaú Unibanco, 50M+ de clientes).',
-      en: "Global technology consultancy; the engagement runs inside one of Latin America's largest private banks (Itau Unibanco, 50M+ customers).",
+      'pt-BR': 'Cliente: um dos maiores bancos da América Latina, 50M+ clientes.',
+      en: 'Client: one of the largest banks in Latin America, 50M+ customers.',
     },
     roles: [
       {
@@ -92,8 +87,8 @@ export const experiences: Experience[] = [
         endDate: '2026-10-01',
         description: {
           'pt-BR':
-            'Evangelista de IA: ajudo times de engenharia enterprise a adotar práticas estruturadas de desenvolvimento com IA em escala. Atualmente contribuo como engenheiro técnico central no programa Acelera AI, apoiando uma transformação de larga escala em uma das maiores instituições financeiras da América Latina.',
-          en: "AI Evangelist: helping enterprise engineering teams adopt structured AI development practices at scale. Currently contributing as a core technical engineer within the Acelera AI program, supporting large-scale transformation in one of Latin America's largest financial institutions.",
+            'Ajudei times de engenharia corporativos a adotar desenvolvimento assistido por IA em escala — saindo do prompt ad-hoc para padrões documentados, etapas de revisão e compliance, dentro de um dos maiores bancos da América Latina, acelerando a entrega em 30%.',
+          en: 'Helped enterprise engineering teams adopt AI-assisted development at scale — moving from ad-hoc prompting to documented patterns, review stages and compliance, inside one of the largest banks in Latin America, accelerating delivery by 30%.',
         },
         tags: CI_T_TAGS,
       },
@@ -105,8 +100,8 @@ export const experiences: Experience[] = [
         endDate: null,
         description: {
           'pt-BR':
-            'Conduzo a modernização ponta a ponta de plataformas corporativas críticas por meio de Agentic Engineering em escala. Atualmente atuo no domínio de Corporate & Investment Banking em uma das maiores instituições financeiras da América Latina, incorporando fluxos AI-first para acelerar a velocidade de entrega e a confiabilidade do produto.',
-          en: "Driving end-to-end modernization of mission-critical enterprise platforms through Agentic Engineering at scale. Currently operating within the Corporate & Investment Banking domain at one of Latin America's largest financial institutions, embedding AI-first workflows to accelerate delivery velocity and product reliability.",
+            'Modernizo plataformas corporativas críticas com engenharia agêntica — da arquitetura à entrega. O fluxo de integração B2B que reconstruí processa 120.000+ solicitações por ano, com ~35% menos retrabalho e ~40% menos latência de envio.',
+          en: 'Modernizing mission-critical enterprise platforms with agentic engineering — from architecture to delivery. The B2B integration flow I rebuilt handles 120,000+ requests a year, with ~35% less rework and ~40% lower submission latency.',
         },
         tags: CI_T_SENIOR_TAGS,
       },
@@ -131,20 +126,20 @@ export const experiences: Experience[] = [
     metadata: {},
     text: {
       'pt-BR':
-        'Automações, agentes de IA e sistemas com LLMs para agências de marketing com mais de US$500M em receita: relatórios gerados automaticamente, pipelines com n8n, RabbitMQ, PostgreSQL e Supabase, além de RAG, embeddings e busca semântica.',
-      en: 'Automations, AI agents and LLM systems for marketing agencies with over US$500M in revenue: auto-generated reports, pipelines with n8n, RabbitMQ, PostgreSQL and Supabase, plus RAG, embeddings and semantic search.',
+        'Agência de marketing com IA sediada nos EUA; clientes que gerenciam US$500M+ em receita.',
+      en: 'US-based AI marketing agency; clients managing US$500M+ in revenue.',
     },
     roles: [
       {
         id: 6,
-        title: 'AI Engineer',
+        title: 'Forward Deployed Engineer',
         employmentType: 'full-time',
         startDate: '2025-10-01',
         endDate: '2026-06-01',
         description: {
           'pt-BR':
-            'Automações, agentes de IA e sistemas com LLMs para agências de marketing com mais de US$500M em receita: relatórios gerados automaticamente, pipelines com n8n, RabbitMQ, PostgreSQL e Supabase, além de RAG, embeddings e busca semântica.',
-          en: 'Automations, AI agents and LLM systems for marketing agencies with over US$500M in revenue: auto-generated reports, pipelines with n8n, RabbitMQ, PostgreSQL and Supabase, plus RAG, embeddings and semantic search.',
+            'Construí agentes de IA e sistemas com LLMs para agências de marketing que gerenciam US$500M+ em receita — incluindo o AdsReports, um sistema de relatórios em produção que economiza 20+ horas por semana para os clientes.',
+          en: 'Built AI agents and LLM systems for marketing agencies managing US$500M+ in revenue — including AdsReports, a production reporting system that saves clients 20+ hours a week.',
         },
         tags: FIGURE_AGENCY_TAGS,
       },
@@ -169,8 +164,8 @@ export const experiences: Experience[] = [
     metadata: {},
     text: {
       'pt-BR':
-        'Liderei o desenho e a implementação de uma API unificada integrando e-commerce (Shopify, VTEX) e analytics (Google Ads, Google Analytics), definindo a arquitetura para facilitar onboarding e entregas.',
-      en: 'Led the design and implementation of a unified API integrating e-commerce (Shopify, VTEX) and analytics (Google Ads, Google Analytics), defining the architecture to ease onboarding and delivery.',
+        'Aceleradora brasileira de e-commerce com soluções SaaS. Contrato de prazo determinado para arquitetar a base de integração de dados.',
+      en: 'Brazilian e-commerce accelerator with SaaS solutions. Fixed-term contract to architect the data integration backbone.',
     },
     roles: [
       {
@@ -181,8 +176,8 @@ export const experiences: Experience[] = [
         endDate: '2025-10-01',
         description: {
           'pt-BR':
-            'Liderei o desenho e a implementação de uma API unificada integrando e-commerce (Shopify, VTEX) e analytics (Google Ads, Google Analytics), definindo a arquitetura para facilitar onboarding e entregas.',
-          en: 'Led the design and implementation of a unified API integrating e-commerce (Shopify, VTEX) and analytics (Google Ads, Google Analytics), defining the architecture to ease onboarding and delivery.',
+            'Projetei uma API unificada para dados de e-commerce e analytics, reduzindo a latência de ingestão de 12s para menos de 3s e o onboarding de novos clientes de 2 semanas para 3 dias.',
+          en: 'Designed a unified API for e-commerce and analytics data, taking ingestion latency from 12s to under 3s and cutting new-client onboarding from 2 weeks to 3 days.',
         },
         tags: VELLO_TAGS,
       },
@@ -204,8 +199,8 @@ export const experiences: Experience[] = [
     metadata: {},
     text: {
       'pt-BR':
-        'Aplicações web e sistemas interativos de ponta a ponta, com Vue, React, Next.js, Flask e Django. Chatbot de atendimento com n8n e EvolutionAPI e sistemas IoT em tempo real com Raspberry Pi e ESP32.',
-      en: 'End-to-end web applications and interactive systems with Vue, React, Next.js, Flask and Django. Support chatbot with n8n and EvolutionAPI, and real-time IoT systems with Raspberry Pi and ESP32.',
+        'Agência de design de varejo que constrói sistemas interativos de POS, IoT e web para marcas enterprise (Ambev, Heineken, Diageo).',
+      en: 'Retail design agency building interactive POS, IoT, and web systems for enterprise brands (Ambev, Heineken, Diageo).',
     },
     roles: [
       {
@@ -216,8 +211,8 @@ export const experiences: Experience[] = [
         endDate: '2024-09-01',
         description: {
           'pt-BR':
-            'Reescrita e otimização de aplicações em React, Next.js e Vue, dashboards personalizáveis e totens IoT com WebSocket.',
-          en: 'Rewrote and optimized React, Next.js and Vue applications, customizable dashboards and IoT kiosks with WebSocket.',
+            'Reescrevi e otimizei aplicações React, Next.js e Vue, e construí totens IoT com WebSocket, Flask, Raspberry Pi e ESP32.',
+          en: 'Rewrote and optimized React, Next.js and Vue applications, and built IoT kiosks with WebSocket, Flask, Raspberry Pi and ESP32.',
         },
         tags: ABDOU_INTERN_TAGS,
       },
@@ -229,8 +224,8 @@ export const experiences: Experience[] = [
         endDate: '2025-09-01',
         description: {
           'pt-BR':
-            'Aplicações web e sistemas interativos de ponta a ponta, com Vue, React, Next.js, Flask e Django. Chatbot de atendimento com n8n e EvolutionAPI e sistemas IoT em tempo real com Raspberry Pi e ESP32.',
-          en: 'End-to-end web applications and interactive systems with Vue, React, Next.js, Flask and Django. Support chatbot with n8n and EvolutionAPI, and real-time IoT systems with Raspberry Pi and ESP32.',
+            'Construí sistemas web e IoT interativos para marcas enterprise — de apps POS em Vue.js para a Heineken a um cache de digital signage que reduziu o tráfego de rede em 99,9%.',
+          en: 'Built interactive web and IoT systems for enterprise brands — from Vue.js POS apps for Heineken to a digital signage cache that cut network traffic by 99.9%.',
         },
         tags: ABDOU_FULLSTACK_TAGS,
       },
@@ -251,9 +246,8 @@ export const experiences: Experience[] = [
     parentId: null,
     metadata: {},
     text: {
-      'pt-BR':
-        'Projeto SIRE.EDU: sistema de recomendação de produtos educacionais e metodologias de ensino, com desenvolvimento de software de meta-análise.',
-      en: 'SIRE.EDU project: recommendation system for educational products and teaching methodologies, with meta-analysis software development.',
+      'pt-BR': 'Instituto Federal de São Paulo — projeto de ensino (SIRE.EDU).',
+      en: 'Federal Institute of São Paulo — teaching project (SIRE.EDU).',
     },
     roles: [
       {
@@ -264,8 +258,8 @@ export const experiences: Experience[] = [
         endDate: '2023-12-01',
         description: {
           'pt-BR':
-            'Projeto SIRE.EDU: sistema de recomendação de produtos educacionais e metodologias de ensino, com desenvolvimento de software de meta-análise.',
-          en: 'SIRE.EDU project: recommendation system for educational products and teaching methodologies, with meta-analysis software development.',
+            'SIRE.EDU: melhorei o design de um sistema de recomendação de produtos e metodologias de ensino, e desenvolvi o software de meta-análise de suporte.',
+          en: 'SIRE.EDU: improved the design of a recommendation system for educational products and teaching methodologies, and developed the supporting meta-analysis software.',
         },
         tags: IFSP_TAGS,
       },
@@ -286,8 +280,8 @@ export const experiences: Experience[] = [
     parentId: null,
     metadata: {},
     text: {
-      'pt-BR': 'Desenvolvimento da landing page da Industrial Service.',
-      en: 'Developed the Industrial Service landing page.',
+      'pt-BR': 'Industrial Service — trabalho freelance de desenvolvimento web.',
+      en: 'Industrial Service — freelance web development engagement.',
     },
     roles: [
       {
@@ -297,7 +291,7 @@ export const experiences: Experience[] = [
         startDate: '2023-02-01',
         endDate: '2023-03-01',
         description: {
-          'pt-BR': 'Desenvolvimento da landing page da Industrial Service.',
+          'pt-BR': 'Desenvolvi a landing page da Industrial Service.',
           en: 'Developed the Industrial Service landing page.',
         },
         tags: INDUSTRIAL_SERVICE_TAGS,

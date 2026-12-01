@@ -2,7 +2,7 @@
 
 import gsap from 'gsap'
 import Image from 'next/image'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import {
   IMAGE_UNMASK,
@@ -19,12 +19,13 @@ import { EASES } from '@/lib/motion/eases'
  * The card's image slot — a client leaf that owns the placeholder/image swap (D-08, T-6-04).
  *
  * ── Why the placeholder is the shipped state ────────────────────────────────────────────────
- * Every `imageUrl` in `src/lib/mock/projects.ts` is `null`, `public/` holds no asset and
- * `next.config.ts` declares no `images.remotePatterns`. A **remote** `src` is not silently skipped:
- * with no allow-listed host, `next/image` throws `Invalid src prop … hostname not configured under
- * images` *during render*, before any `onError` can fire — so the `<Image>` is gated on a
- * same-origin path (`startsWith('/')`), and every other source degrades to the tinted placeholder
- * rather than to the locale error boundary the render throw would trigger (the WR-03 fix).
+ * Every `imageUrl` in `src/lib/mock/projects.ts` points at a screenshot shipped in
+ * `public/projects/`, and `next.config.ts` declares no `images.remotePatterns`. A **remote** `src`
+ * is not silently skipped: with no allow-listed host, `next/image` throws `Invalid src prop …
+ * hostname not configured under images` *during render*, before any `onError` can fire — so the
+ * `<Image>` is gated on a same-origin path (`startsWith('/')`), and every other source degrades to
+ * the tinted placeholder rather than to the locale error boundary the render throw would trigger
+ * (the WR-03 fix). The placeholder is therefore the **loading/error** state, not the normal state.
  *
  * ── One fallback node, one code path ────────────────────────────────────────────────────────
  * The placeholder **is** the loading state **and** the error state: `onLoad` unmounts it and
@@ -39,13 +40,12 @@ import { EASES } from '@/lib/motion/eases'
  * ── Why the inner marker is PERSISTENT (conflict #24, RESEARCH Pitfall 10) ───────────────────
  * Before Phase 8 both `data-card-image` and `data-card-image-inner` sat on the **placeholder** div,
  * which unmounts the moment `onLoad` fires — so `image.unmask`'s `clip-path` and `image.hover`'s
- * `scale` would have lost their target as soon as the payload gained a real `imageUrl`. All four
- * `imageUrl`s are `null` in the shipped payload, so the gap was invisible in every read so far; it
- * is closed here rather than left to surface later. The two markers now sit on the two nodes that
- * survive **both** states: `data-card-image-inner` on the outer wrapper (the `clip-path` and the
- * hover `scale`) and `data-card-image-content` on the always-mounted inner (the unmask's
- * `scale 1.15 -> 1`). `data-card-image` keeps its shipped meaning on the placeholder — the
- * loading/error state — and the placeholder keeps its `aria-hidden="true"` and its tint.
+ * `scale` would have lost their target as soon as the payload gained a real `imageUrl`. The two
+ * markers now sit on the two nodes that survive **both** states: `data-card-image-inner` on the
+ * outer wrapper (the `clip-path` and the hover `scale`) and `data-card-image-content` on the
+ * always-mounted inner (the unmask's `scale 1.15 -> 1`). `data-card-image` keeps its shipped meaning
+ * on the placeholder — the loading/error state — and the placeholder keeps its `aria-hidden="true"`
+ * and its tint.
  *
  * **The Sobre portrait is deliberately not in scope** (UI-SPEC row 25): `image.unmask`'s scope is
  * the project image slot only.
@@ -107,6 +107,20 @@ export function ProjectImageSlot({
 }) {
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
+  const imageRef = useRef<HTMLImageElement | null>(null)
+
+  // A cached image can finish loading before hydration attaches `onLoad`, leaving `loaded` false
+  // and the placeholder stuck on top of a perfectly good screenshot. The ref check closes that gap
+  // for the cached path; a fresh image still resolves through `onLoad` below.
+  useEffect(() => {
+    setLoaded(false)
+    setFailed(false)
+
+    const image = imageRef.current
+    if (image?.complete && image.naturalWidth > 0) {
+      setLoaded(true)
+    }
+  }, [imageUrl])
 
   // A remote host is not allow-listed, and `next/image` throws for one *during render*, before any
   // `onError` can fire. So only a same-origin path may reach the `Image` at all; every other source
@@ -139,6 +153,7 @@ export function ProjectImageSlot({
 
         {imageUrl && !failed && isServable ? (
           <Image
+            ref={imageRef}
             src={imageUrl}
             alt={alt}
             fill
