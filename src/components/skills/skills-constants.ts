@@ -245,33 +245,38 @@ export const TILE_FILLS = {
 } as const
 
 /**
- * The 22 non-null `Skill.icon` slugs, in the spec's own tile order (`data.skillTiles.tiles[].slug`).
+ * The 27 non-null `Skill.icon` slugs, in the spec's own tile order (`data.skillTiles.tiles[].slug`).
  *
- * The five `slug: null` tiles (`AWS`, `RAG`, `Agents`, `CI/CD`, `LLMs`) are deliberately absent —
- * they render the concept label with no logo slot at all.
+ * The seven `slug: null` tiles (`SQL`, `REST APIs`, `ETL Pipelines`, `CI/CD`, `LLMs`, `RAG`,
+ * `AI Agents`) are deliberately absent — they render the concept label with no logo slot at all.
  */
 export const SKILL_ICON_SLUGS: readonly string[] = [
   'typescript',
   'python',
-  'postgresql',
+  'javascript',
   'react',
-  'nodedotjs',
-  'docker',
   'nextdotjs',
-  'mongodb',
+  'vuedotjs',
+  'tailwindcss',
+  'nodedotjs',
   'nestjs',
-  'terraform',
   'graphql',
+  'rabbitmq',
   'fastapi',
   'django',
+  'postgresql',
+  'mongodb',
   'redis',
   'supabase',
-  'tailwindcss',
-  'express',
+  'amazonwebservices',
+  'googlecloud',
+  'docker',
+  'kubernetes',
+  'terraform',
+  'datadog',
+  'grafana',
   'langchain',
-  'rabbitmq',
-  'javascript',
-  'vuedotjs',
+  'langgraph',
   'n8n',
 ]
 

@@ -2460,7 +2460,7 @@
           "rotation": -7.1
         },
         {
-          "slug": null,
+          "slug": "amazonwebservices",
           "label": "AWS",
           "fill": "ink",
           "x": 538.4,
@@ -2508,7 +2508,7 @@
           "rotation": 15.1
         },
         {
-          "slug": null,
+          "slug": "datadog",
           "label": "Datadog",
           "fill": "cream",
           "x": 720,
@@ -2516,7 +2516,7 @@
           "rotation": -3
         },
         {
-          "slug": null,
+          "slug": "grafana",
           "label": "Grafana",
           "fill": "ink",
           "x": 830,
@@ -2540,7 +2540,7 @@
           "rotation": -4.7
         },
         {
-          "slug": null,
+          "slug": "langgraph",
           "label": "LangGraph",
           "fill": "ink",
           "x": 80,

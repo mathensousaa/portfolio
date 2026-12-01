@@ -22,7 +22,7 @@
  *      focus ring).
  *   6. The fill variants name only `--primary` / `--primary-foreground` / `--green-deep`, and the
  *      tile carries no hex and no oklch literal (CONVENTIONS (b)).
- *   7. `src/components/skills/tile-icons.ts` carries all 22 slugs, exports `tileIconPath`, resolves
+ *   7. `src/components/skills/tile-icons.ts` carries all 27 slugs, exports `tileIconPath`, resolves
  *      membership with **`Object.hasOwn`** (never an equality test on the indexed value), and is
  *      path data only — zero colour literal, zero remote reference, zero markup-injection form. The
  *      tile then calls the lookup once and renders exactly one logo element (SKILLS-02, criterion 8;
@@ -61,7 +61,7 @@ import { join, sep } from 'node:path'
 
 /** One tile: the `cva` fill variants, the 96px box, the conditional logo slot. */
 const TILE_FILE = 'src/components/skills/skill-tile.tsx'
-/** The icon data module: the 22 monochrome Simple Icons paths and the prototype-safe lookup. */
+/** The icon data module: the 27 monochrome Simple Icons paths and the prototype-safe lookup. */
 const ICONS_FILE = 'src/components/skills/tile-icons.ts'
 /** The pill row: six controlled buttons composing the exported `Badge` primitive. */
 const PILLS_FILE = 'src/components/skills/category-pills.tsx'
@@ -74,29 +74,34 @@ const SKILLS_DIR = 'src/components/skills'
 /** The approved spec, read as data at run time (never transcribed) — the eyebrow's index home. */
 const SPEC_JSON = 'docs/mockup-spec.json'
 
-/** The 22 non-null `Skill.icon` slugs the spec's tiles carry (`data.skillTiles.tiles[].slug`). */
+/** The 27 non-null `Skill.icon` slugs the spec's tiles carry (`data.skillTiles.tiles[].slug`). */
 const ICON_SLUGS: readonly string[] = [
   'typescript',
   'python',
-  'postgresql',
+  'javascript',
   'react',
-  'nodedotjs',
-  'docker',
   'nextdotjs',
-  'mongodb',
+  'vuedotjs',
+  'tailwindcss',
+  'nodedotjs',
   'nestjs',
-  'terraform',
   'graphql',
+  'rabbitmq',
   'fastapi',
   'django',
+  'postgresql',
+  'mongodb',
   'redis',
   'supabase',
-  'tailwindcss',
-  'express',
+  'amazonwebservices',
+  'googlecloud',
+  'docker',
+  'kubernetes',
+  'terraform',
+  'datadog',
+  'grafana',
   'langchain',
-  'rabbitmq',
-  'javascript',
-  'vuedotjs',
+  'langgraph',
   'n8n',
 ]
 
@@ -330,7 +335,7 @@ export async function run(): Promise<void> {
     fail(`${TILE_FILE} carries a hex / oklch / rgb literal — CONVENTIONS (b) requires semantic tokens only`)
   }
 
-  // ── 7. The 22 monochrome logos and the prototype-safe lookup (SKILLS-02, criterion 8) ────
+  // ── 7. The 27 monochrome logos and the prototype-safe lookup (SKILLS-02, criterion 8) ────
   const icons = stripComments(read(ICONS_FILE))
 
   for (const slug of ICON_SLUGS) {

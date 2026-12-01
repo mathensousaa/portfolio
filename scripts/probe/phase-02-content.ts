@@ -55,8 +55,8 @@ const SPEC_TILES = spec.data.skillTiles.tiles
 const TILE_COUNT = 34
 /** The derived membership's per-category counts, in the spec's category order. */
 const EXPECTED_CATEGORY_COUNTS = [4, 4, 8, 4, 6, 2, 6]
-/** The eleven tiles the spec leaves without a slug — these must ship `icon: null`. */
-const NULL_SLUG_TILE_COUNT = 11
+/** The seven tiles the spec leaves without a slug — these must ship `icon: null`. */
+const NULL_SLUG_TILE_COUNT = 7
 
 const EXPECTED_COMPANIES = [
   'CI&T',

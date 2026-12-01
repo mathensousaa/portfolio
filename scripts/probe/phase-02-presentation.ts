@@ -146,7 +146,7 @@ function assertMerge(): void {
     name: 'A name that is deliberately not a presentation key',
     icon: 'typescript',
   })
-  const labelKeyed = fixtureSkill({ id: 1002, name: 'AWS', icon: null })
+  const labelKeyed = fixtureSkill({ id: 1002, name: 'SQL', icon: null })
   const unknownKeyed = fixtureSkill({ id: 1003, name: UNKNOWN_KEY, icon: null })
 
   const input = [slugKeyed, labelKeyed]
@@ -176,9 +176,9 @@ function assertMerge(): void {
     )
   }
 
-  if (viewModels[SECOND_INDEX].key !== 'AWS') {
+  if (viewModels[SECOND_INDEX].key !== 'SQL') {
     throw new Error(
-      `viewModels[${SECOND_INDEX}].key: expected the label fallback ("AWS"), received "${viewModels[SECOND_INDEX].key}"`,
+      `viewModels[${SECOND_INDEX}].key: expected the label fallback ("SQL"), received "${viewModels[SECOND_INDEX].key}"`,
     )
   }
 
@@ -190,7 +190,7 @@ function assertMerge(): void {
   assertPresentation(
     `viewModels[${SECOND_INDEX}].presentation`,
     viewModels[SECOND_INDEX].presentation,
-    TILE_PRESENTATION.AWS,
+    TILE_PRESENTATION.SQL,
   )
 
   if (viewModels[FIRST_INDEX].skill !== slugKeyed) {
